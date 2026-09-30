@@ -1,0 +1,130 @@
+{
+  "generator": "experiments/expD06_fixed_center_scales/note_figure.py",
+  "sampling": "Every stored history sample; not a per-update trace. Lines connect recorded observations.",
+  "aggregation": "Core-neuron absolute bandwidth quantiles (10%, 50%, 90%), separately for each seed.",
+  "x_axis": "Shared symlog axis: linear through iteration 10, logarithmic thereafter, including zero.",
+  "rate_selection": "Each map's own pilot-selected constant rate; not a matched-rate causal comparison.",
+  "new_training_steps": 0,
+  "runs": [
+    {
+      "case": {
+        "campaign": "parameter_scale",
+        "optimizer": "gd",
+        "coordinates": "scaled",
+        "eta": 0.1,
+        "n": 512,
+        "seed": 0,
+        "target": "sine",
+        "initialization": "xavier_a_reference",
+        "samples_per_cell": 16,
+        "validation_points": 32768,
+        "objective": "half-MSE",
+        "reference_lambda": 0.25,
+        "constant_shared_rate": true,
+        "epsilon_mode": "matched_reference"
+      },
+      "source": "results/checkpoint_D_optimizers/expD06_fixed_center_scales/parameter_scale_analysis/final/gd_N512_s0_scaled_eta0.1/parameter_history.npz",
+      "sha256": "c1d20b51e61c5966b7c2787ebc293bb623d77557489d042b857cc11c4e339223",
+      "saved_samples": 276,
+      "first_iteration": 0,
+      "last_iteration": 2300000,
+      "final_train_mse": 7.667847206588609e-08,
+      "final_validation_mse": 7.535420529409093e-08,
+      "final_core_lambda_quantiles": [
+        0.004813852284887062,
+        0.05632422003672902,
+        0.0803872277586926
+      ]
+    },
+    {
+      "case": {
+        "campaign": "parameter_scale",
+        "optimizer": "gd",
+        "coordinates": "scaled",
+        "eta": 0.1,
+        "n": 512,
+        "seed": 1,
+        "target": "sine",
+        "initialization": "xavier_a_reference",
+        "samples_per_cell": 16,
+        "validation_points": 32768,
+        "objective": "half-MSE",
+        "reference_lambda": 0.25,
+        "constant_shared_rate": true,
+        "epsilon_mode": "matched_reference"
+      },
+      "source": "results/checkpoint_D_optimizers/expD06_fixed_center_scales/parameter_scale_analysis/final/gd_N512_s1_scaled_eta0.1/parameter_history.npz",
+      "sha256": "e1dc9597f3a9e8fa18d92d4b5da625d674497718d046fd6947c787df3314d3be",
+      "saved_samples": 276,
+      "first_iteration": 0,
+      "last_iteration": 2300000,
+      "final_train_mse": 5.351238210102381e-08,
+      "final_validation_mse": 5.322791635039781e-08,
+      "final_core_lambda_quantiles": [
+        0.0035142041781699015,
+        0.059551493691578375,
+        0.08499590501116844
+      ]
+    },
+    {
+      "case": {
+        "campaign": "parameter_scale",
+        "optimizer": "gd",
+        "coordinates": "parameter_scale",
+        "eta": 0.01,
+        "n": 512,
+        "seed": 0,
+        "target": "sine",
+        "initialization": "xavier_a_reference",
+        "samples_per_cell": 16,
+        "validation_points": 32768,
+        "objective": "half-MSE",
+        "reference_lambda": 0.25,
+        "constant_shared_rate": true,
+        "epsilon_mode": "matched_reference"
+      },
+      "source": "results/checkpoint_D_optimizers/expD06_fixed_center_scales/parameter_scale_analysis/final/gd_N512_s0_parameter_scale_eta0.01/parameter_history.npz",
+      "sha256": "d4d47082f4be045d8aa8d803001a264782085904e2c3dd378116b00100f60fca",
+      "saved_samples": 276,
+      "first_iteration": 0,
+      "last_iteration": 2300000,
+      "final_train_mse": 0.002300539077636142,
+      "final_validation_mse": 0.002297505216238084,
+      "final_core_lambda_quantiles": [
+        0.002738013317622855,
+        0.018011297326550806,
+        0.2569629928420731
+      ]
+    },
+    {
+      "case": {
+        "campaign": "parameter_scale",
+        "optimizer": "gd",
+        "coordinates": "parameter_scale",
+        "eta": 0.01,
+        "n": 512,
+        "seed": 1,
+        "target": "sine",
+        "initialization": "xavier_a_reference",
+        "samples_per_cell": 16,
+        "validation_points": 32768,
+        "objective": "half-MSE",
+        "reference_lambda": 0.25,
+        "constant_shared_rate": true,
+        "epsilon_mode": "matched_reference"
+      },
+      "source": "results/checkpoint_D_optimizers/expD06_fixed_center_scales/parameter_scale_analysis/final/gd_N512_s1_parameter_scale_eta0.01/parameter_history.npz",
+      "sha256": "5ff0a6233e51f044d8addc7aec80b7f2cc2809f6aa6a8a08d57c284961332982",
+      "saved_samples": 276,
+      "first_iteration": 0,
+      "last_iteration": 2300000,
+      "final_train_mse": 0.00596983171877078,
+      "final_validation_mse": 0.005965855416746156,
+      "final_core_lambda_quantiles": [
+        0.0037213272606756867,
+        0.10947353437479627,
+        0.267434848681261
+      ]
+    }
+  ]
+}
