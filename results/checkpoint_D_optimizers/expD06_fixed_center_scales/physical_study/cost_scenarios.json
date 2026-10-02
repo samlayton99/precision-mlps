@@ -1,0 +1,36 @@
+{
+  "status": "unmeasured_throughput_scenarios",
+  "gpu": "H100",
+  "pricing_url": "https://modal.com/pricing",
+  "pricing_checked": "2026-10-02",
+  "gpu_usd_per_second": 0.001097,
+  "cpu_cores": 2,
+  "memory_gib": 16,
+  "coarse_runs": 136,
+  "refinement_additional_runs_max": 72,
+  "confirmation_runs_max": 18,
+  "total_runs_max": 226,
+  "case_updates_max": 72320000,
+  "boundary_expansion_included": false,
+  "startup_benchmark_included": false,
+  "scenarios": [
+    {
+      "assumed_aggregate_case_updates_per_gpu_second": 1000,
+      "gpu_hours_with_20_percent_overhead": 24.106666666666666,
+      "ideal_two_gpu_wall_hours": 12.053333333333333,
+      "gpu_cpu_memory_usd": 100.55835648000001
+    },
+    {
+      "assumed_aggregate_case_updates_per_gpu_second": 3000,
+      "gpu_hours_with_20_percent_overhead": 8.035555555555556,
+      "ideal_two_gpu_wall_hours": 4.017777777777778,
+      "gpu_cpu_memory_usd": 33.51945216000001
+    },
+    {
+      "assumed_aggregate_case_updates_per_gpu_second": 10000,
+      "gpu_hours_with_20_percent_overhead": 2.4106666666666667,
+      "ideal_two_gpu_wall_hours": 1.2053333333333334,
+      "gpu_cpu_memory_usd": 10.055835648000002
+    }
+  ]
+}
