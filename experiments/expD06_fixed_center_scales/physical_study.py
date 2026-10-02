@@ -1,7 +1,7 @@
 """Physical-coordinate update specification and CPU audit; no remote launcher.
 
 Writes numerical evidence and a proposed run matrix, never report prose.
-The accompanying PHYSICAL_TRAINING.md defines the scientific protocol.
+docs/fixed_center_physical_training.md defines the scientific protocol.
 """
 from __future__ import annotations
 
