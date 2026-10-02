@@ -1,191 +1,365 @@
-# Physical learning rates and readout-gated slope acquisition
+# Fixed-center training: construction scales and readout-dependent slope updates
 
-**Question.** Does separating the physical learning rates of readouts and slopes improve fixed-center training, and does removing readout-amplitude suppression improve on that tuned baseline? The experiment tests these two effects separately under both GD and Adam. All methods start from the same physical network within each seed. Success means a controlled answer, including a negative result; larger slopes alone are not success.
+**Question.** Can we improve the trained function by supplying the readout and slope update scales suggested by the construction, then removing the remaining dependence of slope motion on small readout amplitudes? These are two different interventions. Construction scaling changes the relative responsiveness of parameter groups. Normalizing the readout factor in slope updates changes their amplitude and allocation across neurons. Existing fixed-center experiments support the first intervention; whether the second adds useful geometry acquisition beyond rate tuning remains open.
 
-**Status, October 2, 2026.** The physical updates, initialization, and proposed rate matrix have been checked locally in FP64. No paid training has been launched. This note is the complete specification for the next study; historical curves and discarded experiments are not inputs to its rate selection or verification.
+**Status — October 2, 2026.** This note derives the revised methods and the comparisons needed to interpret them. The model has general width $W$; **$W=512$ is the first experimental width**. The revised normalization study has not been run. The earlier physical-coordinate runner and its absolute-rate matrix do not implement this prescription; their verification does not establish that the revised methods are implemented correctly.
 
-**Notation.**
+**Notation.** All coefficient normalizations below use physical neuron readouts, excluding the output bias.
 
 | Symbol | Meaning |
 |---|---|
-| $c_j,b$ | Physical neuron readout and output bias |
-| $\gamma_j,t_j$ | Physical slope and fixed center |
-| $h,\lambda_j=h\gamma_j$ | Center spacing and dimensionless bandwidth; $\lambda$ is a diagnostic, not an optimized coordinate |
-| $\alpha_j$ | Fixed reference magnitude used only to initialize readout $j$ |
-| $\eta_c,\eta_\gamma$ | Physical readout/bias and slope learning rates |
-| $s_j$ | Residual correlation with the slope derivative after removing the readout factor |
+| $c_j,b$; $\mathbf c=(b,c_1,\ldots,c_W)$ | Physical neuron readouts and output bias |
+| $t_j,\gamma_j$ | Fixed center and trainable signed physical slope |
+| $W,N,h$ | Total neurons, core intervals, and center spacing $h=2/N$ |
+| $\lambda_j=h\gamma_j$ | Signed bandwidth, also the slope training coordinate |
+| $\alpha_j,d_j=\sqrt{\alpha_j}$ | Fixed reference allowance and readout coordinate scale |
+| $D,\mathbf a=D^{-1}\mathbf c$ | Diagonal readout scale matrix and trained readout coordinates; both include bias |
+| $\eta_a,\eta_\lambda$ | Learning rates in the trained coordinates |
+| $r_a,S_j$ | Output residual at sample $a$ and slope-gradient signal after removing $c_j$ |
+| $\overline{\lvert c\rvert}$ | Mean absolute physical readout over all $W$ neurons, including halos |
+| $P_j$ | State-dependent multiplier on a slope gradient or proposed Adam update |
+| $\tau,p$ | Soft-sign regularization relative to $\alpha_j$, and preconditioner exponent |
 
-## 1. Why this comparison answers the question
+## 1. Two mechanisms to separate
 
-The model and objective are
-
-$$
-q(x)=b+\sum_{j=1}^{512}c_j\tanh\!\bigl(\gamma_j(x-t_j)\bigr),
-\qquad L=\frac1{2M}\sum_{a=1}^{M}(q(x_a)-f(x_a))^2.
-$$
-
-The construction motivates local readouts of order $h$ and physical slopes of order $1/h$. These are **parameter scales**, not a derivation of optimal learning rates. Optimizing two parameter groups with very different useful scales motivates testing their rate balance.
-
-There is also an exact gradient mechanism. With $r_a=q(x_a)-f(x_a)$,
+Consider a fixed-center tanh network on $[-1,1]$,
 
 $$
-g_b=\frac1M\sum_a r_a,\qquad
-g_{c_j}=\frac1M\sum_a r_a\tanh\!\bigl(\gamma_j(x_a-t_j)\bigr),
-$$
-$$
-\partial_{\gamma_j}L=c_js_j,\qquad
-s_j=\frac1M\sum_a r_a(x_a-t_j)
-\operatorname{sech}^2\!\bigl(\gamma_j(x_a-t_j)\bigr).
+q(x)=b+\sum_{j=1}^{W}c_j\tanh\!\bigl(\gamma_j(x-t_j)\bigr),
+\qquad
+L=\frac1{2M}\sum_{a=1}^{M}r_a^2,
+\qquad r_a=q(x_a)-f(x_a).
 $$
 
-Small $|c_j|$ reduces that neuron's slope gradient for a given residual correlation. Increasing one global slope rate can compensate for a common small scale, but cannot remove differences in $|c_j|$ across neurons or their evolution. The proposed intervention replaces $c_js_j$ with $\operatorname{sign}(c_j)s_j$, preserving its sign and residual dependence. It does not replace the entire gradient by its sign.
+All centers, including halo centers, remain fixed. If the implementation stores a hidden bias, it must enforce $-\gamma_jt_j$ as the slope changes. The only trainable quantities are the readouts, output bias, and individual signed slopes.
 
-The three comparisons, performed separately within each optimizer, are:
+**Hypothesis 1: supplying parameter-group scales helps acquisition.** In the construction, ordinary readouts have scale $O(h)$ while fixed relative bandwidth requires physical slopes of scale $O(1/h)$. Learning both in raw coordinates with one numerical rate gives no corresponding adjustment in responsiveness. The construction motivates training $\mathbf a=D^{-1}\mathbf c$ and $\lambda=h\gamma$ instead. This supplies a fixed metric; it does not determine the optimal scalar rates. The relevant comparison is improved executed error and acquired geometry from an identical physical initialization.
 
-| Method | Comparison and interpretation |
+**Hypothesis 2: removing readout-amplitude suppression improves useful acquisition.** The gradient in $\lambda_j$ still contains the physical coefficient $c_j$. A small coefficient can limit that neuron's slope response even after accounting for the spacing $h$. Dividing by a shared readout magnitude tests removal of a common amplitude while preserving relative gradient components. Soft or hard sign additionally changes the allocation of updates across neurons. These interventions must improve on a rate-tuned construction-scaled baseline to establish an additional optimization benefit.
+
+Small coefficients are only one possible limitation. The residual-dependent signal can itself be small or favor decreasing a slope. Removing the coefficient amplitude neither creates a useful signal nor guarantees larger slopes, better features, or smaller finite-step loss.
+
+### Existing evidence motivates the scaled baseline
+
+The earlier from-scratch fixed-center comparison used the same unit-RMS sine target and reference-envelope initialization in each paired seed. It used $N=512$ intervals, hence **$W=559$ total neurons**, rather than the new total-width budget of 512.
+
+**Training MSE averaged over the 300k–320k update window. Rates are shared between readout and slope within each method's own coordinates.**
+
+| Optimizer and coordinates | Shared rate | Seed 0 | Seed 1 |
+|---|---:|---:|---:|
+| GD, physical $\mathbf c,\gamma$ | $0.01$ | $1.2341\times10^{-1}$ | $6.5900\times10^{-2}$ |
+| GD, scaled $\mathbf a,\lambda$ | $0.01$ | $2.1371\times10^{-5}$ | $6.4456\times10^{-6}$ |
+| Adam, physical $\mathbf c,\gamma$ | $0.001$ | $9.7046\times10^{-4}$ | $1.7018\times10^{-4}$ |
+| Adam, scaled $\mathbf a,\lambda$ | $0.001$ | $4.4962\times10^{-6}$ | $1.2274\times10^{-6}$ |
+
+These observations support using the scaled prescription as the next baseline. They are matched numerical-rate comparisons, not equally extensive best-rate searches, and cover one target and two seeds. They do not establish a benefit from any coefficient-normalization rule below. The [evidence report](../results/checkpoint_D_optimizers/expD06_fixed_center_scales/scale_learning_consolidation.md) and [figure provenance](drafts/latex/fixed_center_note_assets/fixed_center_history_provenance.json) identify the runs and aggregation. Reproducing their exact width or curves is not a prerequisite for the new comparison.
+
+## 2. From physical parameters to actual updates
+
+Set
+
+$$
+\mathbf c=D\mathbf a,\qquad D=\operatorname{diag}(d_j),
+\qquad d_j=\sqrt{\alpha_j},\qquad
+\boldsymbol\gamma=\boldsymbol\lambda/h.
+$$
+
+The positive $\alpha_j$ are fixed reference allowances evaluated at reference bandwidth $\lambda_{\rm ref}=1/4$. They define the metric and initialization; they are not constraints on learned coefficients or target-specific coefficient values. Bias and corrected halo slots have their own allowances. Keep their absolute values: normalizing $D$ to unit mean changes the prescription. The geometry and allowance formulas are in Appendix A.
+
+### GD: coordinate scales enter twice
+
+The chain rule gives
+
+$$
+\nabla_{\mathbf a}L=D\nabla_{\mathbf c}L,
+\qquad
+\nabla_{\lambda}L=h^{-1}\nabla_{\gamma}L.
+$$
+
+Updating the trained coordinates and converting back therefore gives
+
+$$
+\boxed{
+\Delta\mathbf c=-\eta_aD^2\nabla_{\mathbf c}L,
+\qquad
+\Delta\boldsymbol\gamma=-\eta_\lambda h^{-2}\nabla_{\gamma}L.}
+$$
+
+One factor comes from differentiating through the coordinate map; the second comes from converting the update back to physical parameters. Thus $\sqrt{\alpha_j}$ and $1/h$ are coordinate scales, whereas the physical GD gradient multipliers are $\alpha_j$ and $1/h^2$. Backpropagating through $\mathbf c=D\mathbf a$ and $\gamma=\lambda/h$ already supplies both factors; multiplying the resulting updates again would double-apply the scaling.
+
+For ordinary coefficients, $\alpha_j=O(h)$. The physical readout GD rate is consequently $O(\eta_a h)$, while the slope rate is $\eta_\lambda/h^2$. This is an update identity, not a prediction that either parameter moves by that amount: its gradient also matters.
+
+### Adam: normalization removes one fixed scale, with an epsilon correction
+
+For a gradient input $g_n$, define Adam's bias-corrected moments by
+
+$$
+m_n=\beta_1m_{n-1}+(1-\beta_1)g_n,\qquad
+v_n=\beta_2v_{n-1}+(1-\beta_2)g_n^2,
+\qquad
+\widehat m_n=\frac{m_n}{1-\beta_1^n},\quad
+\widehat v_n=\frac{v_n}{1-\beta_2^n}.
+$$
+
+For a fixed positive coordinate scale $s$, a gradient history multiplied by $s$ has moments multiplied by $s$ and $s^2$. Converting the Adam update to the physical parameter yields
+
+$$
+s\left[-\eta\frac{s\widehat m}{s\sqrt{\widehat v}+\epsilon}\right]
+=-\eta s\frac{\widehat m}{\sqrt{\widehat v}+\epsilon/s}.
+$$
+
+In particular, using moments of physical gradients **along the same trajectory**,
+
+$$
+\boxed{
+\Delta c_j=-\eta_a d_j
+\frac{\widehat m_j^c}{\sqrt{\widehat v_j^c}+\epsilon_a/d_j},
+\qquad
+\Delta\gamma_j=-\frac{\eta_\lambda}{h}
+\frac{\widehat m_j^\gamma}{\sqrt{\widehat v_j^\gamma}+h\epsilon_\lambda}.}
+$$
+
+The readout formula includes bias. These are exact coordinate-conversion identities for ordinary Adam; they do not identify the moments of a separately trained physical-coordinate run. For ordinary neurons the physical update prefactors are $O(\eta_a\sqrt h)$ and $\eta_\lambda/h$. Prefactors multiply normalized moments, not raw gradients. This explains why the same informal “readout $h$, slope $1/h$” rule cannot be applied identically to GD and Adam.
+
+## 3. What coefficient normalization changes
+
+Writing the argument of each feature in grid-relative units gives the exact factorization
+
+$$
+\boxed{\partial_{\lambda_j}L=c_jS_j},\qquad
+S_j=\frac1M\sum_a r_a\frac{x_a-t_j}{h}
+\operatorname{sech}^2\!\left(\lambda_j\frac{x_a-t_j}{h}\right).
+$$
+
+Compute $S_j$ directly, rather than dividing a computed gradient by $c_j$. This remains well defined at a zero readout. In physical coordinates, $\partial_{\gamma_j}L=h c_jS_j$.
+
+Let $\psi_j(c)$ replace $c_j$ in the slope optimizer input, so the modified input is $\psi_j(c)S_j$. This changes the update rule, not the forward model or loss; do not differentiate through the normalization. The readout gradient remains ordinary. Use
+
+$$
+\overline{|c|}=\frac1W\sum_{j=1}^{W}|c_j|,
+\qquad \tau=0.1.
+$$
+
+The mean includes all neurons, including halos, and excludes bias. It is the mean of physical $|c_j|$, not the mean of $|c_j|/\alpha_j$. The latter would be one at the prescribed initialization and would retain its common small physical amplitude.
+
+**Slope-input rules and their different hypotheses. The third column holds $S_j$ fixed and examines comparable ordinary coefficients $c_j=O(h)$, $\alpha_j=O(h)$; it is not a scaling law for the entire evolving gradient.**
+
+| Rule | Replacement coefficient $\psi_j(c)$ | Amplitude and interpretation |
+|---|---|---|
+| Ordinary | $c_j$ | Retains $O(h)$ coefficient amplitude |
+| Shared mean | $c_j/\overline{\lvert c\rvert}$ | Removes a common amplitude; preserves every relative input component when the mean is positive |
+| Soft sign | $c_j/\sqrt{c_j^2+\tau^2\alpha_j^2}$ | Order-one coefficient for $\lvert c_j\rvert$ comparable to $\alpha_j$; reduces local amplitude differences |
+| Hard sign | $\operatorname{sign}(c_j)$ | Removes every nonzero coefficient magnitude |
+| Envelope soft sign | $\alpha_j c_j/\sqrt{c_j^2+\tau^2\alpha_j^2}$ | Retains the reference amplitude and redistributes relative to it |
+| Envelope hard sign | $\alpha_j\operatorname{sign}(c_j)$ | Retains the reference amplitude without dependence on nonzero $\lvert c_j\rvert$ |
+
+Shared-mean normalization is exactly a state-dependent scalar slope rate for GD: it does not rotate the current gradient. A larger constant slope rate can imitate it while the mean stays nearly constant, but cannot generally reproduce its evolution. Its benefit must therefore be compared with separately tuned ordinary rates. Individual normalization changes both overall amplitude and relative neuron weighting; comparing it with the shared mean helps separate those effects.
+
+Soft sign approaches hard sign when $|c_j|\gg\tau\alpha_j$. Near zero,
+
+$$
+\frac{c_j}{\sqrt{c_j^2+\tau^2\alpha_j^2}}
+\sim\frac{c_j}{\tau\alpha_j}.
+$$
+
+It still vanishes at zero. The floor prevents a singular inverse amplitude; it does not remove suppression arbitrarily close to zero. Hard sign uses $\operatorname{sign}(0)=0$ and is discontinuous when the coefficient changes sign. The choice $\tau=0.1$ is a reference regularization, not an optimum implied by the construction. A dependence on the floor is checked with $\tau=0.03$ and $0.3$ before interpreting a soft-sign advantage as insensitive to regularization.
+
+If every readout is exactly zero, define the shared-mean slope input and corresponding post-moment update as zero for that update, and record the event. Otherwise use the actual positive mean without a gain cap. The readout update can make the next mean nonzero. Computing $c_j/\overline{|c|}$ directly avoids forming an unnecessary large intermediate inverse in the gradient-side rule.
+
+### How the earlier exponent family fits
+
+The envelope-relative family is
+
+$$
+P_j^{(p)}=
+\left(\frac{\alpha_j}{\sqrt{c_j^2+\tau^2\alpha_j^2}}\right)^p,
+\qquad \psi_j=P_j^{(p)}c_j,\qquad 0\le p\le2.
+$$
+
+Exponent $p=0$ gives ordinary training, $p=1$ gives envelope soft sign, and $p=2$ gives stronger inverse-amplitude weighting. Away from the floor,
+
+$$
+\psi_j\approx\alpha_j^p\operatorname{sign}(c_j)|c_j|^{1-p};
+\qquad |c_j|\ll\tau\alpha_j\ \Longrightarrow\ \psi_j\sim\tau^{-p}c_j.
+$$
+
+All these rules retain the common physical amplitude if $c$ and $\alpha$ are scaled together. In particular, $p=1$ is **envelope soft sign**, not unweighted soft sign. The $p=2$ rule is an exploratory weighting, not an inverse-Hessian derivation for the coupled network. The slope Hessian includes feature correlations and residual-dependent terms, so cancelling a local power of $c_j$ is not generally a Newton step.
+
+At the prescribed initialization, $|c_j|=\alpha_j$, so the distinction is concrete:
+
+$$
+P_j^{(p)}=(1+\tau^2)^{-p/2},\qquad
+P_j^{\rm soft}=\frac1{\alpha_j\sqrt{1+\tau^2}},\qquad
+P_j^{\rm mean}=\frac1{W^{-1}\sum_{k=1}^{W}\alpha_k}.
+$$
+
+With $\tau=0.1$, envelope soft sign initially multiplies the gradient by approximately $0.995$; unweighted soft sign multiplies it by approximately $0.995/\alpha_j$. Shared-mean normalization supplies one common gain while retaining the larger halo contributions. Thus varying the envelope-relative exponent alone does not test removal of the small physical readout scale at initialization.
+
+### Why these can help, and why they need not
+
+For GD, the rules have $c_j\psi_j(c)\ge0$. Their slope direction is therefore non-ascending to first order at the current state:
+
+$$
+\sum_j\partial_{\lambda_j}L\,\Delta\lambda_j
+=-\eta_\lambda\sum_j c_j\psi_j(c)S_j^2\le0.
+$$
+
+This says nothing about the size of a safe finite step or whether $|\lambda_j|$ increases. The actual slope Jacobian still contains $c_j$; normalizing an optimizer input does not change the network's instantaneous output sensitivity. The experiment asks whether changed motion develops a more useful dictionary before readout adaptation changes the driving residual.
+
+**Optional norm-matched diagnostic.** For $u_j=\operatorname{sign}(c_j)S_j$, compare $u\,\|cS\|_2/\|u\|_2$ with $cS$, setting the expression to zero when $\|u\|_2=0$. At one state and the same GD rate, this matches gradient norm while changing allocation. It restores the original common suppression and is therefore a diagnostic of direction, not a primary method for removing that suppression. Equal input norms also do not imply equal Adam update norms.
+
+## 4. Adam requires two distinct placements
+
+For nonzero $c_j$, write $P_j=\psi_j/c_j$. Soft sign has $P_j=(c_j^2+\tau^2\alpha_j^2)^{-1/2}$, shared mean has $P_j=1/\overline{|c|}$, and envelope soft sign multiplies the soft inverse by $\alpha_j$. These definitions have the stated extensions at zero. Let $g_{j,n}=c_{j,n}S_{j,n}$ be the ordinary $\lambda$ gradient before update $n$.
+
+**Before moments:** feed $\widetilde g_{j,n}=P_{j,n}g_{j,n}$ into both Adam moments, and apply
+
+$$
+\Delta\lambda_{j,n}
+=-\eta_\lambda\frac{\widehat m_j[\widetilde g]_n}
+{\sqrt{\widehat v_j[\widetilde g]_n}+\epsilon_\lambda}.
+$$
+
+**After moments:** accumulate ordinary-gradient moments along this branch's own trajectory, then apply
+
+$$
+\Delta\lambda_{j,n}
+=-\eta_\lambda P_{j,n}
+\frac{\widehat m_j[g]_n}{\sqrt{\widehat v_j[g]_n}+\epsilon_\lambda}.
+$$
+
+Use current pre-update coefficients to evaluate $P$. Both branches optimize $\mathbf a,\lambda$, start with zero moments, and keep ordinary readout Adam. Convert their slope updates by $\Delta\gamma=\Delta\lambda/h$; do not apply another coordinate multiplier. Here brackets indicate the gradient history used in the moments, not a common saved history shared by different trained branches.
+
+If $P_j$ were a fixed positive number through time, gradient-side scaling would cancel exactly at zero epsilon wherever the Adam ratio is defined. At nonzero epsilon it changes the effective threshold to $\epsilon_\lambda/P_j$. A time-varying $P_{j,n}$ cannot be pulled through the moments. Thus gradient-side normalization tests altered moment history and epsilon effects as well as evolving coefficients; update-side normalization directly changes applied motion. Even for shared-mean normalization, preservation of relative **input** components before Adam does not imply preservation of the processed update direction. Applying the shared scalar after moments does preserve that instantaneous direction.
+
+**Hard-sign comparison at zeros.** Exact hard sign is well defined as a gradient-side input, but its post-moment inverse $1/|c_j|$ is singular. For a paired placement comparison, use the explicitly regularized inverse
+
+$$
+P_j=\frac1{\max(|c_j|,\tau\alpha_j)}
+\quad\text{or}\quad
+P_j=\frac{\alpha_j}{\max(|c_j|,\tau\alpha_j)}
+$$
+
+on both sides of the moments, labeling these **clipped inverse** and **envelope clipped inverse**. Their gradient-side coefficient is linear inside the floor and equals the corresponding sign coefficient outside it. Keep exact gradient-side hard sign as a distinct limiting control. At a zero current coefficient, a post-moment rule may move a slope because its moment remembers earlier gradients; the current exact hard-sign input is zero. These are different operations and must not share a misleading method label.
+
+## 5. Learning-rate comparisons in the prescribed units
+
+The primary search variables are the trained-coordinate rates $\eta_a$ and $\eta_\lambda$. Use numerical multipliers of these rates, with the fixed $D$ and $h$ factors already present, rather than a rectangle of unrelated physical $c$ and $\gamma$ rates. Ordinary construction-scaled training receives an independent search over both rates; normalization does not receive a better-tuned readout by default.
+
+**Physical update factors implied by the prescription. $P_j$ may vary with neuron and time.**
+
+| Method | Readout factor | Slope factor |
+|---|---|---|
+| GD | $\eta_a\alpha_j$ times $\partial_{c_j}L$ | $\eta_\lambda h^{-2}P_j$ times $\partial_{\gamma_j}L$ |
+| Ordinary Adam | $\eta_a\sqrt{\alpha_j}$ times the physical normalized moment | $\eta_\lambda/h$ times the physical normalized moment |
+| Adam, normalization before moments | Same readout rule | $\eta_\lambda/h$ times a moment ratio built from modified inputs |
+| Adam, normalization after moments | Same readout rule | $\eta_\lambda P_j/h$ times the ordinary physical normalized moment |
+
+The Adam physical epsilon terms are those derived in Section 2. In the before-moments row, the equivalent physical slope input is $P_j\partial_{\gamma_j}L$; its moments follow that modified history. There is no general extra $P_j$ outside this moment ratio. Exact hard-sign GD uses $\psi S$ directly rather than evaluating a singular $P$ at zero.
+
+### Extra width dependence from normalization
+
+For ordinary slots with $c_j$ comparable to $\alpha_j=O(h)$, soft and nonzero hard sign have $P_j=O(1/h)$. Shared-mean normalization has this behavior only when the **whole-neuron** mean is also of order $h$. Envelope-weighted rules and fixed exponents in the envelope-relative family instead have $P_j=O(1)$ in this regime. These statements concern explicit coefficient factors; $S_j$, residuals, and Adam histories can all change with width.
+
+Consequently, at fixed native $\eta_\lambda$, amplitude removal can add another $1/h$ to the slope update of GD or update-side Adam. Gradient-side Adam can cancel a constant part of this gain. It would be incorrect to give every placement the same asserted width law.
+
+The first width comparison transfers fixed native rates from $W_*=512$. For amplitude-removing GD and update-side Adam, a separate comparison uses
+
+$$
+\eta_\lambda(W)=\eta_\lambda(W_*)\frac{h(W)}{h(W_*)}.
+$$
+
+This offsets the additional explicit $1/h$ relative to the reference width under the stated coefficient scaling. It does not match instantaneous update norms or remove the intervention's strength at $W_*$. Label it separately from fixed-rate transfer. Do not apply it automatically to gradient-side Adam. Record $\overline{|c|}/h$ and core/halo contributions before attributing any shared-mean transfer behavior to this scaling argument.
+
+The initialization also supplies $a_{j,0}=O(\sqrt h)$ on ordinary slots. A later readout-rate comparison may therefore test $\eta_a(W)=\eta_a(W_*)\sqrt{h(W)/h(W_*)}$ for Adam, whose normalized update need not shrink with $a_{j,0}$. Keep this separate from the slope-rate comparison: applying both at once would obscure which adjustment mattered. Neither law is a convergence theorem or a substitute for checking actual steps.
+
+### Rate selection and evidence roles
+
+Use two views of the comparison. Matched native rate pairs show what a rule changes at the same nominal rates; equal-effort independent tuning tests whether it adds benefit beyond adjusting ordinary rates. Tuning may select different numerical rates for different rules because their inputs differ in amplitude. Each rule and Adam placement must receive the same number of candidate pairs and full-horizon updates. Reuse identical configurations such as $p=0$ and the ordinary baseline rather than count them as different methods.
+
+The next execution plan will specify and cost the numerical multiplier grid after the revised updates have been implemented and their initial physical steps inspected. There is no approved absolute-rate matrix in this note. Initial stability checks can bracket a search, but a small first step is not evidence of good long-horizon acquisition. Avoid calibrating the main rules by forcing their slope norms to agree: that would remove part of the effect under study.
+
+For the initial sine study, use constant rates for 320,000 updates, with seeds 0–1 for rate selection. Rank complete trajectories by the arithmetic mean post-update training MSE over updates 300,001–320,000 and both seeds. Do not use a best checkpoint, a readout refit, or an early loss reduction to select the winner. A nonfinite trajectory makes that candidate ineligible; retain its failure and age. If minima lie on the explored boundary, report the limited search rather than claim an optimum. Freeze the chosen settings for independent initialization seeds 2–4. The initial matrix and any refinement must give methods equal search effort.
+
+Training samples determine gradients and this optimization-based selection. A separate 32,768-point midpoint grid measures between-sample error without selecting rates or checkpoints. Confirmation seeds assess initialization sensitivity on the same target, not held-out target generalization. Width-transfer results retain selected multipliers; any width-specific retuning is a separate comparison.
+
+## 6. From-scratch protocol and useful acquisition
+
+**Geometry and data.** Choose the total power-of-two width first, including halos; solve $W=N+1+2\lceil\sqrt N\rceil$ for the core interval count. At $W=512$, $N=467$, $R=22$, and $h=2/467$: 468 core neurons plus 44 halo neurons. Subsequent comparisons at $W=256$ and $1024$ use $(N,R)=(225,15)$ and $(961,31)$. The construction and model remain width-general. Start with $f(x)=\sqrt2\sin(2\pi x)$, whose continuum RMS is one, and $M=16N+1$ endpoint-inclusive uniform training samples. This target isolates a resolved optimization problem; it does not represent an entire function class.
+
+**Identical physical initialization.** With NumPy's `default_rng(seed)`, draw a $(2,W)$ standard-normal array whose rows are $z,\xi$, and set
+
+$$
+\widetilde\gamma_j=\frac53\sqrt{\frac2{W+1}}z_j,
+\qquad
+\gamma_{j,0}=|\widetilde\gamma_j|,
+\qquad
+c_{j,0}=\alpha_j\operatorname{sign}(\xi_j)\operatorname{sign}(z_j),
+\qquad b_0=0.
+$$
+
+Then convert $\mathbf a_0=D^{-1}\mathbf c_0$ and $\lambda_0=h\gamma_0$. Do not draw new values in trained coordinates. Initial slope-sign folding preserves the function by tanh's odd symmetry; during training there is no positivity constraint, clipping of parameters, or repeated sign folding. Exact zero random draws are resampled. All paired methods at the same width and seed receive the same arrays and zero optimizer moments. No primary intervention begins from another method's trained checkpoint. Across widths the formula for physical slope initialization changes with $W$; a shared seed does not make networks at different widths identical.
+
+The reference allowances give an initial core readout RMS of $0.0095984$ at $W=512$, but corrected halo readouts are larger: combined halo RMS is $0.339410$ and whole-neuron RMS is $0.0999207$. These are properties of the prescribed initialization, not new training results. The current [geometry record](../results/checkpoint_D_optimizers/expD06_fixed_center_scales/physical_study/geometry.csv) lists the same centers and neuron allowances; the bias allowance is specified in Appendix A. Report core, uncorrected halo, corrected halo, and bias separately where their scales matter.
+
+**Optimizer contract.** Full-batch FP64, half-MSE, simultaneous readout and slope updates. GD has no momentum. Adam uses $(\beta_1,\beta_2)=(0.9,0.999)$, bias correction, and $\epsilon_a=\epsilon_\lambda=10^{-8}$ outside the square root in trained coordinates. Use no weight decay, schedules, gradient clipping, moment resets, or live least-squares readout replacement. These choices isolate the two update mechanisms; they are not assertions that constant rates are optimal for final precision.
+
+### Measurements that distinguish motion from improvement
+
+The primary evidence is executed output error versus updates, with the same final-window score for all methods and all confirmation seeds shown. Plot fixed 1,000-update arithmetic means of training MSE, retain the raw scalar history, and show midpoint-grid checkpoint errors separately. Evaluate checkpoints at initialization, 1k, 10k, and every 20k updates. A checkpoint dip and a sustained error reduction answer different questions.
+
+Record $\overline{|c|}$, $|c_j|/\alpha_j$, readout RMS, physical slope RMS, and $|\lambda_j|$ distributions by core/halo group. Also record RMS applied updates in $\lambda$ and $c_j/\alpha_j$, readout sign crossings, accumulated bandwidth path $\sum_{k=1}^n\|\Delta\lambda_k\|_2/\sqrt W$, and net displacement $\|\lambda_n-\lambda_0\|_2/\sqrt W$. Accumulate path from every applied update; sparse snapshots cannot reconstruct it. Store 200-update scalar summaries and the stated sparse checkpoints, without per-update parameter arrays. For Adam, compare groupwise norms of the input gradient, proposed moment-normalized direction, and applied update, and record the fraction with $\sqrt{\widehat v}\le\epsilon$ in that branch's trained-coordinate moments. These distinguish stronger input signals from realized motion.
+
+At selected checkpoints, freeze the learned dictionary on a detached copy. Let $\Phi$ contain its sampled features: $\Phi_{a0}=1$ for bias and $\Phi_{aj}=\tanh(\gamma_j(x_a-t_j))$ for neuron $j$. Fit the readout using $\Phi D/\sqrt M$ with relative singular-value cutoff $10^{-12}$; inspect sensitivity at $10^{-10}$ and $10^{-14}$. Report trained and midpoint-grid refit errors, retained rank, and coefficient norms. This measures the approximation quality retained by a fixed numerical solve. It is not exact best approximation over arbitrarily ill-conditioned directions, and its coefficients never enter the live optimizer.
+
+When refit errors are already equally small, compare readout accessibility using the spectrum and target projections of $K=(\Phi D)(\Phi D)^\top/M$, whose largest eigenvalue is $\mu_{\max}$. A zero-readout GD forecast with $\eta=1/(2\mu_{\max})$ compares dictionaries at a common stable step-size convention using the same readout metric. Check sensitivity of near-zero modes and label this a **frozen-readout diagnostic**, not a prediction of joint GD or Adam. It distinguishes the existence of a good readout fit from the speed of learning one.
+
+**What the outcomes establish.**
+
+| Observation after equal-effort tuning and seed confirmation | Interpretation |
 |---|---|
-| Ordinary gradients, shared rate $\eta_c=\eta_\gamma$ | Baseline without deliberate separation of physical rates |
-| Ordinary gradients, independently selected rates | Tests the benefit of readout–slope rate balance |
-| Direct-sign slope input, independently selected rates | Tests additional benefit beyond tuning ordinary gradients |
+| Lower executed error and better refit or frozen-readout accessibility | Supports useful acquisition beyond ordinary scaled training in the tested setting |
+| Lower executed error without improved dictionary diagnostics | Shows a training benefit, but does not establish better geometry |
+| More slope motion or larger bandwidth without accuracy/accessibility gains | Does not support the useful-acquisition hypothesis |
+| Shared mean matches local normalization | A changing global slope rate may explain the benefit; local reallocation is not established as necessary |
+| Tuned ordinary gradients match the interventions | No additional benefit demonstrated beyond rate tuning within this search and horizon |
+| Before- and after-moment Adam differ | Placement matters; inspect moments, epsilon, and actual motion before assigning a coefficient-suppression mechanism |
 
-The ordinary and direct-sign searches use exactly the same initial candidate rate pairs and equal budgets for policy-local refinement. All shared-rate candidates, including their later refinements, are also eligible for the independent-rate ordinary baseline. This gives the baseline a small additional search allowance and prevents it from accidentally excluding its own shared-rate control. Results establish performance under the stated tuning budget, not globally optimal rates.
+## Appendix A. Reference geometry and readout scales
 
-## 2. Geometry, target, and identical initialization
-
-Use $f(x)=\sqrt2\sin(2\pi x)$ on $[-1,1]$. Its continuum RMS is one. The sine is chosen to isolate the optimization question with a resolved, deterministic target, not to establish transfer across functions.
-
-The **total** neuron budget is $W=512$. Set $N=467$ intervals, $R=\lceil\sqrt N\rceil=22$ halo neurons per side, $h=2/467$, and centers $t_k=-1+kh$ for $k=-22,\ldots,489$. This gives 468 core and 44 halo neurons. Centers never move. The training grid contains $M=16N+1=7473$ equally spaced endpoint-inclusive points. The diagnostic grid contains 32,768 equally spaced midpoints on the same interval; it does not select learning rates or checkpoints.
-
-The construction supplies positive reference magnitudes $\alpha_j$, evaluated at reference bandwidth $0.25$. Core and uncorrected-halo magnitudes are
+With $R=\lceil\sqrt N\rceil$, centers are $t_k=-1+kh$, $k=-R,\ldots,N+R$, and $h=2/N$. Core indices are $0,\ldots,N$. Use fixed reference bandwidth $\lambda_{\rm ref}=1/4$ and reference analytic radius $\delta_{\rm ref}=1/4$. The pole distance $d_{\rm pole}=\pi h/(2\lambda_{\rm ref})$ must be less than $\delta_{\rm ref}$. Start every neuron allowance at
 
 $$
-\alpha_{\rm core}=\frac{h}{2(1/4-\pi h/(2\cdot0.25))}
-=0.009598436970346376.
+\alpha_{\rm ordinary}=\frac{h}{2(\delta_{\rm ref}-d_{\rm pole})}.
 $$
 
-Boundary-corrected halo magnitudes extend up to $1.1347912492379604$. The complete fixed center/magnitude profile is supplied in [geometry.csv](../results/checkpoint_D_optimizers/expD06_fixed_center_scales/physical_study/geometry.csv); it is the experiment's input, independent of the target and optimizer. The reference bandwidth defines these magnitudes; it is not the initial bandwidth and is not a required value for every learned neuron.
-
-For each seed, NumPy's `default_rng(seed)` draws a $(2,512)$ standard-normal array with rows $z,\xi$. Initialize
+For the boundary correction, define $m=\lfloor(R+1)/2\rfloor$ and
 
 $$
-b=0,\qquad
-\gamma_j=\frac53\sqrt{\frac2{513}}\,|z_j|,\qquad
-c_j=\alpha_j\operatorname{sign}(\xi_j)\operatorname{sign}(z_j).
+\zeta=e^{-2\lambda_{\rm ref}},\qquad B_0=1,\quad
+B_k=\prod_{\ell=1}^{k}(1-\zeta^\ell),\qquad
+C_{\rm ref}=\frac{\pi}{2\lambda_{\rm ref}}+\frac{4\log2}{\pi},
 $$
 
-This folds the initial slope sign into its readout using tanh's odd symmetry. Every arm receives the exact same resulting arrays. No sign folding, clipping, or positivity constraint occurs during training; slopes can subsequently be negative. All optimizer moments start at zero.
-
-The initial core readout RMS is **0.0095984**, halo RMS **0.339410**, and whole-network readout RMS **0.0999207**, excluding bias. Whole-network slope RMS is 0.10510 and 0.09575 for seeds 0 and 1, respectively; bandwidth RMS is approximately $4.5\times10^{-4}$ and $4.1\times10^{-4}$. Thus the initialization has small bandwidth, but the corrected halo readouts are not uniformly small. Core and halo statistics must remain separate. Initial-state hashes and all five seeds' statistics are in [verification.json](../results/checkpoint_D_optimizers/expD06_fixed_center_scales/physical_study/verification.json).
-
-## 3. Exact physical updates
-
-Define $v_j=c_js_j$ for ordinary gradients and $v_j=\operatorname{sign}(c_j)s_j$ for direct sign. Evaluate $s_j$ directly, including when $c_j=0$, where $\operatorname{sign}(0)=0$. Never divide a computed gradient by $c_j$.
-
-For **GD**, simultaneously update
-
 $$
-b^+=b-\eta_cg_b,\qquad c_j^+=c_j-\eta_cg_{c_j},
-\qquad\gamma_j^+=\gamma_j-\eta_\gamma v_j.
+L_{i,m}=\frac{\zeta^{[i(i+1)-1]/2}}{B_{i-1}B_{m-i}}
+\prod_{\substack{1\le j\le m\\j\ne i}}(1+\zeta^{j-1/2}).
 $$
 
-These are physical rates on $b,c,\gamma$. No factors of $\alpha_j$, $h$, or $h^{-2}$ are inserted by a coordinate transformation. Bias uses the same physical rate as neuron readouts. Halo neurons use the same update rule as core neurons. The envelope affects initialization only.
+For $i=1,\ldots,m$, add $hC_{\rm ref}L_{i,m}/(2\delta_{\rm ref})$ to the allowances at slots $k=-R+i-1$ and $k=N+R-i+1$. These are the corrected halos. Set $\alpha_b=1+\sum_j\alpha_j$, and let $D$ contain $\sqrt{\alpha_b}$ followed by every $\sqrt{\alpha_j}$.
 
-For **Adam**, the input vector is $g=(g_b,g_{c_1},\ldots,g_{c_W},v_1,\ldots,v_W)$. Use separate moment entries for every physical parameter:
+These fixed allowances are inherited from the reference design, not recomputed from the target or from evolving slopes. In particular, the unit-RMS sine need not have unit bound on the reference complex neighborhood; the allowances are a training prescription rather than a theorem that bounds this target's learned coefficients. The exact formulas agree with [the geometry implementation](../experiments/expD06_fixed_center_scales/core.py).
 
-$$
-m_n=0.9m_{n-1}+0.1g_n,\qquad
-v^{\rm Adam}_n=0.999v^{\rm Adam}_{n-1}+0.001g_n^2,
-$$
-$$
-\theta_n=\theta_{n-1}
--\eta_\theta\frac{m_n/(1-0.9^n)}
-{\sqrt{v^{\rm Adam}_n/(1-0.999^n)}+10^{-8}}.
-$$
+## Appendix B. Verification and implementation boundary
 
-Here $\eta_\theta=\eta_c$ for bias/readouts and $\eta_\gamma$ for slopes. Epsilon is $10^{-8}$ in physical-gradient units, outside the square root. Direct sign changes the slope input **before both moments**. Use no weight decay, gradient clipping, AMSGrad, schedules, or moment resets. GD has no momentum. Both methods use full-batch FP64 with simultaneous updates.
+The following checks are needed when implementing the revised study:
 
-Adam's distinction matters: if a nonzero readout magnitude stayed constant, replacing $c_js_j$ by $\operatorname{sign}(c_j)s_j$ would rescale that neuron's gradient history by a fixed positive factor. With zero epsilon, Adam would cancel this factor exactly. A difference in this experiment can instead arise from evolving magnitudes, crossings through zero, moment history, and epsilon. Therefore, a positive Adam result would not by itself demonstrate removal of static small-gradient suppression.
+1. Verify $\mathbf c=D\mathbf a$, $\gamma=\lambda/h$, fixed centers, and identical initial predictions across all paired methods. Check the total width before forming halos.
+2. Verify $\partial_\lambda L=cS$ against differentiation and finite differences, and verify the induced physical GD and Adam identities, including bias, halos, signed slopes, and nonzero epsilon. Multi-step checks must include the moments.
+3. Check shared-mean preservation of input direction, the soft-sign limits, the exponent-family equivalences, and zero-readout definitions. Under a common scaling of $c$ and $\alpha$, amplitude-removing rules should have degree zero and envelope-weighted rules degree one while $S$ is held fixed.
+4. Check Adam's constant-positive-input-rescaling cancellation at zero epsilon and its failure for changing rescalings. Verify that post-moment normalization actually multiplies the proposed update and leaves that branch's moment input ordinary. The paired clipped-inverse placements must use the same floor.
+5. Verify that detached refits cannot change live parameters or moments, that each run begins at update zero, and that selection uses complete scalar histories. Confirm between-sample error and inspect sampling sensitivity on representative cases before interpreting high-precision differences.
 
-## 4. Rate search, full-horizon selection, and confirmation
+The existing [physical runner](../experiments/expD06_fixed_center_scales/physical_study.py), [run matrix](../results/checkpoint_D_optimizers/expD06_fixed_center_scales/physical_study/run_matrix.csv), and [validation record](../results/checkpoint_D_optimizers/expD06_fixed_center_scales/physical_study/validation_suite.json) concern the superseded uniform physical-coordinate ordinary/sign proposal. They are historical preparation artifacts, **not the implementation or launch configuration for this note**. Its absolute-rate grid, run counts, and cost scenarios are superseded. This rewrite does not retrofit that runner or launch paid training.
 
-All runs start at update zero and take 320,000 updates at constant rates. This is a finite-budget comparison, not a claim of convergence. Saving and resuming the same run must retain parameters, optimizer state, update count, and rate; no method starts from another method's trained checkpoint.
-
-**Initial physical rate grid. Each rectangle and the five diagonal pairs apply to both gradient policies.**
-
-| Optimizer | Rectangle: $\eta_c$ | Rectangle: $\eta_\gamma$ | Additional shared diagonal rates |
-|---|---|---|---|
-| GD | $10^{-5},10^{-4},10^{-3}$ | $10^{-2},1,10^2,10^4$ | $10^{-5},10^{-4},10^{-3},10^{-2},10^{-1}$ |
-| Adam | $10^{-6},10^{-5},10^{-4}$ | $10^{-2},10^{-1},1,10$ | $10^{-6},10^{-5},10^{-4},10^{-3},10^{-2}$ |
-
-These are broad starting brackets, not claimed optima. GD's core readouts are order $10^{-2}$ and suppress its slope derivative; its slope grid consequently spans much larger physical gradient multipliers. Adam's rates multiply normalized moments, so its grid has a different numerical meaning. Its readout bracket covers approximately $0.01\%$–$1\%$ of the initial core readout magnitude per first update when epsilon is negligible, while its slope bracket extends from modest motion to deliberately aggressive steps. Both policies get the same range; no policy-specific norm matching is used.
-
-The initial readout Hessian with slopes frozen has largest eigenvalue 3.05717 for seed 0, giving the local fixed-geometry GD limit $\eta_c<0.65420$. More generally $\|\Phi\|_F^2/M\le W+1$ gives the conservative sufficient fixed-geometry limit $\eta_c<2/(W+1)=0.0038986$ at any slopes. Here $\Phi$ contains the physical tanh features and the bias column at the training points. The rectangular GD readout grid lies below that sufficient limit; some shared-rate controls do not. Neither calculation certifies joint-training stability. The [initial-step audit](../results/checkpoint_D_optimizers/expD06_fixed_center_scales/physical_study/initial_step_scales.csv) records actual physical update scales for every candidate, without using their one-step behavior to select winners.
-
-The complete [coarse run matrix](../results/checkpoint_D_optimizers/expD06_fixed_center_scales/physical_study/run_matrix.csv) contains 136 trajectories: 17 distinct rate pairs, two policies, two optimizers, and selection seeds 0–1. Sign runs on the diagonal are included to give both policies identical candidate sets; they are not an additional headline method.
-
-For each method, minimize
-
-$$
-S=\frac1{2\cdot20{,}000}\sum_{s\in\{0,1\}}
-\sum_{n=300001}^{320000}\operatorname{MSE}(q_{s,n}).
-$$
-
-This is an arithmetic mean over both seeds and every post-update MSE in the window. An exact tie selects the smaller $\eta_c$, then smaller $\eta_\gamma$. Any nonfinite trajectory makes its rate pair ineligible, with score infinity; incomplete runs cannot be scored. Record the failure age and last finite state. Do not prune finite candidates based on early loss, choose the best checkpoint, or use smoothing to change selection.
-
-After the coarse stage, perform **one equal-effort refinement** around each ordinary-independent and sign winner. Multiply $\eta_c$ by $\{10^{-1/2},1,10^{1/2}\}$. Multiply $\eta_\gamma$ by $\{10^{-1},1,10\}$ for GD and by $\{10^{-1/2},1,10^{1/2}\}$ for Adam. Run the Cartesian product from initialization on both selection seeds. Around each ordinary shared-rate winner, test the two neighboring half-decades on the diagonal. Reuse exact duplicate configurations, and make all newly tested ordinary shared pairs eligible for ordinary independent selection. This adds at most 72 trajectories.
-
-A minimum on an outer search or refinement edge is reported as **boundary-limited**, not fully tuned. Before claiming a tuned policy advantage, propose a costed extension: add one further half-decade readout row or a slope column one GD decade/Adam half-decade outward at the winning edge; apply the union of requested rows/columns to both policies. Shared minima require an outward half-decade diagonal point too. Extensions use the same seeds and horizon, require room in the newly authorized budget, and are excluded from the cost table below. If all candidates fail, inspect the failed updates and propose a smaller-rate grid; do not silently substitute another initialization or optimizer.
-
-Freeze all six selected settings—three methods per optimizer—and run confirmation seeds 2–4 from initialization. This adds at most 18 trajectories; identical selected configurations share a run. Show all three paired seed outcomes. No confirmation result retunes rates. These seeds measure sensitivity to initialization on this target; there is no held-out target or generalization claim.
-
-## 5. Measurements and the interpretation they support
-
-The primary result is executed output error. Retain every training MSE, and plot the whole trajectory with fixed, nonoverlapping 1,000-update arithmetic means. Report final-window MSE with the same rule for every method. Evaluate the diagnostic midpoint grid at updates 0, 1,000, 10,000, and every 20,000 thereafter; this is a discretization/fit diagnostic, not model selection.
-
-Record physical $c$ and $\gamma$ RMS and $|\lambda|$ quantiles separately for core and halo neurons, plus bias. Every 200 updates, aggregate actual readout and slope update norms, net displacements, and readout zero crossings. For Adam also aggregate the fraction with $\sqrt{\widehat v}\le10^{-8}$ separately for bias/readouts and slopes. This reveals when epsilon prevents its approximate scale cancellation.
-
-At initialization and the final confirmed states, evaluate useful geometry using the frozen physical feature matrix $\Phi$ on the training grid, including bias. Compute a detached SVD readout fit at relative cutoffs $10^{-10},10^{-12},10^{-14}$, and the zero-readout GD forecast after $10^3,10^4,10^5$ steps with $\eta=1/(2\mu_{\max})$, where $\mu_{\max}=\lambda_{\max}(\Phi^\top\Phi/M)$. Both are diagnostics only; fitted coefficients never enter training. The forecast compares target-weighted readout accessibility at a common fraction of the stable step, not the executed joint optimizer's rate. Report its numerical sensitivity near the SVD cutoff. Better geometry, larger slopes, and better executed error are distinct observations.
-
-Interpret outcomes as follows:
-
-- If separate rates improve on a shared rate, the result supports rate balance within the searched ranges and horizon.
-- If direct sign adds improvement after ordinary-rate tuning and on fresh seeds, it supports the intervention in this setting. It does not isolate spatial weighting from time-varying weighting.
-- If slopes grow without improved output error or frozen accessibility, the intervention produced motion without demonstrated optimization benefit.
-- If direct sign does not improve Adam, that is compatible with Adam already compensating much of the amplitude factor.
-
-At this one width, $h$ and $1/h$ are constants absorbed into the learning rates. This study cannot establish a width-scaling law. A later study must transfer fixed prefactors across widths without retuning and specify how initialization is held comparable; it is not part of this run matrix.
-
-## 6. Execution estimate, storage, and handoff
-
-The proposed Modal device is an **H100**, with two CPU cores and 16 GiB host memory per container, at most two concurrent GPUs. Use the same pinned Python/JAX/Optax versions as the CPU verification, with the matching CUDA build of JAX. Compare the GPU's first updates with the CPU audit before production. The current deliverable contains an update kernel and CPU verifier; a persistent Modal runner has not yet been implemented or deployed.
-
-After a fresh compute budget is authorized, the first allocation should be a benchmark capped at 120 GPU-seconds on one H100, including compilation and I/O. Compare batches of 1 and 4 independent cases, block until computations finish, and measure aggregate case-updates per GPU-second separately for all four optimizer/policy combinations. Before ending that allocation, save parameters and moments to a new Modal volume, reload them, and compare the next update against an uninterrupted copy. Benchmark trajectories cannot select rates or contribute result curves. Use the measured throughput to price the sweep before committing the full allocation.
-
-The initial grid, one refinement, and confirmation total **at most 226 trajectories or 72.32 million case-updates**, excluding boundary expansions. There is no measured GPU throughput for this implementation yet. The following sensitivity calculation includes a provisional 20% allocation overhead and is **not a measured runtime forecast or confidence interval**.
-
-**Cost scenarios for the complete proposed study, before credits.**
-
-| Assumed aggregate case-updates/GPU-second | GPU-hours | Ideal elapsed hours on two GPUs | GPU + requested CPU/memory cost |
-|---:|---:|---:|---:|
-| 1,000 | 24.11 | 12.05 | $100.56 |
-| 3,000 | 8.04 | 4.02 | $33.52 |
-| 10,000 | 2.41 | 1.21 | $10.06 |
-
-The estimate uses [Modal's published prices](https://modal.com/pricing), checked October 2, 2026: H100 $0.001097/s, CPU $0.0000131/core/s, and memory $0.00000222/GiB/s. It excludes the startup benchmark, search extensions, regional/non-preemptible premiums, storage/egress, and postprocessing. [cost_scenarios.json](../results/checkpoint_D_optimizers/expD06_fixed_center_scales/physical_study/cost_scenarios.json) records the calculation. Two GPUs reduce elapsed time, not total GPU-hours. No old budget is carried forward.
-
-Retain one float64 MSE per update, 200-update scalar summaries, parameter snapshots every 20,000 updates, and the latest two resumable optimizer states. MSE alone is about 0.58 GB for 226 runs; reserve **2 GiB persistent experiment storage**, excluding the container image and temporary analysis arrays. Keep full training arrays on the new volume and download compact summaries, selected snapshots, and figures. Never retain per-update parameter arrays. Count allocation time, including compilation and I/O, against the future budget; persist incomplete runs rather than manufacture complete scores.
-
-**Local verification completed.** The width-512 analytical physical gradients agree with autodiff to relative error below $4\times10^{-15}$ for both selection seeds. Three-step GD and Adam state updates agree with independent scalar-moment calculations to absolute error below $2\times10^{-16}$. Focused tests cover signed slopes, zero readouts, finite differences, physical bias rates, substitution before Adam moments, optimizer-state round-trip, matched initialization, candidate pairing, and exact tail-window/failure accounting. These checks establish implementation agreement, not the hypothesis's truth.
-
-The focused suite passed all 34 tests. The repository-wide non-slow suite reported 678 passed, 17 failed, 9 skipped, and 4 deselected. Failures are in unchanged test files for other experiments and include unavailable datasets/packages, import-name collisions, a dtype mismatch, and precision assertions. They were not repaired or hidden by this study; a clean baseline-suite rerun was not performed. [validation_suite.json](../results/checkpoint_D_optimizers/expD06_fixed_center_scales/physical_study/validation_suite.json) records the commands and failing tests.
-
-Work in the main `precision-mlps` checkout on `experiment/fixed-center-physical-study`. The abandoned sibling worktree and its dedicated local branch have been removed; no code, rates, checkpoints, or conclusions were imported from it. The next agent should read this note, inspect [physical_study.py](../experiments/expD06_fixed_center_scales/physical_study.py), and use the supplied matrix. There is no historical-reproduction gate. Stop before paid execution until a fresh budget is specified.
-
-To repeat the local checks from the repository root:
-
-```bash
-JAX_PLATFORMS=cpu .venv/bin/python -m pytest -q tests/test_expD06_physical_study.py tests/test_expD06_fixed_center_scales.py
-JAX_PLATFORMS=cpu .venv/bin/python -m experiments.expD06_fixed_center_scales.physical_study --output results/checkpoint_D_optimizers/expD06_fixed_center_scales/physical_study
-```
-
-The verifier writes numerical JSON/CSV artifacts only. The note is authored directly; numerical evidence is not automatically promoted to scientific conclusions.
+The mathematical definitions use the construction prescription in [the original scale note](correcting_scales.md) and the soft/sign formulas recorded in Git commit `a55118512aee863f64fa28a9b15f6b023814205a`, file `experiments/expD06_fixed_center_scales/sign_ablation.py`. Those formulas identify methods only; the discarded campaign's outcomes, continuation states, and norm-calibrated rates are not evidence for this new study. Shared-mean normalization and the paired Adam placements are proposed comparisons here. Exact launch settings, numerical search multipliers, and a measured execution budget belong to the subsequent implementation plan.
