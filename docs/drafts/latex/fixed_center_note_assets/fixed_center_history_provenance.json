@@ -7,6 +7,8 @@
   "geometry_source": "results/checkpoint_D_optimizers/expD06_fixed_center_scales/stall_analysis/construction.npz",
   "geometry_source_sha256": "5135c97f45713c8b29b83db6649959074e3e21e3bbc7b84d52fb2a075772ce3e",
   "aggregation": "Core-neuron absolute bandwidth quantiles (10%, 50%, 90%), separately for each seed.",
+  "readout_aggregation": "Mean absolute physical c_j over the same 513 core neurons; excludes bias and 46 halo neurons. Not the signed mean, RMS, or native-coordinate readout.",
+  "vertical_guide": "Iteration 1000 is a visual reference, not an estimated change point or a learning-rate change.",
   "x_axis": "Shared symlog axis: linear through iteration 10, logarithmic thereafter, including zero.",
   "bandwidth_axis": "Symlog, linear below 1e-4 to show near-zero quantiles without truncating ribbons.",
   "comparison": "Matched scalar rate within each optimizer: GD 0.01, Adam 0.001. Not a best-tuned optimizer ranking.",
@@ -43,7 +45,10 @@
         0.00011855885091638373,
         0.0005936981458295003,
         0.0008534171602137946
-      ]
+      ],
+      "initial_mean_abs_core_readout": 0.008662986733781056,
+      "mean_abs_core_readout_at_1k": 0.010952260719369045,
+      "final_mean_abs_core_readout": 0.1866288856812425
     },
     {
       "case": {
@@ -75,7 +80,10 @@
         7.223313796392419e-05,
         0.00044008549313182216,
         0.0007763764183120641
-      ]
+      ],
+      "initial_mean_abs_core_readout": 0.008662986733781056,
+      "mean_abs_core_readout_at_1k": 0.008938231873829116,
+      "final_mean_abs_core_readout": 0.13717307395660522
     },
     {
       "case": {
@@ -107,7 +115,10 @@
         0.002498884671990944,
         0.030700287033735778,
         0.07963038682149584
-      ]
+      ],
+      "initial_mean_abs_core_readout": 0.008662986733781056,
+      "mean_abs_core_readout_at_1k": 0.009680252670104335,
+      "final_mean_abs_core_readout": 0.01520335305511918
     },
     {
       "case": {
@@ -139,7 +150,10 @@
         0.0013252339030784756,
         0.05682471027759407,
         0.07659995463313227
-      ]
+      ],
+      "initial_mean_abs_core_readout": 0.008662986733781056,
+      "mean_abs_core_readout_at_1k": 0.010456063799203648,
+      "final_mean_abs_core_readout": 0.014086984112586541
     },
     {
       "case": {
@@ -171,7 +185,10 @@
         0.0004713431813809475,
         0.0005069837681526536,
         0.0005598572078730082
-      ]
+      ],
+      "initial_mean_abs_core_readout": 0.008662986733781056,
+      "mean_abs_core_readout_at_1k": 0.05304934102262773,
+      "final_mean_abs_core_readout": 0.6974283501150058
     },
     {
       "case": {
@@ -203,7 +220,10 @@
         2.636561622495479e-22,
         0.00023001356057919726,
         0.0012081222053704883
-      ]
+      ],
+      "initial_mean_abs_core_readout": 0.008662986733781056,
+      "mean_abs_core_readout_at_1k": 0.041671836526269795,
+      "final_mean_abs_core_readout": 0.18101321790780556
     },
     {
       "case": {
@@ -235,7 +255,10 @@
         0.014800877827340667,
         0.03223727827380293,
         0.16517018567400454
-      ]
+      ],
+      "initial_mean_abs_core_readout": 0.008662986733781056,
+      "mean_abs_core_readout_at_1k": 0.014975432133564033,
+      "final_mean_abs_core_readout": 0.027623932716680694
     },
     {
       "case": {
@@ -267,7 +290,10 @@
         0.021974691219165184,
         0.08292234762435939,
         0.21376955766946018
-      ]
+      ],
+      "initial_mean_abs_core_readout": 0.008662986733781056,
+      "mean_abs_core_readout_at_1k": 0.017965742447502094,
+      "final_mean_abs_core_readout": 0.017029394694305564
     }
   ]
 }

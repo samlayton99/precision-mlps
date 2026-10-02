@@ -4,9 +4,9 @@ Run from the repository root:
     MPLCONFIGDIR=/tmp/d06-note-mpl .venv/bin/python -m \
         experiments.expD06_fixed_center_scales.note_figure
 
-Read saved validation/bandwidth histories and complete 20k-step training-window
-means. These exports do not contain per-update losses; never reconstruct them
-from sparse parameter states or confuse a window mean with an endpoint error.
+Read saved validation, bandwidth, and physical readout histories, plus complete
+20k-step training-window means. These exports do not contain per-update losses;
+never reconstruct them from sparse states or confuse a mean with an endpoint.
 """
 
 from __future__ import annotations
@@ -68,6 +68,13 @@ def load_histories():
                 assert np.all(np.isfinite(history["lambda"]))
                 np.testing.assert_allclose(history["lambda"], (2 / 512) * history["gamma"], rtol=1e-14)
                 history["lambda_quantiles"] = np.quantile(np.abs(history["lambda"][:, core]), [.1, .5, .9], axis=1)
+                # Column zero is the output bias; the remaining columns follow
+                # the reference centers. Use physical c, not native a = D^-1 c.
+                assert history["c"].shape == (len(step), len(core) + 1)
+                assert np.all(np.isfinite(history["c"]))
+                history["mean_abs_core_readout"] = np.mean(np.abs(history["c"][:, 1:][:, core]), axis=1)
+                assert np.all(history["mean_abs_core_readout"] > 0)
+                assert np.count_nonzero(step == 1_000) == 1
                 history["window_end"] = np.array([w["end"] for w in record["windows"]])
                 history["window_mse"] = np.array([w["mean_mse"] for w in record["windows"]])
                 np.testing.assert_array_equal(history["window_end"], np.arange(20_000, 320_001, 20_000))
@@ -80,7 +87,10 @@ def load_histories():
                     training_windows=len(record["windows"]),
                     final_training_window_mse=float(history["window_mse"][-1]),
                     final_validation_mse=float(history["validation_mse"][-1]),
-                    final_core_lambda_quantiles=history["lambda_quantiles"][:, -1].tolist()))
+                    final_core_lambda_quantiles=history["lambda_quantiles"][:, -1].tolist(),
+                    initial_mean_abs_core_readout=float(history["mean_abs_core_readout"][0]),
+                    mean_abs_core_readout_at_1k=float(history["mean_abs_core_readout"][step == 1_000][0]),
+                    final_mean_abs_core_readout=float(history["mean_abs_core_readout"][-1])))
     # Same physical network across both optimizers and both coordinate maps.
     for seed in (0, 1):
         for optimizer, _, _ in OPTIMIZERS:
@@ -101,8 +111,8 @@ def main():
         "axes.spines.top": False, "axes.spines.right": False,
         "axes.linewidth": .6, "savefig.facecolor": "white",
     })
-    fig, axes = plt.subplots(2, 2, figsize=(7.2, 4.35), sharex=True, sharey="row")
-    fig.subplots_adjust(left=.09, right=.96, bottom=.16, top=.80, wspace=.20, hspace=.17)
+    fig, axes = plt.subplots(3, 2, figsize=(7.2, 5.2), sharex=True, sharey="row")
+    fig.subplots_adjust(left=.09, right=.96, bottom=.13, top=.85, wspace=.20, hspace=.20)
     for col, (optimizer, title, eta) in enumerate(OPTIMIZERS):
         axes[0, col].set_title(rf"{title}: $\eta={eta:g}$", fontweight="bold")
         for coordinates, _, color, _ in ARMS:
@@ -118,6 +128,7 @@ def main():
                 lo, median, hi = h["lambda_quantiles"]
                 axes[1, col].fill_between(step, lo, hi, color=color, alpha=.085, linewidth=0)
                 axes[1, col].plot(step, median, color=color, ls=style, lw=1.1)
+                axes[2, col].plot(step, h["mean_abs_core_readout"], color=color, ls=style, lw=1.1)
     for ax in axes.flat:
         # A linear segment includes iteration zero; later decades stay readable.
         ax.set_xscale("symlog", linthresh=10, linscale=.65)
@@ -127,6 +138,7 @@ def main():
         ax.xaxis.set_minor_locator(NullLocator())
         ax.yaxis.set_minor_locator(NullLocator())
         ax.grid(axis="y", which="major", color=".90", lw=.5)
+        ax.axvline(1_000, color=".75", ls=":", lw=.65, zorder=0)
         ax.tick_params(which="both", length=3, width=.6)
     axes[0, 0].set(ylabel="Mean squared error", ylim=(1e-9, 100), yticks=[100, 1, 1e-3, 1e-6, 1e-9])
     # Some Adam 10th percentiles approach zero. A linear segment shows the
@@ -134,21 +146,24 @@ def main():
     axes[1, 0].set_yscale("symlog", linthresh=1e-4, linscale=.5)
     axes[1, 0].set(ylabel=r"Core $|\lambda|$", ylim=(0, .5), yticks=[0, 1e-4, 1e-3, 1e-2, 1e-1])
     for ax in axes[1]:
-        ax.set_xlabel("Training iteration")
         ax.axhline(.25, color=".5", ls=":", lw=.7, zorder=0)
     axes[1, 0].text(18, .36, r"Reference $0.25$", color=".4", fontsize=6.5)
+    axes[1, 1].text(18, .36, r"Linear below $10^{-4}$; log above", color=".4", fontsize=6.5)
+    axes[2, 0].set(ylabel=r"Mean core $|c_j|$", ylim=(.006, 1), yticks=[.01, .1, 1])
+    for ax in axes[2]:
+        ax.set_xlabel("Training iteration")
     seed_handles = [Line2D([], [], color=".25", ls=style, marker=marker, mfc="white",
                            ms=3, lw=1, label=f"Seed {seed}")
                     for seed, style, marker in ((0, "-", "o"), (1, "--", "^"))]
     axes[0, 0].legend(handles=seed_handles, loc="lower left", frameon=False, handlelength=2, borderaxespad=.3)
-    for label, ax in zip("ABCD", axes.flat):
+    for label, ax in zip("ABCDEF", axes.flat):
         ax.text(0, 1.04, label, transform=ax.transAxes, fontsize=8, fontweight="bold", va="bottom")
     fig.text(.5, .976, r"Fixed centers, $N=512$  $\cdot$  identical physical initialization within each seed",
              ha="center", va="top", fontsize=9)
     for x, (_, _, color, label) in zip((.13, .56), ARMS):
-        fig.text(x, .912, label, color=color, fontsize=8, va="center")
+        fig.text(x, .931, label, color=color, fontsize=8, va="center")
     fig.text(.09, .025, "Error: open markers + lines = saved validation\nFilled markers = training mean over preceding 20k steps", fontsize=6.8)
-    fig.text(.59, .025, "Bandwidth: median + 10-90% across core neurons\n" + r"Axis linear below $10^{-4}$; logarithmic above", fontsize=6.8)
+    fig.text(.59, .025, "Readout: mean absolute physical coefficient, core only\nBias and halos excluded; dotted vertical guide = 1k", fontsize=6.8)
     DEST.mkdir(parents=True, exist_ok=True)
     for suffix in ("pdf", "png"):
         fig.savefig(DEST / f"fixed_center_history.{suffix}", dpi=300)
@@ -162,6 +177,8 @@ def main():
         geometry_source=str((SOURCE / "construction.npz").relative_to(ROOT)),
         geometry_source_sha256=hashlib.sha256((SOURCE / "construction.npz").read_bytes()).hexdigest(),
         aggregation="Core-neuron absolute bandwidth quantiles (10%, 50%, 90%), separately for each seed.",
+        readout_aggregation="Mean absolute physical c_j over the same 513 core neurons; excludes bias and 46 halo neurons. Not the signed mean, RMS, or native-coordinate readout.",
+        vertical_guide="Iteration 1000 is a visual reference, not an estimated change point or a learning-rate change.",
         x_axis="Shared symlog axis: linear through iteration 10, logarithmic thereafter, including zero.",
         bandwidth_axis="Symlog, linear below 1e-4 to show near-zero quantiles without truncating ribbons.",
         comparison="Matched scalar rate within each optimizer: GD 0.01, Adam 0.001. Not a best-tuned optimizer ranking.",
