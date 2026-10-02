@@ -12,7 +12,8 @@
 | $t_j,\gamma_j$ | Fixed center and trainable signed physical slope |
 | $W,N,h$ | Total neurons, core intervals, and center spacing $h=2/N$ |
 | $\lambda_j=h\gamma_j$ | Signed bandwidth, also the slope training coordinate |
-| $\alpha_j,d_j=\sqrt{\alpha_j}$ | Fixed reference allowance and readout coordinate scale |
+| $\alpha_j$ | Fixed construction reference allowance; kept distinct from the choice of training metric |
+| $d_j$ | Readout coordinate scale: $\sqrt{\alpha_j}$ for the reference metric or $\sqrt h$ for the uniform neuron metric |
 | $D,\mathbf a=D^{-1}\mathbf c$ | Diagonal readout scale matrix and trained readout coordinates; both include bias |
 | $\eta_a,\eta_\lambda$ | Learning rates in the trained coordinates |
 | $r_a,S_j$ | Output residual at sample $a$ and slope-gradient signal after removing $c_j$ |
@@ -54,17 +55,46 @@ The earlier from-scratch fixed-center comparison used the same unit-RMS sine tar
 
 These observations support using the scaled prescription as the next baseline. They are matched numerical-rate comparisons, not equally extensive best-rate searches, and cover one target and two seeds. They do not establish a benefit from any coefficient-normalization rule below. The [evidence report](../results/checkpoint_D_optimizers/expD06_fixed_center_scales/scale_learning_consolidation.md) and [figure provenance](drafts/latex/fixed_center_note_assets/fixed_center_history_provenance.json) identify the runs and aggregation. Reproducing their exact width or curves is not a prerequisite for the new comparison.
 
+### The uniform-$h$ metric has already been tested
+
+The reference allowances are one way to supply the scale, not the only one. The simpler neuron map is
+
+$$
+c_j=\sqrt h\,a_j,\qquad \gamma_j=\lambda_j/h.
+$$
+
+This sets the neuron metric coefficient to $h$, independently of location, including halos. It does **not** require initializing $|c_j|=h$: the training metric and the physical initialization are separate choices. In the proposed comparison, retain the same reference-envelope physical start in both maps. Likewise, retain the same soft-sign floor $\tau\alpha_j$ while comparing metrics; replacing that floor by $\tau h$ is another intervention.
+
+The earlier [focused campaign](../experiments/expD06_fixed_center_scales/focused.py) crossed the uniform and reference maps with four physical readout initializations, three rate pairs, and seeds 2–3: 48 primary Adam runs. It also included 16 physical-epsilon controls and 24 raw-coordinate controls. All 88 scalar traces were verified through 320k updates. These are from-scratch fixed-center runs on the unit-RMS sine at $N=512$, $W=559$, using 8,193 training samples.
+
+The four starts were Gaussian physical readouts; Gaussian $a$ mapped by $\sqrt h$; Gaussian $a$ mapped by $D_{\rm ref}$; and signed reference-envelope readouts. Each map pair received the same physical start within a family and seed. The rates were matched in **ordinary-neuron physical Adam units**: if the uniform map used $\eta_a$, the reference map used $\eta_a\sqrt{h/\alpha_{\rm ordinary}}$, leaving $\eta_\lambda$ unchanged. Both maps used the same separately controlled physical bias rate $\eta_a\sqrt h$ and physical bias epsilon $10^{-8}$. Primary runs also matched ordinary physical readout epsilon; corrected-halo step factors and epsilons could differ. This bias policy differs from the preceding shared-rate comparison, so its absolute errors should not be pooled with that table as a single controlled ranking.
+
+**Executed Adam MSE over the final 20k training window. All six primary pairs with reference-envelope initialization are shown; rates are labeled in uniform-map coordinates.**
+
+| $(\eta_a,\eta_\lambda)$ | Seed | Uniform-$h$ metric | Reference metric |
+|---|---:|---:|---:|
+| $(10^{-4},10^{-3})$ | 2 | $2.2953\times10^{-5}$ | $7.8042\times10^{-5}$ |
+| $(10^{-4},10^{-3})$ | 3 | $7.9704\times10^{-5}$ | $1.8455\times10^{-4}$ |
+| $(10^{-3},10^{-3})$ | 2 | $5.2412\times10^{-7}$ | $5.3664\times10^{-7}$ |
+| $(10^{-3},10^{-3})$ | 3 | $4.2753\times10^{-6}$ | $3.1818\times10^{-6}$ |
+| $(10^{-3},10^{-2})$ | 2 | $3.8456\times10^{-7}$ | $4.8019\times10^{-7}$ |
+| $(10^{-3},10^{-2})$ | 3 | $3.8429\times10^{-7}$ | $4.7154\times10^{-7}$ |
+
+Uniform-$h$ has lower window MSE in 18 of the 24 primary pairs across all four initializations, including five of these six envelope pairs. It also has lower MSE in all eight paired physical-epsilon controls at the largest tested slope rate. The latter set every physical parameter epsilon to $10^{-8}$, including slopes, and should remain a separate comparison. These are descriptive results at three tested rate pairs on one width and target, not evidence that uniform-$h$ always wins. They show that the detailed envelope is not necessary for useful scale-aware training and motivate retaining the uniform metric as a serious baseline.
+
+The [compact evidence record](../results/checkpoint_D_optimizers/expD06_fixed_center_scales/fixed_center_note_evidence/uniform_h_comparison.json) retains all 32 map pairs, exact case keys, matching checks, source hash, and field conversions. The source `window_rms_320000` is the square root of mean MSE over the complete window; the table squares it. It does not use endpoint validation error or the square of mean per-update RMS. These experiments test fixed metrics, not the adaptive coefficient-normalization rules below.
+
 ## 2. From physical parameters to actual updates
 
 Set
 
 $$
-\mathbf c=D\mathbf a,\qquad D=\operatorname{diag}(d_j),
-\qquad d_j=\sqrt{\alpha_j},\qquad
+\mathbf c=D\mathbf a,\qquad D=\operatorname{diag}(d_b,d_1,\ldots,d_W),
+\qquad
 \boldsymbol\gamma=\boldsymbol\lambda/h.
 $$
 
-The positive $\alpha_j$ are fixed reference allowances evaluated at reference bandwidth $\lambda_{\rm ref}=1/4$. They define the metric and initialization; they are not constraints on learned coefficients or target-specific coefficient values. Bias and corrected halo slots have their own allowances. Keep their absolute values: normalizing $D$ to unit mean changes the prescription. The geometry and allowance formulas are in Appendix A.
+The reference choice uses $d_j=\sqrt{\alpha_j}$ and the uniform choice uses $d_j=\sqrt h$ on all neurons. For the revised comparison, keep $d_b=\sqrt{\alpha_b}$ in both maps and the same bias learning-rate convention; do not copy a historical bias override into only one arm. The positive $\alpha_j$ are fixed reference allowances evaluated at $\lambda_{\rm ref}=1/4$. They supply the reference metric and physical initialization, but are neither constraints on learned coefficients nor target-specific coefficient values. Keep the maps' absolute scales: normalizing $D$ to unit mean changes the prescription. The geometry and allowance formulas are in Appendix A.
 
 ### GD: coordinate scales enter twice
 
@@ -85,9 +115,9 @@ $$
 \Delta\boldsymbol\gamma=-\eta_\lambda h^{-2}\nabla_{\gamma}L.}
 $$
 
-One factor comes from differentiating through the coordinate map; the second comes from converting the update back to physical parameters. Thus $\sqrt{\alpha_j}$ and $1/h$ are coordinate scales, whereas the physical GD gradient multipliers are $\alpha_j$ and $1/h^2$. Backpropagating through $\mathbf c=D\mathbf a$ and $\gamma=\lambda/h$ already supplies both factors; multiplying the resulting updates again would double-apply the scaling.
+One factor comes from differentiating through the coordinate map; the second comes from converting the update back to physical parameters. For the reference map, $\sqrt{\alpha_j}$ and $1/h$ are coordinate scales, whereas the physical GD gradient multipliers are $\alpha_j$ and $1/h^2$. Backpropagating through $\mathbf c=D\mathbf a$ and $\gamma=\lambda/h$ already supplies both factors; multiplying the resulting updates again would double-apply the scaling.
 
-For ordinary coefficients, $\alpha_j=O(h)$. The physical readout GD rate is consequently $O(\eta_a h)$, while the slope rate is $\eta_\lambda/h^2$. This is an update identity, not a prediction that either parameter moves by that amount: its gradient also matters.
+For ordinary coefficients in the reference map, $\alpha_j=O(h)$; the uniform map sets $d_j^2=h$ exactly. Their physical neuron readout GD rates are therefore $O(\eta_a h)$, while the slope rate is $\eta_\lambda/h^2$. This is an update identity, not a prediction that either parameter moves by that amount: its gradient also matters.
 
 ### Adam: normalization removes one fixed scale, with an epsilon correction
 
@@ -250,12 +280,12 @@ The primary search variables are the trained-coordinate rates $\eta_a$ and $\eta
 
 | Method | Readout factor | Slope factor |
 |---|---|---|
-| GD | $\eta_a\alpha_j$ times $\partial_{c_j}L$ | $\eta_\lambda h^{-2}P_j$ times $\partial_{\gamma_j}L$ |
-| Ordinary Adam | $\eta_a\sqrt{\alpha_j}$ times the physical normalized moment | $\eta_\lambda/h$ times the physical normalized moment |
+| GD | $\eta_a d_j^2$ times $\partial_{c_j}L$ | $\eta_\lambda h^{-2}P_j$ times $\partial_{\gamma_j}L$ |
+| Ordinary Adam | $\eta_a d_j$ times the physical normalized moment | $\eta_\lambda/h$ times the physical normalized moment |
 | Adam, normalization before moments | Same readout rule | $\eta_\lambda/h$ times a moment ratio built from modified inputs |
 | Adam, normalization after moments | Same readout rule | $\eta_\lambda P_j/h$ times the ordinary physical normalized moment |
 
-The Adam physical epsilon terms are those derived in Section 2. In the before-moments row, the equivalent physical slope input is $P_j\partial_{\gamma_j}L$; its moments follow that modified history. There is no general extra $P_j$ outside this moment ratio. Exact hard-sign GD uses $\psi S$ directly rather than evaluating a singular $P$ at zero.
+Here $d_j^2=\alpha_j$ for the reference metric and $d_j^2=h$ for the uniform neuron metric. The Adam physical epsilon terms are those derived in Section 2. In the before-moments row, the equivalent physical slope input is $P_j\partial_{\gamma_j}L$; its moments follow that modified history. There is no general extra $P_j$ outside this moment ratio. Exact hard-sign GD uses $\psi S$ directly rather than evaluating a singular $P$ at zero.
 
 ### Extra width dependence from normalization
 
@@ -310,9 +340,9 @@ The primary evidence is executed output error versus updates, with the same fina
 
 Record $\overline{|c|}$, $|c_j|/\alpha_j$, readout RMS, physical slope RMS, and $|\lambda_j|$ distributions by core/halo group. Also record RMS applied updates in $\lambda$ and $c_j/\alpha_j$, readout sign crossings, accumulated bandwidth path $\sum_{k=1}^n\|\Delta\lambda_k\|_2/\sqrt W$, and net displacement $\|\lambda_n-\lambda_0\|_2/\sqrt W$. Accumulate path from every applied update; sparse snapshots cannot reconstruct it. Store 200-update scalar summaries and the stated sparse checkpoints, without per-update parameter arrays. For Adam, compare groupwise norms of the input gradient, proposed moment-normalized direction, and applied update, and record the fraction with $\sqrt{\widehat v}\le\epsilon$ in that branch's trained-coordinate moments. These distinguish stronger input signals from realized motion.
 
-At selected checkpoints, freeze the learned dictionary on a detached copy. Let $\Phi$ contain its sampled features: $\Phi_{a0}=1$ for bias and $\Phi_{aj}=\tanh(\gamma_j(x_a-t_j))$ for neuron $j$. Fit the readout using $\Phi D/\sqrt M$ with relative singular-value cutoff $10^{-12}$; inspect sensitivity at $10^{-10}$ and $10^{-14}$. Report trained and midpoint-grid refit errors, retained rank, and coefficient norms. This measures the approximation quality retained by a fixed numerical solve. It is not exact best approximation over arbitrarily ill-conditioned directions, and its coefficients never enter the live optimizer.
+At selected checkpoints, freeze the learned dictionary on a detached copy. Let $\Phi$ contain its sampled features: $\Phi_{a0}=1$ for bias and $\Phi_{aj}=\tanh(\gamma_j(x_a-t_j))$ for neuron $j$. Fit the readout using the common reference matrix $\Phi D_{\rm ref}/\sqrt M$ with relative singular-value cutoff $10^{-12}$; inspect sensitivity at $10^{-10}$ and $10^{-14}$. Keep this diagnostic metric identical across training maps, since coordinate-dependent truncation would confound the geometry comparison. Report trained and midpoint-grid refit errors, retained rank, and coefficient norms. This measures the approximation quality retained by a fixed numerical solve. It is not exact best approximation over arbitrarily ill-conditioned directions, and its coefficients never enter the live optimizer.
 
-When refit errors are already equally small, compare readout accessibility using the spectrum and target projections of $K=(\Phi D)(\Phi D)^\top/M$, whose largest eigenvalue is $\mu_{\max}$. A zero-readout GD forecast with $\eta=1/(2\mu_{\max})$ compares dictionaries at a common stable step-size convention using the same readout metric. Check sensitivity of near-zero modes and label this a **frozen-readout diagnostic**, not a prediction of joint GD or Adam. It distinguishes the existence of a good readout fit from the speed of learning one.
+When refit errors are already equally small, compare readout accessibility using the spectrum and target projections of $K=(\Phi D_{\rm ref})(\Phi D_{\rm ref})^\top/M$, whose largest eigenvalue is $\mu_{\max}$. A zero-readout GD forecast with $\eta=1/(2\mu_{\max})$ compares dictionaries at a common stable step-size convention and common reference metric. A forecast in each training map's own metric can be reported separately as optimizer-specific accessibility. Check sensitivity of near-zero modes and label these **frozen-readout diagnostics**, not predictions of joint GD or Adam. They distinguish the existence of a good readout fit from the speed of learning one.
 
 **What the outcomes establish.**
 
@@ -346,7 +376,7 @@ L_{i,m}=\frac{\zeta^{[i(i+1)-1]/2}}{B_{i-1}B_{m-i}}
 \prod_{\substack{1\le j\le m\\j\ne i}}(1+\zeta^{j-1/2}).
 $$
 
-For $i=1,\ldots,m$, add $hC_{\rm ref}L_{i,m}/(2\delta_{\rm ref})$ to the allowances at slots $k=-R+i-1$ and $k=N+R-i+1$. These are the corrected halos. Set $\alpha_b=1+\sum_j\alpha_j$, and let $D$ contain $\sqrt{\alpha_b}$ followed by every $\sqrt{\alpha_j}$.
+For $i=1,\ldots,m$, add $hC_{\rm ref}L_{i,m}/(2\delta_{\rm ref})$ to the allowances at slots $k=-R+i-1$ and $k=N+R-i+1$. These are the corrected halos. Set $\alpha_b=1+\sum_j\alpha_j$, and let $D_{\rm ref}$ contain $\sqrt{\alpha_b}$ followed by every $\sqrt{\alpha_j}$.
 
 These fixed allowances are inherited from the reference design, not recomputed from the target or from evolving slopes. In particular, the unit-RMS sine need not have unit bound on the reference complex neighborhood; the allowances are a training prescription rather than a theorem that bounds this target's learned coefficients. The exact formulas agree with [the geometry implementation](../experiments/expD06_fixed_center_scales/core.py).
 

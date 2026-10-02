@@ -1,0 +1,864 @@
+{
+  "source": "results/checkpoint_D_optimizers/expD06_fixed_center_scales/focused_consolidation/summary.csv",
+  "source_sha256": "1c0ad8285db7bd7ddc93cac397c8c6f27803a81bac35cbc20b78b0b47adcc5ec",
+  "source_row_count": 88,
+  "n": 512,
+  "width": 559,
+  "training_samples": 8193,
+  "target": "sqrt(2)*sin(2*pi*x)",
+  "optimizer": "adam",
+  "start_update": 0,
+  "end_update": 320000,
+  "window": "last 20000 pre-update training states in the original scalar trace (300k\u2013320k)",
+  "mappings": {
+    "window_mse": "window_rms_320000 squared; not endpoint error or squared mean per-update RMS",
+    "uniform": "c_j=sqrt(h)*a_j; neuron metric alpha=h, physical bias updated separately",
+    "reference": "c_j=sqrt(alpha_j)*a_j; readout native rate multiplied by sqrt(h/alpha_ordinary)",
+    "bias": "both maps use physical bias rate uniform_readout_rate*sqrt(h) and physical epsilon 1e-8",
+    "initialization": "paired physical initialization is independent of the optimized coordinate map",
+    "primary_epsilon": "ordinary physical epsilons matched, corrected-halo physical epsilons differ",
+    "physical_epsilon_control": "all physical parameter epsilons fixed to 1e-8"
+  },
+  "checks": {
+    "unique_input_keys": true,
+    "all_88_traces_verified_through_320k": true,
+    "unique_matched_pairs": true,
+    "primary_pair_count": 24,
+    "epsilon_control_pair_count": 8
+  },
+  "primary_uniform_lower_mse_count": 18,
+  "pairs": [
+    {
+      "initialization": "xavier",
+      "seed": 2,
+      "epsilon_mode": "native",
+      "uniform_readout_rate": 0.0001,
+      "lambda_rate": 0.001,
+      "uniform": {
+        "key": "sine_N512_adam_uniform_xavier_s2_a0e9603d1df2",
+        "map": "uniform",
+        "readout_native_rate": 0.0001,
+        "bias_physical_rate": 6.25e-06,
+        "window_rms_320k": 0.006479683198235668,
+        "window_mse_320k": 4.198629434949762e-05,
+        "endpoint_validation_rms": 0.0017693231666666075
+      },
+      "reference": {
+        "key": "sine_N512_adam_both_xavier_s2_91fe136c5303",
+        "map": "both",
+        "readout_native_rate": 6.715002716214339e-05,
+        "bias_physical_rate": 6.25e-06,
+        "window_rms_320k": 0.006503540954329036,
+        "window_mse_320k": 4.229604494463503e-05,
+        "endpoint_validation_rms": 0.0006712264349690042
+      },
+      "uniform_over_reference_window_mse": 0.9926766061568434
+    },
+    {
+      "initialization": "xavier",
+      "seed": 3,
+      "epsilon_mode": "native",
+      "uniform_readout_rate": 0.0001,
+      "lambda_rate": 0.001,
+      "uniform": {
+        "key": "sine_N512_adam_uniform_xavier_s3_76fbac98482a",
+        "map": "uniform",
+        "readout_native_rate": 0.0001,
+        "bias_physical_rate": 6.25e-06,
+        "window_rms_320k": 0.009422157597731077,
+        "window_mse_320k": 8.877705379648146e-05,
+        "endpoint_validation_rms": 0.0073398431656483505
+      },
+      "reference": {
+        "key": "sine_N512_adam_both_xavier_s3_3613a7863f2d",
+        "map": "both",
+        "readout_native_rate": 6.715002716214339e-05,
+        "bias_physical_rate": 6.25e-06,
+        "window_rms_320k": 0.009379875681950131,
+        "window_mse_320k": 8.798206780883943e-05,
+        "endpoint_validation_rms": 0.003917699175709058
+      },
+      "uniform_over_reference_window_mse": 1.0090357729414738
+    },
+    {
+      "initialization": "xavier",
+      "seed": 2,
+      "epsilon_mode": "native",
+      "uniform_readout_rate": 0.001,
+      "lambda_rate": 0.001,
+      "uniform": {
+        "key": "sine_N512_adam_uniform_xavier_s2_061f036be4b0",
+        "map": "uniform",
+        "readout_native_rate": 0.001,
+        "bias_physical_rate": 6.25e-05,
+        "window_rms_320k": 0.0010676317800940333,
+        "window_mse_320k": 1.1398376178667543e-06,
+        "endpoint_validation_rms": 0.00018743911966062008
+      },
+      "reference": {
+        "key": "sine_N512_adam_both_xavier_s2_48c322e27249",
+        "map": "both",
+        "readout_native_rate": 0.0006715002716214339,
+        "bias_physical_rate": 6.25e-05,
+        "window_rms_320k": 0.001147257757733995,
+        "window_mse_320k": 1.316200362680834e-06,
+        "endpoint_validation_rms": 0.00017613916606269874
+      },
+      "uniform_over_reference_window_mse": 0.8660061569540488
+    },
+    {
+      "initialization": "xavier",
+      "seed": 3,
+      "epsilon_mode": "native",
+      "uniform_readout_rate": 0.001,
+      "lambda_rate": 0.001,
+      "uniform": {
+        "key": "sine_N512_adam_uniform_xavier_s3_f2f92c1405a1",
+        "map": "uniform",
+        "readout_native_rate": 0.001,
+        "bias_physical_rate": 6.25e-05,
+        "window_rms_320k": 0.0010420002207323766,
+        "window_mse_320k": 1.0857644600063215e-06,
+        "endpoint_validation_rms": 0.0006755254005872985
+      },
+      "reference": {
+        "key": "sine_N512_adam_both_xavier_s3_4a7081cef1dc",
+        "map": "both",
+        "readout_native_rate": 0.0006715002716214339,
+        "bias_physical_rate": 6.25e-05,
+        "window_rms_320k": 0.001096635819876301,
+        "window_mse_320k": 1.202610121435767e-06,
+        "endpoint_validation_rms": 0.00041636246785307885
+      },
+      "uniform_over_reference_window_mse": 0.9028399484199032
+    },
+    {
+      "initialization": "xavier",
+      "seed": 2,
+      "epsilon_mode": "native",
+      "uniform_readout_rate": 0.001,
+      "lambda_rate": 0.01,
+      "uniform": {
+        "key": "sine_N512_adam_uniform_xavier_s2_aec46c8504ca",
+        "map": "uniform",
+        "readout_native_rate": 0.001,
+        "bias_physical_rate": 6.25e-05,
+        "window_rms_320k": 0.0010061870756828306,
+        "window_mse_320k": 1.0124124312711663e-06,
+        "endpoint_validation_rms": 0.001968342809064911
+      },
+      "reference": {
+        "key": "sine_N512_adam_both_xavier_s2_f32e1419a342",
+        "map": "both",
+        "readout_native_rate": 0.0006715002716214339,
+        "bias_physical_rate": 6.25e-05,
+        "window_rms_320k": 0.0009145923465660753,
+        "window_mse_320k": 8.3647916039724e-07,
+        "endpoint_validation_rms": 0.00048131889504689945
+      },
+      "uniform_over_reference_window_mse": 1.210325946184214
+    },
+    {
+      "initialization": "xavier",
+      "seed": 2,
+      "epsilon_mode": "physical",
+      "uniform_readout_rate": 0.001,
+      "lambda_rate": 0.01,
+      "uniform": {
+        "key": "sine_N512_adam_uniform_xavier_s2_8d80edb104c5",
+        "map": "uniform",
+        "readout_native_rate": 0.001,
+        "bias_physical_rate": 6.25e-05,
+        "window_rms_320k": 0.0008516694488042303,
+        "window_mse_320k": 7.253408500265015e-07,
+        "endpoint_validation_rms": 0.0007141820098150646
+      },
+      "reference": {
+        "key": "sine_N512_adam_both_xavier_s2_e8cc93d672fd",
+        "map": "both",
+        "readout_native_rate": 0.0006715002716214339,
+        "bias_physical_rate": 6.25e-05,
+        "window_rms_320k": 0.0009708621683993347,
+        "window_mse_320k": 9.425733500290581e-07,
+        "endpoint_validation_rms": 0.0008426599824156001
+      },
+      "uniform_over_reference_window_mse": 0.7695325249797699
+    },
+    {
+      "initialization": "xavier",
+      "seed": 3,
+      "epsilon_mode": "native",
+      "uniform_readout_rate": 0.001,
+      "lambda_rate": 0.01,
+      "uniform": {
+        "key": "sine_N512_adam_uniform_xavier_s3_39773e9ed435",
+        "map": "uniform",
+        "readout_native_rate": 0.001,
+        "bias_physical_rate": 6.25e-05,
+        "window_rms_320k": 0.0009340328420827125,
+        "window_mse_320k": 8.724173500891093e-07,
+        "endpoint_validation_rms": 0.0009169449723041713
+      },
+      "reference": {
+        "key": "sine_N512_adam_both_xavier_s3_f24bc4d74d38",
+        "map": "both",
+        "readout_native_rate": 0.0006715002716214339,
+        "bias_physical_rate": 6.25e-05,
+        "window_rms_320k": 0.0009555475019331174,
+        "window_mse_320k": 9.13071028450621e-07,
+        "endpoint_validation_rms": 0.0011779956949379553
+      },
+      "uniform_over_reference_window_mse": 0.9554758862182973
+    },
+    {
+      "initialization": "xavier",
+      "seed": 3,
+      "epsilon_mode": "physical",
+      "uniform_readout_rate": 0.001,
+      "lambda_rate": 0.01,
+      "uniform": {
+        "key": "sine_N512_adam_uniform_xavier_s3_c71abdd94a46",
+        "map": "uniform",
+        "readout_native_rate": 0.001,
+        "bias_physical_rate": 6.25e-05,
+        "window_rms_320k": 0.0007437713180723957,
+        "window_mse_320k": 5.531957735871489e-07,
+        "endpoint_validation_rms": 0.0006340103526121921
+      },
+      "reference": {
+        "key": "sine_N512_adam_both_xavier_s3_89887ee8d7bc",
+        "map": "both",
+        "readout_native_rate": 0.0006715002716214339,
+        "bias_physical_rate": 6.25e-05,
+        "window_rms_320k": 0.000970226061850312,
+        "window_mse_320k": 9.413386110935655e-07,
+        "endpoint_validation_rms": 0.000300341911524991
+      },
+      "uniform_over_reference_window_mse": 0.5876692691320652
+    },
+    {
+      "initialization": "xavier_a_uniform",
+      "seed": 2,
+      "epsilon_mode": "native",
+      "uniform_readout_rate": 0.0001,
+      "lambda_rate": 0.001,
+      "uniform": {
+        "key": "sine_N512_adam_uniform_xavier_a_uniform_s2_dfa7e76e9bdf",
+        "map": "uniform",
+        "readout_native_rate": 0.0001,
+        "bias_physical_rate": 6.25e-06,
+        "window_rms_320k": 0.007668968253032874,
+        "window_mse_320k": 5.881307406602609e-05,
+        "endpoint_validation_rms": 0.0028565112075962036
+      },
+      "reference": {
+        "key": "sine_N512_adam_both_xavier_a_uniform_s2_af00b83ded27",
+        "map": "both",
+        "readout_native_rate": 6.715002716214339e-05,
+        "bias_physical_rate": 6.25e-06,
+        "window_rms_320k": 0.00947139985554729,
+        "window_mse_320k": 8.970741522366121e-05,
+        "endpoint_validation_rms": 0.006253706211543806
+      },
+      "uniform_over_reference_window_mse": 0.6556099506310774
+    },
+    {
+      "initialization": "xavier_a_uniform",
+      "seed": 3,
+      "epsilon_mode": "native",
+      "uniform_readout_rate": 0.0001,
+      "lambda_rate": 0.001,
+      "uniform": {
+        "key": "sine_N512_adam_uniform_xavier_a_uniform_s3_81938d77d400",
+        "map": "uniform",
+        "readout_native_rate": 0.0001,
+        "bias_physical_rate": 6.25e-06,
+        "window_rms_320k": 0.007100220050245057,
+        "window_mse_320k": 5.041312476190192e-05,
+        "endpoint_validation_rms": 0.0038306524746260177
+      },
+      "reference": {
+        "key": "sine_N512_adam_both_xavier_a_uniform_s3_6255c8bb2823",
+        "map": "both",
+        "readout_native_rate": 6.715002716214339e-05,
+        "bias_physical_rate": 6.25e-06,
+        "window_rms_320k": 0.007079986874228941,
+        "window_mse_320k": 5.0126214139254086e-05,
+        "endpoint_validation_rms": 0.0035940167163903657
+      },
+      "uniform_over_reference_window_mse": 1.0057237640538896
+    },
+    {
+      "initialization": "xavier_a_uniform",
+      "seed": 2,
+      "epsilon_mode": "native",
+      "uniform_readout_rate": 0.001,
+      "lambda_rate": 0.001,
+      "uniform": {
+        "key": "sine_N512_adam_uniform_xavier_a_uniform_s2_cc2a24422d5a",
+        "map": "uniform",
+        "readout_native_rate": 0.001,
+        "bias_physical_rate": 6.25e-05,
+        "window_rms_320k": 0.0006651816745816065,
+        "window_mse_320k": 4.424666601991903e-07,
+        "endpoint_validation_rms": 0.00010796763095445275
+      },
+      "reference": {
+        "key": "sine_N512_adam_both_xavier_a_uniform_s2_165fb4bc84da",
+        "map": "both",
+        "readout_native_rate": 0.0006715002716214339,
+        "bias_physical_rate": 6.25e-05,
+        "window_rms_320k": 0.0007009292800580011,
+        "window_mse_320k": 4.913018556426277e-07,
+        "endpoint_validation_rms": 0.0008093494713751826
+      },
+      "uniform_over_reference_window_mse": 0.900600425415531
+    },
+    {
+      "initialization": "xavier_a_uniform",
+      "seed": 3,
+      "epsilon_mode": "native",
+      "uniform_readout_rate": 0.001,
+      "lambda_rate": 0.001,
+      "uniform": {
+        "key": "sine_N512_adam_uniform_xavier_a_uniform_s3_95884c45b576",
+        "map": "uniform",
+        "readout_native_rate": 0.001,
+        "bias_physical_rate": 6.25e-05,
+        "window_rms_320k": 0.0006411059931161996,
+        "window_mse_320k": 4.110168944095086e-07,
+        "endpoint_validation_rms": 7.618798578369398e-05
+      },
+      "reference": {
+        "key": "sine_N512_adam_both_xavier_a_uniform_s3_e6151eec2474",
+        "map": "both",
+        "readout_native_rate": 0.0006715002716214339,
+        "bias_physical_rate": 6.25e-05,
+        "window_rms_320k": 0.0008039709384280475,
+        "window_mse_320k": 6.463692698368753e-07,
+        "endpoint_validation_rms": 0.00018526391061425963
+      },
+      "uniform_over_reference_window_mse": 0.6358855743764509
+    },
+    {
+      "initialization": "xavier_a_uniform",
+      "seed": 2,
+      "epsilon_mode": "native",
+      "uniform_readout_rate": 0.001,
+      "lambda_rate": 0.01,
+      "uniform": {
+        "key": "sine_N512_adam_uniform_xavier_a_uniform_s2_41d94ab0bb26",
+        "map": "uniform",
+        "readout_native_rate": 0.001,
+        "bias_physical_rate": 6.25e-05,
+        "window_rms_320k": 0.0006201401930622791,
+        "window_mse_320k": 3.845738590513208e-07,
+        "endpoint_validation_rms": 0.0002172872880263892
+      },
+      "reference": {
+        "key": "sine_N512_adam_both_xavier_a_uniform_s2_e4bba126908b",
+        "map": "both",
+        "readout_native_rate": 0.0006715002716214339,
+        "bias_physical_rate": 6.25e-05,
+        "window_rms_320k": 0.000692745676449557,
+        "window_mse_320k": 4.798965722395543e-07,
+        "endpoint_validation_rms": 1.5671858108935166e-05
+      },
+      "uniform_over_reference_window_mse": 0.8013682141062463
+    },
+    {
+      "initialization": "xavier_a_uniform",
+      "seed": 2,
+      "epsilon_mode": "physical",
+      "uniform_readout_rate": 0.001,
+      "lambda_rate": 0.01,
+      "uniform": {
+        "key": "sine_N512_adam_uniform_xavier_a_uniform_s2_70eefa772489",
+        "map": "uniform",
+        "readout_native_rate": 0.001,
+        "bias_physical_rate": 6.25e-05,
+        "window_rms_320k": 0.0006196998715003329,
+        "window_mse_320k": 3.8402793073752904e-07,
+        "endpoint_validation_rms": 5.347472356093582e-06
+      },
+      "reference": {
+        "key": "sine_N512_adam_both_xavier_a_uniform_s2_84756089ed1b",
+        "map": "both",
+        "readout_native_rate": 0.0006715002716214339,
+        "bias_physical_rate": 6.25e-05,
+        "window_rms_320k": 0.0006918215281656601,
+        "window_mse_320k": 4.786170268334692e-07,
+        "endpoint_validation_rms": 0.0008708514085759355
+      },
+      "uniform_over_reference_window_mse": 0.8023699726653234
+    },
+    {
+      "initialization": "xavier_a_uniform",
+      "seed": 3,
+      "epsilon_mode": "native",
+      "uniform_readout_rate": 0.001,
+      "lambda_rate": 0.01,
+      "uniform": {
+        "key": "sine_N512_adam_uniform_xavier_a_uniform_s3_bb0f49ba37a7",
+        "map": "uniform",
+        "readout_native_rate": 0.001,
+        "bias_physical_rate": 6.25e-05,
+        "window_rms_320k": 0.0006172209983972732,
+        "window_mse_320k": 3.8096176086252674e-07,
+        "endpoint_validation_rms": 0.00029950523930857083
+      },
+      "reference": {
+        "key": "sine_N512_adam_both_xavier_a_uniform_s3_55c806335b1f",
+        "map": "both",
+        "readout_native_rate": 0.0006715002716214339,
+        "bias_physical_rate": 6.25e-05,
+        "window_rms_320k": 0.0006884441832094972,
+        "window_mse_320k": 4.739553933949918e-07,
+        "endpoint_validation_rms": 1.7142165273771122e-05
+      },
+      "uniform_over_reference_window_mse": 0.8037924373719181
+    },
+    {
+      "initialization": "xavier_a_uniform",
+      "seed": 3,
+      "epsilon_mode": "physical",
+      "uniform_readout_rate": 0.001,
+      "lambda_rate": 0.01,
+      "uniform": {
+        "key": "sine_N512_adam_uniform_xavier_a_uniform_s3_935a848974eb",
+        "map": "uniform",
+        "readout_native_rate": 0.001,
+        "bias_physical_rate": 6.25e-05,
+        "window_rms_320k": 0.0006245623452325039,
+        "window_mse_320k": 3.900781230823254e-07,
+        "endpoint_validation_rms": 0.0003145973530067308
+      },
+      "reference": {
+        "key": "sine_N512_adam_both_xavier_a_uniform_s3_cac7541f19eb",
+        "map": "both",
+        "readout_native_rate": 0.0006715002716214339,
+        "bias_physical_rate": 6.25e-05,
+        "window_rms_320k": 0.0006965844908519556,
+        "window_mse_320k": 4.852299528954783e-07,
+        "endpoint_validation_rms": 6.287072095888416e-05
+      },
+      "uniform_over_reference_window_mse": 0.8039036352859914
+    },
+    {
+      "initialization": "xavier_a_reference",
+      "seed": 2,
+      "epsilon_mode": "native",
+      "uniform_readout_rate": 0.0001,
+      "lambda_rate": 0.001,
+      "uniform": {
+        "key": "sine_N512_adam_uniform_xavier_a_reference_s2_cde92ca58b50",
+        "map": "uniform",
+        "readout_native_rate": 0.0001,
+        "bias_physical_rate": 6.25e-06,
+        "window_rms_320k": 0.005073987766639727,
+        "window_mse_320k": 2.5745351856009604e-05,
+        "endpoint_validation_rms": 0.0015703096518404002
+      },
+      "reference": {
+        "key": "sine_N512_adam_both_xavier_a_reference_s2_78016ba134bb",
+        "map": "both",
+        "readout_native_rate": 6.715002716214339e-05,
+        "bias_physical_rate": 6.25e-06,
+        "window_rms_320k": 0.01057869236907484,
+        "window_mse_320k": 0.00011190873223952227,
+        "endpoint_validation_rms": 0.0033800168714796827
+      },
+      "uniform_over_reference_window_mse": 0.23005668405666418
+    },
+    {
+      "initialization": "xavier_a_reference",
+      "seed": 3,
+      "epsilon_mode": "native",
+      "uniform_readout_rate": 0.0001,
+      "lambda_rate": 0.001,
+      "uniform": {
+        "key": "sine_N512_adam_uniform_xavier_a_reference_s3_bff8aefb634b",
+        "map": "uniform",
+        "readout_native_rate": 0.0001,
+        "bias_physical_rate": 6.25e-06,
+        "window_rms_320k": 0.010401728076609487,
+        "window_mse_320k": 0.0001081959469797261,
+        "endpoint_validation_rms": 0.005128610289584131
+      },
+      "reference": {
+        "key": "sine_N512_adam_both_xavier_a_reference_s3_be17568371a9",
+        "map": "both",
+        "readout_native_rate": 6.715002716214339e-05,
+        "bias_physical_rate": 6.25e-06,
+        "window_rms_320k": 0.008751613067169678,
+        "window_mse_320k": 7.659073127745505e-05,
+        "endpoint_validation_rms": 0.002795950967689796
+      },
+      "uniform_over_reference_window_mse": 1.4126506585735426
+    },
+    {
+      "initialization": "xavier_a_reference",
+      "seed": 2,
+      "epsilon_mode": "native",
+      "uniform_readout_rate": 0.001,
+      "lambda_rate": 0.001,
+      "uniform": {
+        "key": "sine_N512_adam_uniform_xavier_a_reference_s2_cbfbb515842c",
+        "map": "uniform",
+        "readout_native_rate": 0.001,
+        "bias_physical_rate": 6.25e-05,
+        "window_rms_320k": 0.0009937805427573708,
+        "window_mse_320k": 9.875997671631345e-07,
+        "endpoint_validation_rms": 0.0008679203337608604
+      },
+      "reference": {
+        "key": "sine_N512_adam_both_xavier_a_reference_s2_00a912937f42",
+        "map": "both",
+        "readout_native_rate": 0.0006715002716214339,
+        "bias_physical_rate": 6.25e-05,
+        "window_rms_320k": 0.0012722339025550303,
+        "window_mse_320k": 1.6185791028104022e-06,
+        "endpoint_validation_rms": 0.0018256379254905609
+      },
+      "uniform_over_reference_window_mse": 0.6101646595142162
+    },
+    {
+      "initialization": "xavier_a_reference",
+      "seed": 3,
+      "epsilon_mode": "native",
+      "uniform_readout_rate": 0.001,
+      "lambda_rate": 0.001,
+      "uniform": {
+        "key": "sine_N512_adam_uniform_xavier_a_reference_s3_3cd73609f503",
+        "map": "uniform",
+        "readout_native_rate": 0.001,
+        "bias_physical_rate": 6.25e-05,
+        "window_rms_320k": 0.004017446912814702,
+        "window_mse_320k": 1.6139879697284383e-05,
+        "endpoint_validation_rms": 0.002851309211951649
+      },
+      "reference": {
+        "key": "sine_N512_adam_both_xavier_a_reference_s3_a09a44f1866c",
+        "map": "both",
+        "readout_native_rate": 0.0006715002716214339,
+        "bias_physical_rate": 6.25e-05,
+        "window_rms_320k": 0.0013131764524603273,
+        "window_mse_320k": 1.7244323952962903e-06,
+        "endpoint_validation_rms": 0.00032518148299962274
+      },
+      "uniform_over_reference_window_mse": 9.359531716818186
+    },
+    {
+      "initialization": "xavier_a_reference",
+      "seed": 2,
+      "epsilon_mode": "native",
+      "uniform_readout_rate": 0.001,
+      "lambda_rate": 0.01,
+      "uniform": {
+        "key": "sine_N512_adam_uniform_xavier_a_reference_s2_1c93fd4e78d9",
+        "map": "uniform",
+        "readout_native_rate": 0.001,
+        "bias_physical_rate": 6.25e-05,
+        "window_rms_320k": 0.0006189496543068717,
+        "window_mse_320k": 3.8309867456659605e-07,
+        "endpoint_validation_rms": 2.186139454247016e-05
+      },
+      "reference": {
+        "key": "sine_N512_adam_both_xavier_a_reference_s2_4afdbe8862e8",
+        "map": "both",
+        "readout_native_rate": 0.0006715002716214339,
+        "bias_physical_rate": 6.25e-05,
+        "window_rms_320k": 0.000687480543851518,
+        "window_mse_320k": 4.7262949817437904e-07,
+        "endpoint_validation_rms": 2.113914000270745e-05
+      },
+      "uniform_over_reference_window_mse": 0.8105686929114396
+    },
+    {
+      "initialization": "xavier_a_reference",
+      "seed": 2,
+      "epsilon_mode": "physical",
+      "uniform_readout_rate": 0.001,
+      "lambda_rate": 0.01,
+      "uniform": {
+        "key": "sine_N512_adam_uniform_xavier_a_reference_s2_3e87cde16fbc",
+        "map": "uniform",
+        "readout_native_rate": 0.001,
+        "bias_physical_rate": 6.25e-05,
+        "window_rms_320k": 0.0006116723774375807,
+        "window_mse_320k": 3.741430973201422e-07,
+        "endpoint_validation_rms": 7.831625432123096e-05
+      },
+      "reference": {
+        "key": "sine_N512_adam_both_xavier_a_reference_s2_e93e90c76f5e",
+        "map": "both",
+        "readout_native_rate": 0.0006715002716214339,
+        "bias_physical_rate": 6.25e-05,
+        "window_rms_320k": 0.0006867406976417787,
+        "window_mse_320k": 4.716127857975169e-07,
+        "endpoint_validation_rms": 6.8493583813043674e-06
+      },
+      "uniform_over_reference_window_mse": 0.7933268744770153
+    },
+    {
+      "initialization": "xavier_a_reference",
+      "seed": 3,
+      "epsilon_mode": "native",
+      "uniform_readout_rate": 0.001,
+      "lambda_rate": 0.01,
+      "uniform": {
+        "key": "sine_N512_adam_uniform_xavier_a_reference_s3_206e049d4e22",
+        "map": "uniform",
+        "readout_native_rate": 0.001,
+        "bias_physical_rate": 6.25e-05,
+        "window_rms_320k": 0.00062226595378099,
+        "window_mse_320k": 3.872149172349652e-07,
+        "endpoint_validation_rms": 0.00046694433279041416
+      },
+      "reference": {
+        "key": "sine_N512_adam_both_xavier_a_reference_s3_716e01fde736",
+        "map": "both",
+        "readout_native_rate": 0.0006715002716214339,
+        "bias_physical_rate": 6.25e-05,
+        "window_rms_320k": 0.0006891746356710507,
+        "window_mse_320k": 4.749616784523255e-07,
+        "endpoint_validation_rms": 1.8862344786717436e-05
+      },
+      "uniform_over_reference_window_mse": 0.8152550717285544
+    },
+    {
+      "initialization": "xavier_a_reference",
+      "seed": 3,
+      "epsilon_mode": "physical",
+      "uniform_readout_rate": 0.001,
+      "lambda_rate": 0.01,
+      "uniform": {
+        "key": "sine_N512_adam_uniform_xavier_a_reference_s3_9f02065070b8",
+        "map": "uniform",
+        "readout_native_rate": 0.001,
+        "bias_physical_rate": 6.25e-05,
+        "window_rms_320k": 0.0006137744461910846,
+        "window_mse_320k": 3.7671907079717263e-07,
+        "endpoint_validation_rms": 0.000540014290884279
+      },
+      "reference": {
+        "key": "sine_N512_adam_both_xavier_a_reference_s3_bd4830d52daf",
+        "map": "both",
+        "readout_native_rate": 0.0006715002716214339,
+        "bias_physical_rate": 6.25e-05,
+        "window_rms_320k": 0.0006871137989688072,
+        "window_mse_320k": 4.721253727333464e-07,
+        "endpoint_validation_rms": 5.5413310637577645e-06
+      },
+      "uniform_over_reference_window_mse": 0.7979216804557152
+    },
+    {
+      "initialization": "envelope",
+      "seed": 2,
+      "epsilon_mode": "native",
+      "uniform_readout_rate": 0.0001,
+      "lambda_rate": 0.001,
+      "uniform": {
+        "key": "sine_N512_adam_uniform_envelope_s2_4f1b485afca2",
+        "map": "uniform",
+        "readout_native_rate": 0.0001,
+        "bias_physical_rate": 6.25e-06,
+        "window_rms_320k": 0.004790913517683158,
+        "window_mse_320k": 2.2952852333919206e-05,
+        "endpoint_validation_rms": 0.0014511344448385655
+      },
+      "reference": {
+        "key": "sine_N512_adam_both_envelope_s2_beb74c1c9812",
+        "map": "both",
+        "readout_native_rate": 6.715002716214339e-05,
+        "bias_physical_rate": 6.25e-06,
+        "window_rms_320k": 0.008834112893529172,
+        "window_mse_320k": 7.804155061561836e-05,
+        "endpoint_validation_rms": 0.002061025895902451
+      },
+      "uniform_over_reference_window_mse": 0.2941106648043162
+    },
+    {
+      "initialization": "envelope",
+      "seed": 3,
+      "epsilon_mode": "native",
+      "uniform_readout_rate": 0.0001,
+      "lambda_rate": 0.001,
+      "uniform": {
+        "key": "sine_N512_adam_uniform_envelope_s3_7f5f9feda8ff",
+        "map": "uniform",
+        "readout_native_rate": 0.0001,
+        "bias_physical_rate": 6.25e-06,
+        "window_rms_320k": 0.008927692499727304,
+        "window_mse_320k": 7.970369336968715e-05,
+        "endpoint_validation_rms": 0.0043804892476658214
+      },
+      "reference": {
+        "key": "sine_N512_adam_both_envelope_s3_ca97feca92d2",
+        "map": "both",
+        "readout_native_rate": 6.715002716214339e-05,
+        "bias_physical_rate": 6.25e-06,
+        "window_rms_320k": 0.013585001674707468,
+        "window_mse_320k": 0.0001845522705018047,
+        "endpoint_validation_rms": 0.004803093767530586
+      },
+      "uniform_over_reference_window_mse": 0.4318759837143686
+    },
+    {
+      "initialization": "envelope",
+      "seed": 2,
+      "epsilon_mode": "native",
+      "uniform_readout_rate": 0.001,
+      "lambda_rate": 0.001,
+      "uniform": {
+        "key": "sine_N512_adam_uniform_envelope_s2_f2742ffc81a6",
+        "map": "uniform",
+        "readout_native_rate": 0.001,
+        "bias_physical_rate": 6.25e-05,
+        "window_rms_320k": 0.0007239597531636204,
+        "window_mse_320k": 5.241177242007301e-07,
+        "endpoint_validation_rms": 0.0019101051516661257
+      },
+      "reference": {
+        "key": "sine_N512_adam_both_envelope_s2_969d00acf0c3",
+        "map": "both",
+        "readout_native_rate": 0.0006715002716214339,
+        "bias_physical_rate": 6.25e-05,
+        "window_rms_320k": 0.0007325593497949524,
+        "window_mse_320k": 5.366432009720034e-07,
+        "endpoint_validation_rms": 0.00037092578984784346
+      },
+      "uniform_over_reference_window_mse": 0.9766595817321707
+    },
+    {
+      "initialization": "envelope",
+      "seed": 3,
+      "epsilon_mode": "native",
+      "uniform_readout_rate": 0.001,
+      "lambda_rate": 0.001,
+      "uniform": {
+        "key": "sine_N512_adam_uniform_envelope_s3_ac1cb2a3d3d8",
+        "map": "uniform",
+        "readout_native_rate": 0.001,
+        "bias_physical_rate": 6.25e-05,
+        "window_rms_320k": 0.002067690375929473,
+        "window_mse_320k": 4.275343490711365e-06,
+        "endpoint_validation_rms": 0.000499316893315529
+      },
+      "reference": {
+        "key": "sine_N512_adam_both_envelope_s3_013886c4980d",
+        "map": "both",
+        "readout_native_rate": 0.0006715002716214339,
+        "bias_physical_rate": 6.25e-05,
+        "window_rms_320k": 0.001783762496935465,
+        "window_mse_320k": 3.1818086454734445e-06,
+        "endpoint_validation_rms": 0.0003696180966682962
+      },
+      "uniform_over_reference_window_mse": 1.3436834099981538
+    },
+    {
+      "initialization": "envelope",
+      "seed": 2,
+      "epsilon_mode": "native",
+      "uniform_readout_rate": 0.001,
+      "lambda_rate": 0.01,
+      "uniform": {
+        "key": "sine_N512_adam_uniform_envelope_s2_ef64383f8ef3",
+        "map": "uniform",
+        "readout_native_rate": 0.001,
+        "bias_physical_rate": 6.25e-05,
+        "window_rms_320k": 0.0006201296404833564,
+        "window_mse_320k": 3.845607710060169e-07,
+        "endpoint_validation_rms": 2.61419133198983e-05
+      },
+      "reference": {
+        "key": "sine_N512_adam_both_envelope_s2_adf0ab57fd22",
+        "map": "both",
+        "readout_native_rate": 0.0006715002716214339,
+        "bias_physical_rate": 6.25e-05,
+        "window_rms_320k": 0.0006929588616352748,
+        "window_mse_320k": 4.801919839188558e-07,
+        "endpoint_validation_rms": 1.6503552393715748e-05
+      },
+      "uniform_over_reference_window_mse": 0.8008479605752874
+    },
+    {
+      "initialization": "envelope",
+      "seed": 2,
+      "epsilon_mode": "physical",
+      "uniform_readout_rate": 0.001,
+      "lambda_rate": 0.01,
+      "uniform": {
+        "key": "sine_N512_adam_uniform_envelope_s2_6ebeefc5d1d9",
+        "map": "uniform",
+        "readout_native_rate": 0.001,
+        "bias_physical_rate": 6.25e-05,
+        "window_rms_320k": 0.0006300531973997881,
+        "window_mse_320k": 3.969670315536964e-07,
+        "endpoint_validation_rms": 1.2896357828091852e-05
+      },
+      "reference": {
+        "key": "sine_N512_adam_both_envelope_s2_91cb3c427bb7",
+        "map": "both",
+        "readout_native_rate": 0.0006715002716214339,
+        "bias_physical_rate": 6.25e-05,
+        "window_rms_320k": 0.0006978563032855325,
+        "window_mse_320k": 4.870034200353491e-07,
+        "endpoint_validation_rms": 1.1231959293117945e-05
+      },
+      "uniform_over_reference_window_mse": 0.8151216505314944
+    },
+    {
+      "initialization": "envelope",
+      "seed": 3,
+      "epsilon_mode": "native",
+      "uniform_readout_rate": 0.001,
+      "lambda_rate": 0.01,
+      "uniform": {
+        "key": "sine_N512_adam_uniform_envelope_s3_b9b144c4b9fc",
+        "map": "uniform",
+        "readout_native_rate": 0.001,
+        "bias_physical_rate": 6.25e-05,
+        "window_rms_320k": 0.0006199127237243111,
+        "window_mse_320k": 3.8429178503529404e-07,
+        "endpoint_validation_rms": 0.00021418037659570578
+      },
+      "reference": {
+        "key": "sine_N512_adam_both_envelope_s3_186a264398a0",
+        "map": "both",
+        "readout_native_rate": 0.0006715002716214339,
+        "bias_physical_rate": 6.25e-05,
+        "window_rms_320k": 0.0006866886216987406,
+        "window_mse_320k": 4.715412631705161e-07,
+        "endpoint_validation_rms": 2.8325285534332005e-05
+      },
+      "uniform_over_reference_window_mse": 0.8149695796533687
+    },
+    {
+      "initialization": "envelope",
+      "seed": 3,
+      "epsilon_mode": "physical",
+      "uniform_readout_rate": 0.001,
+      "lambda_rate": 0.01,
+      "uniform": {
+        "key": "sine_N512_adam_uniform_envelope_s3_8d214d61b0e1",
+        "map": "uniform",
+        "readout_native_rate": 0.001,
+        "bias_physical_rate": 6.25e-05,
+        "window_rms_320k": 0.0006144773612014845,
+        "window_mse_320k": 3.7758242742913965e-07,
+        "endpoint_validation_rms": 0.0006823611608144594
+      },
+      "reference": {
+        "key": "sine_N512_adam_both_envelope_s3_fd87f3d4ab86",
+        "map": "both",
+        "readout_native_rate": 0.0006715002716214339,
+        "bias_physical_rate": 6.25e-05,
+        "window_rms_320k": 0.0006890404972352557,
+        "window_mse_320k": 4.747768068302084e-07,
+        "endpoint_validation_rms": 4.0939064623614134e-05
+      },
+      "uniform_over_reference_window_mse": 0.7952840618943128
+    }
+  ]
+}
