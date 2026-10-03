@@ -122,6 +122,9 @@ def plot(root, baseline, rows, aggregates, paired):
         fig.savefig(output/f"{optimizer}_center_effect.png",dpi=170)
         plt.close(fig)
         for factor in FACTORS:
+            if not any(r["optimizer"] == optimizer and r["center_factor"] == factor
+                       and r["mean_tail_mse"] is not None for r in aggregates):
+                continue
             fig,axes = plt.subplots(3,3,figsize=(15,10),sharex=True)
             for ri,target in enumerate(sweep.TARGETS):
                 for ci,width in enumerate(sweep.WIDTHS):
@@ -152,11 +155,17 @@ def plot(root, baseline, rows, aggregates, paired):
             plt.close(fig)
     fig,axes = plt.subplots(1,2,figsize=(12,5))
     for ax,optimizer in zip(axes,sweep.BASE):
+        count = 0
         for factor,marker in zip(FACTORS[1:],("o","s","^")):
             selected = [r for r in paired if r["optimizer"] == optimizer and r["center_factor"] == factor
                         and r["tail_ratio_to_frozen"] is not None and r["center_net_over_h_rms"] > 0]
             ax.scatter([r["center_net_over_h_rms"] for r in selected],
                        [r["tail_ratio_to_frozen"] for r in selected],label=factor,marker=marker,alpha=.45,s=15)
+            count += len(selected)
+        if not count:
+            ax.text(.5,.5,"No completed moving-center pairs",ha="center",transform=ax.transAxes)
+            ax.set_axis_off()
+            continue
         ax.axhline(1,color="black",linewidth=.8)
         ax.set(xscale="log",yscale="log",title=optimizer.upper(),xlabel="RMS center displacement / h",
                ylabel="Moving / paired frozen final-window MSE")
@@ -216,6 +225,9 @@ def main():
         write_json(args.root/f"{name}.json",data)
         if data:
             write_csv(args.root/f"{name}.csv",data)
+    write_json(args.root/"analysis_status.json",dict(expected_cases=1296,analyzed_cases=len(rows),
+        reused_cases=sum(r["reused"] for r in rows),failed_cases=sum(r["status"] != "complete" for r in rows),
+        complete=len(rows) == 1296))
     plot(args.root,args.baseline,rows,aggregates,paired)
 
 
