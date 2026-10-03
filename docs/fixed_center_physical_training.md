@@ -4,6 +4,16 @@
 
 **Status — October 2, 2026.** This is the revised technical specification. Width $W$ is general; **512 is the first total width to test**, including halos. The primary comparison now varies explicit learning-rate preconditioners, including readout factors $\sqrt\alpha$ versus $\alpha$ and slope factors $1/h$ versus $1/h^2$ under Adam. The revised study has not been implemented or launched. Historical experiments below retain their original initialization, bias, and epsilon conventions.
 
+**Execution update — October 3, 2026.** A bounded first comparison is complete:
+162 runs at total widths 256, 512, and 1024, three normalized targets, GD and
+post-normalization Adam, nine fixed prescriptions, seed 0, and 20,000 updates
+per run. It uses construction-scaled Gaussian Xavier readouts and small
+physical Xavier slopes. The broader rate grid and evolving-rate study below
+remain proposals; the executed scope is specified in the
+[sweep protocol](../experiments/expD06_fixed_center_scales/LR_SWEEP.md).
+See the [results report](../results/checkpoint_D_optimizers/expD06_fixed_center_scales/lr_sweep_20k/README.md)
+for the measured comparisons and limitations.
+
 **Notation.** Training parameters and gradients are physical throughout. Bandwidth is a diagnostic, not a separately trained variable.
 
 | Symbol | Meaning |

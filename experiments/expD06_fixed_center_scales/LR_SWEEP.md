@@ -6,6 +6,10 @@ sine, mixed-frequency sine, and Runge targets, and seed 0. The complete matrix
 has 162 runs of 20,000 updates; no rate selection seeds or automatic extensions
 are part of this campaign.
 
+All 162 runs completed on October 3, 2026. See the
+[results and interpretation](../../results/checkpoint_D_optimizers/expD06_fixed_center_scales/lr_sweep_20k/README.md)
+for the complete comparison, diagnostic refits, and verification evidence.
+
 The initial physical parameters are shared by every prescription at a width.
 With independent standard-normal draws $z_j,\xi_j$ and
 $s_W=\sqrt{2/(W+1)}$, initialize
