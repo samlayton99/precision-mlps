@@ -46,8 +46,23 @@ def snapshot(path, state):
     temporary.replace(path)
 
 
-def group_name(width, name, optimizer):
-    return f"W{width}_{name}_{optimizer}"
+def group_name(width, name, optimizer, seed=0, center_factor="frozen"):
+    base = f"W{width}_{name}_{optimizer}"
+    return base if seed == 0 and center_factor == "frozen" else f"{base}_s{seed}_centers_{center_factor}"
+
+
+def center_diagnostics(g, centers):
+    displacement = (np.asarray(centers)-g.centers)/g.h
+    spacing = np.diff(np.sort(centers))/g.h
+    result = dict(center_net_over_h_rms=float(np.sqrt(np.mean(displacement**2))),
+        center_max_displacement_over_h=float(np.max(np.abs(displacement))),
+        center_adjacent_inversions=int(np.sum(np.diff(centers) <= 0)),
+        initial_core_outside_fraction=float(np.mean(np.abs(centers[g.core]) > 1.)))
+    for q, value in zip((0,5,50,95,100), np.percentile(spacing,[0,5,50,95,100])):
+        result[f"center_spacing_over_h_q{q}"] = float(value)
+    for region, mask in g.masks.items():
+        result[f"{region}_center_net_over_h_rms"] = float(np.sqrt(np.mean(displacement[mask]**2)))
+    return result
 
 
 def diagnostics(g, state, initial_gamma):
@@ -63,6 +78,9 @@ def diagnostics(g, state, initial_gamma):
                    bias=float(c[0]), gamma_rms=float(np.sqrt(np.mean(gamma**2))),
                    lambda_net_rms=float(np.sqrt(np.mean((lam-g.h*initial_gamma)**2))),
                    mean_abs_c=float(np.mean(np.abs(c[1:]))))
+        centers = p["centers"][i] if "centers" in p else g.centers
+        row.update(center_diagnostics(g, centers))
+        row["center_path_over_h"] = float(state["center_path_over_h"][i]) if "centers" in p else 0.
         for quantile, value in zip((0, 25, 50, 75, 100), np.percentile(np.abs(lam), [0,25,50,75,100])):
             row[f"abs_lambda_q{quantile}"] = float(value)
         for region, mask in g.masks.items():
@@ -74,17 +92,19 @@ def diagnostics(g, state, initial_gamma):
 
 
 def run_group(width, name, optimizer, output, stop=sweep.STEPS, commit=None,
-              samples_per_cell=16):
+              samples_per_cell=16, seed=0, center_factor="frozen"):
     if stop <= 0 or stop > sweep.STEPS or stop % CHUNK:
         raise ValueError("Stop must be a positive multiple of 200, at most 20,000")
     output = Path(output)
-    folder = output/group_name(width, name, optimizer)
+    folder = output/group_name(width, name, optimizer, seed, center_factor)
     folder.mkdir(parents=True, exist_ok=True)
-    g, params, x, y = sweep.setup(width, name, samples_per_cell)
-    rows = [r for r in sweep.manifest() if (r["width"], r["target"], r["optimizer"]) == (width, name, optimizer)]
+    g, params, x, y = sweep.setup(width, name, samples_per_cell, seed, center_factor)
+    rows = [r for r in sweep.manifest((seed,), (center_factor,))
+            if (r["width"], r["target"], r["optimizer"]) == (width, name, optimizer)]
     configuration = dict(cases=rows, samples_per_cell=samples_per_cell, source_sha256=source_hash())
     pairs = [sweep.rates(g, optimizer, p[0]) for p in sweep.PRESCRIPTIONS]
     rc, rg = map(jnp.asarray, zip(*pairs))
+    rt = jnp.full(len(rows), sweep.center_rate(g, optimizer, center_factor))
     if (folder/"latest.pkl").exists():
         if json.loads((folder/"configuration.json").read_text()) != configuration:
             raise ValueError("Existing run has different configuration or numerical source")
@@ -103,13 +123,14 @@ def run_group(width, name, optimizer, output, stop=sweep.STEPS, commit=None,
             devices=[str(d) for d in jax.devices()], device_kind=jax.devices()[0].device_kind))
         write_csv(folder/"cases.csv", rows)
         np.savez(folder/"initial.npz", c=np.asarray(params["c"]), gamma=np.asarray(params["gamma"]),
-                 centers=g.centers, alpha=g.alpha, rate_c=np.asarray(rc), rate_gamma=np.asarray(rg))
+                 centers=g.centers, alpha=g.alpha, rate_c=np.asarray(rc), rate_gamma=np.asarray(rg),
+                 rate_center=np.asarray(rt))
         snapshot(folder/"step_00000.pkl", state)
     chunk = sweep.make_chunk(optimizer, g, x, y, CHUNK)
     start = int(state["step"][0])
     for age in range(start, stop, CHUNK):
         began = time.perf_counter()
-        state, trace = chunk(state, rc, rg)
+        state, trace = chunk(state, rc, rg, rt if "centers" in params else None)
         state, trace = jax.block_until_ready((state, trace))
         seconds = time.perf_counter()-began
         histories.append(np.asarray(trace))
@@ -122,7 +143,7 @@ def run_group(width, name, optimizer, output, stop=sweep.STEPS, commit=None,
             snapshot(folder/"latest.pkl", dict(state=state, histories=histories,
                                                monitors=monitors, timings=timings))
             with (folder/"trace.tmp").open("wb") as stream:
-                np.savez_compressed(stream, values=np.concatenate(histories), columns=np.array(sweep.TRACE))
+                np.savez_compressed(stream, values=np.concatenate(histories), columns=np.array(sweep.trace_columns(params)))
             (folder/"trace.tmp").replace(folder/"trace.npz")
             write_json(folder/"monitors.json", monitors)
             write_json(folder/"timings.json", timings)
@@ -149,12 +170,15 @@ def main():
     parser.add_argument("--target", choices=sweep.TARGETS, default="sine")
     parser.add_argument("--optimizer", choices=sweep.BASE, default="gd")
     parser.add_argument("--stop", type=int, default=sweep.STEPS)
+    parser.add_argument("--seed", type=int, choices=(0, 1), default=0)
+    parser.add_argument("--center-factor", choices=sweep.CENTER_POWERS, default="frozen")
     parser.add_argument("--manifest-only", action="store_true")
     args = parser.parse_args()
     args.output.mkdir(parents=True, exist_ok=True)
-    write_csv(args.output/"manifest.csv", sweep.manifest())
+    write_csv(args.output/"manifest.csv", sweep.manifest((args.seed,), (args.center_factor,)))
     if not args.manifest_only:
-        run_group(args.width, args.target, args.optimizer, args.output, args.stop)
+        run_group(args.width, args.target, args.optimizer, args.output, args.stop,
+                  seed=args.seed, center_factor=args.center_factor)
 
 
 if __name__ == "__main__":

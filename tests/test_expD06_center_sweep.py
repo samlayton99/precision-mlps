@@ -113,3 +113,28 @@ def test_moving_batch_resume_and_failure(optimizer):
     failed,_ = step(failed,rc[0],rg[0],rt[0])
     assert failed["failed_at"] == 1
     np.testing.assert_array_equal(failed["params"]["centers"],g.centers)
+
+
+def test_persisted_center_resume_and_monitors(tmp_path):
+    import json
+    import pickle
+    from experiments.expD06_fixed_center_scales import lr_sweep_run as run
+    kwargs = dict(samples_per_cell=1, seed=1, center_factor="one")
+    run.run_group(256,"sine","adam",tmp_path/"resumed",200,**kwargs)
+    run.run_group(256,"sine","adam",tmp_path/"resumed",400,**kwargs)
+    run.run_group(256,"sine","adam",tmp_path/"whole",400,**kwargs)
+    folder = run.group_name(256,"sine","adam",1,"one")
+    with (tmp_path/"resumed"/folder/"latest.pkl").open("rb") as stream:
+        a = pickle.load(stream)
+    with (tmp_path/"whole"/folder/"latest.pkl").open("rb") as stream:
+        b = pickle.load(stream)
+    for left,right in zip(jax.tree.leaves(a["state"]),jax.tree.leaves(b["state"])):
+        np.testing.assert_array_equal(left,right)
+    with np.load(tmp_path/"resumed"/folder/"trace.npz") as trace:
+        np.testing.assert_array_equal(trace["values"],np.concatenate(a["histories"]))
+        assert tuple(trace["columns"]) == sweep.TRACE+sweep.CENTER_TRACE
+    records = json.loads((tmp_path/"resumed"/folder/"monitors.json").read_text())
+    assert records[0]["center_net_over_h_rms"] == 0
+    assert records[-1]["center_net_over_h_rms"] > 0
+    assert records[-1]["center_path_over_h"] >= records[-1]["center_net_over_h_rms"]
+    assert records[-1]["center_spacing_over_h_q0"] >= 0
