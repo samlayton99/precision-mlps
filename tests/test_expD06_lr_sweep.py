@@ -124,3 +124,26 @@ def test_failure_is_retained_and_tail_requires_full_post_update_window():
         sweep.tail_score(mse[:-1])
     mse[0] = np.nan
     assert sweep.tail_score(mse) is None
+
+
+def test_persisted_resume_and_source_guard(tmp_path):
+    import json
+    import pickle
+    from experiments.expD06_fixed_center_scales import lr_sweep_run as run
+    run.run_group(256, "sine", "adam", tmp_path/"resumed", 200, samples_per_cell=1)
+    run.run_group(256, "sine", "adam", tmp_path/"resumed", 400, samples_per_cell=1)
+    run.run_group(256, "sine", "adam", tmp_path/"whole", 400, samples_per_cell=1)
+    folder = "W256_sine_adam"
+    with (tmp_path/"resumed"/folder/"latest.pkl").open("rb") as stream:
+        a = pickle.load(stream)
+    with (tmp_path/"whole"/folder/"latest.pkl").open("rb") as stream:
+        b = pickle.load(stream)
+    for left, right in zip(jax.tree.leaves(a["state"]), jax.tree.leaves(b["state"])):
+        np.testing.assert_array_equal(left, right)
+    np.testing.assert_array_equal(np.concatenate(a["histories"]), np.concatenate(b["histories"]))
+    config = tmp_path/"resumed"/folder/"configuration.json"
+    value = json.loads(config.read_text())
+    value["source_sha256"] = "different"
+    config.write_text(json.dumps(value))
+    with pytest.raises(ValueError, match="different configuration"):
+        run.run_group(256, "sine", "adam", tmp_path/"resumed", 600, samples_per_cell=1)

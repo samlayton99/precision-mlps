@@ -54,3 +54,28 @@ Run the numerical checks with:
 ```bash
 JAX_PLATFORMS=cpu .venv/bin/python -m pytest tests/test_expD06_lr_sweep.py -q
 ```
+
+The Modal runner pins the numerical package versions, uses at most two H100
+workers, and batches the nine prescriptions for each width/target/optimizer.
+The benchmark advances the six sine groups to step 400; the complete sweep
+resumes those exact states and initializes the other twelve groups. All 162
+cases retain the declared horizon. Modal GPU jobs fail if FP64 or GPU execution
+is unavailable. The runner does not reset optimizer moments on resumption.
+
+```bash
+.venv/bin/modal run -m experiments.expD06_fixed_center_scales.lr_sweep_modal --phase benchmark
+.venv/bin/modal run --detach -m experiments.expD06_fixed_center_scales.lr_sweep_modal --phase run
+.venv/bin/modal volume get precision-mlps-lr-sweep-20k xavier-20k-v1 results/checkpoint_D_optimizers/expD06_fixed_center_scales/lr_sweep_20k --force
+```
+
+Each group stores its physical rate vectors, configuration, initial arrays,
+environment, full post-update MSE and step diagnostics, 200-update parameter
+summaries, and state snapshots at 0, 1k, 5k, 10k, and 20k. `latest.pkl` is an
+atomic restart checkpoint saved every 1k updates and at the benchmark endpoint.
+It includes moments, cached physical gradients, cumulative motion, failure
+steps, and histories. Numerical source hashes prevent incompatible resumption.
+Only unpickle these locally generated artifacts.
+
+An inactive failed batch member retains its last finite state and first failure
+step, emits missing measurements thereafter, and applies no further updates.
+Its batched arithmetic may still execute while healthy members finish.
