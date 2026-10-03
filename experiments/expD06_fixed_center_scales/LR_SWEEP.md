@@ -10,6 +10,9 @@ All 162 runs completed on October 3, 2026. See the
 [results and interpretation](../../results/checkpoint_D_optimizers/expD06_fixed_center_scales/lr_sweep_20k/README.md)
 for the complete comparison, diagnostic refits, and verification evidence.
 
+The [paired center-motion campaign](CENTER_SWEEP.md) reuses this seed-0
+baseline, adds seed 1, and tests physical center learning rates.
+
 The initial physical parameters are shared by every prescription at a width.
 With independent standard-normal draws $z_j,\xi_j$ and
 $s_W=\sqrt{2/(W+1)}$, initialize

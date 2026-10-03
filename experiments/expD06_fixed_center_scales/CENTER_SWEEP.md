@@ -63,3 +63,32 @@ Sorting is used only for detached spacing diagnostics. Nonfinite members
 retain their failure step and last finite state while other cases finish;
 missing measurements remain explicit. Run identities include seed and center
 factor. The manifest records all 1,296 cases and marks the 162 reused ones.
+
+## Paired analysis
+
+After download, combine the new results with the original seed-0 baseline:
+
+```bash
+OPENBLAS_NUM_THREADS=2 .venv/bin/python -m experiments.expD06_fixed_center_scales.center_sweep_analysis --root results/checkpoint_D_optimizers/expD06_fixed_center_scales/center_wiggle_20k/center-wiggle-20k-v1 --baseline results/checkpoint_D_optimizers/expD06_fixed_center_scales/lr_sweep_20k/xavier-20k-v1
+```
+
+The default uses two CPU analysis workers and requires all 1,296 outcomes.
+`--partial` processes downloaded groups that have reached 20k; incomplete
+two-seed means remain missing. Original analyses are read without rewriting.
+The endpoint evaluation and detached refits use saved learned centers and
+slopes, with the same fixed reference metric and cutoffs $10^{-10}$,
+$10^{-12}$, and $10^{-14}$. Initial decompositions are cached by width and seed.
+
+Rank a prescription by the arithmetic mean of its two final-window MSEs.
+Report individual seeds alongside that mean; a failed or absent seed never
+silently becomes a one-seed average. The 32,768-point midpoint evaluation and
+detached refits diagnose endpoints without selecting checkpoints. Two seeds
+support a replication check, without strong statistical-confidence claims.
+
+Outputs retain all outcomes, two-seed means, moving/frozen paired ratios, and
+prescription comparisons for slope acceleration, readout slowing, and matched
+halo allocation. Ratios use the same target, width, optimizer, and seed.
+Convergence figures show the two-seed mean and the range between seeds, not a
+confidence interval. Heatmaps compare ratios of two-seed mean MSEs. Center
+motion plots show individual paired trajectories. Generate numerical tables
+and figures with code, then inspect the evidence and author the report directly.

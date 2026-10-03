@@ -138,3 +138,49 @@ def test_persisted_center_resume_and_monitors(tmp_path):
     assert records[-1]["center_net_over_h_rms"] > 0
     assert records[-1]["center_path_over_h"] >= records[-1]["center_net_over_h_rms"]
     assert records[-1]["center_spacing_over_h_q0"] >= 0
+
+
+def test_refit_uses_learned_centers_without_modifying_them():
+    from experiments.expD06_fixed_center_scales import core
+    from experiments.expD06_fixed_center_scales.lr_sweep_analysis import reference_refit
+    g = core.geometry(64)
+    centers = g.centers.copy()
+    centers[np.argmin(np.abs(centers))] = .013
+    before = centers.copy()
+    gamma = np.full(g.width,40.)
+    x = np.linspace(-1,1,513)
+    xe = -1+2*(np.arange(1000)+.5)/1000
+    y,ye = np.tanh(40*(x-.013)),np.tanh(40*(xe-.013))
+    actual = reference_refit(g,gamma,x,y,xe,ye,centers=centers)
+    stale = reference_refit(g,gamma,x,y,xe,ye)
+    assert actual["midpoint_mse"] < 1e-20
+    assert stale["midpoint_mse"] > 1e-12
+    np.testing.assert_array_equal(before,centers)
+
+
+def test_two_seed_comparisons_keep_failures_and_pair_exactly():
+    from experiments.expD06_fixed_center_scales.center_sweep_analysis import comparisons
+    rows = []
+    for factor,scores in [("frozen",[2.,8.]),("h",[1.,16.])]:
+        for seed,score in enumerate(scores):
+            rows.append(dict(width=256,target="sine",optimizer="gd",prescription="raw",
+                center_factor=factor,seed=seed,run_id=f"{factor}_{seed}",status="complete",tail_mse=score,
+                center_net_over_h_rms=1.,center_max_displacement_over_h=2.))
+    aggregates,paired,_ = comparisons(rows)
+    assert [r["mean_tail_mse"] for r in aggregates] == [5.,8.5]
+    assert [r["tail_ratio_to_frozen"] for r in paired] == [.5,2.]
+    rows[-1].update(status="nonfinite",tail_mse=None)
+    aggregates,paired,_ = comparisons(rows)
+    assert aggregates[-1]["mean_tail_mse"] is None and aggregates[-1]["failed_seeds"] == 1
+    assert paired[-1]["tail_ratio_to_frozen"] is None
+    with pytest.raises(ValueError,match="Duplicate"):
+        comparisons(rows+rows[:1])
+
+
+def test_initial_refit_cache_distinguishes_seeds():
+    from experiments.expD06_fixed_center_scales.lr_sweep_analysis import initial_decomposition
+    zero = initial_decomposition(256,0)
+    one = initial_decomposition(256,1)
+    assert zero is initial_decomposition(256,0)
+    assert one is initial_decomposition(256,1)
+    assert not np.allclose(zero[1],one[1])

@@ -11,27 +11,28 @@ import numpy as np
 from scipy.linalg import svd
 
 from . import core, diagnostics, lr_sweep as sweep
-from .lr_sweep_run import group_name, write_csv, write_json
+from .lr_sweep_run import center_diagnostics, group_name, write_csv, write_json
 
 
-def reference_refit(g, gamma, x, y, xe, ye, cutoff=1e-12, decomposition=None):
+def reference_refit(g, gamma, x, y, xe, ye, cutoff=1e-12, decomposition=None, centers=None):
     """Detached evaluation uses the common D_ref, never optimizer LR weights."""
+    centers = g.centers if centers is None else centers
     if decomposition is None:
-        phi = diagnostics.features(x, g.centers, gamma)
+        phi = diagnostics.features(x, centers, gamma)
         decomposition = svd(phi*g.d/np.sqrt(len(x)), full_matrices=False, lapack_driver="gesdd")
     u, s, vh = decomposition
     keep = s > cutoff*s[0]
     coefficients = g.d*(vh[keep].T @ ((u[:, keep].T @ (y/np.sqrt(len(x))))/s[keep]))
-    train = diagnostics.prediction(x, g.centers, coefficients, gamma)-y
-    evaluated = diagnostics.prediction(xe, g.centers, coefficients, gamma)-ye
+    train = diagnostics.prediction(x, centers, coefficients, gamma)-y
+    evaluated = diagnostics.prediction(xe, centers, coefficients, gamma)-ye
     return dict(cutoff=cutoff, rank=int(keep.sum()), train_mse=float(np.mean(train**2)),
                 midpoint_mse=float(np.mean(evaluated**2)), coefficient_l2=float(np.linalg.norm(coefficients)))
 
 
-@lru_cache(maxsize=3)
-def initial_decomposition(width):
+@lru_cache(maxsize=6)
+def initial_decomposition(width, seed=0):
     g = core.geometry(sweep.WIDTHS[width])
-    _, gamma = core.initial_physical(g, 0, "xavier_a_reference")
+    _, gamma = core.initial_physical(g, seed, "xavier_a_reference")
     x = np.linspace(-1., 1., 16*g.n+1)
     return svd(diagnostics.features(x, g.centers, gamma)*g.d/np.sqrt(len(x)),
                full_matrices=False, lapack_driver="gesdd")
@@ -45,18 +46,22 @@ def analyze_group(folder):
         saved = pickle.load(stream)
     state = saved["state"]
     trace = np.concatenate(saved["histories"])
-    if trace.shape != (sweep.STEPS, 9, len(sweep.TRACE)) or np.any(state["step"] != sweep.STEPS):
+    if trace.shape != (sweep.STEPS, 9, len(sweep.trace_columns(state["params"]))) or np.any(state["step"] != sweep.STEPS):
         raise ValueError(f"Incomplete group: {folder.name}")
     rows = config["cases"]
+    if ("centers" in state["params"]) != (rows[0].get("center_factor", "frozen") != "frozen"):
+        raise ValueError("Saved center parameters do not match the declared experiment")
     g = core.geometry(rows[0]["n"])
     x = np.linspace(-1., 1., 16*g.n+1)
     xe = diagnostics.midpoint_grid(32768)
     y, ye = sweep.target(x, rows[0]["target"], np), sweep.target(xe, rows[0]["target"], np)
-    c0, gamma0 = core.initial_physical(g, 0, "xavier_a_reference")
+    seed = rows[0]["seed"]
+    c0, gamma0 = core.initial_physical(g, seed, "xavier_a_reference")
     initial_refit = reference_refit(g, gamma0, x, y, xe, ye,
-                                  decomposition=initial_decomposition(g.width))
+                                  decomposition=initial_decomposition(g.width, seed))
     results, evidence = [], []
     for i, case in enumerate(rows):
+        case = {"center_factor":"frozen", "rate_center":0., **case}
         failed = int(state["failed_at"][i])
         row = dict(**case, status="nonfinite" if failed else "complete", failed_at=failed,
                    tail_mse=sweep.tail_score(trace[:,i,0]), final_train_mse=None,
@@ -66,13 +71,17 @@ def analyze_group(folder):
                    initial_train_mse=float(np.mean((diagnostics.prediction(x,g.centers,c0,gamma0)-y)**2)),
                    lambda_path=float(state["lambda_path"][i]), lambda_net_rms=None,
                    median_abs_lambda=None, train_reexecution_difference=None)
+        row.update({key:None for key in center_diagnostics(g, g.centers)})
+        row["center_path_over_h"] = float(state["center_path_over_h"][i]) if "centers" in state["params"] else 0.
         if not failed:
             c, gamma = state["params"]["c"][i], state["params"]["gamma"][i]
-            residual = diagnostics.prediction(xe, g.centers, c, gamma)-ye
-            train = diagnostics.prediction(x, g.centers, c, gamma)-y
-            phi = diagnostics.features(x, g.centers, gamma)
+            centers = state["params"]["centers"][i] if "centers" in state["params"] else g.centers
+            row.update(center_diagnostics(g, centers))
+            residual = diagnostics.prediction(xe, centers, c, gamma)-ye
+            train = diagnostics.prediction(x, centers, c, gamma)-y
+            phi = diagnostics.features(x, centers, gamma)
             decomposition = svd(phi*g.d/np.sqrt(len(x)), full_matrices=False, lapack_driver="gesdd")
-            refits = [reference_refit(g, gamma, x, y, xe, ye, cutoff, decomposition)
+            refits = [reference_refit(g, gamma, x, y, xe, ye, cutoff, decomposition, centers)
                       for cutoff in (1e-10, 1e-12, 1e-14)]
             refit = refits[1]
             row.update(final_train_mse=float(trace[-1,i,0]), final_midpoint_mse=float(np.mean(residual**2)),
