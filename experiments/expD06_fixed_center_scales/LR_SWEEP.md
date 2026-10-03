@@ -83,8 +83,12 @@ Its batched arithmetic may still execute while healthy members finish.
 After downloading, run detached CPU analysis:
 
 ```bash
-OPENBLAS_NUM_THREADS=2 .venv/bin/python -m experiments.expD06_fixed_center_scales.lr_sweep_analysis --root results/checkpoint_D_optimizers/expD06_fixed_center_scales/lr_sweep_20k
+OPENBLAS_NUM_THREADS=2 .venv/bin/python -m experiments.expD06_fixed_center_scales.lr_sweep_analysis --root results/checkpoint_D_optimizers/expD06_fixed_center_scales/lr_sweep_20k/xavier-20k-v1
 ```
+
+The destination directory created by the launch must exist before downloading.
+Modal's recursive download preserves the remote `xavier-20k-v1` directory name;
+pass that child directory to the analysis command.
 
 The default analysis requires all 162 outcomes through step 20k. `--partial`
 analyzes completed groups during execution. Outputs are `summary.csv`,
