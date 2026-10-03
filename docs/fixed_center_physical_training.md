@@ -151,6 +151,24 @@ $$
 
 The readout formula includes bias. These are exact coordinate-conversion identities for ordinary Adam; they do not identify the moments of a separately trained physical-coordinate run. For ordinary neurons the physical update prefactors are $O(\eta_a\sqrt h)$ and $\eta_\lambda/h$. Prefactors multiply normalized moments, not raw gradients. This explains why the same informal “readout $h$, slope $1/h$” rule cannot be applied identically to GD and Adam.
 
+### Reparameterization, input scaling, and update scaling
+
+A reparameterization is not merely a gradient multiplier before Adam: it also converts the computed update back to the physical parameter. For a physical scalar $\theta$, write $g=\partial_\theta L$ and let $\mathcal A_\epsilon[g]_n=\widehat m_n[g]/(\sqrt{\widehat v_n[g]}+\epsilon)$ denote the standard Adam moment ratio. The recurrence is the one in [Kingma and Ba, Algorithm 1](https://arxiv.org/pdf/1412.6980). The following identities are obtained directly from that recurrence. They apply coordinatewise to a fixed positive diagonal map, without weight decay or clipping, and with zero or consistently transformed initial moments.
+
+**Three operations using a fixed $s>0$. Each row gives the induced physical update; epsilon is the value supplied to the optimizer in that row.**
+
+| Operation | GD | Adam |
+|---|---|---|
+| Reparameterize $\theta=su$ and train $u$ | $-\eta s^2g$ | $-\eta s\mathcal A_{\epsilon/s}[g]$ |
+| Train $\theta$, multiply its gradient by $s$ before the optimizer | $-\eta s g$ | $-\eta\mathcal A_{\epsilon/s}[g]$ |
+| Train $\theta$, multiply the optimizer's proposed update by $s$ | $-\eta s g$ | $-\eta s\mathcal A_\epsilon[g]$ |
+
+**Fixed diagonal equivalence.** Adam in $\theta=su$ with native rate $\eta$ and epsilon $\epsilon_u$ is exactly equivalent in real arithmetic to Adam on the physical gradients with physical rate $\eta s$ and physical epsilon $\epsilon_u/s$. The proof is that $g_u=sg$, $m_u=sm_\theta$, and $v_u=s^2v_\theta$ at every shared physical state. Substitution gives the first row; induction gives equal physical iterates. Nonzero saved moments must obey the same transformations. GD instead requires the physical multiplier $s^2$. This equivalence does not extend to arbitrary rotations or neighbor-difference coordinate maps, because Adam's second moment is elementwise.
+
+Thus fixed diagonal reparameterization and correctly matched post-Adam learning rates are two implementations of the same prescription. They do not need a performance sweep against each other; a numerical equivalence check suffices. Using the same numerical epsilon in both implementations would change the prescription. Multiplying only the gradient before Adam is genuinely different: at zero epsilon, its fixed positive multiplier cancels wherever the moment ratio is defined. At nonzero epsilon it changes the threshold, rather than supplying the missing physical step factor $s$.
+
+For our uniform map, $s_c=\sqrt h$ and $s_\gamma=1/h$. An equivalent physical-parameter Adam implementation therefore uses readout factors $\eta_a\sqrt h$, slope factor $\eta_\lambda/h$, and physical epsilons $\epsilon_a/\sqrt h$ and $h\epsilon_\lambda$. If the intended **physical Adam readout factor** is instead $\eta_a h$, choose post-update factor $h$, equivalently the different map $c=h u$ with a matched epsilon. Setting the metric coefficient to $h$ in $c=\sqrt h\,a$ does not produce that factor. Which magnitude performs better is an experimental question, distinct from where an algebraically equivalent fixed scale is implemented.
+
 ## 3. What coefficient normalization changes
 
 Writing the argument of each feature in grid-relative units gives the exact factorization
@@ -272,6 +290,35 @@ $$
 
 on both sides of the moments, labeling these **clipped inverse** and **envelope clipped inverse**. Their gradient-side coefficient is linear inside the floor and equals the corresponding sign coefficient outside it. Keep exact gradient-side hard sign as a distinct limiting control. At a zero current coefficient, a post-moment rule may move a slope because its moment remembers earlier gradients; the current exact hard-sign input is zero. These are different operations and must not share a misleading method label.
 
+### What the distinction predicts before running anything
+
+At Adam's first update from zero moments, a positive multiplier before the moments gives
+
+$$
+\Delta\lambda_{j,1}
+=-\eta_\lambda\frac{P_{j,1}g_{j,1}}{|P_{j,1}g_{j,1}|+\epsilon_\lambda}.
+$$
+
+When epsilon is negligible, this is $-\eta_\lambda\operatorname{sign}(g_{j,1})$, independently of the positive multiplier. Adam already removes that initial input amplitude. Applying $P_{j,1}$ after the moments does multiply the step by $P_{j,1}$. Later, before-moment normalization can still change the trajectory through evolving gains, epsilon, and the history stored in both moments. This predicts which operation directly amplifies motion; it does not predict which achieves lower error.
+
+A readout-dependent $P_j$ cannot simply be called a fixed reparameterization. Even a local map $\gamma_j=s_j(c_j)u_j$ changes the readout gradient by the chain rule:
+
+$$
+\left.\partial_{c_j}L\right|_u
+=\left.\partial_{c_j}L\right|_\gamma
++u_j s_j'(c_j)\,\partial_{\gamma_j}L.
+$$
+
+For a scale depending on the population mean, analogous terms also couple different neurons. Updating a coordinate map over time additionally requires consistent parameter and moment transport. Those operations are not our proposed intervention, which deliberately leaves the readout gradient ordinary. Implement adaptive normalization explicitly in the update rule, with its before/after-moment placement declared.
+
+### Recommended implementation and comparison
+
+For the **fixed construction scales**, use physical parameters and explicit post-optimizer multipliers as the clearest implementation for this study: $d_j^2,h^{-2}$ for GD and $d_j,h^{-1}$ for Adam, with the derived physical epsilons. A reparameterized implementation is equally valid and should serve as an equivalence check. Keeping the physical parameters visible makes the intended readout/slope rates easier to inspect; it is not an additional algorithmic advantage. The training-coordinate formulas in this note remain the mathematical specification.
+
+For **additional readout-dependent amplification**, prioritize shared-mean scaling after Adam as the direct test of whether greater geometry responsiveness helps, and retain the same rule before the moments as the companion experiment. Shared-mean scaling after moments preserves the current Adam slope direction while changing its size; local soft-sign factors can then test reallocation across neurons. Both placements remain primary comparisons. Inverse-readout multiplication after Adam may over-amplify already normalized steps when coefficients are small, so it needs its own dimensionless rate search and the stated regularization. A negative result is informative rather than a reason to silently cap the gain or change initialization.
+
+Retain **both uniform-$h$ and reference metrics**. The uniform metric is the simpler starting comparator and has substantial existing support; the current data do not establish a universal winner after independent tuning. In particular, equivalent implementations of a fixed metric should not be counted as separate experimental methods, whereas changing $d_j$ from $\sqrt h$ to $h$, changing the coefficient-normalization rule, or moving that state-dependent rule across Adam's moments changes the method.
+
 ## 5. Learning-rate comparisons in the prescribed units
 
 The primary search variables are the trained-coordinate rates $\eta_a$ and $\eta_\lambda$. Use numerical multipliers of these rates, with the fixed $D$ and $h$ factors already present, rather than a rectangle of unrelated physical $c$ and $\gamma$ rates. Ordinary construction-scaled training receives an independent search over both rates; normalization does not receive a better-tuned readout by default.
@@ -382,10 +429,12 @@ These fixed allowances are inherited from the reference design, not recomputed f
 
 ## Appendix B. Verification and implementation boundary
 
+The [FP64 formula checks](../results/checkpoint_D_optimizers/expD06_fixed_center_scales/fixed_center_note_evidence/adam_scaling_identities.json) confirm the fixed-scale GD and Adam identities on gradient histories and 80-step coupled-quadratic trajectories, with maximum physical-iterate discrepancies below $10^{-15}$ at matched epsilon. They also check the extra chain-rule term for a readout-dependent map and demonstrate the effects of unmatched epsilon and time-varying input scaling. These are algebra checks, not implementation verification or evidence of improved network training.
+
 The following checks are needed when implementing the revised study:
 
 1. Verify $\mathbf c=D\mathbf a$, $\gamma=\lambda/h$, fixed centers, and identical initial predictions across all paired methods. Check the total width before forming halos.
-2. Verify $\partial_\lambda L=cS$ against differentiation and finite differences, and verify the induced physical GD and Adam identities, including bias, halos, signed slopes, and nonzero epsilon. Multi-step checks must include the moments.
+2. Verify $\partial_\lambda L=cS$ against differentiation and finite differences, and verify the induced physical GD and Adam identities, including bias, halos, signed slopes, and nonzero epsilon. Multi-step checks must include the moments, both fixed metric choices, and the equivalence between reparameterization and explicit physical updates at matched epsilon. A gradient-only multiplier should reproduce neither the GD $s^2$ factor nor Adam's extra physical $s$ factor.
 3. Check shared-mean preservation of input direction, the soft-sign limits, the exponent-family equivalences, and zero-readout definitions. Under a common scaling of $c$ and $\alpha$, amplitude-removing rules should have degree zero and envelope-weighted rules degree one while $S$ is held fixed.
 4. Check Adam's constant-positive-input-rescaling cancellation at zero epsilon and its failure for changing rescalings. Verify that post-moment normalization actually multiplies the proposed update and leaves that branch's moment input ordinary. The paired clipped-inverse placements must use the same floor.
 5. Verify that detached refits cannot change live parameters or moments, that each run begins at update zero, and that selection uses complete scalar histories. Confirm between-sample error and inspect sampling sensitivity on representative cases before interpreting high-precision differences.

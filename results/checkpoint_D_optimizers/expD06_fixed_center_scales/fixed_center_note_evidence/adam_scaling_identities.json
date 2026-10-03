@@ -1,0 +1,76 @@
+{
+  "scope": "FP64 algebra and coordinate-identity checks only; not verification of a training runner and not performance evidence",
+  "seed": 20261002,
+  "fixed_coordinate_scales": [
+    0.01,
+    0.5,
+    3.0,
+    100.0
+  ],
+  "native_epsilon": 0.02,
+  "adam_betas": [
+    0.9,
+    0.999
+  ],
+  "gradient_history_shape": [
+    37,
+    4
+  ],
+  "coupled_quadratic_H": [
+    [
+      0.28122024839151727,
+      0.09158452725295946,
+      -0.05789806730022822,
+      0.16741042000857445
+    ],
+    [
+      0.09158452725295946,
+      0.2610278328573838,
+      0.020211429063020727,
+      0.05548156998063017
+    ],
+    [
+      -0.05789806730022822,
+      0.020211429063020727,
+      0.3403613775694349,
+      -0.1563354481547212
+    ],
+    [
+      0.16741042000857445,
+      0.05548156998063017,
+      -0.1563354481547212,
+      0.5982508639181461
+    ]
+  ],
+  "coupled_quadratic_b": [
+    0.1994320186470714,
+    1.2908846085907626,
+    -0.614648218188782,
+    -0.6603755252068463
+  ],
+  "coupled_quadratic_initial_theta": [
+    0.3422459139816721,
+    1.0378948044876573,
+    -0.7489218316592642,
+    -0.025094625577583102
+  ],
+  "trajectory_steps": 80,
+  "quadratic_gradient": "H @ theta + b",
+  "gradient_history_update_native_rate": 0.003,
+  "quadratic_adam_native_rate": 0.0001,
+  "quadratic_gd_native_rate": 0.000001,
+  "checks": {
+    "constant_gradient_scaling_identity_max_abs_error": 2.220446049250313e-16,
+    "constant_gradient_scaling_zero_epsilon_max_abs_error": 2.220446049250313e-16,
+    "reparameterized_update_identity_max_abs_error": 5.551115123125783e-17,
+    "matched_adam_80_step_physical_trajectory_max_abs_error": 5.551115123125783e-16,
+    "matched_gd_80_step_physical_trajectory_max_abs_error": 4.440892098500626e-16,
+    "unmatched_epsilon_trajectory_difference": 0.021831099911451157,
+    "time_varying_input_gain_changes_adam_ratio": 0.4656442775487334,
+    "first_input_scaled_step_sign_identity_max_abs_error": 1.1102230246251565e-16,
+    "first_post_scaled_step_gain_identity_max_abs_error": 0.0,
+    "readout_dependent_map_chain_rule_finite_difference_error": 3.8593794826624617e-11,
+    "readout_dependent_map_extra_readout_gradient": 0.6177919999999999
+  },
+  "all_checks_passed": true
+}
