@@ -106,6 +106,8 @@ Across widths, a power of $h$ specifies how to transfer rates without retuning. 
 
 Set $P=1$ first. For each fixed prescription, search both $\eta_c$ and $\eta_\gamma/\eta_c$: a favorable ratio can still be too slow or unstable at the wrong overall magnitude. Do not fix the readout rate while sweeping only geometry.
 
+This first experiment applies the fixed positive diagonal factors **after Adam**. A separate before-Adam sweep is unnecessary for this LR question: constant input factors cancel except for their epsilon effect, as derived in Section 4. Check that identity numerically and monitor epsilon dominance rather than counting algebraically equivalent fixed-gradient scalings as new methods. The later readout-dependent experiment compares both placements.
+
 **Proposed first grid in the stated multiplier units.** Use the historical scalar rates as starting anchors, $\eta_0=10^{-2}$ for GD and $10^{-3}$ for Adam, and consider
 
 $$
@@ -194,11 +196,29 @@ $$
 
 This does not guarantee a safe finite step or increasing $|\gamma|$. Momentum-dependent Adam directions have no corresponding general sign guarantee. More motion is useful only when it improves executed accuracy or the acquired dictionary.
 
-### Gradient-side normalization is a secondary placement comparison
+### Compare both placements when the multiplier evolves
 
-Feeding $P_{j,n}g^\gamma_{j,n}$ into both Adam moments, without the outside $P_{j,n}$, tests a different intervention. For fixed positive $P$, it cancels at zero epsilon wherever the Adam ratio is defined; with nonzero epsilon it changes the effective threshold to $\epsilon/P$. With changing $P_n$, it changes moment history. It does not generally multiply applied motion by $P_n$.
+Write $\mathcal A_\epsilon[g]_n$ for Adam's normalized moment ratio computed from the supplied gradient history. With zero initial moments, a fixed positive coordinatewise multiplier obeys
 
-The main study therefore focuses on the explicit post-Adam LR rules. Keep the before-moment shared-mean and soft-sign variants as targeted controls if their comparison is needed to interpret the result. An exact gradient-side hard sign is well defined with $\operatorname{sign}(0)=0$, whereas a post-update $1/|c_j|$ is singular. For a paired hard-sign-like comparison, use $1/\max(|c_j|,\tau\alpha_j)$ on both sides and label it a clipped inverse. Keep exact gradient-side hard sign separate.
+$$
+\mathcal A_\epsilon[P g]_n=\mathcal A_{\epsilon/P}[g]_n.
+$$
+
+It cancels exactly at zero epsilon wherever the ratio is defined. At nonzero epsilon, supplying $P\epsilon$ to the scaled-input optimizer reproduces ordinary Adam with epsilon $\epsilon$. Keeping numerical epsilon unchanged instead tests a different threshold; its effect can matter for small gradients. This is why the fixed-factor study does not require another pre-Adam training sweep.
+
+For an evolving shared-mean or soft-sign multiplier, compare
+
+$$
+\Delta\gamma_{j,n}^{\rm pre}
+=-\eta_\gamma B\,\mathcal A_\epsilon[P_jg^\gamma_j]_n,
+\qquad
+\Delta\gamma_{j,n}^{\rm post}
+=-\eta_\gamma B P_{j,n}\,\mathcal A_\epsilon[g^\gamma_j]_n.
+$$
+
+The pre-moment arm feeds each gradient into the moments with that update's $P_{j,n}$; the post-moment arm accumulates ordinary gradients and scales the proposed update by the current $P_{j,n}$. Both retain the same fixed $A_j,B$, initialization, floor, and numerical optimizer epsilon. Each has its own trajectory and moment history: post-scaling also changes later moments indirectly through changed parameters. Give both placements equal-effort rate tuning and compare them with tuned constant rates. Differences can reflect moment history and epsilon effects, not just greater motion.
+
+An exact gradient-side hard sign is well defined with $\operatorname{sign}(0)=0$, whereas a post-update $1/|c_j|$ is singular. For a paired hard-sign-like comparison, use $1/\max(|c_j|,\tau\alpha_j)$ on both sides and label it a clipped inverse. Keep exact gradient-side hard sign separate.
 
 Norm-matching a sign-modified direction restores the original common update magnitude under GD and answers a different question about allocation. It remains an optional diagnostic, not a primary amplitude intervention; matching input norms also does not match Adam update norms.
 
