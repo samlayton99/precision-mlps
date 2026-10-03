@@ -131,7 +131,7 @@ def run_group(width, name, optimizer, output, stop=sweep.STEPS, commit=None,
                 commit()
             print(json.dumps(status), flush=True)
     if start >= stop:
-        return json.loads((folder/"status.json").read_text())
+        status = json.loads((folder/"status.json").read_text())
     steady = [t["seconds"] for t in timings if not t["includes_compilation"]]
     status["median_seconds_per_200"] = float(np.median(steady)) if steady else None
     status["training_seconds"] = sum(t["seconds"] for t in timings)

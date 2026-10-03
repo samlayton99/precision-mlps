@@ -132,6 +132,8 @@ def test_persisted_resume_and_source_guard(tmp_path):
     from experiments.expD06_fixed_center_scales import lr_sweep_run as run
     run.run_group(256, "sine", "adam", tmp_path/"resumed", 200, samples_per_cell=1)
     run.run_group(256, "sine", "adam", tmp_path/"resumed", 400, samples_per_cell=1)
+    repeated = run.run_group(256, "sine", "adam", tmp_path/"resumed", 400, samples_per_cell=1)
+    assert "median_seconds_per_200" in repeated and repeated["step"] == 400
     run.run_group(256, "sine", "adam", tmp_path/"whole", 400, samples_per_cell=1)
     folder = "W256_sine_adam"
     with (tmp_path/"resumed"/folder/"latest.pkl").open("rb") as stream:
