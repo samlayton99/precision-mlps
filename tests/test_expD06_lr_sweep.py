@@ -147,3 +147,18 @@ def test_persisted_resume_and_source_guard(tmp_path):
     config.write_text(json.dumps(value))
     with pytest.raises(ValueError, match="different configuration"):
         run.run_group(256, "sine", "adam", tmp_path/"resumed", 600, samples_per_cell=1)
+
+
+def test_detached_reference_refit_uses_common_metric():
+    from experiments.expD06_fixed_center_scales.lr_sweep_analysis import reference_refit
+    g = core.geometry(64)
+    gamma = np.full(g.width, .25/g.h)
+    before = gamma.copy()
+    x = np.linspace(-1,1,513)
+    xe = -1+2*(np.arange(1000)+.5)/1000
+    y, ye = sweep.target(x,"sine",np), sweep.target(xe,"sine",np)
+    result = reference_refit(g,gamma,x,y,xe,ye)
+    assert result["train_mse"] < 1e-8
+    assert result["midpoint_mse"] < 1e-8
+    assert 0 < result["rank"] <= g.width+1
+    np.testing.assert_array_equal(before,gamma)

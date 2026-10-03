@@ -79,3 +79,19 @@ Only unpickle these locally generated artifacts.
 An inactive failed batch member retains its last finite state and first failure
 step, emits missing measurements thereafter, and applies no further updates.
 Its batched arithmetic may still execute while healthy members finish.
+
+After downloading, run detached CPU analysis:
+
+```bash
+OPENBLAS_NUM_THREADS=2 .venv/bin/python -m experiments.expD06_fixed_center_scales.lr_sweep_analysis --root results/checkpoint_D_optimizers/expD06_fixed_center_scales/lr_sweep_20k
+```
+
+The default analysis requires all 162 outcomes through step 20k. `--partial`
+analyzes completed groups during execution. Outputs are `summary.csv`,
+`summary.json`, per-group `analysis.json`, and figures. Reference refits use
+the same $D_{\rm ref}$ in every arm and report retained rank, coefficient norm,
+training error, midpoint error, and cutoff sensitivity at $10^{-10}$,
+$10^{-12}$, and $10^{-14}$. Training error is also re-evaluated in NumPy and its
+difference from the recorded JAX result is retained. Analysis never writes
+training parameters or optimizer state. Write the scientific interpretation
+directly after inspecting these artifacts.
