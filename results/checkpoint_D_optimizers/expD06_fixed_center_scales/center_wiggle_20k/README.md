@@ -1,0 +1,424 @@
+# Two-seed replication with learnable centers
+
+**The fixed-center rate effects persist for GD, while Adam's preferences change
+when centers move.** With learnable centers, stronger uniform slope scaling
+helps GD in all 108 individual-seed comparisons, and further readout slowing
+hurts in all 108. Adam can instead benefit from slower readouts, and aggressive
+center motion can make the stronger slope factor harmful. Center freedom
+usually improves matched GD runs; Adam's gains depend strongly on the target
+and rates, with substantial degradation on the mixed-frequency target at the
+middle center rate.
+
+All 1,134 new trajectories completed 20,000 updates without numerical failure.
+Together with the 162 reused fixed-center outcomes, the analysis covers 1,296
+outcomes with paired seeds 0 and 1. These are prescribed-rate, finite-horizon
+replication results. Two seeds do not establish population-level robustness or
+optimal rates, and the best two-seed mean remains $5.879\times10^{-9}$ MSE,
+corresponding to $7.668\times10^{-5}$ RMS error.
+
+**Table 1. Notation and measurements.**
+
+| Symbol or term | Meaning |
+|---|---|
+| $W,N,h$ | Total neurons including halos, core intervals, and reference spacing $h=2/N$ |
+| $c_j,b,\gamma_j,x_j$ | Physical neuron readout, output bias, signed slope, and center |
+| $\alpha_j$ | Fixed construction reference allowance attached to the original neuron identity |
+| $A_j,B,C$ | Readout, slope, and center learning-rate factors; figure labels `frozen`, `h`, `sqrt_h`, `one` denote $C=0,h,\sqrt h,1$ |
+| Final-window MSE | Arithmetic mean of post-update training MSEs at updates 18,001–20,000 |
+| Two-seed mean | Arithmetic mean of the two final-window MSEs; the descriptive ranking criterion |
+| Center displacement / $h$ | Movement relative to the initial center, measured in initial grid spacings |
+| Reference refit | Detached readout solve using the learned centers and slopes and the same reference metric in every arm |
+
+## Controlled comparison
+
+The matrix uses total widths $W=256,512,1024$, respectively $N=225,467,961$
+and $h=2/N$; the same continuously normalized unit-RMS sine, mixed-frequency,
+and Runge targets; GD and Adam; and seeds 0 and 1. Every configuration is
+trained for 20,000 simultaneous full-batch FP64 updates on half-MSE at
+$16N+1$ uniform samples on $[-1,1]$, including endpoints.
+
+The targets are
+
+$$
+f_{\rm sine}(u)=\sqrt2\sin(2\pi u),\qquad
+f_{\rm mixed}(u)=\frac{\sin(2\pi u)+0.1\sin(20\pi u)}{\sqrt{0.505}},\qquad
+f_{\rm Runge}(u)=\frac{1}{(1+25u^2)\sqrt{1/52+\arctan(5)/10}}.
+$$
+
+**Table 2. Campaign accounting. Each condition retains all nine readout/slope
+prescriptions, three widths, three targets, and both optimizers.**
+
+| Block | Seeds | Center factor $C$ | Outcomes | New runs |
+|---|---|---|---:|---:|
+| Original fixed-center baseline | 0 | 0 | 162 | 0 |
+| Fixed-center replication | 1 | 0 | 162 | 162 |
+| Learnable centers | 0, 1 | $h,\sqrt h,1$ | 972 | 972 |
+| Total | | | 1,296 | 1,134 |
+
+The model is parameterized directly as
+
+$$
+q(u)=b+\sum_j c_j\tanh\!\bigl(\gamma_j(u-x_j)\bigr).
+$$
+
+The trainable variables are physical $b,c_j,\gamma_j,x_j$. Hidden affine
+offsets are implicitly $-\gamma_jx_j$; they are not independently trained.
+All centers start at the construction locations with no jitter. In moving
+arms every center, including halos, may cross other centers and leave the
+domain. There is no projection, clipping, sorting during training, or movement
+penalty. Reference $h$, allowances, and initial core/halo labels stay fixed.
+
+For each width/seed, all target, optimizer, and rate conditions share identical
+initial readouts and slopes. With independent standard normals $z_j,\xi_j$
+from that seed and $s_W=\sqrt{2/(W+1)}$,
+
+$$
+c_{j,0}=\sqrt{\alpha_j}s_W\xi_j\operatorname{sign}(z_j),\qquad
+\gamma_{j,0}=\frac53s_W|z_j|,\qquad b_0=0.
+$$
+
+Every new trajectory starts from this initialization. The original fixed-center
+seed-0 outcomes are reused with their original provenance, not used as warm
+starts for moving centers.
+
+**Table 3. The nine readout/slope prescriptions. Row numbers identify these
+same settings throughout the report.**
+
+| Row | Readout factor $A_j$ | Slope factor $B$ |
+|---:|---|---|
+| 1 | $1$ | $1$ |
+| 2 | $\sqrt h$ | $h^{-1}$ |
+| 3 | $h$ | $h^{-1}$ |
+| 4 | $\sqrt h$ | $h^{-2}$ |
+| 5 | $h$ | $h^{-2}$ |
+| 6 | $\sqrt{\alpha_j}$ | $h^{-1}$ |
+| 7 | $\alpha_j$ | $h^{-1}$ |
+| 8 | $\sqrt{\alpha_j}$ | $h^{-2}$ |
+| 9 | $\alpha_j$ | $h^{-2}$ |
+
+Scalar anchors are $\eta_0=0.01$ for GD and
+$0.001$ for Adam. Uniform arms use $\eta_c=\eta_\gamma=\eta_0$; reference
+arms $A_j=\alpha_j^p$ use $\eta_c=\eta_0(h/\alpha_{\rm ordinary})^p$,
+matching ordinary-neuron readout rates to their uniform counterparts. The
+bias also uses the ordinary-neuron readout rate.
+
+Centers have an independent constant update factor:
+
+$$
+\Delta x_j=-\eta_0 C v_j^x,\qquad C\in\{0,h,\sqrt h,1\}.
+$$
+
+Here $v^x$ is the physical gradient for GD or Adam's normalized moment
+direction. Adam accumulates ordinary physical gradients for all groups with
+$(\beta_1,\beta_2)=(0.9,0.999)$ and $\epsilon=10^{-8}$; factors act after
+normalization. There is no rate schedule. For example, at $W=512$, the GD
+center rates are $4.28266\times10^{-5}$, $6.54420\times10^{-4}$, and $0.01$;
+Adam uses one tenth of each. These factors control steps, not a bound on total
+center displacement.
+
+The physical center gradient is
+
+$$
+\frac{\partial L}{\partial x_j}
+=-c_j\gamma_j\frac1M\sum_a
+[q(u_a)-f(u_a)]\operatorname{sech}^2\!\bigl(\gamma_j(u_a-x_j)\bigr).
+$$
+
+Thus actual center motion depends on the evolving model and residual as well
+as its rate. A prescribed factor $C=h$ does not imply displacement of one
+grid spacing over the complete trajectory.
+
+Training samples define the objective and the final-window ranking. A separate
+32,768-point midpoint grid evaluates actual endpoints and detached readout
+refits. Neither midpoint results nor refits select checkpoints. Reference
+refits use the saved learned centers and slopes with the unchanged construction
+metric and relative SVD cutoffs $10^{-10}$, $10^{-12}$, and $10^{-14}$.
+The primary refit cutoff is $10^{-12}$. No refit enters training. Rankings are
+descriptive selections on these two seeds, with no independent selection or
+final-estimation seed split.
+
+## Fixed-center replication
+
+Increasing uniform slope scaling from $h^{-1}$ to $h^{-2}$ improves
+final-window MSE in **36 of 36** individual-seed GD comparisons and **31 of
+36** Adam comparisons. These comparisons hold the readout factor fixed at
+either $\sqrt h$ or $h$ and span all nine target/width combinations and both
+seeds. For GD, all 18 setting pairs improve on both seeds; for Adam, 15 do.
+
+Decreasing uniform readout scaling from $\sqrt h$ to $h$ worsens **35 of 36**
+comparisons for each optimizer. The seed-1 exceptions are both on Runge at
+$W=1024$: GD with $B=h^{-1}$ has an MSE ratio of 0.929, and Adam with
+$B=h^{-2}$ has a ratio of 0.957. The corresponding seed-0 ratios are 1.119
+and 1.194. Thus the original direction is strongly repeated, while the claim
+that every comparison worsens does not survive the second seed.
+
+<figure>
+  <img src="center-wiggle-20k-v1/figures/gd_frozen_convergence.png" alt="Fixed-center GD MSE histories with the mean and range over seeds 0 and 1" style="max-width: 100%;">
+  <figcaption><strong>Figure 1.</strong> Fixed-center GD training MSE in non-overlapping 1,000-update windows. Lines show arithmetic means across two seeds; shaded bands span their two values and are not confidence intervals. Initialization sensitivity is substantial in several narrow-width settings. Vertical scales differ by panel.</figcaption>
+</figure>
+
+## Which rate effects survive center learning?
+
+The controlled uniform comparisons change one rate at a time: rows 2 to 4
+and 3 to 5 increase $B$ from $h^{-1}$ to $h^{-2}$; rows 2 to 3 and 4 to 5
+decrease $A$ from $\sqrt h$ to $h$. Each family contains 18 paired settings
+(two contrasts, three targets, three widths), hence 36 individual-seed
+comparisons per center factor. The reference comparison substitutes allowance
+weighting at matched ordinary-neuron rates: rows 2 to 6, 3 to 7, 4 to 8,
+and 5 to 9. It contains 36 paired settings per center factor.
+
+**Table 4. Persistence across both seeds. Each cell lists settings that
+improve on both seeds / worsen on both / have opposing seed directions.
+The first two result columns each sum to 18; the reference column sums to 36.**
+
+| Optimizer | Center factor $C$ | Stronger uniform slope rate | Slower uniform readout rate | Matched reference weighting |
+|---|---|---:|---:|---:|
+| GD | 0 | 18 / 0 / 0 | 0 / 17 / 1 | 20 / 11 / 5 |
+| GD | $h$ | 18 / 0 / 0 | 0 / 18 / 0 | 22 / 8 / 6 |
+| GD | $\sqrt h$ | 18 / 0 / 0 | 0 / 18 / 0 | 22 / 7 / 7 |
+| GD | 1 | 18 / 0 / 0 | 0 / 18 / 0 | 26 / 4 / 6 |
+| Adam | 0 | 15 / 2 / 1 | 0 / 17 / 1 | 8 / 16 / 12 |
+| Adam | $h$ | 17 / 1 / 0 | 4 / 13 / 1 | 9 / 19 / 8 |
+| Adam | $\sqrt h$ | 12 / 4 / 2 | 9 / 7 / 2 | 3 / 25 / 8 |
+| Adam | 1 | 4 / 13 / 1 | 7 / 10 / 1 | 3 / 19 / 14 |
+
+GD preserves both uniform effects at every moving-center rate tested. Adam
+does not: at $C=1$, stronger slope scaling worsens 27 of 36 individual-seed
+comparisons, whereas it improves 31 of 36 with frozen centers. At
+$C=\sqrt h$, slowing uniform readouts improves 20 of 36 comparisons, versus
+only 1 of 36 with frozen centers. The tested timescales therefore interact
+with center learning in Adam.
+
+Reference weighting also has no universal advantage. At $C=1$ it improves
+26 of 36 GD settings on both seeds, but at $C=\sqrt h$ it worsens 25 of
+36 Adam settings on both seeds. Because ordinary-neuron and bias rates are
+matched, this comparison concerns rates attached to the original corrected
+halo neurons. Their labels remain fixed even after centers cross.
+
+### Adam's readout preference can reverse
+
+A matched example makes the interaction concrete. For sine at $W=256$,
+compare rows 4 and 5: the slope factor remains $h^{-2}$ and the ordinary
+readout factor decreases from $\sqrt h$ to $h$. With frozen centers, this
+change worsens MSE by factors of 1,772 and 3,440 on seeds 0 and 1. With
+$C=\sqrt h$, the same change produces MSE ratios of 0.0797 and 0.0568,
+improving both seeds. The two-seed row-5 MSE is $1.346\times10^{-8}$,
+with individual values $1.605\times10^{-8}$ and $1.087\times10^{-8}$.
+
+This is a post-hoc illustrative comparison within the complete matrix. It
+shows that the fixed-center penalty from slowing readouts is not a universal
+rule once Adam also moves centers. It does not identify an optimal rate, and
+the mechanism cannot be inferred from the loss curve alone. Here the RMS
+center displacements are 14.37 and 13.27 reference spacings, respectively.
+
+<figure>
+  <img src="center-wiggle-20k-v1/figures/adam_sqrt_h_convergence.png" alt="Adam convergence for center factor square root of h across all targets and widths" style="max-width: 100%;">
+  <figcaption><strong>Figure 2.</strong> Adam with center factor √h. Each line is the mean of two seeds' 1,000-update window MSEs, with their range shaded. The slower-readout, stronger-slope prescription (row 5, purple) reaches the lowest final-window mean for sine and Runge at every width. The mixed target retains much larger error. These curves summarize the full horizon; the ranking uses updates 18,001–20,000.</figcaption>
+</figure>
+
+## Accuracy depends on the target and center rate
+
+The heatmaps compare each prescription with its own frozen-center control,
+using ratios of two-seed means. GD has broad gains, especially on Runge.
+Adam has both large gains and large losses: strong slope scaling combined
+with larger center rates is particularly unfavorable on the mixed target.
+
+<figure>
+  <img src="center-wiggle-20k-v1/figures/gd_center_effect.png" alt="GD moving-to-frozen MSE ratios for all nine prescriptions, targets, widths, and three center rates" style="max-width: 100%;">
+  <figcaption><strong>Figure 3.</strong> GD ratios of moving-center to frozen-center two-seed mean final-window MSE. Blue indicates lower error; red indicates higher error. Rows follow Table 3. Each center arm is compared with the same prescription and initialization seeds. Colors saturate at ratios 10⁻³ and 10³; exact values remain in the numerical artifacts.</figcaption>
+</figure>
+
+<figure>
+  <img src="center-wiggle-20k-v1/figures/adam_center_effect.png" alt="Adam moving-to-frozen MSE ratios showing target-dependent gains and degradation" style="max-width: 100%;">
+  <figcaption><strong>Figure 4.</strong> The same paired comparison for Adam. Moving centers greatly improves several previously poor prescriptions, while rows 4 and 8 lose accuracy on the mixed target at center factors √h and 1. These are prescription-matched ratios, not ratios to the best frozen prescription.</figcaption>
+</figure>
+
+**Table 5. Lowest two-seed mean final-window MSE among the nine prescriptions
+within each condition. Parentheses give the selected row from Table 3.
+This is descriptive selection on the same two seeds; individual seed scores
+are retained beside every mean in [the complete table](center-wiggle-20k-v1/two_seed_summary.csv).**
+
+| Optimizer | Target | $W$ | Frozen | $C=h$ | $C=\sqrt h$ | $C=1$ |
+|---|---|---:|---:|---:|---:|---:|
+| GD | Sine | 256 | $1.05\times10^{-1}$ (9) | $8.55\times10^{-4}$ (8) | $1.05\times10^{-3}$ (8) | $1.04\times10^{-3}$ (9) |
+| GD | Sine | 512 | $8.12\times10^{-4}$ (4) | $4.19\times10^{-4}$ (8) | $2.13\times10^{-4}$ (8) | $6.11\times10^{-5}$ (4) |
+| GD | Sine | 1024 | $2.72\times10^{-5}$ (4) | $2.73\times10^{-5}$ (4) | $2.66\times10^{-5}$ (4) | $1.86\times10^{-5}$ (8) |
+| GD | Mixed | 256 | $1.07\times10^{-1}$ (9) | $1.01\times10^{-2}$ (8) | $1.13\times10^{-2}$ (8) | $9.73\times10^{-3}$ (8) |
+| GD | Mixed | 512 | $8.60\times10^{-3}$ (4) | $7.53\times10^{-3}$ (8) | $5.88\times10^{-3}$ (4) | $5.69\times10^{-3}$ (8) |
+| GD | Mixed | 1024 | $7.85\times10^{-3}$ (4) | $7.85\times10^{-3}$ (4) | $7.70\times10^{-3}$ (4) | $6.69\times10^{-3}$ (9) |
+| GD | Runge | 256 | $2.87\times10^{-2}$ (8) | $5.79\times10^{-3}$ (8) | $1.56\times10^{-4}$ (8) | $1.48\times10^{-5}$ (8) |
+| GD | Runge | 512 | $9.19\times10^{-3}$ (8) | $8.52\times10^{-3}$ (8) | $1.91\times10^{-4}$ (8) | $5.60\times10^{-6}$ (8) |
+| GD | Runge | 1024 | $3.12\times10^{-3}$ (8) | $2.86\times10^{-3}$ (8) | $5.83\times10^{-4}$ (8) | $4.91\times10^{-6}$ (4) |
+| Adam | Sine | 256 | $2.47\times10^{-7}$ (4) | $1.79\times10^{-7}$ (4) | $1.35\times10^{-8}$ (5) | $3.37\times10^{-7}$ (4) |
+| Adam | Sine | 512 | $3.85\times10^{-7}$ (4) | $3.59\times10^{-7}$ (4) | $1.49\times10^{-8}$ (5) | $9.77\times10^{-8}$ (3) |
+| Adam | Sine | 1024 | $1.14\times10^{-6}$ (4) | $4.43\times10^{-7}$ (5) | $3.81\times10^{-7}$ (5) | $4.65\times10^{-8}$ (3) |
+| Adam | Mixed | 256 | $1.09\times10^{-6}$ (8) | $1.94\times10^{-6}$ (8) | $1.48\times10^{-4}$ (4) | $2.04\times10^{-6}$ (2) |
+| Adam | Mixed | 512 | $4.67\times10^{-7}$ (4) | $4.38\times10^{-7}$ (4) | $7.05\times10^{-5}$ (4) | $1.26\times10^{-6}$ (2) |
+| Adam | Mixed | 1024 | $1.18\times10^{-6}$ (4) | $9.95\times10^{-7}$ (4) | $1.48\times10^{-5}$ (2) | $9.48\times10^{-7}$ (2) |
+| Adam | Runge | 256 | $1.95\times10^{-7}$ (4) | $1.09\times10^{-8}$ (5) | $5.88\times10^{-9}$ (5) | $1.99\times10^{-8}$ (5) |
+| Adam | Runge | 512 | $4.34\times10^{-7}$ (4) | $4.24\times10^{-8}$ (9) | $2.81\times10^{-8}$ (5) | $4.87\times10^{-8}$ (5) |
+| Adam | Runge | 1024 | $7.12\times10^{-7}$ (2) | $3.01\times10^{-7}$ (9) | $2.88\times10^{-7}$ (5) | $5.23\times10^{-8}$ (3) |
+
+For Adam, $C=\sqrt h$ improves the best mean on sine and Runge at all three
+widths, but worsens it on the mixed target by factors of 136, 151, and 12.6
+at widths 256, 512, and 1024. Thus the gains are not persistent across target
+functions under a single center prescription. Nor does larger width uniformly
+improve accuracy at these prescribed rates and this update budget.
+
+The lowest mean is Adam on Runge at $W=256$, row 5, $C=\sqrt h$:
+$5.879\times10^{-9}$ MSE, from seed scores $2.989\times10^{-9}$ and
+$8.770\times10^{-9}$. The square root of that mean is
+$7.668\times10^{-5}$, so this finite-horizon result still leaves a substantial
+gap to function approximation near arithmetic precision.
+
+## How much center movement occurred?
+
+The median RMS displacement increases with the prescribed center rate, but
+the displacement distribution is broad. Even the $C=h$ Adam arm has a median
+movement of 1.81 reference spacings. The larger factors often rearrange the
+dictionary substantially: every Adam trajectory with $C=\sqrt h$ or $1$
+has at least one adjacent inversion in the original neuron ordering.
+
+**Table 6. Center-motion comparisons. Each row contains 81 prescription/target/width
+settings, each paired across two seeds. Direction counts compare each moving
+run with its own frozen control. Displacement summaries use all 162 individual
+trajectories, measured in reference spacings.**
+
+| Optimizer | $C$ | Both improve | Both worsen | Opposing directions | Median RMS shift / $h$ | Maximum RMS shift / $h$ |
+|---|---|---:|---:|---:|---:|---:|
+| GD | $h$ | 68 | 2 | 11 | 0.430 | 2.24 |
+| GD | $\sqrt h$ | 75 | 2 | 4 | 3.70 | 9.78 |
+| GD | 1 | 76 | 2 | 3 | 11.98 | 35.80 |
+| Adam | $h$ | 63 | 3 | 15 | 1.81 | 9.28 |
+| Adam | $\sqrt h$ | 60 | 12 | 9 | 11.51 | 63.44 |
+| Adam | 1 | 49 | 28 | 4 | 37.85 | 207.63 |
+
+These counts give equal weight to every prescription, including poorly
+performing frozen settings. They therefore complement the best-score table;
+they do not measure improvement over the best frozen prescription. A center
+rate that helps many weak baselines can still worsen the best achievable
+score within the tested nine rows.
+
+<figure>
+  <img src="center-wiggle-20k-v1/figures/motion_vs_accuracy.png" alt="Individual paired error ratios versus RMS center displacement in initial grid spacings" style="max-width: 100%;">
+  <figcaption><strong>Figure 5.</strong> Each point is one moving-center trajectory paired with its frozen seed and prescription. Points below the horizontal line improve final-window MSE. Larger center displacement accompanies both improvements and degradation in Adam. The axes differ between optimizers; the plot does not identify center displacement itself as the causal variable.</figcaption>
+</figure>
+
+## The learned dictionary can also deteriorate
+
+The mixed-frequency target supplies a counterexample to interpreting center
+freedom as an automatic improvement. For Adam at $W=256$, row 4 and
+$C=\sqrt h$, the final-window MSEs are $2.433\times10^{-5}$ and
+$2.717\times10^{-4}$. The corresponding frozen-center values are
+$1.070\times10^{-6}$ and $1.363\times10^{-6}$. A detached readout solve
+on each final learned dictionary leaves nearly the same midpoint error as
+the trained endpoint.
+
+**Table 7. Endpoint comparison for the selected Adam mixed-target example, $W=256$,
+row 4. All columns are midpoint MSEs; refits use relative cutoff $10^{-12}$.**
+
+| Seed | Frozen endpoint | Frozen refit | $C=\sqrt h$ endpoint | $C=\sqrt h$ refit |
+|---:|---:|---:|---:|---:|
+| 0 | $6.867\times10^{-7}$ | $1.376\times10^{-7}$ | $2.479\times10^{-5}$ | $2.400\times10^{-5}$ |
+| 1 | $6.657\times10^{-7}$ | $2.465\times10^{-7}$ | $2.743\times10^{-4}$ | $2.715\times10^{-4}$ |
+
+Across all three refit cutoffs, moving-center midpoint MSE stays within
+$[2.394,2.402]\times10^{-5}$ on seed 0 and
+$[2.714,2.716]\times10^{-4}$ on seed 1. The readout coefficient norms,
+however, grow from about $7.47\times10^3$ to $4.93\times10^8$ on seed 0
+and $4.54\times10^3$ to $2.11\times10^9$ on seed 1 as the cutoff decreases.
+These solves diagnose the achieved dictionary at finite precision; they are
+not a stable-coefficient or arbitrary-precision capacity certificate.
+
+For this example, the evidence points to a poorer final dictionary under
+the chosen center rate, beyond an underfit readout or an isolated error
+spike. The moving-center model class still contains the fixed-center models.
+The observation concerns the trajectory selected by this optimizer and rate,
+not an intrinsic loss of approximation capacity from adding trainable centers.
+
+Across the campaign, many trained endpoints remain far above the detached
+refit error, particularly under GD. Thus freeing centers has not removed the
+gap between the acquired features and what the optimizer executes with them.
+The refit is a separate linear solve with potentially large coefficients and
+cutoff sensitivity; it supplies diagnostic evidence, not another trained
+outcome or a guarantee that longer optimization will attain that error.
+
+<figure>
+  <img src="center-wiggle-20k-v1/figures/executed_vs_refit.png" alt="Actual endpoint midpoint MSE against detached refit midpoint MSE for every outcome" style="max-width: 100%;">
+  <figcaption><strong>Figure 6.</strong> Each point shows the saved endpoint and a detached reference-metric readout refit on its actual learned slopes and centers. The cutoff is 10⁻¹². Very small refit errors can coexist with much larger executed errors; axes and ranges differ between optimizers. Refit predictions never enter training or checkpoint selection.</figcaption>
+</figure>
+
+## Scope and reproducibility
+
+The campaign tests the persistence of constant physical-rate prescriptions
+under a second initialization and direct center learning. It does not test
+the proposed readout-dependent evolving preconditioners or their before-Adam
+and after-Adam placements. Fixed uniform factors remain ordinary physical
+group learning rates; this experiment neither establishes an inverse-Hessian
+interpretation nor identifies a universal width-transfer law. Reference
+allowances define the common initialization and the nonuniform rate arms,
+without constraining learned parameters to the construction. Because all arms
+share the scale-aware initialization, this campaign does not isolate its
+benefit against an unscaled initialization.
+
+Numerical checks cover the analytic and finite-difference center derivative,
+independent GD and Adam updates including moments, zero-center-rate agreement
+with frozen training, paired initialization, batch equivalence, persisted
+resumption, failure bookkeeping, and refits using learned rather than initial
+centers. The full relevant test suite passed **138 tests, with 5 skipped**;
+the [validation log](pytest.log) records that run.
+
+The [execution audit](execution_audit.json) checked all 1,296 outcomes,
+including the 162 reused ones. It confirmed the manifest, numerical source
+hashes, exact paired initial arrays, physical rate vectors, zero initial
+moments, FP64 states and traces, contiguous 20,000-update histories, cumulative
+movement, checkpoint/export agreement, and final-window scores. No trajectory
+failed. The largest difference between NumPy re-evaluation and recorded JAX
+endpoint training MSE was $3.331\times10^{-16}$.
+
+The ratio of midpoint endpoint MSE to training-grid endpoint MSE ranges from
+0.8403 to 1.000278. This denser shifted evaluation does not expose a large
+training-grid blind spot at the saved endpoints. It is a sampling check, not
+a complete refinement study or an arbitrary-precision error certificate.
+
+Training used at most two NVIDIA H100 80GB HBM3 workers, Python 3.12.10,
+JAX/JAXlib 0.11.1, NumPy 2.5.1, SciPy 1.18.0, and Optax 0.2.8. All recorded
+training environments agree. Timed training chunks, including compilation,
+sum to 2,437.72 seconds across the 1,134 new trajectories batched nine at a
+time. This 40.63-worker-minute sum excludes worker startup, checkpoint
+serialization, volume commits, downloads, and local analysis; it is not
+elapsed campaign time or billed GPU time. The six 400-update benchmark groups
+were continued in place and count within the declared 20,000-update horizon.
+
+The [fixed-center replication](https://modal.com/apps/kinematic-pretrain/main/ap-6yJco2dFPb7USVbA1gbh9o)
+and [moving-center campaign](https://modal.com/apps/kinematic-pretrain/main/ap-bQAsIeNwLRuNBU1WSmLBRf)
+both completed on Modal. Full checkpoints and traces remain in volume
+`precision-mlps-lr-sweep-20k`, prefix `center-wiggle-20k-v1`, and in the local
+download beneath this report. The original `xavier-20k-v1` baseline remains
+unchanged.
+
+New numerical training code is recorded in commit `a0797646`; the Modal entry
+point in `211ce064`; and the complete analysis in `37abb730`. The audit records
+the combined numerical source hashes for original and new runs. The
+[local analysis environment](analysis_environment.json) records package
+versions and the analysis revision. Figures and primary CSV tables are
+computed by
+[center_sweep_analysis.py](../../../../experiments/expD06_fixed_center_scales/center_sweep_analysis.py);
+this interpretation was authored directly after inspecting the results.
+
+The compact evidence is available as the
+[1,296-case manifest](manifest.csv),
+[all outcomes](center-wiggle-20k-v1/summary.csv),
+[two-seed scores](center-wiggle-20k-v1/two_seed_summary.csv),
+[individual moving/frozen pairs](center-wiggle-20k-v1/paired_centers.csv),
+[prescription effects](center-wiggle-20k-v1/prescription_effects.csv), and
+[comparison counts and selected scores](center-wiggle-20k-v1/comparison_audit.json).
+Per-group `analysis.json` files retain all three refit cutoffs, ranks, and
+coefficient norms; [the mixed-target example](center-wiggle-20k-v1/W256_mixed_adam_s0_centers_sqrt_h/analysis.json)
+is one such source record. Completed group records are in
+[fixed.json](fixed.json) and [centers.json](centers.json).
+
+Detailed settings and commands are in the
+[campaign protocol](../../../../experiments/expD06_fixed_center_scales/CENTER_SWEEP.md).
+The [original single-seed report](../lr_sweep_20k/README.md) retains the
+baseline interpretation and provenance.

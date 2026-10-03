@@ -7,6 +7,11 @@ moving-center runs: 1,134 new trajectories and 1,296 outcomes in total.
 Widths, targets, nine readout/slope prescriptions, 20,000 updates, FP64,
 training samples, final-window scoring, and Adam conventions are unchanged.
 
+All 1,134 new trajectories completed on October 3, 2026, with no numerical
+failures. The [results and interpretation](../../results/checkpoint_D_optimizers/expD06_fixed_center_scales/center_wiggle_20k/README.md)
+combine all 1,296 outcomes, paired comparisons, center diagnostics, and the
+complete execution audit.
+
 The model is $q(u)=b+\sum_jc_j\tanh(\gamma_j(u-x_j))$. Learn physical
 $\gamma_j$ and $x_j$ directly. Center updates are
 $\Delta x_j=-\eta_0 C v_j^x$, where $\eta_0=0.01$ for GD and $0.001$ for

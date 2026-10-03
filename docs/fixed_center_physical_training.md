@@ -14,6 +14,16 @@ remain proposals; the executed scope is specified in the
 See the [results report](../results/checkpoint_D_optimizers/expD06_fixed_center_scales/lr_sweep_20k/README.md)
 for the measured comparisons and limitations.
 
+**Center-learning replication — October 3, 2026.** The follow-up campaign is
+also complete: it retains the 162 original outcomes, adds fixed-center seed 1,
+and trains physical centers directly with factors $h$, $\sqrt h$, and $1$
+on both seeds. All 1,134 new runs reached 20,000 updates without numerical
+failure. GD's uniform slope/readout effects persist across moving-center
+rates, while Adam's preferences change with center rate and target. The
+[paired-center report](../results/checkpoint_D_optimizers/expD06_fixed_center_scales/center_wiggle_20k/README.md)
+records the 1,296 outcomes and their limits. The evolving-rate hypothesis
+below remains untested by this campaign.
+
 **Notation.** Training parameters and gradients are physical throughout. Bandwidth is a diagnostic, not a separately trained variable.
 
 | Symbol | Meaning |
