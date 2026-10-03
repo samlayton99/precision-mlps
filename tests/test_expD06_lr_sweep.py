@@ -143,6 +143,8 @@ def test_persisted_resume_and_source_guard(tmp_path):
     for left, right in zip(jax.tree.leaves(a["state"]), jax.tree.leaves(b["state"])):
         np.testing.assert_array_equal(left, right)
     np.testing.assert_array_equal(np.concatenate(a["histories"]), np.concatenate(b["histories"]))
+    with np.load(tmp_path/"resumed"/folder/"trace.npz") as trace:
+        np.testing.assert_array_equal(trace["values"], np.concatenate(a["histories"]))
     config = tmp_path/"resumed"/folder/"configuration.json"
     value = json.loads(config.read_text())
     value["source_sha256"] = "different"

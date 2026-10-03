@@ -22,7 +22,9 @@ SNAPSHOTS = (0, 1000, 5000, 10000, 20000)
 
 
 def write_json(path, value):
-    path.write_text(json.dumps(value, indent=2, allow_nan=False)+"\n")
+    temporary = path.with_suffix(".tmp")
+    temporary.write_text(json.dumps(value, indent=2, allow_nan=False)+"\n")
+    temporary.replace(path)
 
 
 def write_csv(path, rows):
@@ -119,7 +121,9 @@ def run_group(width, name, optimizer, output, stop=sweep.STEPS, commit=None,
         if (age+CHUNK) % 1000 == 0 or age+CHUNK == stop:
             snapshot(folder/"latest.pkl", dict(state=state, histories=histories,
                                                monitors=monitors, timings=timings))
-            np.savez_compressed(folder/"trace.npz", values=np.concatenate(histories), columns=np.array(sweep.TRACE))
+            with (folder/"trace.tmp").open("wb") as stream:
+                np.savez_compressed(stream, values=np.concatenate(histories), columns=np.array(sweep.TRACE))
+            (folder/"trace.tmp").replace(folder/"trace.npz")
             write_json(folder/"monitors.json", monitors)
             write_json(folder/"timings.json", timings)
             status = dict(group=folder.name, step=age+CHUNK,
