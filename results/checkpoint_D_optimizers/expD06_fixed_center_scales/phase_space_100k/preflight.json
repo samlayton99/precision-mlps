@@ -1,0 +1,33 @@
+{
+  "groups": [
+    {
+      "group": "W512_runge_adam_s0_centers_sqrt_h",
+      "state_and_history_exact": true,
+      "fresh_gradient_verified": true,
+      "subset_step_verified": true
+    },
+    {
+      "group": "W512_runge_adam_s1_centers_sqrt_h",
+      "state_and_history_exact": true,
+      "fresh_gradient_verified": true,
+      "subset_step_verified": false
+    },
+    {
+      "group": "W512_mixed_adam_s0_centers_sqrt_h",
+      "state_and_history_exact": true,
+      "fresh_gradient_verified": true,
+      "subset_step_verified": true
+    },
+    {
+      "group": "W512_mixed_adam_s1_centers_sqrt_h",
+      "state_and_history_exact": true,
+      "fresh_gradient_verified": true,
+      "subset_step_verified": false
+    }
+  ],
+  "focused_tests": "23 passed",
+  "training_points": 7473,
+  "trajectories": 16,
+  "diagnostic_checkpoints": 336,
+  "numerical_source_sha256": "e67227e9ef080e153566a6e9082bae80a9fe6f5af7ad5610c56d80907af8c4a0"
+}
