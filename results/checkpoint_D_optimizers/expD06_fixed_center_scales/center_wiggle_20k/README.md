@@ -39,6 +39,9 @@ corresponding to $7.668\times10^{-5}$ RMS error.
 | Center displacement / $h$ | Movement relative to the initial center, measured in initial grid spacings |
 | Reference refit | Detached readout solve using the learned centers and slopes and the same reference metric in every arm |
 | Readout gap $G$ | Actual endpoint midpoint MSE divided by refit midpoint MSE, both at the same final geometry |
+| $E(t),E_{\rm refit}(t)$ | Executed and detached-refit midpoint MSE at the saved checkpoint $t$ |
+| Centered contribution $w_j$ | RMS of neuron $j$'s executed output after removing its spatial mean; a magnitude diagnostic, not a unique importance measure |
+| Mode contribution $a_{jk}$ | Signed projection of neuron $j$'s executed output onto a specified normalized sine or cosine mode $k$ |
 | Slope epsilon fraction | Fraction of slopes with Adam's bias-corrected second-moment square root at or below $10^{-8}$; averaged over the last 2,000 updates |
 
 ## Controlled comparison
@@ -605,6 +608,163 @@ them with
 
 ```bash
 OPENBLAS_NUM_THREADS=2 JAX_PLATFORMS=cpu .venv/bin/python -m experiments.expD06_fixed_center_scales.adam_late_slope_analysis
+```
+
+## Geometry distributions and learning speed
+
+Useful late motion does not establish that the model can readily escape an
+inherited scale regime. The earlier
+[one-gradient impulse diagnostic](adam_center_analysis/initial_moment_diagnostic.json)
+predicts $\lvert h\gamma\rvert\approx1.402$ for the $W=512$, $h^{-2}$ arm.
+For both Runge and mixed with $A=h$ and $C=\sqrt h$, the actual median is
+already approximately 1.402 by update 200 on both seeds. Subsequent useful
+adaptation can coexist with this strong startup imprint. The saved runs
+neither establish a preferred universal steepness nor exclude confinement to
+an unfavorable region of parameter space.
+
+The following post-hoc comparison holds $W=512$, $A=h$, $C=\sqrt h$, target,
+and seed fixed while comparing $B=h^{-1}$ (`h_inv_h`) against $B=h^{-2}$
+(`h_inv_h2`). It follows the same Runge example and adds the mixed target,
+using both seeds and checkpoints at 1k, 5k, 10k, and 20k. It is not a new
+training experiment or a claim about every center rate.
+
+For neuron feature $\phi_j(u)=\tanh(\gamma_j(u-x_j))$, define
+
+$$
+w_j=\left\langle\left[c_j\bigl(\phi_j-\langle\phi_j\rangle\bigr)\right]^2
+\right\rangle^{1/2},
+$$
+
+where brackets denote the mean over the 32,768 evaluation midpoints. This
+distinguishes a nearly constant or tiny contribution from one that varies
+appreciably on the domain. It does not account for cancellation between
+neurons and is not an ablation-based importance score.
+
+<figure>
+  <img src="adam_center_analysis/geometry_trajectories/center_slope_distributions.png" alt="Learned center versus relative slope magnitude for both seeds of matched weak and strong slope-rate Adam runs on Runge and mixed" style="max-width: 100%;">
+  <figcaption><strong>Figure 9.</strong> Actual joint center–slope distributions at 20k for W=512, readout factor h, and center factor √h. Each point is one neuron; circles and triangles distinguish seeds. Colors show the centered contribution divided by its sum within that run, with values below 10⁻⁸ sharing the lowest color. All points are retained. Vertical axes are logarithmic above 0.001 and linear below, with different panel ranges. Dotted vertical lines mark the domain boundaries. The weaker slope-rate mixed runs develop broad and sharp populations; the stronger-rate runs retain a prominent population near their initial impulse scale.</figcaption>
+</figure>
+
+The [distribution histories](adam_center_analysis/geometry_trajectories/scale_distributions_over_time.png)
+show neuron-count and contribution-weighted cumulative distributions at all
+four checkpoints, giving equal total weight to each seed. On mixed with
+$B=h^{-1}$, the 20k neuron-count medians are 0.0522 and 0.0227, while the
+$w_j$-weighted medians are 0.505 and 0.523. A single unweighted median therefore
+describes the scale of many neurons without describing where most individual
+output variation resides. An RMS slope would also collapse these populations
+and give disproportionate influence to extreme slopes. RMS displacement
+remains a useful movement budget, but neither statistic establishes useful
+scale acquisition. Overall prediction RMS remains an accuracy measure; it
+needs mode-resolved errors to expose which target components remain unfitted.
+
+Reference $h$ is fixed, but every $\gamma_j$ is learnable and
+$h\gamma_j$ is unconstrained. Moving centers also change local spacing:
+for mixed with $B=h^{-2}$, the largest adjacent-center gaps at 20k are about
+$29.6h$ on both seeds, while median gaps are about $0.52h$. Thus even a fixed
+median $\lvert h\gamma\rvert$ would not imply fixed local overlap. The joint
+distribution and neighbor spacings must accompany the reference-normalized
+slopes; the physical transition width is of order $1/\lvert\gamma_j\rvert$.
+
+Neither proximity to the executed/refit diagonal nor distance above it ranks
+learning speed. Define $G(t)=E(t)/E_{\rm refit}(t)$. For positive errors on
+the same evaluation grid,
+
+$$
+\log_{10}E(t)=\log_{10}E_{\rm refit}(t)+\log_{10}G(t).
+$$
+
+The decrease per update in $\log_{10}E$ consequently splits into the decrease
+in computed refit error and the decrease in the log gap. This is a diagnostic
+identity, not a causal separation of geometry and readout updates. A small gap
+can accompany a steadily improving feature set or a plateau at a poor one.
+A large gap can accompany useful available approximation or readout directions
+that are difficult to realize. Closing the gap is not sufficient: it can also
+happen when the computed refit error becomes worse.
+
+**Table 12. Executed learning speed over 10k–20k for the matched W=512 Adam
+runs with $A=h$ and $C=\sqrt h$. The reduction factor compares two-seed mean
+training MSE over 8,001–10,000 against 18,001–20,000. It is a finite-interval
+comparison, not a fitted asymptotic convergence rate.**
+
+| Target | Slope factor | Error reduction factor | Final-window MSE |
+|---|---|---:|---:|
+| Runge | $h^{-1}$ | 3.62 | $1.651\times10^{-7}$ |
+| Runge | $h^{-2}$ | 89.8 | $2.815\times10^{-8}$ |
+| Mixed | $h^{-1}$ | 7.97 | $4.184\times10^{-4}$ |
+| Mixed | $h^{-2}$ | 1.97 | $1.154\times10^{-3}$ |
+
+<figure>
+  <img src="adam_center_analysis/geometry_trajectories/executed_refit_trajectories.png" alt="Executed and refit MSE histories and trajectories in the executed versus refit plane for matched Runge and mixed Adam runs" style="max-width: 100%;">
+  <figcaption><strong>Figure 10.</strong> Same matched runs as Table 12. Upper panels show midpoint errors at saved checkpoints, with two-seed arithmetic means and bands spanning the individual seeds. Solid lines are executed errors; dashed lines are detached refits at cutoff 10⁻¹². Lower panels trace the two-seed means through the executed/refit plane; labels give update counts in thousands, and the dotted line denotes equality. These are checkpoint errors, not the smoothed training-window scores in Table 12. The near-diagonal strong-slope Runge trajectory continues improving; the corresponding mixed trajectory approaches a much poorer floor.</figcaption>
+</figure>
+
+For Runge, the stronger-rate arm is worse at 10k but learns faster over the
+second half and finishes better by the window criterion. The weaker-rate arm
+has a much better numerical refit throughout, which its executed readout does
+not realize. Its checkpoint errors fluctuate enough that the 10k-to-20k
+endpoint comparison worsens even while the window means improve. Sparse
+endpoint differences alone are therefore an unreliable speed estimate here.
+
+For mixed, the weaker-rate arm overtakes the stronger arm while retaining a
+larger readout gap. Its mean primary-cutoff refit error worsens from
+$4.43\times10^{-8}$ at 10k to $2.80\times10^{-5}$ at 20k as executed error
+falls. The mean refit deterioration appears at all three cutoffs, but its
+factor ranges from about 11 to 18,600; one seed reverses direction at the
+other cutoffs, and large refit coefficients make the diagnostic sensitive.
+This is evidence that a shrinking numerical refit gap need not represent
+better geometry, not an exact capacity-loss certificate. These matched cases
+support no universal preference for either side of the gap comparison.
+
+For a multiple-sine target, scale populations alone cannot identify frequency
+specialization. A tanh is not a single Fourier mode; centers set its spatial
+placement and readout coefficients combine its broad frequency contributions.
+A shared slope population can carry several target frequencies. Five
+frequencies therefore need not yield five slope clusters, and five clusters
+would not by themselves prove useful specialization.
+
+For a specified normalized sine or cosine $\psi_k$, the actual signed
+contribution is
+
+$$
+a_{jk}=c_j\langle\phi_j,\psi_k\rangle.
+$$
+
+Summing $a_{jk}$ over neurons recovers that mode of the network output, up to
+the output-bias contribution. Tracking the residual's sine and cosine
+coefficients measures both amplitude and phase errors. Summing contributions
+by slope population links the parameter distribution to its function without
+equating slope and frequency. The remaining error outside the target modes
+must also be retained, since fitting their coefficients need not eliminate
+spurious oscillations.
+
+<figure>
+  <img src="adam_center_analysis/geometry_trajectories/frequency_contributions.png" alt="Signed cumulative contributions of neurons ordered by relative slope to the low and high sine modes of the mixed target" style="max-width: 100%;">
+  <figcaption><strong>Figure 11.</strong> Executed mixed-target readouts at 20k for the matched W=512 runs. Each curve sums a target sine mode's signed neuron contributions in increasing order of relative slope and divides by that target coefficient. The low and high modes are sin(2πu) and sin(20πu); line styles distinguish seeds. Values may decrease or become negative because contributions cancel. One means the correct sine coefficient, not zero total prediction error. In the weaker-rate arm, the sharper population supplies most of the net contribution to both frequencies despite the visible broad population in Figure 9.</figcaption>
+</figure>
+
+The evidence supports measuring joint center–slope distributions, movement of
+individual neurons between scales, signed mode contributions, and executed
+and refitted residual errors per target mode over time. A five-sine study
+would test whether learning reallocates useful scales as residual demands
+change; a fixed number of slope clusters should not be its success criterion.
+The present data show adaptation within an inherited geometry and
+target-dependent learning speeds, but do not establish unrestricted ability
+to acquire new scales after those initial dynamics.
+
+The [checkpoint records](adam_center_analysis/geometry_trajectories/checkpoints.json),
+[two-seed summaries](adam_center_analysis/geometry_trajectories/summary.json),
+[neuron arrays](adam_center_analysis/geometry_trajectories/neurons.npz), and
+[verification record](adam_center_analysis/geometry_trajectories/verification.json)
+contain 32 saved states and 96 numerical refits. Checkpoint losses and all
+original endpoint refits are reproduced; the four sine/cosine vectors are
+orthonormal on the midpoint grid, and summed neuron contributions reproduce
+the output projections. All figures were visually inspected. No training
+or five-sine objective was added. The analysis code and evidence are in
+commit `16d22a90`; reproduce them using
+[adam_geometry_trajectories.py](../../../../experiments/expD06_fixed_center_scales/adam_geometry_trajectories.py):
+
+```bash
+OPENBLAS_NUM_THREADS=2 JAX_PLATFORMS=cpu .venv/bin/python -m experiments.expD06_fixed_center_scales.adam_geometry_trajectories
 ```
 
 ## Scope and reproducibility
