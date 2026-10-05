@@ -1,18 +1,20 @@
 # Adam after choosing the center rate
 
-**Choosing the best center rate reveals a consistent target dependence.**
-Slowing the uniform readout factor from $\sqrt h$ to $h$ improves both seeds
-in five of six sine comparisons and all six Runge comparisons, but worsens
-both seeds in all six mixed-frequency comparisons. Allowing frozen centers
-in the selection gives the same directions. Thus the target dependence
-survives optimizing over the tested center rates.
+**The rate effects are reproducible here, but they do not yet demonstrate
+responsive scale acquisition.** The objective is to make useful feature scales
+accessible to learning, with their values and subsequent changes driven by the
+target and evolving residual. Under the $h^{-2}$ slope factor, Adam's initial
+momentum predicts much of the early steepness. This is a confound for that
+objective: a favorable early scale can result from the initial dynamics
+without showing that the model can acquire or revise scales when needed.
 
-Two further findings help explain the interaction. Adam's initial momentum
-predicts the early feature steepness remarkably well under the $h^{-2}$ slope
-factor. Later, center redistribution can damage coverage of fine oscillations
-even when the median steepness barely changes. Crossed-dictionary readout
-refits separate these effects at the saved endpoints. This is an analysis of
-the existing 648 Adam outcomes; no new training was run.
+After selecting the best tested center rate, slower readouts help both seeds
+in five of six sine and all six Runge comparisons, but hurt both seeds in all
+six mixed-frequency comparisons. Crossed-dictionary refits also identify
+center-coverage failures. Those findings concern the attained errors and
+geometry; they do not resolve the acquisition question. Late trajectories
+show that an early rate advantage can disappear by 20,000 updates. This
+analysis uses the existing 648 Adam outcomes; no new training was run.
 
 **Table 1. Notation and measurements.**
 
@@ -181,6 +183,10 @@ $\epsilon$ and initial gradients.
 Under this transient, $B=h^{-2}$ makes features progressively narrower
 relative to the grid as width grows. That is consistent with the width-1024
 winners switching to $B=h^{-1}$, but does not prove the reason for the switch.
+The close impulse-response match is evidence of a limitation of this
+experiment, not evidence that the preconditioner has solved scale acquisition.
+Selecting a rate because its initial displacement reaches a favorable
+bandwidth would leave the scale-selection problem unresolved.
 
 ## Center coverage matters even at the same median bandwidth
 
@@ -252,15 +258,52 @@ these cases. They do not show that constraining centers during training
 would preserve the same slope trajectory, and finite-precision refits may
 use large coefficients.
 
+## Late progress can erase an early advantage
+
+The mixed-target width-1024 comparison illustrates the distinction. Keep
+$A=\sqrt h$ and use the previously selected moving-center factor for each
+slope prescription. The $h^{-2}$ prescription has already established nearly
+its final median relative steepness by update 200. Its later error improvement
+slows, while the $h^{-1}$ prescription closes the error gap.
+
+**Table 8. Post-hoc trajectory example at $W=1024$, mixed target, $A=\sqrt h$.
+Error columns average 2,000 post-update training MSEs and then both seeds;
+steepness columns average the two seed medians.**
+
+| $B$ | Selected $C$ | MSE, updates 8,001–10,000 | MSE, updates 18,001–20,000 | Median $\lvert h\gamma\rvert$ at 200 | Median $\lvert h\gamma\rvert$ at 20,000 |
+|---|---|---:|---:|---:|---:|
+| $h^{-1}$ | $1$ | $1.273\times10^{-5}$ | $9.475\times10^{-7}$ | 0.001113 | 0.02905 |
+| $h^{-2}$ | $h$ | $1.672\times10^{-6}$ | $9.951\times10^{-7}$ | 2.88544 | 2.76679 |
+
+The weaker slope factor has 7.61 times larger mean error in the earlier
+window, but 0.952 times the error in the final window. Its mean error improves
+13.4-fold between windows, versus 1.68-fold for the stronger factor. The
+selected center factors differ, so this comparison describes the selected
+trajectories rather than isolating the slope-rate effect.
+
+Neither the nearly fixed median scale of one prescription nor the continuing
+error decrease of the other identifies the full learning mechanism. Individual
+slopes can change while their median stays fixed, and readout or center
+learning can reduce error without acquiring better slopes. The
+[trajectory record](late_trajectory_check.json) retains both seeds, intermediate
+medians, exact windows, and input hashes. It reproduces the previously reported
+final-window scores directly from the saved traces.
+
 ## Interpretation and remaining uncertainty
 
-The results support three interacting effects: readout speed changes feature
-acquisition; Adam's early moment history can set feature steepness; and center
-motion redistributes those features in space. The mixed target needs fine
+Useful scale acquisition means that the model can change its geometry in
+response to approximation needs after the initial transient. A large slope
+displacement, a particular terminal bandwidth, or low error after a fortunate
+initial displacement is insufficient evidence. In particular, a reference
+bandwidth that works for this one-dimensional construction is not a target
+scale that learning should be forced to reach in other problems.
+
+The results establish that readout speed changes the acquired geometry,
+initial moment history can dominate its early scale, and center motion can
+damage spatial coverage. They leave open whether a method makes sustained,
+residual-driven scale adaptation easier. The mixed target needs fine
 oscillations throughout the domain, so poor overlap or large gaps can matter
-even when a median-bandwidth statistic looks favorable. The sine and Runge
-results show a different preference within this target set, without implying
-a universal rule for all smooth or localized functions.
+even when a median-bandwidth statistic looks favorable.
 
 The relevant coupling is visible directly in the neuron's argument:
 
@@ -272,8 +315,20 @@ $$
 Center motion must therefore be interpreted relative to feature width:
 $|\gamma_j\Delta x_j|$, alongside spacing and spatial error, is more informative
 than the factor $C$ alone. Equal nominal center rates can act very differently
-on broad and narrow features. A control based on this quantity would be a
-follow-up experiment, not a result established here.
+on broad and narrow features. Controlling this quantity could address center
+motion; it would not by itself establish responsive slope learning.
+
+A discriminating follow-up would compare continued slope learning with slopes
+frozen at the same post-transient state, and test whether new residual demands
+elicit useful scale changes across different starting scales. The frozen-slope
+branch would retain readout and, where applicable, center learning. Resetting
+slope moments at that state could diagnose subsequent history dependence, but
+cannot remove the benefit or harm of the initial displacement already taken.
+These controls have not been run. The desired evidence is useful adaptation,
+including broadening when needed, rather than simply more motion or steeper
+features. Once the geometry is adequate, continued slope motion is not a
+requirement; the question is whether it can respond when the residual exposes
+an unmet approximation need.
 
 The evidence does not yet identify the complete temporal cause of the
 target-dependent readout preference. In particular, the crossed dictionaries
@@ -296,6 +351,10 @@ OPENBLAS_NUM_THREADS=2 JAX_PLATFORMS=cpu .venv/bin/python -m experiments.expD06_
 The [provenance record](provenance.json) retains the source and input-summary
 hashes and local package versions. The original
 [execution audit](../execution_audit.json) covers the training inputs and states.
+The additional late-trajectory check reads the `mse` trace column for rows 2
+and 4 in the recorded groups and `abs_lambda_q50` from their monitors. Its
+JSON record specifies the exact windows, selected factors, and input hashes;
+it is a direct extraction added after the original analysis command above.
 
 The [analysis status](analysis_status.json) and
 [verification record](verification.json) document completion and checks.

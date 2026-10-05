@@ -14,7 +14,10 @@ selects the best tested center rate for each prescription. After this
 selection, slower readouts help sine and Runge but consistently hurt the mixed
 target. It also connects early slope growth to Adam's initial moment history
 and uses crossed-dictionary refits to separate center placement from slope
-changes at the saved endpoints.
+changes at the saved endpoints. The initial-momentum finding is a confound for
+scale acquisition: favorable early slopes do not establish that learning can
+adapt its scale to later residual demands. The reanalysis also records a case
+where the stronger slope factor's error advantage disappears by 20,000 updates.
 
 All 1,134 new trajectories completed 20,000 updates without numerical failure.
 Together with the 162 reused fixed-center outcomes, the analysis covers 1,296

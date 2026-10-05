@@ -2,6 +2,19 @@
 
 **Question.** Which relative learning rates let readouts and slopes develop a useful approximation together? Ordinary construction coefficients scale like $h$, whereas the construction's fixed relative bandwidth requires physical slopes of order $1/h$. We therefore study learning-rate multipliers on the physical parameters, applied directly to GD gradients or after Adam's moment normalization. Existing experiments support separating these rates and include successful uniform-$h$ prescriptions. They do not determine the best rate ratio, whether Adam benefits from the squared multipliers used by GD, or whether readout-dependent rates improve on tuned constant rates.
 
+**Objective clarification — October 5, 2026.** The goal is to make useful scale
+acquisition and subsequent adaptation accessible to learning. A large initial
+Adam displacement that happens to reach a favorable bandwidth does not
+establish this. The construction informs the parameter scales and candidate
+preconditioners; it does not prescribe the optimal learned bandwidth for every
+target or dimension. Neither a particular $\lambda$, such as $0.25$, nor
+rapid growth of $|\lambda|$ is a success criterion. The
+[Adam trajectory reanalysis](../results/checkpoint_D_optimizers/expD06_fixed_center_scales/center_wiggle_20k/adam_center_analysis/README.md)
+identifies an initial-momentum confound and a case where a stronger slope
+factor's error advantage disappears by 20,000 updates. Its finite-horizon
+rate rankings remain observations, not a demonstration of responsive scale
+learning.
+
 **Status — October 2, 2026.** This is the revised technical specification. Width $W$ is general; **512 is the first total width to test**, including halos. The primary comparison now varies explicit learning-rate preconditioners, including readout factors $\sqrt\alpha$ versus $\alpha$ and slope factors $1/h$ versus $1/h^2$ under Adam. The revised study has not been implemented or launched. Historical experiments below retain their original initialization, bias, and epsilon conventions.
 
 **Execution update — October 3, 2026.** A bounded first comparison is complete:
@@ -59,6 +72,18 @@ The construction supplies a reason to investigate unequal rates: ordinary readou
 **Fixed-rate hypothesis.** A suitable readout/slope rate ratio improves executed accuracy and feature acquisition from the same physical start. We test both the multipliers induced by the successful historical prescriptions and stronger or weaker relative rates. For Adam, $\alpha_j$ after normalization is a legitimate alternative to $\sqrt{\alpha_j}$; the coordinate interpretation imposes no restriction on this choice.
 
 **Evolving-rate hypothesis.** After tuning constant rates, using the current readout magnitudes to adjust slope rates may improve acquisition further. A shared multiplier changes overall slope responsiveness; local multipliers also redistribute it across neurons. Neither rule creates a useful residual signal, guarantees increasing slopes, or guarantees a better trained function.
+
+Both hypotheses concern useful responsiveness to the current approximation
+problem. Separate displacement inherited from the initial dynamics from
+continued geometry learning: later error reduction alone may come from
+readouts or centers adapting around slopes established at startup. A matched
+branch with slopes frozen after the transient can test whether subsequent
+slope learning contributes, while varying the residual's scale demands and
+the starting slopes tests whether the method can acquire different useful
+scales. A moment reset at a later checkpoint does not undo the initial slope
+displacement. These are unresolved diagnostic comparisons, not outcomes of
+the existing fixed-rate sweep. Useful adaptation can require either sharper
+or broader features.
 
 ## 2. The optimizer is followed by an explicit diagonal multiplier
 

@@ -1,0 +1,139 @@
+{
+  "scope": "Post-hoc W1024 mixed-target example; same readout factor sqrt(h), independently selected moving center factors from two-seed final-window mean",
+  "window_convention": "Inclusive update numbers; arithmetic means over 2000 post-update training MSEs",
+  "aggregation": "Arithmetic mean over seeds 0 and 1; bandwidth averages the two neuronwise medians",
+  "records": [
+    {
+      "width": 1024,
+      "target": "mixed",
+      "seed": 0,
+      "row": 2,
+      "prescription": "sqrt_h_inv_h",
+      "center_factor": "one",
+      "mse_windows": {
+        "3001_5000": 0.0009109003848222634,
+        "8001_10000": 1.446758280502599e-05,
+        "18001_20000": 8.450593525895627e-07
+      },
+      "median_abs_lambda": {
+        "200": 0.0009610558531424612,
+        "1000": 0.0024073349088146057,
+        "5000": 0.010484661819683789,
+        "10000": 0.01815169068786398,
+        "20000": 0.027084937693726285
+      },
+      "source_group": "results/checkpoint_D_optimizers/expD06_fixed_center_scales/center_wiggle_20k/center-wiggle-20k-v1/W1024_mixed_adam_s0_centers_one"
+    },
+    {
+      "width": 1024,
+      "target": "mixed",
+      "seed": 1,
+      "row": 2,
+      "prescription": "sqrt_h_inv_h",
+      "center_factor": "one",
+      "mse_windows": {
+        "3001_5000": 0.0008598732197204427,
+        "8001_10000": 1.1000986012709845e-05,
+        "18001_20000": 1.0499515727730984e-06
+      },
+      "median_abs_lambda": {
+        "200": 0.0012649642206720556,
+        "1000": 0.017002775630048456,
+        "5000": 0.01300051468031186,
+        "10000": 0.02035904856636645,
+        "20000": 0.03101288012107621
+      },
+      "source_group": "results/checkpoint_D_optimizers/expD06_fixed_center_scales/center_wiggle_20k/center-wiggle-20k-v1/W1024_mixed_adam_s1_centers_one"
+    },
+    {
+      "width": 1024,
+      "target": "mixed",
+      "seed": 0,
+      "row": 4,
+      "prescription": "sqrt_h_inv_h2",
+      "center_factor": "h",
+      "mse_windows": {
+        "3001_5000": 0.00041648876236847403,
+        "8001_10000": 1.6930123858303424e-06,
+        "18001_20000": 9.56612498172974e-07
+      },
+      "median_abs_lambda": {
+        "200": 2.8854477698878016,
+        "1000": 2.885501217776747,
+        "5000": 2.8853536029846447,
+        "10000": 2.8814904911148354,
+        "20000": 2.77266360948739
+      },
+      "source_group": "results/checkpoint_D_optimizers/expD06_fixed_center_scales/center_wiggle_20k/center-wiggle-20k-v1/W1024_mixed_adam_s0_centers_h"
+    },
+    {
+      "width": 1024,
+      "target": "mixed",
+      "seed": 1,
+      "row": 4,
+      "prescription": "sqrt_h_inv_h2",
+      "center_factor": "h",
+      "mse_windows": {
+        "3001_5000": 0.0004493211108906048,
+        "8001_10000": 1.651775128925159e-06,
+        "18001_20000": 1.0336386650671844e-06
+      },
+      "median_abs_lambda": {
+        "200": 2.885434616844102,
+        "1000": 2.8854930721414918,
+        "5000": 2.8853142799374156,
+        "10000": 2.881481336739259,
+        "20000": 2.7609216890117922
+      },
+      "source_group": "results/checkpoint_D_optimizers/expD06_fixed_center_scales/center_wiggle_20k/center-wiggle-20k-v1/W1024_mixed_adam_s1_centers_h"
+    }
+  ],
+  "two_seed_means": [
+    {
+      "row": 2,
+      "center_factor": "one",
+      "mse_windows": {
+        "3001_5000": 0.000885386802271353,
+        "8001_10000": 1.2734284408867917e-05,
+        "18001_20000": 9.475054626813306e-07
+      },
+      "median_abs_lambda": {
+        "200": 0.0011130100369072585,
+        "1000": 0.00970505526943153,
+        "5000": 0.011742588249997825,
+        "10000": 0.019255369627115215,
+        "20000": 0.02904890890740125
+      }
+    },
+    {
+      "row": 4,
+      "center_factor": "h",
+      "mse_windows": {
+        "3001_5000": 0.0004329049366295394,
+        "8001_10000": 1.6723937573777508e-06,
+        "18001_20000": 9.951255816200793e-07
+      },
+      "median_abs_lambda": {
+        "200": 2.885441193365952,
+        "1000": 2.8854971449591194,
+        "5000": 2.88533394146103,
+        "10000": 2.8814859139270474,
+        "20000": 2.766792649249591
+      }
+    }
+  ],
+  "checks": {
+    "final_window_reproduces_profiled_scores": true,
+    "complete_finite_traces": true
+  },
+  "input_sha256": {
+    "results/checkpoint_D_optimizers/expD06_fixed_center_scales/center_wiggle_20k/center-wiggle-20k-v1/W1024_mixed_adam_s0_centers_one/trace.npz": "13fd55a83d7aa0c8924556da14f9c37ed79e45f0415cf6d63d8aa7aaa6513deb",
+    "results/checkpoint_D_optimizers/expD06_fixed_center_scales/center_wiggle_20k/center-wiggle-20k-v1/W1024_mixed_adam_s0_centers_one/monitors.json": "aa839e0add32de05c9fda8ada52fcabc30430fb77550cab31b38b4ddc2b18ec0",
+    "results/checkpoint_D_optimizers/expD06_fixed_center_scales/center_wiggle_20k/center-wiggle-20k-v1/W1024_mixed_adam_s1_centers_one/trace.npz": "45a337ec64ceb30b44efd0c363f119f403f497e5f78d9d3471a79403fae236cb",
+    "results/checkpoint_D_optimizers/expD06_fixed_center_scales/center_wiggle_20k/center-wiggle-20k-v1/W1024_mixed_adam_s1_centers_one/monitors.json": "6d2acc24244940c6c1ce9693e0caa9f25f93ff87015f60757a40b9fd755331b1",
+    "results/checkpoint_D_optimizers/expD06_fixed_center_scales/center_wiggle_20k/center-wiggle-20k-v1/W1024_mixed_adam_s0_centers_h/trace.npz": "959d5bdf0849e33ea261bdfedd1437c07c1996fe003639ab018a1b70be8bfdb3",
+    "results/checkpoint_D_optimizers/expD06_fixed_center_scales/center_wiggle_20k/center-wiggle-20k-v1/W1024_mixed_adam_s0_centers_h/monitors.json": "dee53a09f73716e774753868e644750d27f2089c7b70a46bd158785122f63df0",
+    "results/checkpoint_D_optimizers/expD06_fixed_center_scales/center_wiggle_20k/center-wiggle-20k-v1/W1024_mixed_adam_s1_centers_h/trace.npz": "8c38204bb9ceaec66a326f995ce17ad81e02ff2118459c86a781604936397d16",
+    "results/checkpoint_D_optimizers/expD06_fixed_center_scales/center_wiggle_20k/center-wiggle-20k-v1/W1024_mixed_adam_s1_centers_h/monitors.json": "42947fb43cc5a8bfbf96c3a79c7e7a3937cf300c0e4625376407b53a567b37a9"
+  }
+}
