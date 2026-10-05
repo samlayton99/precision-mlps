@@ -471,6 +471,142 @@ recorded through commit `60469dab`:
 .venv/bin/python -m experiments.expD06_fixed_center_scales.adam_refit_gap_analysis
 ```
 
+## Late evolution with the $h^{-2}$ slope factor
+
+The Runge example is still adapting its slopes usefully at 20,000 updates.
+A nearly constant median steepness hides substantial changes in individual
+neurons. Saved-checkpoint refits also improve, so the falling executed loss
+cannot be attributed solely to the readout approaching a fixed approximation
+floor. This analysis uses existing traces and checkpoints; it does not extend
+training beyond 20,000 updates.
+
+Across all four $h^{-2}$ prescriptions, three widths, three targets, and four
+center factors, there are 144 settings with two seeds each. Comparing updates
+18,001–20,000 against 16,001–18,000, both seeds improve in 109 settings, both
+worsen in nine, and the seeds disagree in 26. By target, the counts improving
+on both seeds are 31/48 for Runge, 44/48 for mixed, and 34/48 for sine.
+These counts use any strict decrease, including very small decreases; they
+do not establish a meaningful future convergence rate.
+
+**Table 10. Late trends for Adam `h_inv_h2` at $W=512$: readout factor $h$
+and slope factor $h^{-2}$. Steepness entries average the two seed medians.
+The final error averages both seeds and updates 18,001–20,000. The improvement
+factor divides the two-seed mean error over 16,001–18,000 by that final error,
+so values above one indicate improvement.**
+
+| Target | Center factor | Median $\lvert h\gamma\rvert$ at 10k | At 20k | Final-window MSE | Late improvement factor |
+|---|---|---:|---:|---:|---:|
+| Runge | Frozen | 1.398 | 1.137 | $2.885\times10^{-6}$ | 1.89 |
+| Runge | $h$ | 1.402 | 1.393 | $4.319\times10^{-8}$ | 2.09 |
+| Runge | $\sqrt h$ | 1.402 | 1.403 | $2.815\times10^{-8}$ | 2.68 |
+| Runge | $1$ | 1.403 | 1.403 | $4.874\times10^{-8}$ | 1.93 |
+| Mixed | Frozen | 2.159 | 2.523 | $2.839\times10^{-4}$ | 2.47 |
+| Mixed | $h$ | 1.712 | 1.695 | $1.053\times10^{-5}$ | 3.01 |
+| Mixed | $\sqrt h$ | 1.421 | 1.438 | $1.154\times10^{-3}$ | 1.05 |
+| Mixed | $1$ | 1.403 | 1.402 | $2.173\times10^{-3}$ | 1.02 |
+
+For Runge with center factor $\sqrt h$, the final-window error is about
+90-fold smaller than the corresponding 8,001–10,000 average. Between the
+10k and 20k checkpoints, 190 and 180 of the 512 neurons broaden by more
+than 1% on seeds 0 and 1; another 200 and 192 sharpen by more than 1%.
+Thus 76.2% and 72.7% of the neurons change slope magnitude appreciably even
+though the median barely moves. The RMS net change in $h\gamma$ is 0.182
+and 0.234. Those net changes are 79% and 73% of the accumulated RMS path,
+respectively, which indicates substantial displacement rather than only
+back-and-forth motion.
+
+Motion also persists in the final 2,000 updates: the mean per-update RMS
+change in $h\gamma$ is $1.87\times10^{-5}$ and $2.25\times10^{-5}$ on the two
+seeds. The corresponding values over 8,001–10,000 are
+$2.14\times10^{-5}$ and $2.59\times10^{-5}$. Slope motion has slowed modestly,
+not collapsed, despite the final slope epsilon fractions reaching 87.5% and
+84.9%. The high physical slope rate still amplifies small normalized updates.
+
+<figure>
+  <img src="adam_center_analysis/late_slopes/late_motion.png" alt="Late training loss and neuronwise slope changes for the Runge and mixed targets at width 512 with readout factor h, slope factor inverse h squared, and center factor square root h" style="max-width: 100%;">
+  <figcaption><strong>Figure 8.</strong> Both columns use Adam <code>h_inv_h2</code>, W=512, and center factor √h. The upper panels show 500-update mean training MSE, with different vertical ranges for the two targets. Each point in a lower panel is one neuron on one seed, compared between 10k and 20k. Points below the diagonal broaden; points above it sharpen. All points are shown. A stable median can coexist with large and oppositely directed changes among individual neurons.</figcaption>
+</figure>
+
+To distinguish useful feature changes from readout catch-up, refit all four
+combinations of the saved 10k and 20k slopes and centers. The readout is solved
+anew for each combination on the original training grid and evaluated on the
+same 32,768 midpoints as the endpoint analysis. These are diagnostic feature
+sets, not training runs in which one parameter group was frozen.
+
+**Table 11. Readout-refit midpoint MSE for the four saved-geometry combinations,
+averaged over the two seeds. All cases have $W=512$, prescription `h_inv_h2`,
+center factor $\sqrt h$, and relative SVD cutoff $10^{-12}$.**
+
+| Slopes from | Centers from | Runge refit MSE | Mixed refit MSE |
+|---|---|---:|---:|
+| 10k | 10k | $3.924\times10^{-7}$ | $1.11920\times10^{-3}$ |
+| 10k | 20k | $1.168\times10^{-7}$ | $1.07477\times10^{-3}$ |
+| 20k | 10k | $1.753\times10^{-7}$ | $1.11743\times10^{-3}$ |
+| 20k | 20k | $1.170\times10^{-8}$ | $1.06995\times10^{-3}$ |
+
+For Runge, the jointly evolved feature set supports a 33.5-fold better refit.
+Holding the final centers fixed, replacing the 10k slopes with the 20k slopes
+improves the refit by 9.98-fold. Holding the final slopes fixed, the late center
+changes improve it by 15.0-fold. Both groups therefore contribute to the
+better final feature set. Across cutoffs $10^{-10}$, $10^{-12}$, and
+$10^{-14}$, the joint improvement ranges from 30.1-fold to 37.5-fold, while
+the slope comparison at final centers remains between 9.96-fold and
+10.14-fold. Some refits have large coefficient norms, so these remain numerical
+approximation diagnostics rather than exact attainable-error certificates.
+
+The same conclusion about usefulness does not transfer to mixed with center
+factor $\sqrt h$. Its slopes also move, but the joint refit improves by only
+4.4%, and replacing the old slopes at the final centers improves it by only
+0.45%. The median steepness increases from 1.421 to 1.438. This comparison
+shows why movement alone is insufficient evidence of useful scale acquisition.
+It does not indict this slope prescription for the mixed target at every
+center rate: with center factor $h$, its final-window error is much lower
+and still decreases threefold between the last two windows in Table 10.
+
+Readout optimality itself does not imply slope stationarity. For feature
+matrix $\Phi$, residual $r=\Phi c-y$, and slope Jacobian $J_\gamma$, exact
+readout stationarity gives $\Phi^T r=0$; it does not require
+$J_\gamma^T r=0$. The residual left outside the readout span can still couple
+to changes in the feature geometry.
+
+At the saved Runge 20k endpoints, project the current training residual onto
+the complement of the readout singular vectors retained at cutoff
+$10^{-12}$. This component contains 61.1% and 65.5% of the squared residual
+on the two seeds. Reconstructing the next Adam slope update from the saved
+moments and fresh endpoint gradient gives a descent direction for both the
+full residual and this perpendicular contribution. The cosines between the
+negative perpendicular slope gradient and the next update are 0.419 and
+0.508. Thus a residual-driven geometry direction remains available at 20k;
+the readout's proximity to its refit has not made the slopes stationary.
+This decomposition uses the executed readout coefficients. It is not the
+gradient of the loss after exactly minimizing over the readout, nor a
+guarantee that a finite joint update or a long continuation will improve.
+
+The measured Runge trends support expecting further progress from a
+continuation, but two seeds and a 20k horizon do not give a probability of
+reaching any specified precision or identify the eventual floor. In
+particular, the observed useful trajectory does not involve a global return
+to $\lvert h\gamma\rvert\approx0.25$. Some neurons broaden, others sharpen,
+and centers move. The construction scale is a useful reference, not a
+demonstrated necessary destination for this learned feature set.
+
+The [288 per-run trajectories](adam_center_analysis/late_slopes/motion.csv),
+[neuronwise changes](adam_center_analysis/late_slopes/neurons.csv),
+[48 refit records and endpoint gradient diagnostics](adam_center_analysis/late_slopes/focal_refits.json),
+and [verification results](adam_center_analysis/late_slopes/verification.json)
+retain the evidence. Checks confirm complete finite states and traces,
+net movement bounded by accumulated path, agreement with saved final scores
+and steepness summaries, reconstructed gradients and losses, central
+finite-difference slope derivatives, and reproduction of all original focal
+endpoint refits at all three cutoffs. Figure 8 was visually inspected.
+The analysis code and evidence are recorded in commit `94f94a3f`; reproduce
+them with
+[adam_late_slope_analysis.py](../../../../experiments/expD06_fixed_center_scales/adam_late_slope_analysis.py):
+
+```bash
+OPENBLAS_NUM_THREADS=2 JAX_PLATFORMS=cpu .venv/bin/python -m experiments.expD06_fixed_center_scales.adam_late_slope_analysis
+```
+
 ## Scope and reproducibility
 
 The campaign tests the persistence of constant physical-rate prescriptions
