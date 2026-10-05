@@ -1,0 +1,80 @@
+{
+  "groups": [
+    {
+      "group": "W512_runge_adam_s0_centers_sqrt_h",
+      "complete_state_snapshots": 85,
+      "final_state_sha256": "cd199e29020763e0878ec070eab2de01576fa4bb7db046396da9cd999d19da1b",
+      "exact_paired_initialization": true,
+      "configuration_and_source_match": true
+    },
+    {
+      "group": "W512_runge_adam_s1_centers_sqrt_h",
+      "complete_state_snapshots": 85,
+      "final_state_sha256": "49199ad03e443079cffd6e717ee5a1c565cbe142fef90c2454165bbbdcc4259e",
+      "exact_paired_initialization": true,
+      "configuration_and_source_match": true
+    },
+    {
+      "group": "W512_mixed_adam_s0_centers_sqrt_h",
+      "complete_state_snapshots": 85,
+      "final_state_sha256": "0c1fdbe0f2659abdc27fc64cfa6885fe414cf6e307a9a650518d224422ec9a06",
+      "exact_paired_initialization": true,
+      "configuration_and_source_match": true
+    },
+    {
+      "group": "W512_mixed_adam_s1_centers_sqrt_h",
+      "complete_state_snapshots": 85,
+      "final_state_sha256": "e25579a0820888131ddd9a246df68dadef15d3fa7994240c3f1a720291c4a392",
+      "exact_paired_initialization": true,
+      "configuration_and_source_match": true
+    },
+    {
+      "group": "W512_three_sine_adam_s0_centers_sqrt_h",
+      "complete_state_snapshots": 101,
+      "final_state_sha256": "47eb086c2fc8acd9b252233180c2adbc51b8590fb19f5bddb32541c8e7c319d9",
+      "exact_paired_initialization": true,
+      "configuration_and_source_match": true
+    },
+    {
+      "group": "W512_three_sine_adam_s1_centers_sqrt_h",
+      "complete_state_snapshots": 101,
+      "final_state_sha256": "a41eb1b6ee1cb86b06f75f9271906b9c799e730b0d997465cbe3b548417fac92",
+      "exact_paired_initialization": true,
+      "configuration_and_source_match": true
+    },
+    {
+      "group": "W512_five_sine_adam_s0_centers_sqrt_h",
+      "complete_state_snapshots": 101,
+      "final_state_sha256": "585424b2e14127b2d07eed1d01f4c05f2b8a00402d46d06c597fef1bdc4c09d1",
+      "exact_paired_initialization": true,
+      "configuration_and_source_match": true
+    },
+    {
+      "group": "W512_five_sine_adam_s1_centers_sqrt_h",
+      "complete_state_snapshots": 101,
+      "final_state_sha256": "3c7e1019c063f6a2891be34fed68d6d0b8c48405211e7872a1ccd3bad284743b",
+      "exact_paired_initialization": true,
+      "configuration_and_source_match": true
+    }
+  ],
+  "trajectories": 16,
+  "failed": 0,
+  "new_updates": 1440000,
+  "final_total_updates_per_trajectory": 100000,
+  "max_h100_workers": 2,
+  "full_experiment_tests": {
+    "passed": 144,
+    "skipped": 5
+  },
+  "modal_apps": {
+    "benchmark": "https://modal.com/apps/kinematic-pretrain/main/ap-1LZcCWunVAwIFPAVMZZW0j",
+    "run": "https://modal.com/apps/kinematic-pretrain/main/ap-HvWmAMUrk9GDCr0cvnaZ5W"
+  },
+  "analysis_packages": {
+    "jax": "0.11.1",
+    "jaxlib": "0.11.1",
+    "numpy": "2.5.1",
+    "scipy": "1.18.0",
+    "matplotlib": "3.11.0"
+  }
+}

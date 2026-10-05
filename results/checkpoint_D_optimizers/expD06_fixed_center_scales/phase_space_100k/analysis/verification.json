@@ -1,0 +1,24 @@
+{
+  "trajectories": 16,
+  "checkpoints": 336,
+  "refits": 1008,
+  "failed_trajectories": 0,
+  "numerical_source_sha256": "e67227e9ef080e153566a6e9082bae80a9fe6f5af7ad5610c56d80907af8c4a0",
+  "analysis_sha256": "539777ec6fbf36a8640fc08c41f8417e3737fd5be2f3ca18e558e40a87b34086",
+  "training_points": 7473,
+  "midpoint_points": 32768,
+  "cutoffs": [
+    1e-10,
+    1e-12,
+    1e-14
+  ],
+  "primary_cutoff": 1e-12,
+  "checks": [
+    "Complete saved ages and per-update histories",
+    "Historical 20k states and traces unchanged",
+    "Every finite checkpoint training MSE reconstructed",
+    "Fourier basis orthonormal",
+    "Neuron projections sum to model projections",
+    "Target-mode plus outside-mode residual energy equals total"
+  ]
+}
