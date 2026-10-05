@@ -97,3 +97,25 @@ Convergence figures show the two-seed mean and the range between seeds, not a
 confidence interval. Heatmaps compare ratios of two-seed mean MSEs. Center
 motion plots show individual paired trajectories. Generate numerical tables
 and figures with code, then inspect the evidence and author the report directly.
+
+## Adam center-rate and bandwidth reanalysis
+
+The saved Adam outcomes can also be compared after choosing a center factor
+separately for every target, width, and readout/slope prescription. Use one
+factor for both seeds, selected by their arithmetic mean final-window MSE.
+Report the moving-only candidates and the candidate set including frozen
+centers separately. This is post-hoc selection on the existing two seeds.
+A complementary check chooses the factor on one seed and evaluates the other.
+
+```bash
+OPENBLAS_NUM_THREADS=2 JAX_PLATFORMS=cpu .venv/bin/python -m experiments.expD06_fixed_center_scales.adam_center_bandwidth_analysis
+```
+
+This performs local analysis only. It reconstructs endpoint bandwidths and
+center gaps, checks spectral error on row 4, and crosses saved centers and
+slopes between the $C=h$ and $C=\sqrt h$ row-4 dictionaries. The 36 new
+detached readout solves retain the reference metric and all three cutoffs.
+It also compares early slope growth with Adam's response to its actual initial
+gradient followed by zero gradients. These diagnostics do not alter any
+training trajectory. The script verifies endpoint predictions, bandwidths,
+the spectral energy identity, and first-step physical slope increments.
