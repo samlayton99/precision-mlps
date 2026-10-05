@@ -38,6 +38,8 @@ corresponding to $7.668\times10^{-5}$ RMS error.
 | Two-seed mean | Arithmetic mean of the two final-window MSEs; the descriptive ranking criterion |
 | Center displacement / $h$ | Movement relative to the initial center, measured in initial grid spacings |
 | Reference refit | Detached readout solve using the learned centers and slopes and the same reference metric in every arm |
+| Readout gap $G$ | Actual endpoint midpoint MSE divided by refit midpoint MSE, both at the same final geometry |
+| Slope epsilon fraction | Fraction of slopes with Adam's bias-corrected second-moment square root at or below $10^{-8}$; averaged over the last 2,000 updates |
 
 ## Controlled comparison
 
@@ -357,6 +359,117 @@ outcome or a guarantee that longer optimization will attain that error.
   <img src="center-wiggle-20k-v1/figures/executed_vs_refit.png" alt="Actual endpoint midpoint MSE against detached refit midpoint MSE for every outcome" style="max-width: 100%;">
   <figcaption><strong>Figure 6.</strong> Each point shows the saved endpoint and a detached reference-metric readout refit on its actual learned slopes and centers. The cutoff is 10⁻¹². Very small refit errors can coexist with much larger executed errors; axes and ranges differ between optimizers. Refit predictions never enter training or checkpoint selection.</figcaption>
 </figure>
+
+## Proximity to the readout refit
+
+The separation visible in Figure 6 is associated with learned steepness and
+the slope optimizer's normalization regime. Quantify proximity using
+
+$$
+G=\frac{E_{\rm endpoint}}{E_{\rm refit}},\qquad
+F_{\rm removable}=1-\frac1G.
+$$
+
+Both errors use the final parameters at update 20,000 and the same midpoint
+grid. Thus $G=1$ means the computed refit does not improve error; $G=100$
+means it removes 99% of the actual endpoint MSE. This concerns the numerical
+readout solve at the current geometry, not a universal Adam accuracy floor or
+an exact capacity certificate.
+
+For a descriptive comparison, call $G\le1.1$ close and $G\ge100$ a large gap.
+These thresholds were chosen after the runs, not as training or success
+criteria. Of 648 Adam endpoints, 75 are close, 301 have a large gap, and 272
+lie between those thresholds.
+
+**Table 8. Saved diagnostics for the two Adam endpoint groups. Entries other
+than counts are medians over individual runs. Relative steepness is first
+summarized by a neuronwise median within each run.**
+
+| Diagnostic | Within 10% of refit, $G\le1.1$ | At least 100-fold gap, $G\ge100$ |
+|---|---:|---:|
+| Number of runs | 75 | 301 |
+| Median $\lvert h\gamma\rvert$ | 1.405 | 0.01690 |
+| Retained numerical rank / $(W+1)$ | 0.856 | 0.228 |
+| Slope epsilon fraction | 96.7% | 19.5% |
+| RMS center displacement / $h$ | 15.85 | 3.30 |
+
+The retained rank counts directions above the relative $10^{-12}$ cutoff in
+the reference-scaled readout matrix; it is not a condition number. Broad,
+overlapping features often leave a much larger gap between the trained
+readout and the refit. The learned median steepness and slope epsilon fraction
+each correlate negatively with $\log_{10}G$ within all nine target/width
+groups, and separately on both seeds. The within-group Spearman correlations
+range from $-0.75$ to $-0.29$ for steepness and $-0.82$ to $-0.45$ for epsilon
+fraction. Center displacement alone is less informative: its pooled
+correlation is $-0.16$, versus $-0.56$ for steepness. These are descriptive
+associations among related runs, not independent statistical replications or
+causal effects.
+
+<figure>
+  <img src="adam_center_analysis/refit_gap/gap_vs_steepness.png" alt="Endpoint to refit MSE ratio versus learned relative steepness for all Adam runs, separated by target and colored by slope-rate factor" style="max-width: 100%;">
+  <figcaption><strong>Figure 7.</strong> Each point is one of the 648 Adam outcomes, with all widths, seeds, center rates, and readout prescriptions included. Both axes are logarithmic and shared across panels. Large vertical values mean substantial improvement remains available from the numerical readout refit. The dotted line marks a ratio of 1.1 and the dashed line 100. The mixed target includes broad-feature runs already close to a poor refit error, so steepness alone does not determine proximity.</figcaption>
+</figure>
+
+The close group has two distinct parts. Fifty-eight runs use the $h^{-2}$
+slope factor. The remaining 17 use the raw prescription, all on the mixed
+target: their median relative steepness is below 0.003, yet their refit MSE
+remains between 0.00933 and 0.00965. Almost exhausting the readout improvement
+can therefore occur with very broad features as well as steep ones. The close
+group contains 66 mixed-target and nine sine outcomes, and no Runge outcomes
+under this strict threshold. No single preferred bandwidth follows from this
+classification.
+
+The optimizer diagnostic also needs qualification. A large epsilon fraction
+means $\sqrt{\widehat v^\gamma}\le\epsilon$ for many coordinates; it does not
+imply zero slope motion. The median per-update RMS change in $h\gamma$ over
+the last 2,000 updates is $4.88\times10^{-5}$ in the close group and
+$1.56\times10^{-5}$ in the large-gap group. Large slope factors can amplify
+small normalized directions. Readout epsilon fractions are zero throughout
+these final windows, so readout epsilon dominance does not explain the
+large-gap group. The data do not establish whether conditioning, constant-rate
+fluctuations, or another optimization effect accounts for its residual gap.
+
+A comparison holding the target, width, readout factor, center factor, and
+seeds fixed illustrates why proximity and approximation quality must both be
+reported.
+
+**Table 9. Adam on the mixed target at $W=512$, $A=\sqrt h$, and $C=1$.
+Errors average the two seed endpoints; the gap is their ratio of means, and
+steepness averages the two seed medians. Only the slope-rate factor changes.**
+
+| Slope factor $B$ | Median $\lvert h\gamma\rvert$ | Actual endpoint MSE | Refit MSE | Ratio of mean errors |
+|---|---:|---:|---:|---:|
+| $h^{-1}$ | 0.04327 | $1.286\times10^{-6}$ | $4.343\times10^{-10}$ | 2,961 |
+| $h^{-2}$ | 1.40359 | $9.856\times10^{-4}$ | $9.855\times10^{-4}$ | 1.00002 |
+
+The stronger-factor run nearly attains its computed refit error on each seed,
+but that error is much worse. The weaker-factor features support a much more
+accurate refit, while training leaves a large readout gap on each seed. This
+distinguishes two problems worth investigating: improving the current feature
+set when its readout is nearly exhausted, and realizing the approximation
+already available within a feature set. It does not show how those features
+were acquired or establish a globally optimal nonlinear model.
+
+All 75 close outcomes remain within 10% at all three refit cutoffs. Of the
+301 large-gap outcomes, 273 retain at least a 100-fold gap at all three.
+Relaxing the close threshold to a factor of two includes 176 runs, whose
+median relative steepness is still 1.406. This supports the qualitative
+separation while retaining the limitations of finite-precision refitting.
+
+This added analysis reads saved summaries, traces, and refits only. The
+[per-run diagnostics](adam_center_analysis/refit_gap/records.csv),
+[group counts and associations](adam_center_analysis/refit_gap/summary.json),
+and [input hashes and checks](adam_center_analysis/refit_gap/provenance.json)
+retain the evidence. All 648 traces are complete and finite; re-extracted
+final-window scores and primary-cutoff refit ratios agree with the original
+artifacts. The code compiles, and Figure 7 was visually inspected, including
+the full range of all plotted points. Reproduce the extraction and figure with
+[adam_refit_gap_analysis.py](../../../../experiments/expD06_fixed_center_scales/adam_refit_gap_analysis.py),
+recorded through commit `60469dab`:
+
+```bash
+.venv/bin/python -m experiments.expD06_fixed_center_scales.adam_refit_gap_analysis
+```
 
 ## Scope and reproducibility
 
