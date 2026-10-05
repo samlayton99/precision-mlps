@@ -1,0 +1,33 @@
+{
+  "synthetic_spectral_modes": true,
+  "impulse_matches_explicit_adam": true,
+  "maximum_impulse_difference": 1.7763568394002505e-15,
+  "checks_from_campaign": {
+    "complete": true,
+    "adam_outcomes": 648,
+    "profiled_scores": 162,
+    "geometry_cases": 648,
+    "spectral_cases": 72,
+    "new_dictionary_swaps": 36,
+    "swap_refit_records": 216,
+    "midpoint_points": 32768,
+    "common_center_selection": "Two-seed arithmetic mean, separately for each width/target/prescription",
+    "checks": [
+      "Complete paired outcomes",
+      "Endpoint MSE reconstruction",
+      "Median bandwidth reconstruction",
+      "Parseval energy identity",
+      "Initial physical slope step reconstruction"
+    ],
+    "initial_moment_cases": 288
+  },
+  "report_checks": {
+    "local_links_resolve": true,
+    "markdown_math_delimiters": true,
+    "all_json_csv_records_agree": true,
+    "joint_winner_scores_match_printed_precision": true,
+    "mixed_readout_refit_and_steepness_directions": true,
+    "center_swap_effect_both_seeds_all_cutoffs_W512_W1024": true,
+    "figures_visually_inspected": 4
+  }
+}

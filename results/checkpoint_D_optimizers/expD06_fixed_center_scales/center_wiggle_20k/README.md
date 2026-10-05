@@ -9,6 +9,13 @@ usually improves matched GD runs; Adam's gains depend strongly on the target
 and rates, with substantial degradation on the mixed-frequency target at the
 middle center rate.
 
+The [Adam center-rate and bandwidth reanalysis](adam_center_analysis/README.md)
+selects the best tested center rate for each prescription. After this
+selection, slower readouts help sine and Runge but consistently hurt the mixed
+target. It also connects early slope growth to Adam's initial moment history
+and uses crossed-dictionary refits to separate center placement from slope
+changes at the saved endpoints.
+
 All 1,134 new trajectories completed 20,000 updates without numerical failure.
 Together with the 162 reused fixed-center outcomes, the analysis covers 1,296
 outcomes with paired seeds 0 and 1. These are prescribed-rate, finite-horizon
