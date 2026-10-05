@@ -74,3 +74,45 @@ def test_runner_persisted_resume(tmp_path):
         assert trace["values"].shape == (400,2,15)
     cfg = json.loads((tmp_path/"split"/folder/"configuration.json").read_text())
     assert cfg["cases"][0]["prescription"] == "h_inv_h"
+
+
+def test_frequency_error_includes_phase_and_outside_energy():
+    from experiments.expD06_fixed_center_scales.phase_space_100k_analysis import mode_basis, frequency_error
+    x = -1+2*(np.arange(4096)+.5)/4096
+    modes = mode_basis(x,(1,4,16))
+    coefficients = np.array([.1,0.,-.2,0.,.3,0.])
+    residual = coefficients@modes+.4+.5*np.sqrt(2)*np.sin(2*np.pi*7*x)
+    result = frequency_error(residual,modes,np.r_[np.full(3,1/np.sqrt(3)),np.zeros(3)])
+    np.testing.assert_allclose(result["residual_coefficients"],coefficients,atol=1e-15)
+    np.testing.assert_allclose(result["outside_target_modes_mse"],.4**2+.5**2,atol=1e-15)
+    np.testing.assert_allclose(result["relative_amplitude_phase_error"],np.array([.1,.3,.2])*np.sqrt(3),atol=1e-15)
+
+
+def test_trailing_window_retains_small_late_errors():
+    from experiments.expD06_fixed_center_scales.phase_space_100k_analysis import window_curve
+    values = np.r_[np.full(2000,1e8),np.full(4000,1e-20)]
+    curve = window_curve(values)
+    assert len(curve) == 4001
+    np.testing.assert_allclose(curve[3999:],1e-20,rtol=1e-14,atol=0.)
+
+
+def test_detached_refit_matches_historical_reference_metric():
+    from scipy.linalg import svd
+    from experiments.expD06_fixed_center_scales import core,diagnostics
+    from experiments.expD06_fixed_center_scales.lr_sweep_analysis import reference_refit
+    from experiments.expD06_fixed_center_scales.phase_space_100k_analysis import refit_coefficients
+    g = core.geometry(64)
+    x = np.linspace(-1,1,257)
+    xe = diagnostics.midpoint_grid(512)
+    gamma = np.linspace(.1,20,g.width)
+    centers = g.centers+.01*np.sin(np.arange(g.width))
+    y,ye = study.target(x,"three_sine",np),study.target(xe,"three_sine",np)
+    phi = diagnostics.features(x,centers,gamma)
+    decomposition = svd(phi*g.d/np.sqrt(len(x)),full_matrices=False)
+    for cutoff in (1e-10,1e-12,1e-14):
+        coefficients,rank = refit_coefficients(g,decomposition,y,cutoff)
+        expected = reference_refit(g,gamma,x,y,xe,ye,cutoff,decomposition,centers)
+        residual = diagnostics.prediction(xe,centers,coefficients,gamma)-ye
+        assert rank == expected["rank"]
+        np.testing.assert_allclose(np.mean(residual**2),expected["midpoint_mse"],rtol=1e-13)
+        np.testing.assert_allclose(np.linalg.norm(coefficients),expected["coefficient_l2"],rtol=1e-13)
