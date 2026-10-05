@@ -1,5 +1,5 @@
 {
-  "source_sha256": "ec75625f448d2e33638651026f81bcc6502f3d785f73e6a7a7b092db4c923057",
+  "source_sha256": "89d6b09545fb60cedc5034d16d3b2c24778047a54ae6603ffc4155a772ab295a",
   "input_sha256": {
     "results/checkpoint_D_optimizers/expD06_fixed_center_scales/lr_sweep_20k/xavier-20k-v1/W1024_mixed_adam/analysis.json": "f4718bbb1d0d9a922024c7177ab28a47c7762dbda49473882280398d92b13a8d",
     "results/checkpoint_D_optimizers/expD06_fixed_center_scales/lr_sweep_20k/xavier-20k-v1/W1024_mixed_adam/trace.npz": "14fcb2f0272f3ecab511aba19a905ab135fcc4a1ca43f79d8b3e085012be6bc8",
@@ -156,6 +156,7 @@
   "checks": [
     "648 complete finite Adam traces",
     "Final-window scores reproduced",
-    "Primary refit ratios agree across summary and group evidence"
+    "Primary refit ratios agree across summary and group evidence",
+    "All 648 points lie within plotted axis ranges"
   ]
 }

@@ -107,7 +107,7 @@ def plot(records, output):
         ax.axhline(1.1, color="black", lw=.8, ls=":")
         ax.axhline(100, color="black", lw=.8, ls="--")
         ax.set(xscale="log", yscale="log", title=target, xlabel="Median |hγ| (relative steepness)",
-               xlim=(5e-5, 10), ylim=(.6, 5e20))
+               xlim=(1e-11, 10), xticks=(1e-10, 1e-6, 1e-2, 1), ylim=(.6, 5e20))
         ax.grid(alpha=.2)
     axes[0].set_ylabel("Actual endpoint MSE / readout-refit MSE")
     fig.legend(*axes[0].get_legend_handles_labels(), loc="lower center", ncol=3)
