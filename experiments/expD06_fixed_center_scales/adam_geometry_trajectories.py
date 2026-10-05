@@ -207,7 +207,8 @@ def main():
         checks=["Finite completed saved states", "Saved checkpoint training MSE reconstructed",
                 "Eight endpoint scores and all endpoint cutoffs reproduced",
                 "Fourier projection basis orthonormal and neuron contributions sum to model projections"],
-        primary_cutoff=1e-12, midpoint_points=32768, training_points=7489,
+        primary_cutoff=1e-12, midpoint_points=32768,
+        training_points=16*core.geometry(sweep.WIDTHS[512]).n+1,
         center_factor="sqrt_h", width=512, seeds=[0, 1]))
 
 
