@@ -5,6 +5,9 @@ persist after tuning Adam's shared scalar learning rate. It contains 120
 trajectories: three targets, two seeds, five base rates, and four prescriptions.
 The slope factor remains $1/h$. A universal winner is not required.
 
+The completed [120-trajectory report](../../results/checkpoint_D_optimizers/expD06_fixed_center_scales/base_lr_100k/README.md)
+contains the selected rates, individual-seed scores, and executed/refit paths.
+
 | Quantity | Values |
 |---|---|
 | Targets | Existing unit-RMS Runge, mixed, and five-sine functions |

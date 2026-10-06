@@ -1,5 +1,11 @@
 # Adam geometry and readout learning through 100k
 
+The newer [base-learning-rate study](../base_lr_100k/README.md) holds slope
+factor $1/h$ fixed and compares five base rates, two readout factors, and two
+center factors on Runge, mixed, and five-sine, with two seeds through 100k.
+It finds that the preferred readout factor depends on the target even after
+base-rate tuning.
+
 The [slope-movement and bandwidth follow-up](bandwidth_motion/README.md)
 quantifies parameter motion, compares tanh transition bandwidths with the
 target frequencies, and provides separate neuron trajectories for all four

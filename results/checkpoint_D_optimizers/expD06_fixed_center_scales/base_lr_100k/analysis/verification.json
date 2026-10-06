@@ -1,0 +1,25 @@
+{
+  "trajectories": 120,
+  "checkpoints": 2520,
+  "completed": 120,
+  "failed": 0,
+  "refits": 7560,
+  "training_points": 7473,
+  "midpoint_points": 32768,
+  "cutoffs": [
+    1e-10,
+    1e-12,
+    1e-14
+  ],
+  "primary_cutoff": 1e-12,
+  "numerical_source_sha256": "e67227e9ef080e153566a6e9082bae80a9fe6f5af7ad5610c56d80907af8c4a0",
+  "analysis_sha256": "271419e710a5a7f00d3cbc4f5ba2f5da673341160a542869e0f0b3fbf39d7493",
+  "checks": [
+    "Exact case matrix and paired initialization",
+    "Physical rate arrays and complete finite traces",
+    "Imported states and histories match source artifacts exactly",
+    "Reconstructed checkpoint training MSE",
+    "Frequency basis, contribution sums and residual energy closure",
+    "Both seeds required for selection"
+  ]
+}

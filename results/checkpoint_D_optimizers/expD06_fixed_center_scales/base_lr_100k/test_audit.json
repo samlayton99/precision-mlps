@@ -1,0 +1,86 @@
+{
+  "focused": {
+    "passed": 155,
+    "skipped": 5,
+    "log": "pytest_expD06.log"
+  },
+  "full": {
+    "passed": 719,
+    "failed": 17,
+    "skipped": 9,
+    "log": "pytest_full.log",
+    "failures": [
+      "constructions/test_tensor_qi_2d.py::test_accuracy_both_precisions[product_sines]",
+      "constructions/test_tensor_qi_2d.py::test_accuracy_both_precisions[radial_bump]",
+      "tests/test_expD17n_norm_factorial.py::test_tabular_is_two_layers_with_layer1_geometry",
+      "tests/test_expD17n_norm_factorial.py::test_tabular_metric_is_variance_normalized",
+      "tests/test_expF10_qi_operator.py::test_load_darcy_downsamples",
+      "tests/test_expF10_qi_operator.py::test_models_forward_backward",
+      "tests/test_expF10_qi_operator.py::test_rough_darcy_reconstruction_is_bounded",
+      "tests/test_expF10_qi_operator.py::test_smoke_train_one_config_returns_finite_loss",
+      "tests/test_expF11_qi_fno_init.py::test_pretrain_init_lowers_starting_loss",
+      "tests/test_expF11_qi_fno_init.py::test_train_eval_all_methods_finite",
+      "tests/test_expF11_qi_fno_init.py::test_u_qi_is_a_sane_solution",
+      "tests/test_expF12_tensor_ns3d.py::test_newton_solve_tiny_converges",
+      "tests/test_expF17_method_scaling_suite.py::test_1d_qi_floor_anchor_lorenz",
+      "tests/test_expF17_method_scaling_suite.py::test_1d_spectral_dynamic_floor_lorenz",
+      "tests/test_expG03_extrapolation.py::test_evaluate_cell_holdout_is_finite_and_harder",
+      "tests/test_expG03_extrapolation.py::test_viz_writes_figures",
+      "tests/test_expI02_block_prior.py::test_structured_regression_loaders"
+    ]
+  },
+  "baseline": {
+    "revision": "4ecd4f7b",
+    "passed": 709,
+    "failed": 18,
+    "skipped": 9,
+    "log": "pytest_baseline_complete.log",
+    "failures": [
+      "constructions/test_tensor_qi_2d.py::test_accuracy_both_precisions[product_sines]",
+      "constructions/test_tensor_qi_2d.py::test_accuracy_both_precisions[radial_bump]",
+      "tests/test_expD17n_norm_factorial.py::test_tabular_is_two_layers_with_layer1_geometry",
+      "tests/test_expD17n_norm_factorial.py::test_tabular_metric_is_variance_normalized",
+      "tests/test_expD34_readout_race.py::test_disk_resume_and_manifest_identity",
+      "tests/test_expF10_qi_operator.py::test_load_darcy_downsamples",
+      "tests/test_expF10_qi_operator.py::test_models_forward_backward",
+      "tests/test_expF10_qi_operator.py::test_rough_darcy_reconstruction_is_bounded",
+      "tests/test_expF10_qi_operator.py::test_smoke_train_one_config_returns_finite_loss",
+      "tests/test_expF11_qi_fno_init.py::test_pretrain_init_lowers_starting_loss",
+      "tests/test_expF11_qi_fno_init.py::test_train_eval_all_methods_finite",
+      "tests/test_expF11_qi_fno_init.py::test_u_qi_is_a_sane_solution",
+      "tests/test_expF12_tensor_ns3d.py::test_newton_solve_tiny_converges",
+      "tests/test_expF17_method_scaling_suite.py::test_1d_qi_floor_anchor_lorenz",
+      "tests/test_expF17_method_scaling_suite.py::test_1d_spectral_dynamic_floor_lorenz",
+      "tests/test_expG03_extrapolation.py::test_evaluate_cell_holdout_is_finite_and_harder",
+      "tests/test_expG03_extrapolation.py::test_viz_writes_figures",
+      "tests/test_expI02_block_prior.py::test_structured_regression_loaders"
+    ]
+  },
+  "new_failure_ids": [],
+  "baseline_only_failure_ids": [
+    "tests/test_expD34_readout_race.py::test_disk_resume_and_manifest_identity"
+  ],
+  "baseline_only_explanation": "The archived source tree lacks .git, causing expD34 git rev-parse HEAD to fail; this test passes in the real checkout.",
+  "source_sha256": {
+    "experiments/expD06_fixed_center_scales/base_lr_100k.py": "76ee375f4a2c32b6f12478324529c829687a52a6b46d4caa64bc1f6ce33841dc",
+    "experiments/expD06_fixed_center_scales/base_lr_100k_analysis.py": "271419e710a5a7f00d3cbc4f5ba2f5da673341160a542869e0f0b3fbf39d7493",
+    "tests/test_expD06_base_lr.py": "7856db2e8c89b5d043a53bb76a0b277c86fba7ec2e9452183fbba307974fd5c9"
+  },
+  "log_normalization": {
+    "operation": "Removed trailing whitespace only for versioned test logs",
+    "files": {
+      "pytest_expD06.log": {
+        "raw_sha256": "86022beeb0b99f684d8b5b02b4272904d0119117cd9f14d32d7198c6cf0dd06f",
+        "saved_sha256": "86022beeb0b99f684d8b5b02b4272904d0119117cd9f14d32d7198c6cf0dd06f"
+      },
+      "pytest_full.log": {
+        "raw_sha256": "b256f887a8fe10300c21d9a92514dccea9981aba68a59fe25b3b580a33ca5a40",
+        "saved_sha256": "b267572e442e4cd9cab5192f40ad2834e25ac5e0666ac63a94bde7aca6e75961"
+      },
+      "pytest_baseline_complete.log": {
+        "raw_sha256": "59545f77e5291109dee1802ed11ae959495b404d4ef572341b9ad3366f8afaef",
+        "saved_sha256": "94c4416d664a2e78b5fad07e612e3b5d56173ac4ef68e66d1ee1eaf65ad3e64b"
+      }
+    }
+  }
+}

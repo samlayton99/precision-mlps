@@ -1,0 +1,1636 @@
+{
+  "trajectories": 120,
+  "trained_batches": 30,
+  "storage_groups": 36,
+  "finite_100k": 120,
+  "new_trajectories": 102,
+  "continued_20k": 12,
+  "reused_100k": 6,
+  "new_case_updates": 11160000,
+  "base_rates": [
+    0.0001,
+    0.0003,
+    0.001,
+    0.003,
+    0.01
+  ],
+  "constant_rates": true,
+  "post_adam": true,
+  "initial_dtype": "float64",
+  "reference_reproduction": [
+    {
+      "target": "five_sine",
+      "seed": 0,
+      "checkpoints": 21,
+      "refits": 63,
+      "max_abs_executed_mse_difference": 0.0,
+      "max_abs_refit_mse_difference": 0.0,
+      "window_scores_exact": true
+    },
+    {
+      "target": "five_sine",
+      "seed": 1,
+      "checkpoints": 21,
+      "refits": 63,
+      "max_abs_executed_mse_difference": 0.0,
+      "max_abs_refit_mse_difference": 0.0,
+      "window_scores_exact": true
+    },
+    {
+      "target": "mixed",
+      "seed": 0,
+      "checkpoints": 21,
+      "refits": 63,
+      "max_abs_executed_mse_difference": 0.0,
+      "max_abs_refit_mse_difference": 0.0,
+      "window_scores_exact": true
+    },
+    {
+      "target": "mixed",
+      "seed": 1,
+      "checkpoints": 21,
+      "refits": 63,
+      "max_abs_executed_mse_difference": 0.0,
+      "max_abs_refit_mse_difference": 0.0,
+      "window_scores_exact": true
+    },
+    {
+      "target": "runge",
+      "seed": 0,
+      "checkpoints": 21,
+      "refits": 63,
+      "max_abs_executed_mse_difference": 0.0,
+      "max_abs_refit_mse_difference": 0.0,
+      "window_scores_exact": true
+    },
+    {
+      "target": "runge",
+      "seed": 1,
+      "checkpoints": 21,
+      "refits": 63,
+      "max_abs_executed_mse_difference": 0.0,
+      "max_abs_refit_mse_difference": 0.0,
+      "window_scores_exact": true
+    }
+  ],
+  "lineages": [
+    {
+      "run_id": "W512_runge_adam_s0_lr1e-04_A",
+      "source_run": null,
+      "imported_step": 0
+    },
+    {
+      "run_id": "W512_runge_adam_s0_lr1e-04_B",
+      "source_run": null,
+      "imported_step": 0
+    },
+    {
+      "run_id": "W512_runge_adam_s0_lr1e-04_C",
+      "source_run": null,
+      "imported_step": 0
+    },
+    {
+      "run_id": "W512_runge_adam_s0_lr1e-04_D",
+      "source_run": null,
+      "imported_step": 0
+    },
+    {
+      "run_id": "W512_runge_adam_s0_lr3e-04_A",
+      "source_run": null,
+      "imported_step": 0
+    },
+    {
+      "run_id": "W512_runge_adam_s0_lr3e-04_B",
+      "source_run": null,
+      "imported_step": 0
+    },
+    {
+      "run_id": "W512_runge_adam_s0_lr3e-04_C",
+      "source_run": null,
+      "imported_step": 0
+    },
+    {
+      "run_id": "W512_runge_adam_s0_lr3e-04_D",
+      "source_run": null,
+      "imported_step": 0
+    },
+    {
+      "run_id": "W512_runge_adam_s0_lr1e-03_reused_A",
+      "source_run": "phase-space-100k-v1",
+      "source_group": "W512_runge_adam_s0_centers_sqrt_h",
+      "source_index": 0,
+      "imported_step": 100000,
+      "source_latest_sha256": "a83f832f0e7d695c57447ac47753deaae05aa9db5d2a752c71bdcbb47671977b",
+      "source_numerical_sha256": "e67227e9ef080e153566a6e9082bae80a9fe6f5af7ad5610c56d80907af8c4a0",
+      "preserved_state_fields": [
+        "center_path_over_h",
+        "failed_at",
+        "gradient",
+        "lambda_path",
+        "m",
+        "mse",
+        "params",
+        "step",
+        "v"
+      ]
+    },
+    {
+      "run_id": "W512_runge_adam_s0_lr1e-03_B",
+      "source_run": "center-wiggle-20k-v1",
+      "source_group": "W512_runge_adam_s0_centers_one",
+      "source_index": 2,
+      "imported_step": 20000,
+      "source_latest_sha256": "9ead35973d48e3972a79ae3d697a92b95ba9830d3df69985f69de9423cba4ceb",
+      "source_numerical_sha256": "e67227e9ef080e153566a6e9082bae80a9fe6f5af7ad5610c56d80907af8c4a0",
+      "preserved_state_fields": [
+        "center_path_over_h",
+        "failed_at",
+        "gradient",
+        "lambda_path",
+        "m",
+        "mse",
+        "params",
+        "step",
+        "v"
+      ]
+    },
+    {
+      "run_id": "W512_runge_adam_s0_lr1e-03_C",
+      "source_run": "center-wiggle-20k-v1",
+      "source_group": "W512_runge_adam_s0_centers_sqrt_h",
+      "source_index": 1,
+      "imported_step": 20000,
+      "source_latest_sha256": "2bb54160411617d47e62a421d2752591be4751b1abfdf8fafacb03041c576104",
+      "source_numerical_sha256": "e67227e9ef080e153566a6e9082bae80a9fe6f5af7ad5610c56d80907af8c4a0",
+      "preserved_state_fields": [
+        "center_path_over_h",
+        "failed_at",
+        "gradient",
+        "lambda_path",
+        "m",
+        "mse",
+        "params",
+        "step",
+        "v"
+      ]
+    },
+    {
+      "run_id": "W512_runge_adam_s0_lr1e-03_D",
+      "source_run": "center-wiggle-20k-v1",
+      "source_group": "W512_runge_adam_s0_centers_one",
+      "source_index": 1,
+      "imported_step": 20000,
+      "source_latest_sha256": "9ead35973d48e3972a79ae3d697a92b95ba9830d3df69985f69de9423cba4ceb",
+      "source_numerical_sha256": "e67227e9ef080e153566a6e9082bae80a9fe6f5af7ad5610c56d80907af8c4a0",
+      "preserved_state_fields": [
+        "center_path_over_h",
+        "failed_at",
+        "gradient",
+        "lambda_path",
+        "m",
+        "mse",
+        "params",
+        "step",
+        "v"
+      ]
+    },
+    {
+      "run_id": "W512_runge_adam_s0_lr3e-03_A",
+      "source_run": null,
+      "imported_step": 0
+    },
+    {
+      "run_id": "W512_runge_adam_s0_lr3e-03_B",
+      "source_run": null,
+      "imported_step": 0
+    },
+    {
+      "run_id": "W512_runge_adam_s0_lr3e-03_C",
+      "source_run": null,
+      "imported_step": 0
+    },
+    {
+      "run_id": "W512_runge_adam_s0_lr3e-03_D",
+      "source_run": null,
+      "imported_step": 0
+    },
+    {
+      "run_id": "W512_runge_adam_s0_lr1e-02_A",
+      "source_run": null,
+      "imported_step": 0
+    },
+    {
+      "run_id": "W512_runge_adam_s0_lr1e-02_B",
+      "source_run": null,
+      "imported_step": 0
+    },
+    {
+      "run_id": "W512_runge_adam_s0_lr1e-02_C",
+      "source_run": null,
+      "imported_step": 0
+    },
+    {
+      "run_id": "W512_runge_adam_s0_lr1e-02_D",
+      "source_run": null,
+      "imported_step": 0
+    },
+    {
+      "run_id": "W512_runge_adam_s1_lr1e-04_A",
+      "source_run": null,
+      "imported_step": 0
+    },
+    {
+      "run_id": "W512_runge_adam_s1_lr1e-04_B",
+      "source_run": null,
+      "imported_step": 0
+    },
+    {
+      "run_id": "W512_runge_adam_s1_lr1e-04_C",
+      "source_run": null,
+      "imported_step": 0
+    },
+    {
+      "run_id": "W512_runge_adam_s1_lr1e-04_D",
+      "source_run": null,
+      "imported_step": 0
+    },
+    {
+      "run_id": "W512_runge_adam_s1_lr3e-04_A",
+      "source_run": null,
+      "imported_step": 0
+    },
+    {
+      "run_id": "W512_runge_adam_s1_lr3e-04_B",
+      "source_run": null,
+      "imported_step": 0
+    },
+    {
+      "run_id": "W512_runge_adam_s1_lr3e-04_C",
+      "source_run": null,
+      "imported_step": 0
+    },
+    {
+      "run_id": "W512_runge_adam_s1_lr3e-04_D",
+      "source_run": null,
+      "imported_step": 0
+    },
+    {
+      "run_id": "W512_runge_adam_s1_lr1e-03_reused_A",
+      "source_run": "phase-space-100k-v1",
+      "source_group": "W512_runge_adam_s1_centers_sqrt_h",
+      "source_index": 0,
+      "imported_step": 100000,
+      "source_latest_sha256": "a4e0d81f9304ac2a4874ab44c46bb59ac78279c9b1afa7b51adcef8e5f3fc526",
+      "source_numerical_sha256": "e67227e9ef080e153566a6e9082bae80a9fe6f5af7ad5610c56d80907af8c4a0",
+      "preserved_state_fields": [
+        "center_path_over_h",
+        "failed_at",
+        "gradient",
+        "lambda_path",
+        "m",
+        "mse",
+        "params",
+        "step",
+        "v"
+      ]
+    },
+    {
+      "run_id": "W512_runge_adam_s1_lr1e-03_B",
+      "source_run": "center-wiggle-20k-v1",
+      "source_group": "W512_runge_adam_s1_centers_one",
+      "source_index": 2,
+      "imported_step": 20000,
+      "source_latest_sha256": "7362caa8df234d108a8ae9e95024d1d79b03c8e116254d5dc44dde42c5211870",
+      "source_numerical_sha256": "e67227e9ef080e153566a6e9082bae80a9fe6f5af7ad5610c56d80907af8c4a0",
+      "preserved_state_fields": [
+        "center_path_over_h",
+        "failed_at",
+        "gradient",
+        "lambda_path",
+        "m",
+        "mse",
+        "params",
+        "step",
+        "v"
+      ]
+    },
+    {
+      "run_id": "W512_runge_adam_s1_lr1e-03_C",
+      "source_run": "center-wiggle-20k-v1",
+      "source_group": "W512_runge_adam_s1_centers_sqrt_h",
+      "source_index": 1,
+      "imported_step": 20000,
+      "source_latest_sha256": "2c823adac35d27db5fdac079ef73043a3356cae261a711fd31683d6a7fe4d2fb",
+      "source_numerical_sha256": "e67227e9ef080e153566a6e9082bae80a9fe6f5af7ad5610c56d80907af8c4a0",
+      "preserved_state_fields": [
+        "center_path_over_h",
+        "failed_at",
+        "gradient",
+        "lambda_path",
+        "m",
+        "mse",
+        "params",
+        "step",
+        "v"
+      ]
+    },
+    {
+      "run_id": "W512_runge_adam_s1_lr1e-03_D",
+      "source_run": "center-wiggle-20k-v1",
+      "source_group": "W512_runge_adam_s1_centers_one",
+      "source_index": 1,
+      "imported_step": 20000,
+      "source_latest_sha256": "7362caa8df234d108a8ae9e95024d1d79b03c8e116254d5dc44dde42c5211870",
+      "source_numerical_sha256": "e67227e9ef080e153566a6e9082bae80a9fe6f5af7ad5610c56d80907af8c4a0",
+      "preserved_state_fields": [
+        "center_path_over_h",
+        "failed_at",
+        "gradient",
+        "lambda_path",
+        "m",
+        "mse",
+        "params",
+        "step",
+        "v"
+      ]
+    },
+    {
+      "run_id": "W512_runge_adam_s1_lr3e-03_A",
+      "source_run": null,
+      "imported_step": 0
+    },
+    {
+      "run_id": "W512_runge_adam_s1_lr3e-03_B",
+      "source_run": null,
+      "imported_step": 0
+    },
+    {
+      "run_id": "W512_runge_adam_s1_lr3e-03_C",
+      "source_run": null,
+      "imported_step": 0
+    },
+    {
+      "run_id": "W512_runge_adam_s1_lr3e-03_D",
+      "source_run": null,
+      "imported_step": 0
+    },
+    {
+      "run_id": "W512_runge_adam_s1_lr1e-02_A",
+      "source_run": null,
+      "imported_step": 0
+    },
+    {
+      "run_id": "W512_runge_adam_s1_lr1e-02_B",
+      "source_run": null,
+      "imported_step": 0
+    },
+    {
+      "run_id": "W512_runge_adam_s1_lr1e-02_C",
+      "source_run": null,
+      "imported_step": 0
+    },
+    {
+      "run_id": "W512_runge_adam_s1_lr1e-02_D",
+      "source_run": null,
+      "imported_step": 0
+    },
+    {
+      "run_id": "W512_mixed_adam_s0_lr1e-04_A",
+      "source_run": null,
+      "imported_step": 0
+    },
+    {
+      "run_id": "W512_mixed_adam_s0_lr1e-04_B",
+      "source_run": null,
+      "imported_step": 0
+    },
+    {
+      "run_id": "W512_mixed_adam_s0_lr1e-04_C",
+      "source_run": null,
+      "imported_step": 0
+    },
+    {
+      "run_id": "W512_mixed_adam_s0_lr1e-04_D",
+      "source_run": null,
+      "imported_step": 0
+    },
+    {
+      "run_id": "W512_mixed_adam_s0_lr3e-04_A",
+      "source_run": null,
+      "imported_step": 0
+    },
+    {
+      "run_id": "W512_mixed_adam_s0_lr3e-04_B",
+      "source_run": null,
+      "imported_step": 0
+    },
+    {
+      "run_id": "W512_mixed_adam_s0_lr3e-04_C",
+      "source_run": null,
+      "imported_step": 0
+    },
+    {
+      "run_id": "W512_mixed_adam_s0_lr3e-04_D",
+      "source_run": null,
+      "imported_step": 0
+    },
+    {
+      "run_id": "W512_mixed_adam_s0_lr1e-03_reused_A",
+      "source_run": "phase-space-100k-v1",
+      "source_group": "W512_mixed_adam_s0_centers_sqrt_h",
+      "source_index": 0,
+      "imported_step": 100000,
+      "source_latest_sha256": "27f87e472a71ee65bb3b241ee4728188abde6f9bb7fb6db5f13b9192442bef4e",
+      "source_numerical_sha256": "e67227e9ef080e153566a6e9082bae80a9fe6f5af7ad5610c56d80907af8c4a0",
+      "preserved_state_fields": [
+        "center_path_over_h",
+        "failed_at",
+        "gradient",
+        "lambda_path",
+        "m",
+        "mse",
+        "params",
+        "step",
+        "v"
+      ]
+    },
+    {
+      "run_id": "W512_mixed_adam_s0_lr1e-03_B",
+      "source_run": "center-wiggle-20k-v1",
+      "source_group": "W512_mixed_adam_s0_centers_one",
+      "source_index": 2,
+      "imported_step": 20000,
+      "source_latest_sha256": "20019f8a5aabbeb4adf612c0dbfa5c31a7bce64ef6b4ae9a77139d0e914743fb",
+      "source_numerical_sha256": "e67227e9ef080e153566a6e9082bae80a9fe6f5af7ad5610c56d80907af8c4a0",
+      "preserved_state_fields": [
+        "center_path_over_h",
+        "failed_at",
+        "gradient",
+        "lambda_path",
+        "m",
+        "mse",
+        "params",
+        "step",
+        "v"
+      ]
+    },
+    {
+      "run_id": "W512_mixed_adam_s0_lr1e-03_C",
+      "source_run": "center-wiggle-20k-v1",
+      "source_group": "W512_mixed_adam_s0_centers_sqrt_h",
+      "source_index": 1,
+      "imported_step": 20000,
+      "source_latest_sha256": "a12b2d431ab8550981c8782e6f8807eb00409b7a6aaa4dc6e1705043be436577",
+      "source_numerical_sha256": "e67227e9ef080e153566a6e9082bae80a9fe6f5af7ad5610c56d80907af8c4a0",
+      "preserved_state_fields": [
+        "center_path_over_h",
+        "failed_at",
+        "gradient",
+        "lambda_path",
+        "m",
+        "mse",
+        "params",
+        "step",
+        "v"
+      ]
+    },
+    {
+      "run_id": "W512_mixed_adam_s0_lr1e-03_D",
+      "source_run": "center-wiggle-20k-v1",
+      "source_group": "W512_mixed_adam_s0_centers_one",
+      "source_index": 1,
+      "imported_step": 20000,
+      "source_latest_sha256": "20019f8a5aabbeb4adf612c0dbfa5c31a7bce64ef6b4ae9a77139d0e914743fb",
+      "source_numerical_sha256": "e67227e9ef080e153566a6e9082bae80a9fe6f5af7ad5610c56d80907af8c4a0",
+      "preserved_state_fields": [
+        "center_path_over_h",
+        "failed_at",
+        "gradient",
+        "lambda_path",
+        "m",
+        "mse",
+        "params",
+        "step",
+        "v"
+      ]
+    },
+    {
+      "run_id": "W512_mixed_adam_s0_lr3e-03_A",
+      "source_run": null,
+      "imported_step": 0
+    },
+    {
+      "run_id": "W512_mixed_adam_s0_lr3e-03_B",
+      "source_run": null,
+      "imported_step": 0
+    },
+    {
+      "run_id": "W512_mixed_adam_s0_lr3e-03_C",
+      "source_run": null,
+      "imported_step": 0
+    },
+    {
+      "run_id": "W512_mixed_adam_s0_lr3e-03_D",
+      "source_run": null,
+      "imported_step": 0
+    },
+    {
+      "run_id": "W512_mixed_adam_s0_lr1e-02_A",
+      "source_run": null,
+      "imported_step": 0
+    },
+    {
+      "run_id": "W512_mixed_adam_s0_lr1e-02_B",
+      "source_run": null,
+      "imported_step": 0
+    },
+    {
+      "run_id": "W512_mixed_adam_s0_lr1e-02_C",
+      "source_run": null,
+      "imported_step": 0
+    },
+    {
+      "run_id": "W512_mixed_adam_s0_lr1e-02_D",
+      "source_run": null,
+      "imported_step": 0
+    },
+    {
+      "run_id": "W512_mixed_adam_s1_lr1e-04_A",
+      "source_run": null,
+      "imported_step": 0
+    },
+    {
+      "run_id": "W512_mixed_adam_s1_lr1e-04_B",
+      "source_run": null,
+      "imported_step": 0
+    },
+    {
+      "run_id": "W512_mixed_adam_s1_lr1e-04_C",
+      "source_run": null,
+      "imported_step": 0
+    },
+    {
+      "run_id": "W512_mixed_adam_s1_lr1e-04_D",
+      "source_run": null,
+      "imported_step": 0
+    },
+    {
+      "run_id": "W512_mixed_adam_s1_lr3e-04_A",
+      "source_run": null,
+      "imported_step": 0
+    },
+    {
+      "run_id": "W512_mixed_adam_s1_lr3e-04_B",
+      "source_run": null,
+      "imported_step": 0
+    },
+    {
+      "run_id": "W512_mixed_adam_s1_lr3e-04_C",
+      "source_run": null,
+      "imported_step": 0
+    },
+    {
+      "run_id": "W512_mixed_adam_s1_lr3e-04_D",
+      "source_run": null,
+      "imported_step": 0
+    },
+    {
+      "run_id": "W512_mixed_adam_s1_lr1e-03_reused_A",
+      "source_run": "phase-space-100k-v1",
+      "source_group": "W512_mixed_adam_s1_centers_sqrt_h",
+      "source_index": 0,
+      "imported_step": 100000,
+      "source_latest_sha256": "cce9b305c605fa91cf1c0559922f6692cff099e9e6909c9892bf1453bb3ad9a5",
+      "source_numerical_sha256": "e67227e9ef080e153566a6e9082bae80a9fe6f5af7ad5610c56d80907af8c4a0",
+      "preserved_state_fields": [
+        "center_path_over_h",
+        "failed_at",
+        "gradient",
+        "lambda_path",
+        "m",
+        "mse",
+        "params",
+        "step",
+        "v"
+      ]
+    },
+    {
+      "run_id": "W512_mixed_adam_s1_lr1e-03_B",
+      "source_run": "center-wiggle-20k-v1",
+      "source_group": "W512_mixed_adam_s1_centers_one",
+      "source_index": 2,
+      "imported_step": 20000,
+      "source_latest_sha256": "350b9dbb4e594c7288c0422d7b294427d382351ebc83e4be4054dd2dd25f856c",
+      "source_numerical_sha256": "e67227e9ef080e153566a6e9082bae80a9fe6f5af7ad5610c56d80907af8c4a0",
+      "preserved_state_fields": [
+        "center_path_over_h",
+        "failed_at",
+        "gradient",
+        "lambda_path",
+        "m",
+        "mse",
+        "params",
+        "step",
+        "v"
+      ]
+    },
+    {
+      "run_id": "W512_mixed_adam_s1_lr1e-03_C",
+      "source_run": "center-wiggle-20k-v1",
+      "source_group": "W512_mixed_adam_s1_centers_sqrt_h",
+      "source_index": 1,
+      "imported_step": 20000,
+      "source_latest_sha256": "705736449dd206ef3f8a13add8ff8e55e148b81e341b9869259e39c144cdda8a",
+      "source_numerical_sha256": "e67227e9ef080e153566a6e9082bae80a9fe6f5af7ad5610c56d80907af8c4a0",
+      "preserved_state_fields": [
+        "center_path_over_h",
+        "failed_at",
+        "gradient",
+        "lambda_path",
+        "m",
+        "mse",
+        "params",
+        "step",
+        "v"
+      ]
+    },
+    {
+      "run_id": "W512_mixed_adam_s1_lr1e-03_D",
+      "source_run": "center-wiggle-20k-v1",
+      "source_group": "W512_mixed_adam_s1_centers_one",
+      "source_index": 1,
+      "imported_step": 20000,
+      "source_latest_sha256": "350b9dbb4e594c7288c0422d7b294427d382351ebc83e4be4054dd2dd25f856c",
+      "source_numerical_sha256": "e67227e9ef080e153566a6e9082bae80a9fe6f5af7ad5610c56d80907af8c4a0",
+      "preserved_state_fields": [
+        "center_path_over_h",
+        "failed_at",
+        "gradient",
+        "lambda_path",
+        "m",
+        "mse",
+        "params",
+        "step",
+        "v"
+      ]
+    },
+    {
+      "run_id": "W512_mixed_adam_s1_lr3e-03_A",
+      "source_run": null,
+      "imported_step": 0
+    },
+    {
+      "run_id": "W512_mixed_adam_s1_lr3e-03_B",
+      "source_run": null,
+      "imported_step": 0
+    },
+    {
+      "run_id": "W512_mixed_adam_s1_lr3e-03_C",
+      "source_run": null,
+      "imported_step": 0
+    },
+    {
+      "run_id": "W512_mixed_adam_s1_lr3e-03_D",
+      "source_run": null,
+      "imported_step": 0
+    },
+    {
+      "run_id": "W512_mixed_adam_s1_lr1e-02_A",
+      "source_run": null,
+      "imported_step": 0
+    },
+    {
+      "run_id": "W512_mixed_adam_s1_lr1e-02_B",
+      "source_run": null,
+      "imported_step": 0
+    },
+    {
+      "run_id": "W512_mixed_adam_s1_lr1e-02_C",
+      "source_run": null,
+      "imported_step": 0
+    },
+    {
+      "run_id": "W512_mixed_adam_s1_lr1e-02_D",
+      "source_run": null,
+      "imported_step": 0
+    },
+    {
+      "run_id": "W512_five_sine_adam_s0_lr1e-04_A",
+      "source_run": null,
+      "imported_step": 0
+    },
+    {
+      "run_id": "W512_five_sine_adam_s0_lr1e-04_B",
+      "source_run": null,
+      "imported_step": 0
+    },
+    {
+      "run_id": "W512_five_sine_adam_s0_lr1e-04_C",
+      "source_run": null,
+      "imported_step": 0
+    },
+    {
+      "run_id": "W512_five_sine_adam_s0_lr1e-04_D",
+      "source_run": null,
+      "imported_step": 0
+    },
+    {
+      "run_id": "W512_five_sine_adam_s0_lr3e-04_A",
+      "source_run": null,
+      "imported_step": 0
+    },
+    {
+      "run_id": "W512_five_sine_adam_s0_lr3e-04_B",
+      "source_run": null,
+      "imported_step": 0
+    },
+    {
+      "run_id": "W512_five_sine_adam_s0_lr3e-04_C",
+      "source_run": null,
+      "imported_step": 0
+    },
+    {
+      "run_id": "W512_five_sine_adam_s0_lr3e-04_D",
+      "source_run": null,
+      "imported_step": 0
+    },
+    {
+      "run_id": "W512_five_sine_adam_s0_lr1e-03_reused_A",
+      "source_run": "phase-space-100k-v1",
+      "source_group": "W512_five_sine_adam_s0_centers_sqrt_h",
+      "source_index": 0,
+      "imported_step": 100000,
+      "source_latest_sha256": "b83f4c47205cea61baf5cbfeb2a96792c854dac8ea9776dd7bbd13275752c4c8",
+      "source_numerical_sha256": "e67227e9ef080e153566a6e9082bae80a9fe6f5af7ad5610c56d80907af8c4a0",
+      "preserved_state_fields": [
+        "center_path_over_h",
+        "failed_at",
+        "gradient",
+        "lambda_path",
+        "m",
+        "mse",
+        "params",
+        "step",
+        "v"
+      ]
+    },
+    {
+      "run_id": "W512_five_sine_adam_s0_lr1e-03_B",
+      "source_run": null,
+      "imported_step": 0
+    },
+    {
+      "run_id": "W512_five_sine_adam_s0_lr1e-03_C",
+      "source_run": null,
+      "imported_step": 0
+    },
+    {
+      "run_id": "W512_five_sine_adam_s0_lr1e-03_D",
+      "source_run": null,
+      "imported_step": 0
+    },
+    {
+      "run_id": "W512_five_sine_adam_s0_lr3e-03_A",
+      "source_run": null,
+      "imported_step": 0
+    },
+    {
+      "run_id": "W512_five_sine_adam_s0_lr3e-03_B",
+      "source_run": null,
+      "imported_step": 0
+    },
+    {
+      "run_id": "W512_five_sine_adam_s0_lr3e-03_C",
+      "source_run": null,
+      "imported_step": 0
+    },
+    {
+      "run_id": "W512_five_sine_adam_s0_lr3e-03_D",
+      "source_run": null,
+      "imported_step": 0
+    },
+    {
+      "run_id": "W512_five_sine_adam_s0_lr1e-02_A",
+      "source_run": null,
+      "imported_step": 0
+    },
+    {
+      "run_id": "W512_five_sine_adam_s0_lr1e-02_B",
+      "source_run": null,
+      "imported_step": 0
+    },
+    {
+      "run_id": "W512_five_sine_adam_s0_lr1e-02_C",
+      "source_run": null,
+      "imported_step": 0
+    },
+    {
+      "run_id": "W512_five_sine_adam_s0_lr1e-02_D",
+      "source_run": null,
+      "imported_step": 0
+    },
+    {
+      "run_id": "W512_five_sine_adam_s1_lr1e-04_A",
+      "source_run": null,
+      "imported_step": 0
+    },
+    {
+      "run_id": "W512_five_sine_adam_s1_lr1e-04_B",
+      "source_run": null,
+      "imported_step": 0
+    },
+    {
+      "run_id": "W512_five_sine_adam_s1_lr1e-04_C",
+      "source_run": null,
+      "imported_step": 0
+    },
+    {
+      "run_id": "W512_five_sine_adam_s1_lr1e-04_D",
+      "source_run": null,
+      "imported_step": 0
+    },
+    {
+      "run_id": "W512_five_sine_adam_s1_lr3e-04_A",
+      "source_run": null,
+      "imported_step": 0
+    },
+    {
+      "run_id": "W512_five_sine_adam_s1_lr3e-04_B",
+      "source_run": null,
+      "imported_step": 0
+    },
+    {
+      "run_id": "W512_five_sine_adam_s1_lr3e-04_C",
+      "source_run": null,
+      "imported_step": 0
+    },
+    {
+      "run_id": "W512_five_sine_adam_s1_lr3e-04_D",
+      "source_run": null,
+      "imported_step": 0
+    },
+    {
+      "run_id": "W512_five_sine_adam_s1_lr1e-03_reused_A",
+      "source_run": "phase-space-100k-v1",
+      "source_group": "W512_five_sine_adam_s1_centers_sqrt_h",
+      "source_index": 0,
+      "imported_step": 100000,
+      "source_latest_sha256": "c1eaf54152bd4b8699c6d110f4a7f398e4b918371b374b2547b746df5ce41125",
+      "source_numerical_sha256": "e67227e9ef080e153566a6e9082bae80a9fe6f5af7ad5610c56d80907af8c4a0",
+      "preserved_state_fields": [
+        "center_path_over_h",
+        "failed_at",
+        "gradient",
+        "lambda_path",
+        "m",
+        "mse",
+        "params",
+        "step",
+        "v"
+      ]
+    },
+    {
+      "run_id": "W512_five_sine_adam_s1_lr1e-03_B",
+      "source_run": null,
+      "imported_step": 0
+    },
+    {
+      "run_id": "W512_five_sine_adam_s1_lr1e-03_C",
+      "source_run": null,
+      "imported_step": 0
+    },
+    {
+      "run_id": "W512_five_sine_adam_s1_lr1e-03_D",
+      "source_run": null,
+      "imported_step": 0
+    },
+    {
+      "run_id": "W512_five_sine_adam_s1_lr3e-03_A",
+      "source_run": null,
+      "imported_step": 0
+    },
+    {
+      "run_id": "W512_five_sine_adam_s1_lr3e-03_B",
+      "source_run": null,
+      "imported_step": 0
+    },
+    {
+      "run_id": "W512_five_sine_adam_s1_lr3e-03_C",
+      "source_run": null,
+      "imported_step": 0
+    },
+    {
+      "run_id": "W512_five_sine_adam_s1_lr3e-03_D",
+      "source_run": null,
+      "imported_step": 0
+    },
+    {
+      "run_id": "W512_five_sine_adam_s1_lr1e-02_A",
+      "source_run": null,
+      "imported_step": 0
+    },
+    {
+      "run_id": "W512_five_sine_adam_s1_lr1e-02_B",
+      "source_run": null,
+      "imported_step": 0
+    },
+    {
+      "run_id": "W512_five_sine_adam_s1_lr1e-02_C",
+      "source_run": null,
+      "imported_step": 0
+    },
+    {
+      "run_id": "W512_five_sine_adam_s1_lr1e-02_D",
+      "source_run": null,
+      "imported_step": 0
+    }
+  ],
+  "environments": [
+    {
+      "group": "W512_runge_adam_s0_lr1e-04",
+      "python": "3.12.10",
+      "packages": {
+        "jax": "0.11.1",
+        "jaxlib": "0.11.1",
+        "optax": "0.2.8",
+        "numpy": "2.5.1",
+        "scipy": "1.18.0"
+      },
+      "devices": [
+        "cuda:0"
+      ],
+      "device_kind": "NVIDIA H100 80GB HBM3"
+    },
+    {
+      "group": "W512_runge_adam_s0_lr3e-04",
+      "python": "3.12.10",
+      "packages": {
+        "jax": "0.11.1",
+        "jaxlib": "0.11.1",
+        "optax": "0.2.8",
+        "numpy": "2.5.1",
+        "scipy": "1.18.0"
+      },
+      "devices": [
+        "cuda:0"
+      ],
+      "device_kind": "NVIDIA H100 80GB HBM3"
+    },
+    {
+      "group": "W512_runge_adam_s0_lr1e-03_reused",
+      "python": "3.12.10",
+      "packages": {
+        "jax": "0.11.1",
+        "jaxlib": "0.11.1",
+        "optax": "0.2.8",
+        "numpy": "2.5.1",
+        "scipy": "1.18.0"
+      },
+      "devices": [
+        "cuda:0"
+      ],
+      "device_kind": "NVIDIA H100 80GB HBM3"
+    },
+    {
+      "group": "W512_runge_adam_s0_lr1e-03",
+      "python": "3.12.10",
+      "packages": {
+        "jax": "0.11.1",
+        "jaxlib": "0.11.1",
+        "optax": "0.2.8",
+        "numpy": "2.5.1",
+        "scipy": "1.18.0"
+      },
+      "devices": [
+        "cuda:0"
+      ],
+      "device_kind": "NVIDIA H100 80GB HBM3"
+    },
+    {
+      "group": "W512_runge_adam_s0_lr3e-03",
+      "python": "3.12.10",
+      "packages": {
+        "jax": "0.11.1",
+        "jaxlib": "0.11.1",
+        "optax": "0.2.8",
+        "numpy": "2.5.1",
+        "scipy": "1.18.0"
+      },
+      "devices": [
+        "cuda:0"
+      ],
+      "device_kind": "NVIDIA H100 80GB HBM3"
+    },
+    {
+      "group": "W512_runge_adam_s0_lr1e-02",
+      "python": "3.12.10",
+      "packages": {
+        "jax": "0.11.1",
+        "jaxlib": "0.11.1",
+        "optax": "0.2.8",
+        "numpy": "2.5.1",
+        "scipy": "1.18.0"
+      },
+      "devices": [
+        "cuda:0"
+      ],
+      "device_kind": "NVIDIA H100 80GB HBM3"
+    },
+    {
+      "group": "W512_runge_adam_s1_lr1e-04",
+      "python": "3.12.10",
+      "packages": {
+        "jax": "0.11.1",
+        "jaxlib": "0.11.1",
+        "optax": "0.2.8",
+        "numpy": "2.5.1",
+        "scipy": "1.18.0"
+      },
+      "devices": [
+        "cuda:0"
+      ],
+      "device_kind": "NVIDIA H100 80GB HBM3"
+    },
+    {
+      "group": "W512_runge_adam_s1_lr3e-04",
+      "python": "3.12.10",
+      "packages": {
+        "jax": "0.11.1",
+        "jaxlib": "0.11.1",
+        "optax": "0.2.8",
+        "numpy": "2.5.1",
+        "scipy": "1.18.0"
+      },
+      "devices": [
+        "cuda:0"
+      ],
+      "device_kind": "NVIDIA H100 80GB HBM3"
+    },
+    {
+      "group": "W512_runge_adam_s1_lr1e-03_reused",
+      "python": "3.12.10",
+      "packages": {
+        "jax": "0.11.1",
+        "jaxlib": "0.11.1",
+        "optax": "0.2.8",
+        "numpy": "2.5.1",
+        "scipy": "1.18.0"
+      },
+      "devices": [
+        "cuda:0"
+      ],
+      "device_kind": "NVIDIA H100 80GB HBM3"
+    },
+    {
+      "group": "W512_runge_adam_s1_lr1e-03",
+      "python": "3.12.10",
+      "packages": {
+        "jax": "0.11.1",
+        "jaxlib": "0.11.1",
+        "optax": "0.2.8",
+        "numpy": "2.5.1",
+        "scipy": "1.18.0"
+      },
+      "devices": [
+        "cuda:0"
+      ],
+      "device_kind": "NVIDIA H100 80GB HBM3"
+    },
+    {
+      "group": "W512_runge_adam_s1_lr3e-03",
+      "python": "3.12.10",
+      "packages": {
+        "jax": "0.11.1",
+        "jaxlib": "0.11.1",
+        "optax": "0.2.8",
+        "numpy": "2.5.1",
+        "scipy": "1.18.0"
+      },
+      "devices": [
+        "cuda:0"
+      ],
+      "device_kind": "NVIDIA H100 80GB HBM3"
+    },
+    {
+      "group": "W512_runge_adam_s1_lr1e-02",
+      "python": "3.12.10",
+      "packages": {
+        "jax": "0.11.1",
+        "jaxlib": "0.11.1",
+        "optax": "0.2.8",
+        "numpy": "2.5.1",
+        "scipy": "1.18.0"
+      },
+      "devices": [
+        "cuda:0"
+      ],
+      "device_kind": "NVIDIA H100 80GB HBM3"
+    },
+    {
+      "group": "W512_mixed_adam_s0_lr1e-04",
+      "python": "3.12.10",
+      "packages": {
+        "jax": "0.11.1",
+        "jaxlib": "0.11.1",
+        "optax": "0.2.8",
+        "numpy": "2.5.1",
+        "scipy": "1.18.0"
+      },
+      "devices": [
+        "cuda:0"
+      ],
+      "device_kind": "NVIDIA H100 80GB HBM3"
+    },
+    {
+      "group": "W512_mixed_adam_s0_lr3e-04",
+      "python": "3.12.10",
+      "packages": {
+        "jax": "0.11.1",
+        "jaxlib": "0.11.1",
+        "optax": "0.2.8",
+        "numpy": "2.5.1",
+        "scipy": "1.18.0"
+      },
+      "devices": [
+        "cuda:0"
+      ],
+      "device_kind": "NVIDIA H100 80GB HBM3"
+    },
+    {
+      "group": "W512_mixed_adam_s0_lr1e-03_reused",
+      "python": "3.12.10",
+      "packages": {
+        "jax": "0.11.1",
+        "jaxlib": "0.11.1",
+        "optax": "0.2.8",
+        "numpy": "2.5.1",
+        "scipy": "1.18.0"
+      },
+      "devices": [
+        "cuda:0"
+      ],
+      "device_kind": "NVIDIA H100 80GB HBM3"
+    },
+    {
+      "group": "W512_mixed_adam_s0_lr1e-03",
+      "python": "3.12.10",
+      "packages": {
+        "jax": "0.11.1",
+        "jaxlib": "0.11.1",
+        "optax": "0.2.8",
+        "numpy": "2.5.1",
+        "scipy": "1.18.0"
+      },
+      "devices": [
+        "cuda:0"
+      ],
+      "device_kind": "NVIDIA H100 80GB HBM3"
+    },
+    {
+      "group": "W512_mixed_adam_s0_lr3e-03",
+      "python": "3.12.10",
+      "packages": {
+        "jax": "0.11.1",
+        "jaxlib": "0.11.1",
+        "optax": "0.2.8",
+        "numpy": "2.5.1",
+        "scipy": "1.18.0"
+      },
+      "devices": [
+        "cuda:0"
+      ],
+      "device_kind": "NVIDIA H100 80GB HBM3"
+    },
+    {
+      "group": "W512_mixed_adam_s0_lr1e-02",
+      "python": "3.12.10",
+      "packages": {
+        "jax": "0.11.1",
+        "jaxlib": "0.11.1",
+        "optax": "0.2.8",
+        "numpy": "2.5.1",
+        "scipy": "1.18.0"
+      },
+      "devices": [
+        "cuda:0"
+      ],
+      "device_kind": "NVIDIA H100 80GB HBM3"
+    },
+    {
+      "group": "W512_mixed_adam_s1_lr1e-04",
+      "python": "3.12.10",
+      "packages": {
+        "jax": "0.11.1",
+        "jaxlib": "0.11.1",
+        "optax": "0.2.8",
+        "numpy": "2.5.1",
+        "scipy": "1.18.0"
+      },
+      "devices": [
+        "cuda:0"
+      ],
+      "device_kind": "NVIDIA H100 80GB HBM3"
+    },
+    {
+      "group": "W512_mixed_adam_s1_lr3e-04",
+      "python": "3.12.10",
+      "packages": {
+        "jax": "0.11.1",
+        "jaxlib": "0.11.1",
+        "optax": "0.2.8",
+        "numpy": "2.5.1",
+        "scipy": "1.18.0"
+      },
+      "devices": [
+        "cuda:0"
+      ],
+      "device_kind": "NVIDIA H100 80GB HBM3"
+    },
+    {
+      "group": "W512_mixed_adam_s1_lr1e-03_reused",
+      "python": "3.12.10",
+      "packages": {
+        "jax": "0.11.1",
+        "jaxlib": "0.11.1",
+        "optax": "0.2.8",
+        "numpy": "2.5.1",
+        "scipy": "1.18.0"
+      },
+      "devices": [
+        "cuda:0"
+      ],
+      "device_kind": "NVIDIA H100 80GB HBM3"
+    },
+    {
+      "group": "W512_mixed_adam_s1_lr1e-03",
+      "python": "3.12.10",
+      "packages": {
+        "jax": "0.11.1",
+        "jaxlib": "0.11.1",
+        "optax": "0.2.8",
+        "numpy": "2.5.1",
+        "scipy": "1.18.0"
+      },
+      "devices": [
+        "cuda:0"
+      ],
+      "device_kind": "NVIDIA H100 80GB HBM3"
+    },
+    {
+      "group": "W512_mixed_adam_s1_lr3e-03",
+      "python": "3.12.10",
+      "packages": {
+        "jax": "0.11.1",
+        "jaxlib": "0.11.1",
+        "optax": "0.2.8",
+        "numpy": "2.5.1",
+        "scipy": "1.18.0"
+      },
+      "devices": [
+        "cuda:0"
+      ],
+      "device_kind": "NVIDIA H100 80GB HBM3"
+    },
+    {
+      "group": "W512_mixed_adam_s1_lr1e-02",
+      "python": "3.12.10",
+      "packages": {
+        "jax": "0.11.1",
+        "jaxlib": "0.11.1",
+        "optax": "0.2.8",
+        "numpy": "2.5.1",
+        "scipy": "1.18.0"
+      },
+      "devices": [
+        "cuda:0"
+      ],
+      "device_kind": "NVIDIA H100 80GB HBM3"
+    },
+    {
+      "group": "W512_five_sine_adam_s0_lr1e-04",
+      "python": "3.12.10",
+      "packages": {
+        "jax": "0.11.1",
+        "jaxlib": "0.11.1",
+        "optax": "0.2.8",
+        "numpy": "2.5.1",
+        "scipy": "1.18.0"
+      },
+      "devices": [
+        "cuda:0"
+      ],
+      "device_kind": "NVIDIA H100 80GB HBM3"
+    },
+    {
+      "group": "W512_five_sine_adam_s0_lr3e-04",
+      "python": "3.12.10",
+      "packages": {
+        "jax": "0.11.1",
+        "jaxlib": "0.11.1",
+        "optax": "0.2.8",
+        "numpy": "2.5.1",
+        "scipy": "1.18.0"
+      },
+      "devices": [
+        "cuda:0"
+      ],
+      "device_kind": "NVIDIA H100 80GB HBM3"
+    },
+    {
+      "group": "W512_five_sine_adam_s0_lr1e-03_reused",
+      "python": "3.12.10",
+      "packages": {
+        "jax": "0.11.1",
+        "jaxlib": "0.11.1",
+        "optax": "0.2.8",
+        "numpy": "2.5.1",
+        "scipy": "1.18.0"
+      },
+      "devices": [
+        "cuda:0"
+      ],
+      "device_kind": "NVIDIA H100 80GB HBM3"
+    },
+    {
+      "group": "W512_five_sine_adam_s0_lr1e-03",
+      "python": "3.12.10",
+      "packages": {
+        "jax": "0.11.1",
+        "jaxlib": "0.11.1",
+        "optax": "0.2.8",
+        "numpy": "2.5.1",
+        "scipy": "1.18.0"
+      },
+      "devices": [
+        "cuda:0"
+      ],
+      "device_kind": "NVIDIA H100 80GB HBM3"
+    },
+    {
+      "group": "W512_five_sine_adam_s0_lr3e-03",
+      "python": "3.12.10",
+      "packages": {
+        "jax": "0.11.1",
+        "jaxlib": "0.11.1",
+        "optax": "0.2.8",
+        "numpy": "2.5.1",
+        "scipy": "1.18.0"
+      },
+      "devices": [
+        "cuda:0"
+      ],
+      "device_kind": "NVIDIA H100 80GB HBM3"
+    },
+    {
+      "group": "W512_five_sine_adam_s0_lr1e-02",
+      "python": "3.12.10",
+      "packages": {
+        "jax": "0.11.1",
+        "jaxlib": "0.11.1",
+        "optax": "0.2.8",
+        "numpy": "2.5.1",
+        "scipy": "1.18.0"
+      },
+      "devices": [
+        "cuda:0"
+      ],
+      "device_kind": "NVIDIA H100 80GB HBM3"
+    },
+    {
+      "group": "W512_five_sine_adam_s1_lr1e-04",
+      "python": "3.12.10",
+      "packages": {
+        "jax": "0.11.1",
+        "jaxlib": "0.11.1",
+        "optax": "0.2.8",
+        "numpy": "2.5.1",
+        "scipy": "1.18.0"
+      },
+      "devices": [
+        "cuda:0"
+      ],
+      "device_kind": "NVIDIA H100 80GB HBM3"
+    },
+    {
+      "group": "W512_five_sine_adam_s1_lr3e-04",
+      "python": "3.12.10",
+      "packages": {
+        "jax": "0.11.1",
+        "jaxlib": "0.11.1",
+        "optax": "0.2.8",
+        "numpy": "2.5.1",
+        "scipy": "1.18.0"
+      },
+      "devices": [
+        "cuda:0"
+      ],
+      "device_kind": "NVIDIA H100 80GB HBM3"
+    },
+    {
+      "group": "W512_five_sine_adam_s1_lr1e-03_reused",
+      "python": "3.12.10",
+      "packages": {
+        "jax": "0.11.1",
+        "jaxlib": "0.11.1",
+        "optax": "0.2.8",
+        "numpy": "2.5.1",
+        "scipy": "1.18.0"
+      },
+      "devices": [
+        "cuda:0"
+      ],
+      "device_kind": "NVIDIA H100 80GB HBM3"
+    },
+    {
+      "group": "W512_five_sine_adam_s1_lr1e-03",
+      "python": "3.12.10",
+      "packages": {
+        "jax": "0.11.1",
+        "jaxlib": "0.11.1",
+        "optax": "0.2.8",
+        "numpy": "2.5.1",
+        "scipy": "1.18.0"
+      },
+      "devices": [
+        "cuda:0"
+      ],
+      "device_kind": "NVIDIA H100 80GB HBM3"
+    },
+    {
+      "group": "W512_five_sine_adam_s1_lr3e-03",
+      "python": "3.12.10",
+      "packages": {
+        "jax": "0.11.1",
+        "jaxlib": "0.11.1",
+        "optax": "0.2.8",
+        "numpy": "2.5.1",
+        "scipy": "1.18.0"
+      },
+      "devices": [
+        "cuda:0"
+      ],
+      "device_kind": "NVIDIA H100 80GB HBM3"
+    },
+    {
+      "group": "W512_five_sine_adam_s1_lr1e-02",
+      "python": "3.12.10",
+      "packages": {
+        "jax": "0.11.1",
+        "jaxlib": "0.11.1",
+        "optax": "0.2.8",
+        "numpy": "2.5.1",
+        "scipy": "1.18.0"
+      },
+      "devices": [
+        "cuda:0"
+      ],
+      "device_kind": "NVIDIA H100 80GB HBM3"
+    }
+  ],
+  "summed_worker_batch_wall_seconds": 5897.596548854,
+  "numerical_source_sha256": "e67227e9ef080e153566a6e9082bae80a9fe6f5af7ad5610c56d80907af8c4a0",
+  "manifest_sha256": "9b86083dfe27bfe060b06faef422904b51e7383af3d9eb27d513c28e922b5f94",
+  "modal_app": "https://modal.com/apps/kinematic-pretrain/main/ap-LAHObrWUi2oCKPkvJis7Fh",
+  "volume": "precision-mlps-lr-sweep-20k",
+  "volume_path": "base-lr-100k-v1",
+  "checkpoint_publication_note": "Initial 400-update benchmark synchronized each checkpoint; production retains 1k files and explicitly publishes every 5k. The initial throughput_estimate.json is superseded by observed run.json timings.",
+  "inspected_figures": [
+    {
+      "path": "figures/all_histories.png",
+      "sha256": "c8278066e94851f615d52fa6a7f1cb3aac766ef762ecd7753510e2f221be2f27",
+      "pixels": [
+        2560,
+        1680
+      ]
+    },
+    {
+      "path": "figures/cdf_five_sine.png",
+      "sha256": "acf0a1e45f290afdffc8e3349514d740aa390f57048ef5162f0ab98f6d2a476e",
+      "pixels": [
+        2720,
+        1280
+      ]
+    },
+    {
+      "path": "figures/cdf_mixed.png",
+      "sha256": "ad4b8c40dde6b20fb021cf01d66ff2b04820c4ea732833ce92acca13f47b7271",
+      "pixels": [
+        2720,
+        1280
+      ]
+    },
+    {
+      "path": "figures/cdf_runge.png",
+      "sha256": "ede3372b65c37b46cebd91781b581a2fa98b3c3d1e32d96973a636f7b37ef000",
+      "pixels": [
+        2720,
+        1280
+      ]
+    },
+    {
+      "path": "figures/frequency_five_sine.png",
+      "sha256": "c4f6581e1c244c1be79c7f96953c4ff5c6c35f8e9810b0a05baa6888f5291e22",
+      "pixels": [
+        2720,
+        1280
+      ]
+    },
+    {
+      "path": "figures/frequency_mixed.png",
+      "sha256": "3bd2aa837e5610984993cabd9b818cd55ec8ff2815e1a5ab50c74857c886853e",
+      "pixels": [
+        2720,
+        1280
+      ]
+    },
+    {
+      "path": "figures/geometry_five_sine.png",
+      "sha256": "76fb5bc8d9e7ce7642eac6d16e56b1a8384cdc64e18b82d31044ebb0afb5df22",
+      "pixels": [
+        2720,
+        1280
+      ]
+    },
+    {
+      "path": "figures/geometry_mixed.png",
+      "sha256": "f8c520c1d97260c9c490f6506b2607d4d0735111c5a90ef90c0381e3263002bc",
+      "pixels": [
+        2720,
+        1280
+      ]
+    },
+    {
+      "path": "figures/geometry_runge.png",
+      "sha256": "1a5b507f1594e378fa83a1cca262dc543e0d264f78b361657d868c3a193e7d1a",
+      "pixels": [
+        2720,
+        1280
+      ]
+    },
+    {
+      "path": "figures/phase_five_sine.png",
+      "sha256": "3379b468e767e92b0d4cfcd53a441923f28a7310e3270ec0f553e6b30797af11",
+      "pixels": [
+        2720,
+        1360
+      ]
+    },
+    {
+      "path": "figures/phase_mixed.png",
+      "sha256": "6ab41d4ab43d556970634a58e19ac6e8934ea3534472aa6b6b14f48526740a89",
+      "pixels": [
+        2720,
+        1360
+      ]
+    },
+    {
+      "path": "figures/phase_runge.png",
+      "sha256": "c5cdfda50dfe165437c323dfb403396b2400f9291dbf096bd31d4a46ca7efd20",
+      "pixels": [
+        2720,
+        1360
+      ]
+    },
+    {
+      "path": "figures/rate_response.png",
+      "sha256": "11eb1b7584f20292f4982278961a8aa35674fdc81c93bdb7774e2690c01c103f",
+      "pixels": [
+        2240,
+        768
+      ]
+    },
+    {
+      "path": "figures/selected_histories.png",
+      "sha256": "eff86759a2cb53c5e4543f371e9caacc88a6268d22d597829dce76bccd6b0cb7",
+      "pixels": [
+        2560,
+        1680
+      ]
+    }
+  ],
+  "analysis_verification": {
+    "trajectories": 120,
+    "checkpoints": 2520,
+    "completed": 120,
+    "failed": 0,
+    "refits": 7560,
+    "training_points": 7473,
+    "midpoint_points": 32768,
+    "cutoffs": [
+      1e-10,
+      1e-12,
+      1e-14
+    ],
+    "primary_cutoff": 1e-12,
+    "numerical_source_sha256": "e67227e9ef080e153566a6e9082bae80a9fe6f5af7ad5610c56d80907af8c4a0",
+    "analysis_sha256": "271419e710a5a7f00d3cbc4f5ba2f5da673341160a542869e0f0b3fbf39d7493",
+    "checks": [
+      "Exact case matrix and paired initialization",
+      "Physical rate arrays and complete finite traces",
+      "Imported states and histories match source artifacts exactly",
+      "Reconstructed checkpoint training MSE",
+      "Frequency basis, contribution sums and residual energy closure",
+      "Both seeds required for selection"
+    ]
+  }
+}
