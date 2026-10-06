@@ -124,8 +124,8 @@ def details(name,records,arrays,out):
             ages = [r["step"]/1000 for r in rows]
             quantiles = np.array([r["lambda_quantiles"] for r in rows])
             scale.fill_between(ages,quantiles[:,1],quantiles[:,3],color=color,alpha=.10)
-            scale.semilogy(ages,quantiles[:,2],color=color,lw=1.2)
-            scale.semilogy(ages,[r["activity_weighted_lambda_quantiles"][1] for r in rows],color=color,ls=":",lw=1.5)
+            scale.plot(ages,quantiles[:,2],color=color,lw=1.2)
+            scale.plot(ages,[r["activity_weighted_lambda_quantiles"][1] for r in rows],color=color,ls=":",lw=1.5)
         limits = phase.get_xlim(),phase.get_ylim()
         lo,hi = min(limits[0][0],limits[1][0]),max(limits[0][1],limits[1][1])
         phase.plot([lo,hi],[lo,hi],color=".5",ls=":",lw=.7)
@@ -138,6 +138,8 @@ def details(name,records,arrays,out):
         cdf.set_xscale("symlog",linthresh=1e-3,linscale=.4)
         cdf.set_xlim(left=0)
         scale.set(title=f"Seed {seed} · scale evolution\nMedians; shade: count 10–90%",xlabel="Updates (thousands)",ylabel="|hγⱼ|")
+        scale.set_yscale("symlog",linthresh=1e-3,linscale=.4)
+        scale.set_ylim(bottom=0)
         for ax in axes[seed]:
             ax.grid(alpha=.12)
     fig.suptitle(f"{TITLES[name]} · Adam, η₀=0.001 · slope 1/h · centers √h · refit cutoff 10⁻¹²",fontsize=13)
