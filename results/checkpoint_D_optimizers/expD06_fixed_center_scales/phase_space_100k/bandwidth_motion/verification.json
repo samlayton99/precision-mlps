@@ -1,0 +1,29 @@
+{
+  "slope_units": "h gamma",
+  "bandwidth_units": "cycles per unit x",
+  "bandwidth_definition": "half-amplitude Fourier bandwidth of |gamma| sech^2(gamma*x)/2 on the whole real line",
+  "half_amplitude_q": 2.177318984965307,
+  "bandwidth_over_abs_gamma": 0.22060853672361838,
+  "bandwidth_over_abs_h_gamma": 51.51209332496489,
+  "frequency_to_lambda": {
+    "1": 0.019412917151152904,
+    "2": 0.03882583430230581,
+    "4": 0.07765166860461162,
+    "8": 0.15530333720922324,
+    "10": 0.19412917151152906,
+    "16": 0.31060667441844647
+  },
+  "trajectories": 16,
+  "motion_intervals": 64,
+  "bandwidth_checkpoints": 48,
+  "checks": [
+    "Per-update RMS path bounds net displacement for slopes and centers",
+    "Saved neuron projections sum to each executed mode coefficient",
+    "All evidence serializes without NaN or infinity"
+  ],
+  "source_sha256": {
+    "checkpoints.json": "d02b4fb012a1011f3eaa8b85da001198dbf07db9fd4f58d58cb5ee79e041c38e",
+    "neurons.npz": "ae1322a6b29c7e8a4289f2650337f86dc8599813de3f49d53d6cb604bc5e8f74",
+    "phase_space_bandwidth.py": "2a721e93439d81185ffe731b39fac7f8f3e51bcd6c4b3a5123f77cdf11879f85"
+  }
+}

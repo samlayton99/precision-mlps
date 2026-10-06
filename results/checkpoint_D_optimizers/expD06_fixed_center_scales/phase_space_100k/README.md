@@ -1,5 +1,11 @@
 # Adam geometry and readout learning through 100k
 
+The [slope-movement and bandwidth follow-up](bandwidth_motion/README.md)
+quantifies parameter motion, compares tanh transition bandwidths with the
+target frequencies, and provides separate neuron trajectories for all four
+targets. It finds substantial slope motion under both factors, much greater
+center redistribution under $1/h$, and overlapping frequency contributions.
+
 **A small executed/refit gap can accompany either useful learning or a persistent
 plateau. Its evolution matters more than its size.** The stronger slope factor
 $1/h^2$ continues improving the Runge dictionary and retains the better smoothed
