@@ -101,3 +101,39 @@ def test_import_uses_identity_not_position_and_retains_moments(tmp_path):
         source_sha256=study.old.source_hash(),samples_per_cell=1))
     with pytest.raises(ValueError,match="No unique matching"):
         study.import_cases(rows,destination,{study.prior.ORIGIN:tmp_path/"source"},p,1)
+
+
+def test_frequency_error_is_phase_invariant_including_pure_cosine():
+    from experiments.expD06_fixed_center_scales import function_sweep_100k_analysis as analysis
+    x = -1+2*(np.arange(32768)+.5)/32768
+    modes = analysis.mode_basis(x,(1,4))
+    for phase in (0.,np.pi/7,np.pi/2,1.7):
+        target_modes = np.array([np.cos(phase),.3*np.cos(phase),np.sin(phase),.3*np.sin(phase)])
+        target = target_modes@modes
+        outside = .03*np.sqrt(2)*np.sin(2*np.pi*9*x)
+        residual = .2*target+outside
+        error = analysis.frequency_error(residual,modes,target_modes)
+        np.testing.assert_allclose(error["relative_amplitude_phase_error"],[.2,.2],atol=1e-14)
+        np.testing.assert_allclose(error["outside_target_modes_mse"],.03**2,rtol=1e-13)
+    # Exactly zero sine coefficients were a singular denominator in the old helper.
+    result = analysis.frequency_error(.1*modes[2],modes,np.array([0.,0.,1.,1.]))
+    np.testing.assert_allclose(result["relative_amplitude_phase_error"],[.1,0.],atol=1e-15)
+
+
+def test_paired_scores_use_ratio_of_means_and_require_both_seeds():
+    from experiments.expD06_fixed_center_scales import function_sweep_100k_analysis as analysis
+    endpoints = []
+    for name in study.TARGETS:
+        for arm,values in (("A",(1.,9.)),("C",(1.,3.))):
+            for seed,value in enumerate(values):
+                endpoints.append(dict(target=name,setting=arm,seed=seed,
+                    **{f"window_{age}k":value for age in (20,50,100)}))
+    rows = analysis.paired_scores(endpoints)
+    assert len(rows)==48
+    assert rows[0]["A_over_C_means"]==2.5
+    assert (rows[0]["A_over_C_seed0"],rows[0]["A_over_C_seed1"])==(1.,3.)
+    endpoints[0]["window_100k"] = None
+    last = analysis.paired_scores(endpoints)[2]
+    assert last["A_mean"] is None and last["A_over_C_means"] is None
+    with pytest.raises(AssertionError):
+        analysis.paired_scores(endpoints[:-1])
