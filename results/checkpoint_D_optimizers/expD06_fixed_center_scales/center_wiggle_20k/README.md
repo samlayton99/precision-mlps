@@ -1,5 +1,11 @@
 # Two-seed replication with learnable centers
 
+The [100k continuation and multisine report](../phase_space_100k/README.md)
+extends the eight matched Figure 10 trajectories and adds paired three- and
+five-sine targets. It follows individual seeds through executed/refit space
+and records scale populations, frequency contributions, and late changes in
+spatial coverage.
+
 **The fixed-center rate effects persist for GD, while Adam's preferences change
 when centers move.** With learnable centers, stronger uniform slope scaling
 helps GD in all 108 individual-seed comparisons, and further readout slowing
