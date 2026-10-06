@@ -90,3 +90,17 @@ there is no held-out final estimation or population-level claim.
 Completion requires an accounted-for outcome for every case, verified histories
 and lineage, consistent loss reconstruction and spectral accounting, numerical
 artifacts, inspected figures, and a directly authored scientific report.
+
+The CPU analysis reuses the established SVD metric and evaluates cached feature
+rows in the same 4,096-row blocks as the historical diagnostic. It checks
+imported state leaves and traces against their source artifacts, reconstructs
+checkpoint training losses, and verifies frequency-energy closure. Per-group
+caches include analysis and source-checkpoint hashes. Run:
+
+```bash
+JAX_PLATFORMS=cpu OPENBLAS_NUM_THREADS=2 .venv/bin/python -m experiments.expD06_fixed_center_scales.base_lr_100k_analysis --workers 2
+JAX_PLATFORMS=cpu OPENBLAS_NUM_THREADS=2 .venv/bin/python -m experiments.expD06_fixed_center_scales.base_lr_100k_plots
+```
+
+`--group <manifest-group>` analyzes a completed group independently while other
+training groups continue. The final collection requires all 120 outcomes.

@@ -146,3 +146,49 @@ def test_volume_publication_keeps_periodic_endpoint_and_failure_checkpoints(tmp_
     (tmp_path/"status.json").write_text(json.dumps(dict(step=age,failed_at=[10501,10520])))
     publish()
     assert commits[-1] == 10600
+
+
+def test_selection_uses_both_seeds_window_score_and_lower_rate_tie_break():
+    from experiments.expD06_fixed_center_scales.base_lr_100k_analysis import rankings
+    endpoints = [{**r,"failed_at":0,"recorded_updates":100000,
+                  "window_20k":2.,"window_50k":1.,"window_100k":.1}
+                 for r in study.manifest()]
+    for r in endpoints:
+        if r["target"]=="mixed" and r["setting"]=="A":
+            r["window_100k"] = .02 if r["base_lr"]==.003 else .1
+            if r["base_lr"]==.0001:
+                r["window_100k"] = 1e-12 if r["seed"]==0 else 1.
+            if r["base_lr"]==.001:
+                r["window_100k"] = 1e-15
+                r["failed_at"] = 99000 if r["seed"] else 0
+        if r["target"]=="runge" and r["setting"]=="D":
+            r["failed_at"] = 99000
+    pairs,selected = rankings(endpoints)
+    assert len(pairs)==60 and len(selected)==12
+    assert next(r for r in selected if (r["target"],r["setting"])==("mixed","A"))["base_lr"]==.003
+    assert next(r for r in selected if (r["target"],r["setting"])==("five_sine","A"))["base_lr"]==.0001
+    assert not next(r for r in selected if (r["target"],r["setting"])==("runge","D"))["eligible"]
+
+
+def test_window_score_and_travel_do_not_confuse_endpoint_with_average():
+    from experiments.expD06_fixed_center_scales.base_lr_100k_analysis import scores
+    row = study.manifest()[0]
+    trace = np.full((100000,15),1e-9)
+    trace[-1,0] = 2e-3
+    result,_ = scores(row,trace,0)
+    np.testing.assert_allclose(result["window_100k"],(1999e-9+2e-3)/2000)
+    assert result["window_100k"] != trace[-1,0]
+    assert result["first_2k_window_below"]["1e-08"]==2000
+    np.testing.assert_allclose(result["travel_intervals"][0]["slope_path"],100e-9)
+
+
+def test_cached_features_preserve_chunked_refit_evaluation():
+    from experiments.expD06_fixed_center_scales import diagnostics
+    from experiments.expD06_fixed_center_scales.base_lr_100k_analysis import block_prediction
+    x = diagnostics.midpoint_grid(8193)
+    centers = np.linspace(-1.1,1.1,65)
+    gamma = np.linspace(.1,40,65)
+    coefficients = np.random.default_rng(0).normal(size=66)*1e4
+    expected = diagnostics.prediction(x,centers,coefficients,gamma)
+    actual = block_prediction(diagnostics.features(x,centers,gamma),coefficients)
+    np.testing.assert_array_equal(actual,expected)
