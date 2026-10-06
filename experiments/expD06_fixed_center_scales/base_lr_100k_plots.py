@@ -8,6 +8,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from matplotlib.colors import LogNorm
 from matplotlib.lines import Line2D
+from matplotlib.ticker import LogLocator
 import numpy as np
 
 from . import base_lr_100k as study
@@ -101,8 +102,8 @@ def histories(arrays,selected,out):
         save(fig,out,filename)
 
 
-def phases(records,out):
-    for name in study.TARGETS:
+def phases(records,out,targets=study.TARGETS):
+    for name in targets:
         fig,axes = plt.subplots(2,4,figsize=(17,8.5),layout="constrained")
         for seed in (0,1):
             for col,setting in enumerate(LABELS):
@@ -114,14 +115,16 @@ def phases(records,out):
                 ax.plot([lo,hi],[lo,hi],color=".4",ls=":",lw=.8)
                 ax.set(xlim=limits[0],ylim=limits[1],title=f"{LABELS[setting]} · seed {seed}",
                        xlabel="Detached-refit midpoint MSE",ylabel="Executed midpoint MSE")
-        fig.legend(handles=rate_legend(),loc="outside upper center",ncol=5)
-        fig.suptitle(f"{TITLES[name]}: executed/refit trajectories · arrows follow training\n1k ○ · 20k □ · 50k ◇ · 100k △; equal-error line dotted; refit cutoff 10⁻¹²",fontsize=12)
+                ax.xaxis.set_major_locator(LogLocator(base=10,numticks=5))
+                ax.yaxis.set_major_locator(LogLocator(base=10,numticks=6))
+        fig.legend(handles=rate_legend(),loc="outside lower center",ncol=5)
+        fig.suptitle(f"{TITLES[name]}: executed/refit trajectories · arrows follow training\n1k ○ · 20k □ · 50k ◇ · 100k △; equal-error reference dotted when in view; refit cutoff 10⁻¹²",fontsize=12)
         save(fig,out,f"phase_{name}")
 
 
-def geometry(arrays,selected,out):
+def geometry(arrays,selected,out,targets=study.TARGETS):
     h = 2/467
-    for name in study.TARGETS:
+    for name in targets:
         fig,axes = plt.subplots(2,4,figsize=(17,8),layout="constrained")
         cdf,ca = plt.subplots(2,4,figsize=(17,8),layout="constrained")
         for col,setting in enumerate(LABELS):
