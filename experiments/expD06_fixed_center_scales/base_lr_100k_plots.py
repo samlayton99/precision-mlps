@@ -91,8 +91,9 @@ def histories(arrays,selected,out):
                         curve = arrays[case_id(name,setting,seed,rate)+"_window"]
                         idx = np.unique(np.r_[np.arange(0,len(curve),100),len(curve)-1]).astype(int)
                         ax.semilogy((idx+2000)/1000,curve[idx],color=color,ls=ls,lw=1.1)
-                label = f" · best η₀={best['base_lr']:g}" if tuned and best["eligible"] else ""
-                ax.set(title=f"{TITLES[name]}\n{LABELS[setting]}{label}",xlabel="Updates (thousands)",ylabel="Trailing 2k-update training MSE")
+                label = f"\nbest η₀={best['base_lr']:g}" if tuned and best["eligible"] else ""
+                ax.set_title(f"{TITLES[name]}\n{LABELS[setting]}{label}",fontsize=10)
+                ax.set(xlabel="Updates (thousands)",ylabel="Trailing 2k-update training MSE")
                 ax.axvline(20,color=".7",lw=.6,ls=":")
                 ax.axvline(50,color=".7",lw=.6,ls=":")
                 ax.grid(alpha=.12)
