@@ -47,7 +47,10 @@ rate, and age. Completed references are imported into separate groups.
 The Modal launcher uses the same pinned environment and volume as the 100k
 study, with at most two H100 workers. Its benchmark advances one fresh
 four-case batch and one resumed three-case batch by 400 updates. Those states
-continue in production. Finite runs reach 100k regardless of early loss;
+continue in production. Full checkpoints remain at every 1k; workers publish
+their files to the shared volume every 5k and at each requested endpoint.
+The benchmark exposed synchronous volume publication as the dominant overhead.
+Finite runs reach 100k regardless of early loss;
 nonfinite cases retain their first failure age and remain in the accounting.
 There are no automatic grid extensions, schedules, moment resets, or live
 readout fits.

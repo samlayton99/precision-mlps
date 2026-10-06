@@ -12,6 +12,20 @@ from .phase_space_100k_modal import image, volume
 app = modal.App("precision-mlps-base-lr-100k")
 
 
+def publisher(folder, stop, commit):
+    """Keep 1k files, but synchronize the volume only at 5k and terminal ages."""
+    last = None
+
+    def publish():
+        nonlocal last
+        status = json.loads((folder/"status.json").read_text())
+        age = status["step"]
+        if age != last and (age % 5000 == 0 or age == stop or all(status["failed_at"])):
+            commit()
+            last = age
+    return publish
+
+
 @app.function(image=image, gpu="H100", cpu=2, memory=16384, max_containers=2,
               timeout=12*3600, scaledown_window=10, volumes={"/results": volume})
 def train(target: str, seed: int, base_lr: float, stop: int):
@@ -24,6 +38,8 @@ def train(target: str, seed: int, base_lr: float, stop: int):
         phase_origin=Path("/results")/study.prior.RUN, commit=volume.commit)
     if base_lr == .001:
         study.run_group(target,seed,base_lr,stop=study.STEPS,reused=True,**kwargs)
+    folder = kwargs["output"]/study.group_name(target,seed,base_lr)
+    kwargs["commit"] = publisher(folder,stop,volume.commit)
     return study.run_group(target,seed,base_lr,stop=stop,**kwargs)
 
 
@@ -46,9 +62,9 @@ def main(phase: str="benchmark", output: str="results/checkpoint_D_optimizers/ex
         resumed = next(r for r in results if "runge" in r["group"])
         compute = fresh["median_seconds_per_200"]*(24*100000+2*100000)/200
         compute += resumed["median_seconds_per_200"]*4*80000/200
-        io = fresh["median_checkpoint_seconds"]*26*100 + resumed["median_checkpoint_seconds"]*4*80
+        io = fresh["median_checkpoint_seconds"]*26*20 + resumed["median_checkpoint_seconds"]*4*16
         estimate = dict(compute_gpu_seconds=compute, checkpoint_seconds_estimate=io,
             ideal_two_worker_seconds=(compute+io)/2,
-            note="Checkpoint size grows with age; this short benchmark is a lower-bound planning estimate. Includes 26 fresh and 4 resumed batches; excludes startup, analysis and completed-case imports.")
+            note="Rough estimate using one short checkpoint and 5k synchronization; omits growing serialization cost, startup, analysis and completed-case imports. Includes 26 fresh and 4 resumed batches.")
         write_json(destination/"throughput_estimate.json",estimate)
         print(json.dumps(estimate),flush=True)

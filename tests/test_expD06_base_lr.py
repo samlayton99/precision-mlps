@@ -131,3 +131,18 @@ def test_failed_member_does_not_change_other_trajectories():
     assert np.all(np.isnan(trace[:,0,:])) and np.all(np.isfinite(trace[:,1,:]))
     for a,b in zip(jax.tree.leaves(study.selected(actual,1)),jax.tree.leaves(expected)):
         np.testing.assert_allclose(a,b,rtol=1e-10,atol=1e-12)
+
+
+def test_volume_publication_keeps_periodic_endpoint_and_failure_checkpoints(tmp_path):
+    pytest.importorskip("modal")
+    from experiments.expD06_fixed_center_scales.base_lr_100k_modal import publisher
+    commits = []
+    publish = publisher(tmp_path,10400,lambda:commits.append(age))
+    for age in (1000,2000,5000,5000,6000,10000,10400,10400):
+        (tmp_path/"status.json").write_text(json.dumps(dict(step=age,failed_at=[0,0])))
+        publish()
+    assert commits == [5000,10000,10400]
+    age = 10600
+    (tmp_path/"status.json").write_text(json.dumps(dict(step=age,failed_at=[10501,10520])))
+    publish()
+    assert commits[-1] == 10600
