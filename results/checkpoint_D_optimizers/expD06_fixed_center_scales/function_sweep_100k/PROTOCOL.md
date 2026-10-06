@@ -58,6 +58,9 @@ within a seed. With $s_W=\sqrt{2/(W+1)}$, independent standard normal draws
 $z_j,\xi_j$ give $\gamma_j=(5/3)s_W\lvert z_j\rvert$ and
 $c_j=\sqrt{\alpha_j}s_W\xi_j\operatorname{sign}(z_j)$. The bias is zero, and
 centers and fixed $\alpha_j$ allowances retain the construction formation.
+The reference $\lambda=0.25$ is used to construct these fixed allowances; it is
+not the initialized or constrained value of $h\gamma_j$. Initial slopes follow
+the small Xavier-scale formula above and subsequently remain unconstrained.
 
 Reuse consists of 12 completed Runge/mixed/five-sine A/C trajectories from the
 base-rate campaign, two completed three-sine A trajectories from the phase-space

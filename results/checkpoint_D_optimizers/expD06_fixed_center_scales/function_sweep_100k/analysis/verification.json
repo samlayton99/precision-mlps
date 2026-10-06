@@ -1,0 +1,27 @@
+{
+  "trajectories": 64,
+  "checkpoints": 1344,
+  "completed": 64,
+  "failed": 0,
+  "refits": 4032,
+  "training_points": 7473,
+  "midpoint_points": 32768,
+  "terminal_fine_points": 65536,
+  "cutoffs": [
+    1e-10,
+    1e-12,
+    1e-14
+  ],
+  "primary_cutoff": 1e-12,
+  "numerical_source_sha256": "e67227e9ef080e153566a6e9082bae80a9fe6f5af7ad5610c56d80907af8c4a0",
+  "analysis_sha256": "e6b2c8530aa34a4a219fd468260143eca172d1d3d1a038c3cb8fc989566e60a8",
+  "checks": [
+    "Exact case matrix, paired initialization and rate arrays",
+    "Complete traces and imported source states",
+    "Checkpoint training-loss reconstruction",
+    "Phase-invariant frequency errors and residual energy closure",
+    "Per-neuron contribution sums",
+    "Two-seed paired comparisons",
+    "Terminal midpoint sampling sensitivity"
+  ]
+}
