@@ -92,3 +92,61 @@ def test_own_trajectory_exact_resume_and_persistent_initial_gain(rule):
     np.testing.assert_array_equal(jnp.concatenate([a, b]), trace)
     np.testing.assert_array_equal(initial["initial_gain"], whole["initial_gain"])
     assert np.isfinite(trace).all() and trace.shape == (6, 1, len(kernel.TRACE))
+
+
+def test_post_multiplier_and_failure_masking():
+    g, p, x, y = data.setup("mixed", 0, 1)
+    state = kernel.initial_state(p, x, y, g)
+    rates = (.001*np.sqrt(g.h), .001*g.h**-1, .001*np.sqrt(g.h))
+    ordinary, _ = jax.jit(kernel.make_step(g,x,y,"ordinary"))(state,*rates)
+    post, _ = jax.jit(kernel.make_step(g,x,y,"soft_post"))(state,*rates)
+    np.testing.assert_allclose(post["params"]["gamma"]-p["gamma"], state["initial_gain"]*
+        (ordinary["params"]["gamma"]-p["gamma"]), rtol=1e-12, atol=1e-14)
+    step = jax.jit(kernel.make_step(g,x,y,"hard_pre"))
+    failed, trace = step(state, jnp.inf, rates[1], rates[2])
+    assert int(failed["failed_at"]) == 1 and np.isnan(trace).all()
+    same_tree(failed["params"], state["params"])
+    later, trace = step(failed,*rates)
+    assert int(later["failed_at"]) == 1 and np.isnan(trace).all()
+
+
+def test_rate_matrix_and_pooled_selection():
+    from experiments.expD06_fixed_center_scales import readout_gradient_100k as study
+    rows = study.manifest()
+    assert len(rows) == len({r["run_id"] for r in rows}) == 144
+    assert {r["resume_from"] for r in rows} == {0}
+    g = data.core.geometry(467)
+    h_rate = study.rates(g,"Rh")
+    anchor = study.rates(g,"R0")
+    small = study.rates(g,"Gsmall")
+    np.testing.assert_allclose(h_rate[0]/anchor[0],np.sqrt(g.h))
+    np.testing.assert_allclose(small[1]/anchor[1],np.sqrt(g.h))
+    np.testing.assert_allclose(np.array(study.rates(g,"Rlow"))/anchor,.3)
+    np.testing.assert_allclose(np.array(study.rates(g,"Rhigh"))/anchor,3.)
+    endpoints = [{**r,"failed_at":0,"recorded_updates":100000,
+                  "window_100k":(1. if r["seed"]==0 else 9.) if r["rate_cell"]=="R0" else 4.}
+                 for r in rows]
+    chosen = study.select_rates(endpoints)
+    # Geometric mean is 3 for R0 and 4 elsewhere; arithmetic mean would choose differently.
+    assert set(chosen["selected"].values()) == {"R0"}
+    assert len(study.manifest("transfer",chosen["selected"])) == 36
+    endpoints[0]["failed_at"] = 1
+    chosen = study.select_rates(endpoints)
+    assert chosen["selected"]["ordinary"] == "Rlow"
+    with pytest.raises(ValueError,match="complete"):
+        study.select_rates(endpoints[:-1])
+
+
+def test_campaign_disk_resume_from_own_initialization(tmp_path):
+    from experiments.expD06_fixed_center_scales import readout_gradient_100k as study
+    rows = [r for r in study.manifest() if (r["target"],r["seed"],r["rule"])==("mixed",0,"soft_pre")]
+    kwargs = dict(rows=rows,samples_per_cell=1)
+    study.run_group(output=tmp_path/"split",stop=200,**kwargs)
+    study.run_group(output=tmp_path/"split",stop=400,**kwargs)
+    study.run_group(output=tmp_path/"whole",stop=400,**kwargs)
+    a,b=[study.read_pickle(tmp_path/n/rows[0]["group"]/"latest.pkl") for n in ("split","whole")]
+    same_tree(a["state"],b["state"])
+    np.testing.assert_array_equal(np.concatenate(a["histories"]),np.concatenate(b["histories"]))
+    initial = study.read_pickle(tmp_path/"split"/rows[0]["group"]/"step_000000.pkl")
+    assert all(np.count_nonzero(v)==0 for v in jax.tree.leaves((initial["m"],initial["v"])))
+    assert np.all(initial["step"]==0)
