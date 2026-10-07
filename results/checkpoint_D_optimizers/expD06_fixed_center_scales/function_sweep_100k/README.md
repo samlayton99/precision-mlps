@@ -28,6 +28,9 @@ $1/h$ versus $1/h^2$ or GD comparison. Constant-rate joint Adam still does not
 deliver uniformly high precision: none of the 64 trajectories has a complete
 2k-update mean-MSE window below $10^{-10}$ by 100k.
 
+The follow-up [cosine readout execution plan](#execution-plan-cosine-readout-schedules)
+below specifies the next experiment. Its runs have not been launched.
+
 ## Model, rates and measurements
 
 The physical model is
@@ -409,3 +412,204 @@ independent new repetitions. Local analysis requires the downloaded raw groups
 and their historical source groups for provenance checks. Derived geometry
 comparisons are arithmetic combinations of checkpoint errors, final quantiles
 and the endpoint motion intervals; Table 2 defines the net-movement statistic.
+
+## Execution plan: cosine readout schedules
+
+**Status: planned; no cosine-schedule results are included in this report.**
+The question is whether changing the relative readout rate during training
+controls useful scale acquisition, its subsequent adjustment, and the ability
+to fit the acquired dictionary accurately. The intervention is a cosine taper
+of the readout and bias rate from $\eta_0\sqrt h$ to $\eta_0h$. Compare an early
+taper with an equally long late taper and the two completed constant-rate
+controls. Final executed error, refit error and parameter movement have
+different roles in answering this question.
+
+### Run matrix and fixed setup
+
+Use all sixteen targets from the [existing protocol](PROTOCOL.md#target-definitions):
+`sine`, `sine_4`, `sine_16`, `mixed`, `two_sine_equal`, `three_sine`,
+`five_sine`, `five_sine_decay`, `five_sine_phase`, `quadratic`, `runge`,
+`runge_local`, `chirp`, `wavepacket`, `tanh_step` and `cusp`.
+Keep their continuous unit-RMS normalization and use paired seeds 0 and 1.
+
+**Table 4. Planned readout-factor schedules. Every row has 16 targets and two seeds; all trajectories end at global update 100,000.**
+
+| Arm | Updates 1–50,000 | Updates 50,001–100,000 | Execution |
+|---|---|---|---|
+| A: constant $h$ | $h$ | $h$ | Reuse 32 completed controls |
+| C: constant $\sqrt h$ | $\sqrt h$ | $\sqrt h$ | Reuse 32 completed controls |
+| Early cosine | Cosine $\sqrt h\rightarrow h$ | Hold $h$ | 32 fresh trajectories |
+| Late cosine | Hold $\sqrt h$ | Cosine $\sqrt h\rightarrow h$ | Branch 32 C checkpoints at 50k |
+
+This is **64 new scheduled trajectories and 64 reused controls**, giving 128
+trajectories in the comparison. New training totals
+$32\times100{,}000+32\times50{,}000=4{,}800{,}000$ case updates, including
+retained benchmark updates. Shared prefixes are not additional independent
+repetitions; there are still only two initialization seeds per target.
+
+Keep $W=512$, $N=467$, $h=2/467$, $\eta_0=10^{-3}$, FP64 full-batch Adam,
+$\beta_1=0.9$, $\beta_2=0.999$ and physical $\epsilon=10^{-8}$. Use the same
+7,473 training points and half-MSE objective. Physical slopes and centers
+remain learnable, with constant rates
+
+$$
+\eta_\gamma=\eta_0/h=0.2335,\qquad
+\eta_x=\eta_0\sqrt h=6.5441999100\times10^{-5}.
+$$
+
+Fresh early-taper runs use exactly the scale-aware physical initialization
+specified above, including fixed construction allowances, zero bias and
+construction centers. Within each seed, initial arrays must match the controls
+for every target. Late-taper runs inherit their full C state at 50k. There is
+no live readout refit, clipping, optimizer reset or adaptive stopping.
+
+### Exact schedule and checkpoint semantics
+
+Let $k$ be the one-based global update number. For a taper whose first and
+last updates are $a$ and $b$, define
+
+$$
+s(k;a,b)=\min\left(1,\max\left(0,\frac{k-a}{b-a}\right)\right),
+$$
+
+$$
+\eta_c(k)=\eta_0\left[
+h+(\sqrt h-h)\frac{1+\cos\bigl(\pi s(k;a,b)\bigr)}{2}
+\right].
+$$
+
+Use $(a,b)=(1,50{,}000)$ for early cosine and
+$(a,b)=(50{,}001,100{,}000)$ for late cosine. This convention makes the first
+and last updates of each 50k-update taper use the exact intended endpoints.
+The physical readout rate goes from $6.5441999100\times10^{-5}$ to
+$4.2826552463\times10^{-6}$ and applies to every readout coefficient and bias.
+
+Evaluate the schedule from `state.step + 1` inside each optimizer update.
+The current runner holds rates fixed within 200-update chunks; the new scan
+must evaluate the changing readout rate at each step. Reuse the existing
+physical Adam step, applying the rate after moment normalization. Moments
+continue to accumulate raw physical gradients. The base rate, slope rate,
+center rate and epsilon do not follow the cosine schedule.
+
+Branch the late arm from the matching C checkpoint in
+`function-sweep-100k-v1`, selected by target, seed and physical configuration.
+All 32 required local 50k checkpoints were confirmed present while preparing
+this plan. Copy parameters, first and second moments, cached gradients, global
+age, failure status and accumulated motion. Preserve the trace and diagnostic
+prefix through 50k, and record source checkpoint hashes and case indices.
+The next update is 50,001; neither Adam bias correction nor schedule age resets.
+
+### Implementation and execution order
+
+1. **Record the matrix and implement the per-update rate.** Extend the direct
+   experiment under `experiments/expD06_fixed_center_scales/`, reusing the
+   existing targets, physical step, checkpoints and diagnostics. Use a separate
+   namespace `cosine-readout-100k-v1` and a sibling result directory
+   `results/checkpoint_D_optimizers/expD06_fixed_center_scales/cosine_readout_100k/`.
+   Store schedule endpoints, global-age convention, physical rates, source
+   hashes and lineage in each configuration. Keep the completed controls and
+   their evidence intact.
+2. **Verify before production.** Check the 128-case comparison matrix and the
+   64 new cases; exact paired initialization; all four fixed/scheduled rate
+   definitions; monotone taper and correct endpoints; unchanged slope and
+   center rates; and post-Adam placement. A constant schedule must reproduce
+   the existing kernel's parameter, moment and loss histories. Test a resumed
+   run against uninterrupted training, including across the 50k boundary, and
+   verify every imported state leaf and trace prefix. Check that changing the
+   readout rate at a fixed input state affects the intended update while the
+   current moment calculation and other parameter-group rates are preserved.
+3. **Run a retained GPU smoke benchmark.** Execute early-cosine chirp seed 0
+   through update 400 and late-cosine chirp seed 0 from 50k to 50,400. Verify
+   GPU FP64, applied rates, finite state, checkpoint reconstruction and resume
+   behavior. Retain these states for production. Estimate remaining compute,
+   serialization and analysis time from measurements, accounting for larger
+   late-training histories; do not infer runtime from training compute alone.
+4. **Complete the bounded matrix on Modal.** Use the existing pinned image
+   and volume with at most two H100 workers. Keep 200-update monitoring,
+   full-state checkpoints every 1k, and volume publication every 5k and at
+   terminal ages. Record the applied readout rate alongside per-update losses
+   and motion. Resume interrupted cases from their saved global ages. Record
+   the first nonfinite age and mask subsequent diagnostics for that case while
+   continuing other cases. Stop each finite trajectory at 100k.
+5. **Analyze and report.** Download the states and traces, run detached
+   diagnostics with two CPU workers, inspect all figures, and write the
+   interpretation directly in Markdown. Run the focused tests and full
+   repository validation, distinguishing new failures from the current
+   [recorded baseline](test_audit.json). Preserve raw artifacts locally and
+   on Modal; retain curated results, source hashes and verification records.
+
+### Measurements and comparisons
+
+Keep the existing error definitions: $W_t$ is trailing 2k mean training MSE,
+$E_t$ is executed checkpoint midpoint MSE, and $R_t$ is the detached-refit
+midpoint MSE. Use the same 21 diagnostic ages, three SVD cutoffs, coefficient
+norms and ranks, 32,768 midpoint samples and terminal 65,536-point audit.
+Identical control and late-prefix diagnostics can be reused after provenance
+checks. The new work at these ages comprises 992 dictionaries and 2,976
+cutoff-specific refits; reused prefixes must remain explicitly identified.
+
+Report $W_t$ at 20k, 50k and 100k, and the first complete windows below
+$10^{-4},10^{-6},10^{-8},10^{-10}$. Show both seeds and paired ratios against
+both constant controls. These thresholds describe attainment, not pass/fail
+criteria, and first passage does not establish persistence. Do not select a
+different schedule per seed or compress all targets into a grand mean.
+
+Geometry evidence must include full neuron centers and signed slopes,
+$|h\gamma_j|$ count and activity-weighted distributions, center displacement
+and spacing, and accumulated versus net motion. Show the existing spatial
+geometry panels at 1k, 20k, 50k and 100k, plus scale histories and executed/refit
+phase trajectories with taper boundaries marked. Retain the existing early
+motion intervals and compare 20k–50k, 50k–100k and 95k–100k explicitly. A
+change in an activity-weighted median can arise from changing weights as well
+as slopes; interpret it together with the underlying neuron arrays.
+
+For the sine families, retain sine/cosine residual-pair errors and contribution
+distributions. Use spatial residuals for the remaining targets, with the cusp
+identified as a nonsmooth stress case. Keep the existing caution that
+contribution magnitudes before cancellation are not unique frequency labels.
+
+The primary comparisons are:
+
+- **Late cosine versus C after 50k:** both start from exactly the same model
+  and Adam state. Track whether the intervention changes $R_t$, the geometry
+  distributions, and the executed/refit gap.
+- **Early cosine versus A and C:** assess the entire acquisition trajectory,
+  including whether an early rate decrease delays useful scale formation or
+  enables continued adjustment and accurate fitting.
+- **Early versus late cosine:** compare the effect of placing the same-length
+  taper at different stages. The early arm has 50k further updates at $h$;
+  the late arm finishes its taper at 100k. Their integrated readout rates
+  differ, so this comparison does not isolate timing at fixed total rate.
+- **Geometry at similar achieved error:** supplement equal-age comparisons
+  with fixed error bands $q/2\le W_t\le q$ for
+  $q\in\{10^{-2},10^{-4},10^{-6},10^{-8}\}$. Within each target and seed,
+  select each arm's earliest checkpoint on the shared diagnostic-age grid
+  lying in a band, with a complete 2k window, and report its actual age and
+  error. The matched arms may have different ages. Compare arms only where
+  both have such a point. Mark missing matches and do not interpolate parameters. These coarse
+  matches help distinguish learning delay from a different geometry path.
+
+The training grid fits the parameters; detached readouts fit that same grid
+only for analysis. Midpoint grids evaluate approximation and sampling
+sensitivity. There is no held-out model-selection split or generalization
+claim, and these two schedules are fixed before inspecting their results.
+
+### Interpretation and completion criteria
+
+Look for geometry changes accompanied by improving refit quality, or a
+similarly accurate fit with substantially smaller, cutoff-stable coefficients.
+The latter is a conditioning signal rather than a complete conditioning
+analysis. An improvement mainly in $E_t$ and $W_t$, with little change in
+$R_t$ or geometry, supports improved readout fitting. Movement by itself
+provides no evidence that the additional movement is useful. Examine
+coefficient norms, cutoff sensitivity and numerical floors when making these
+distinctions.
+
+Completion means all 64 scheduled cases have recorded endpoints or failure
+ages, the reused controls and prefixes pass identity checks, all available
+diagnostics are verified, and the report compares both seeds across all four
+arms. A negative scheduling result is a valid outcome. Report separately
+whether scheduling changes acquisition speed, learned geometry, and executed
+precision; none of these is required to improve for the experiment to succeed.
+The 100k horizon leaves eventual convergence unresolved and includes no
+automatic extensions or additional schedule search.
