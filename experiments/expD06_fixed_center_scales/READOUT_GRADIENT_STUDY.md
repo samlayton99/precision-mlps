@@ -25,7 +25,7 @@ Correctness tests use synthetic inputs or short trajectories from initialization
 ## Fixed setup and intervention
 
 Use FP64 full-batch Adam, half-MSE loss, $\beta_1=0.9$, $\beta_2=0.999$, and
-physical numerical epsilon $10^{-8}$. Report MSE. Train on the established
+the same numerical epsilon $10^{-8}$. Report MSE. Train on the established
 7,473 uniform endpoint-inclusive points on $[-1,1]$, retaining each target's
 continuous unit-RMS normalization without mean subtraction. Width is 512,
 and seeds are 0 and 1. Each seed's physical arrays are identical across
