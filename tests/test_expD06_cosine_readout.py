@@ -132,3 +132,37 @@ def test_import_selects_c_50k_and_preserves_every_leaf(tmp_path):
     assert len(monitors) == 1 and monitors[0]["run_id"] == row["run_id"]
     lineage = json.loads((destination/"lineage.json").read_text())
     assert lineage["source_index"] == 0 and lineage["imported_step"] == 50000
+
+
+def test_error_matching_uses_first_complete_window_in_fixed_band():
+    from experiments.expD06_fixed_center_scales import cosine_readout_100k_analysis as analysis
+    rows = []
+    for arm, ages in (("early", (1000, 5000, 10000)), ("C", (20000, 25000))):
+        for age in ages:
+            rows.append(dict(target="chirp", seed=0, setting=arm, step=age, failed_at=0,
+                window_train_mse=.007, refits=[{}, {"midpoint_mse": 1e-7, "coefficient_l2": 3.}],
+                activity_weighted_lambda_quantiles=[.1, .2, .3]))
+    matched = analysis.error_band_matches(rows)
+    row = next(r for r in matched if (r["target"], r["seed"], r["upper"], r["arm"], r["reference"])
+               == ("chirp", 0, .01, "early", "C"))
+    assert row["matched"] and (row["arm_step"], row["reference_step"]) == (5000, 20000)
+    missing = next(r for r in matched if (r["target"], r["seed"], r["upper"], r["arm"], r["reference"])
+                   == ("chirp", 0, 1e-4, "early", "C"))
+    assert not missing["matched"] and missing["arm_step"] is None
+
+
+def test_schedule_comparisons_keep_paired_seeds_and_ratio_of_means():
+    from experiments.expD06_fixed_center_scales import cosine_readout_100k_analysis as analysis
+    endpoints = [dict(target=name, setting=arm, seed=seed,
+                     **{f"window_{age}k": value for age in (20, 50, 100)})
+        for name in study.TARGETS for arm, values in (("A", (1., 9.)), ("C", (1., 3.)),
+                                                     ("early", (2., 2.)), ("late", (3., 1.)))
+        for seed, value in enumerate(values)]
+    rows = analysis.paired_scores(endpoints)
+    assert len(rows) == 16*3*5
+    row = rows[0]
+    assert (row["arm"], row["reference"]) == ("early", "A")
+    assert row["reference_over_arm_mean"] == 2.5
+    assert (row["reference_over_arm_seed0"], row["reference_over_arm_seed1"]) == (.5, 4.5)
+    with pytest.raises(AssertionError):
+        analysis.paired_scores(endpoints[:-1])
