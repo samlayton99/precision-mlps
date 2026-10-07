@@ -1,0 +1,1674 @@
+[
+  {
+    "group": "W512_mixed_s0_ordinary_discovery",
+    "step": 100000,
+    "run_ids": [
+      "W512_mixed_s0_ordinary_discovery_R0",
+      "W512_mixed_s0_ordinary_discovery_Rlow",
+      "W512_mixed_s0_ordinary_discovery_Rhigh",
+      "W512_mixed_s0_ordinary_discovery_Rh",
+      "W512_mixed_s0_ordinary_discovery_Gsmall",
+      "W512_mixed_s0_ordinary_discovery_Bothsmall"
+    ],
+    "failed_at": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "current_mse": [
+      1.4158379676986227e-06,
+      0.00024102997344427985,
+      7.0398165991349866e-09,
+      5.860708631511071e-08,
+      0.0013222777157384492,
+      1.0558769567114636e-05
+    ],
+    "endpoints": [
+      {
+        "run_id": "W512_mixed_s0_ordinary_discovery_R0",
+        "target": "mixed",
+        "seed": 0,
+        "setting": "ordinary",
+        "base_lr": 0.001,
+        "prescription": "R0",
+        "center_factor": "sqrt_h",
+        "failed_at": 0,
+        "recorded_updates": 100000,
+        "window_20k": 2.440246883320323e-05,
+        "window_50k": 9.444902834911542e-07,
+        "window_100k": 5.683759875107591e-07,
+        "first_2k_window_below": {
+          "0.0001": 18173,
+          "1e-06": 46323,
+          "1e-08": null,
+          "1e-10": null
+        },
+        "travel_intervals": [
+          {
+            "start": 0,
+            "end": 100,
+            "slope_path": 0.016541388506414716,
+            "center_path_over_h": 0.9852305381707483,
+            "readout_path_over_alpha": 0.2927952751790661
+          },
+          {
+            "start": 100,
+            "end": 1000,
+            "slope_path": 0.08700300716030293,
+            "center_path_over_h": 11.912629363297054,
+            "readout_path_over_alpha": 2.999449047460426
+          },
+          {
+            "start": 1000,
+            "end": 20000,
+            "slope_path": 0.5507013222314037,
+            "center_path_over_h": 23.552578918341574,
+            "readout_path_over_alpha": 5.670330053688142
+          },
+          {
+            "start": 20000,
+            "end": 50000,
+            "slope_path": 0.6746407664682343,
+            "center_path_over_h": 14.6193657199447,
+            "readout_path_over_alpha": 6.245420036661043
+          },
+          {
+            "start": 50000,
+            "end": 100000,
+            "slope_path": 0.9749328605172987,
+            "center_path_over_h": 23.598999614627665,
+            "readout_path_over_alpha": 10.992046943342451
+          },
+          {
+            "start": 95000,
+            "end": 100000,
+            "slope_path": 0.0882738970549696,
+            "center_path_over_h": 2.245302096903706,
+            "readout_path_over_alpha": 1.0677071164259808
+          }
+        ]
+      },
+      {
+        "run_id": "W512_mixed_s0_ordinary_discovery_Rlow",
+        "target": "mixed",
+        "seed": 0,
+        "setting": "ordinary",
+        "base_lr": 0.0003,
+        "prescription": "Rlow",
+        "center_factor": "sqrt_h",
+        "failed_at": 0,
+        "recorded_updates": 100000,
+        "window_20k": 0.005020247455841526,
+        "window_50k": 0.0006105439683779851,
+        "window_100k": 5.604183457771976e-05,
+        "first_2k_window_below": {
+          "0.0001": 89577,
+          "1e-06": null,
+          "1e-08": null,
+          "1e-10": null
+        },
+        "travel_intervals": [
+          {
+            "start": 0,
+            "end": 100,
+            "slope_path": 0.005639488429975903,
+            "center_path_over_h": 0.18434509813841604,
+            "readout_path_over_alpha": 0.0568655540445233
+          },
+          {
+            "start": 100,
+            "end": 1000,
+            "slope_path": 0.007875792839845642,
+            "center_path_over_h": 2.24841653066772,
+            "readout_path_over_alpha": 0.6339082864087943
+          },
+          {
+            "start": 1000,
+            "end": 20000,
+            "slope_path": 0.406021865800551,
+            "center_path_over_h": 30.819693799514578,
+            "readout_path_over_alpha": 7.5210885633321425
+          },
+          {
+            "start": 20000,
+            "end": 50000,
+            "slope_path": 0.42130888282119416,
+            "center_path_over_h": 8.648384426614118,
+            "readout_path_over_alpha": 2.7599577657241845
+          },
+          {
+            "start": 50000,
+            "end": 100000,
+            "slope_path": 0.5325228592056915,
+            "center_path_over_h": 9.824191519732729,
+            "readout_path_over_alpha": 3.412387026950211
+          },
+          {
+            "start": 95000,
+            "end": 100000,
+            "slope_path": 0.05445034373612813,
+            "center_path_over_h": 0.9858043117810221,
+            "readout_path_over_alpha": 0.29835168968715575
+          }
+        ]
+      },
+      {
+        "run_id": "W512_mixed_s0_ordinary_discovery_Rhigh",
+        "target": "mixed",
+        "seed": 0,
+        "setting": "ordinary",
+        "base_lr": 0.003,
+        "prescription": "Rhigh",
+        "center_factor": "sqrt_h",
+        "failed_at": 0,
+        "recorded_updates": 100000,
+        "window_20k": 3.345300474456126e-06,
+        "window_50k": 2.839962295144365e-06,
+        "window_100k": 3.0425528614870265e-06,
+        "first_2k_window_below": {
+          "0.0001": 6834,
+          "1e-06": null,
+          "1e-08": null,
+          "1e-10": null
+        },
+        "travel_intervals": [
+          {
+            "start": 0,
+            "end": 100,
+            "slope_path": 0.05207892081606775,
+            "center_path_over_h": 4.034354682452138,
+            "readout_path_over_alpha": 1.0500291176275531
+          },
+          {
+            "start": 100,
+            "end": 1000,
+            "slope_path": 0.09545306651423616,
+            "center_path_over_h": 9.542549330178854,
+            "readout_path_over_alpha": 1.1777823192884997
+          },
+          {
+            "start": 1000,
+            "end": 20000,
+            "slope_path": 0.7580407971574024,
+            "center_path_over_h": 34.26516570848307,
+            "readout_path_over_alpha": 10.342031130282827
+          },
+          {
+            "start": 20000,
+            "end": 50000,
+            "slope_path": 1.1765137169426652,
+            "center_path_over_h": 45.23344096545751,
+            "readout_path_over_alpha": 19.051751897528895
+          },
+          {
+            "start": 50000,
+            "end": 100000,
+            "slope_path": 1.4452265707826117,
+            "center_path_over_h": 70.53971491260847,
+            "readout_path_over_alpha": 30.506679150879645
+          },
+          {
+            "start": 95000,
+            "end": 100000,
+            "slope_path": 0.13927786642132978,
+            "center_path_over_h": 7.150894856807247,
+            "readout_path_over_alpha": 3.0782633308271516
+          }
+        ]
+      },
+      {
+        "run_id": "W512_mixed_s0_ordinary_discovery_Rh",
+        "target": "mixed",
+        "seed": 0,
+        "setting": "ordinary",
+        "base_lr": 0.001,
+        "prescription": "Rh",
+        "center_factor": "sqrt_h",
+        "failed_at": 0,
+        "recorded_updates": 100000,
+        "window_20k": 0.00022406137182749382,
+        "window_50k": 2.58890463774843e-07,
+        "window_100k": 7.584227275874566e-08,
+        "first_2k_window_below": {
+          "0.0001": 22458,
+          "1e-06": 34848,
+          "1e-08": null,
+          "1e-10": null
+        },
+        "travel_intervals": [
+          {
+            "start": 0,
+            "end": 100,
+            "slope_path": 0.015747420185174478,
+            "center_path_over_h": 0.9789554877385903,
+            "readout_path_over_alpha": 0.020285675134566743
+          },
+          {
+            "start": 100,
+            "end": 1000,
+            "slope_path": 0.021071983601943754,
+            "center_path_over_h": 10.229693245743277,
+            "readout_path_over_alpha": 0.22002595791864576
+          },
+          {
+            "start": 1000,
+            "end": 20000,
+            "slope_path": 0.9957634839237911,
+            "center_path_over_h": 81.589862074859,
+            "readout_path_over_alpha": 2.195765380266418
+          },
+          {
+            "start": 20000,
+            "end": 50000,
+            "slope_path": 0.5422112732663831,
+            "center_path_over_h": 16.929141990547787,
+            "readout_path_over_alpha": 0.5080232669661949
+          },
+          {
+            "start": 50000,
+            "end": 100000,
+            "slope_path": 0.5423561495780751,
+            "center_path_over_h": 24.809619852848208,
+            "readout_path_over_alpha": 0.6893982624764438
+          },
+          {
+            "start": 95000,
+            "end": 100000,
+            "slope_path": 0.04581757101367841,
+            "center_path_over_h": 2.3967479323801353,
+            "readout_path_over_alpha": 0.06522670345419987
+          }
+        ]
+      },
+      {
+        "run_id": "W512_mixed_s0_ordinary_discovery_Gsmall",
+        "target": "mixed",
+        "seed": 0,
+        "setting": "ordinary",
+        "base_lr": 0.001,
+        "prescription": "Gsmall",
+        "center_factor": "sqrt_h",
+        "failed_at": 0,
+        "recorded_updates": 100000,
+        "window_20k": 0.003429294416028351,
+        "window_50k": 0.0016796358068154145,
+        "window_100k": 0.0013817616021737974,
+        "first_2k_window_below": {
+          "0.0001": null,
+          "1e-06": null,
+          "1e-08": null,
+          "1e-10": null
+        },
+        "travel_intervals": [
+          {
+            "start": 0,
+            "end": 100,
+            "slope_path": 0.001666587805751776,
+            "center_path_over_h": 0.6770228825753714,
+            "readout_path_over_alpha": 0.21111252973132505
+          },
+          {
+            "start": 100,
+            "end": 1000,
+            "slope_path": 0.0018341328781703765,
+            "center_path_over_h": 3.9033470305075926,
+            "readout_path_over_alpha": 0.8763421061008206
+          },
+          {
+            "start": 1000,
+            "end": 20000,
+            "slope_path": 0.12412921742794336,
+            "center_path_over_h": 53.23233961692651,
+            "readout_path_over_alpha": 13.394301684541764
+          },
+          {
+            "start": 20000,
+            "end": 50000,
+            "slope_path": 0.0941283191533579,
+            "center_path_over_h": 12.2054205710607,
+            "readout_path_over_alpha": 6.206506418219794
+          },
+          {
+            "start": 50000,
+            "end": 100000,
+            "slope_path": 0.10477023694523553,
+            "center_path_over_h": 22.673624453474005,
+            "readout_path_over_alpha": 10.030810688709678
+          },
+          {
+            "start": 95000,
+            "end": 100000,
+            "slope_path": 0.022652961763378762,
+            "center_path_over_h": 3.1627548172563698,
+            "readout_path_over_alpha": 1.2930877972494925
+          }
+        ]
+      },
+      {
+        "run_id": "W512_mixed_s0_ordinary_discovery_Bothsmall",
+        "target": "mixed",
+        "seed": 0,
+        "setting": "ordinary",
+        "base_lr": 0.001,
+        "prescription": "Bothsmall",
+        "center_factor": "sqrt_h",
+        "failed_at": 0,
+        "recorded_updates": 100000,
+        "window_20k": 0.005143441137127296,
+        "window_50k": 9.273693953140602e-05,
+        "window_100k": 1.1172411585127302e-05,
+        "first_2k_window_below": {
+          "0.0001": 48873,
+          "1e-06": null,
+          "1e-08": null,
+          "1e-10": null
+        },
+        "travel_intervals": [
+          {
+            "start": 0,
+            "end": 100,
+            "slope_path": 0.0017229550000939279,
+            "center_path_over_h": 0.8184801900169751,
+            "readout_path_over_alpha": 0.016234892054748165
+          },
+          {
+            "start": 100,
+            "end": 1000,
+            "slope_path": 0.0031547630167954835,
+            "center_path_over_h": 5.506401318944638,
+            "readout_path_over_alpha": 0.10839457043396314
+          },
+          {
+            "start": 1000,
+            "end": 20000,
+            "slope_path": 0.2106271629415779,
+            "center_path_over_h": 109.36853471111982,
+            "readout_path_over_alpha": 3.000882366615028
+          },
+          {
+            "start": 20000,
+            "end": 50000,
+            "slope_path": 0.27490324419700723,
+            "center_path_over_h": 29.474546511170747,
+            "readout_path_over_alpha": 1.2931218515664753
+          },
+          {
+            "start": 50000,
+            "end": 100000,
+            "slope_path": 0.12907733768170224,
+            "center_path_over_h": 21.616942802656048,
+            "readout_path_over_alpha": 0.8369233660287612
+          },
+          {
+            "start": 95000,
+            "end": 100000,
+            "slope_path": 0.008807362916159916,
+            "center_path_over_h": 1.7989781364051787,
+            "readout_path_over_alpha": 0.061525494746320866
+          }
+        ]
+      }
+    ],
+    "new_case_updates": 570000,
+    "new_training_seconds": 41.52184757699964,
+    "checkpoint_seconds": 149.67854123400008,
+    "wall_seconds": 218.50935259699997
+  },
+  {
+    "group": "W512_mixed_s0_hard_pre_discovery",
+    "step": 100000,
+    "run_ids": [
+      "W512_mixed_s0_hard_pre_discovery_R0",
+      "W512_mixed_s0_hard_pre_discovery_Rlow",
+      "W512_mixed_s0_hard_pre_discovery_Rhigh",
+      "W512_mixed_s0_hard_pre_discovery_Rh",
+      "W512_mixed_s0_hard_pre_discovery_Gsmall",
+      "W512_mixed_s0_hard_pre_discovery_Bothsmall"
+    ],
+    "failed_at": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "current_mse": [
+      5.884765728782144e-07,
+      9.712719298000316e-05,
+      6.130674610332021e-06,
+      6.831658207549549e-08,
+      0.004406574013793651,
+      1.6067357241615745e-05
+    ],
+    "endpoints": [
+      {
+        "run_id": "W512_mixed_s0_hard_pre_discovery_R0",
+        "target": "mixed",
+        "seed": 0,
+        "setting": "hard_pre",
+        "base_lr": 0.001,
+        "prescription": "R0",
+        "center_factor": "sqrt_h",
+        "failed_at": 0,
+        "recorded_updates": 100000,
+        "window_20k": 0.00038684279797997234,
+        "window_50k": 6.689069803459179e-07,
+        "window_100k": 4.805394435996633e-07,
+        "first_2k_window_below": {
+          "0.0001": 23061,
+          "1e-06": 37150,
+          "1e-08": null,
+          "1e-10": null
+        },
+        "travel_intervals": [
+          {
+            "start": 0,
+            "end": 100,
+            "slope_path": 0.015788570325115575,
+            "center_path_over_h": 1.0581328837758992,
+            "readout_path_over_alpha": 0.3129378630888319
+          },
+          {
+            "start": 100,
+            "end": 1000,
+            "slope_path": 0.02317214328597296,
+            "center_path_over_h": 9.89499297560066,
+            "readout_path_over_alpha": 2.0532778747742815
+          },
+          {
+            "start": 1000,
+            "end": 20000,
+            "slope_path": 0.39759790753928287,
+            "center_path_over_h": 26.05719565008532,
+            "readout_path_over_alpha": 7.214626834748589
+          },
+          {
+            "start": 20000,
+            "end": 50000,
+            "slope_path": 0.8620249244155467,
+            "center_path_over_h": 15.388865903879589,
+            "readout_path_over_alpha": 5.630912737682784
+          },
+          {
+            "start": 50000,
+            "end": 100000,
+            "slope_path": 1.4781642369096561,
+            "center_path_over_h": 25.817708713514534,
+            "readout_path_over_alpha": 11.419013761098679
+          },
+          {
+            "start": 95000,
+            "end": 100000,
+            "slope_path": 0.1425228058258559,
+            "center_path_over_h": 2.528811400063745,
+            "readout_path_over_alpha": 1.1213423044648434
+          }
+        ]
+      },
+      {
+        "run_id": "W512_mixed_s0_hard_pre_discovery_Rlow",
+        "target": "mixed",
+        "seed": 0,
+        "setting": "hard_pre",
+        "base_lr": 0.0003,
+        "prescription": "Rlow",
+        "center_factor": "sqrt_h",
+        "failed_at": 0,
+        "recorded_updates": 100000,
+        "window_20k": 0.007927477118491594,
+        "window_50k": 0.0011390584243469513,
+        "window_100k": 0.00011307748988128422,
+        "first_2k_window_below": {
+          "0.0001": null,
+          "1e-06": null,
+          "1e-08": null,
+          "1e-10": null
+        },
+        "travel_intervals": [
+          {
+            "start": 0,
+            "end": 100,
+            "slope_path": 0.005485073532635785,
+            "center_path_over_h": 0.1873349498474846,
+            "readout_path_over_alpha": 0.05751789347718821
+          },
+          {
+            "start": 100,
+            "end": 1000,
+            "slope_path": 0.005083565542331599,
+            "center_path_over_h": 2.2810952125142787,
+            "readout_path_over_alpha": 0.636339901209804
+          },
+          {
+            "start": 1000,
+            "end": 20000,
+            "slope_path": 0.2100971991275407,
+            "center_path_over_h": 32.41837775795147,
+            "readout_path_over_alpha": 7.709614360764249
+          },
+          {
+            "start": 20000,
+            "end": 50000,
+            "slope_path": 0.48627528898784317,
+            "center_path_over_h": 9.24728462856654,
+            "readout_path_over_alpha": 2.9188301936010315
+          },
+          {
+            "start": 50000,
+            "end": 100000,
+            "slope_path": 0.7049686139548461,
+            "center_path_over_h": 10.946562176377624,
+            "readout_path_over_alpha": 3.603286351534784
+          },
+          {
+            "start": 95000,
+            "end": 100000,
+            "slope_path": 0.08543244725826632,
+            "center_path_over_h": 1.036678865131869,
+            "readout_path_over_alpha": 0.3258290095551346
+          }
+        ]
+      },
+      {
+        "run_id": "W512_mixed_s0_hard_pre_discovery_Rhigh",
+        "target": "mixed",
+        "seed": 0,
+        "setting": "hard_pre",
+        "base_lr": 0.003,
+        "prescription": "Rhigh",
+        "center_factor": "sqrt_h",
+        "failed_at": 0,
+        "recorded_updates": 100000,
+        "window_20k": 3.7027107640435225e-06,
+        "window_50k": 3.201094372252172e-06,
+        "window_100k": 3.5358050061913755e-06,
+        "first_2k_window_below": {
+          "0.0001": 9072,
+          "1e-06": null,
+          "1e-08": null,
+          "1e-10": null
+        },
+        "travel_intervals": [
+          {
+            "start": 0,
+            "end": 100,
+            "slope_path": 0.04652589207258247,
+            "center_path_over_h": 4.242183558251395,
+            "readout_path_over_alpha": 1.0671762978334274
+          },
+          {
+            "start": 100,
+            "end": 1000,
+            "slope_path": 0.027305845455528416,
+            "center_path_over_h": 9.02409777884142,
+            "readout_path_over_alpha": 1.0531615187353411
+          },
+          {
+            "start": 1000,
+            "end": 20000,
+            "slope_path": 0.5147322011604114,
+            "center_path_over_h": 40.232616103667596,
+            "readout_path_over_alpha": 10.159396734355166
+          },
+          {
+            "start": 20000,
+            "end": 50000,
+            "slope_path": 1.8903399286598865,
+            "center_path_over_h": 37.5785570589334,
+            "readout_path_over_alpha": 16.40285663586877
+          },
+          {
+            "start": 50000,
+            "end": 100000,
+            "slope_path": 2.864278105602306,
+            "center_path_over_h": 61.47594488604358,
+            "readout_path_over_alpha": 26.80558406461494
+          },
+          {
+            "start": 95000,
+            "end": 100000,
+            "slope_path": 0.2760431300257157,
+            "center_path_over_h": 6.169211035629707,
+            "readout_path_over_alpha": 2.6895214850700624
+          }
+        ]
+      },
+      {
+        "run_id": "W512_mixed_s0_hard_pre_discovery_Rh",
+        "target": "mixed",
+        "seed": 0,
+        "setting": "hard_pre",
+        "base_lr": 0.001,
+        "prescription": "Rh",
+        "center_factor": "sqrt_h",
+        "failed_at": 0,
+        "recorded_updates": 100000,
+        "window_20k": 0.0005362632526692474,
+        "window_50k": 4.442848240404108e-07,
+        "window_100k": 9.972190989677801e-08,
+        "first_2k_window_below": {
+          "0.0001": 25762,
+          "1e-06": 45069,
+          "1e-08": null,
+          "1e-10": null
+        },
+        "travel_intervals": [
+          {
+            "start": 0,
+            "end": 100,
+            "slope_path": 0.015682365199237214,
+            "center_path_over_h": 0.9866092062316248,
+            "readout_path_over_alpha": 0.02047105900575093
+          },
+          {
+            "start": 100,
+            "end": 1000,
+            "slope_path": 0.01322169481889486,
+            "center_path_over_h": 10.16714336162782,
+            "readout_path_over_alpha": 0.2200367993857205
+          },
+          {
+            "start": 1000,
+            "end": 20000,
+            "slope_path": 0.7536883756936923,
+            "center_path_over_h": 81.98025565774905,
+            "readout_path_over_alpha": 2.0943660670320337
+          },
+          {
+            "start": 20000,
+            "end": 50000,
+            "slope_path": 1.072121108160757,
+            "center_path_over_h": 22.273040170585332,
+            "readout_path_over_alpha": 0.621049896431831
+          },
+          {
+            "start": 50000,
+            "end": 100000,
+            "slope_path": 0.8366171162030938,
+            "center_path_over_h": 17.4970425542001,
+            "readout_path_over_alpha": 0.46280587113805904
+          },
+          {
+            "start": 95000,
+            "end": 100000,
+            "slope_path": 0.08504623327171708,
+            "center_path_over_h": 1.9288348916766775,
+            "readout_path_over_alpha": 0.05263504043601903
+          }
+        ]
+      },
+      {
+        "run_id": "W512_mixed_s0_hard_pre_discovery_Gsmall",
+        "target": "mixed",
+        "seed": 0,
+        "setting": "hard_pre",
+        "base_lr": 0.001,
+        "prescription": "Gsmall",
+        "center_factor": "sqrt_h",
+        "failed_at": 0,
+        "recorded_updates": 100000,
+        "window_20k": 0.0069275583555786025,
+        "window_50k": 0.00655328668937559,
+        "window_100k": 0.004431128557822562,
+        "first_2k_window_below": {
+          "0.0001": null,
+          "1e-06": null,
+          "1e-08": null,
+          "1e-10": null
+        },
+        "travel_intervals": [
+          {
+            "start": 0,
+            "end": 100,
+            "slope_path": 0.0015444563344863486,
+            "center_path_over_h": 0.697422012948492,
+            "readout_path_over_alpha": 0.21492682941860564
+          },
+          {
+            "start": 100,
+            "end": 1000,
+            "slope_path": 0.001960274277467167,
+            "center_path_over_h": 3.2983030451047908,
+            "readout_path_over_alpha": 0.8628225962303233
+          },
+          {
+            "start": 1000,
+            "end": 20000,
+            "slope_path": 0.06962805284801492,
+            "center_path_over_h": 70.88589216506752,
+            "readout_path_over_alpha": 13.511803608734482
+          },
+          {
+            "start": 20000,
+            "end": 50000,
+            "slope_path": 0.11101518972409644,
+            "center_path_over_h": 13.667275236075621,
+            "readout_path_over_alpha": 5.8564102987101
+          },
+          {
+            "start": 50000,
+            "end": 100000,
+            "slope_path": 0.17888023966013497,
+            "center_path_over_h": 24.056939400579537,
+            "readout_path_over_alpha": 9.945533740855668
+          },
+          {
+            "start": 95000,
+            "end": 100000,
+            "slope_path": 0.02252619351020841,
+            "center_path_over_h": 2.494627928606608,
+            "readout_path_over_alpha": 0.9192286745881657
+          }
+        ]
+      },
+      {
+        "run_id": "W512_mixed_s0_hard_pre_discovery_Bothsmall",
+        "target": "mixed",
+        "seed": 0,
+        "setting": "hard_pre",
+        "base_lr": 0.001,
+        "prescription": "Bothsmall",
+        "center_factor": "sqrt_h",
+        "failed_at": 0,
+        "recorded_updates": 100000,
+        "window_20k": 0.005716546194274702,
+        "window_50k": 0.0004378129897388578,
+        "window_100k": 1.7509511339136887e-05,
+        "first_2k_window_below": {
+          "0.0001": 74750,
+          "1e-06": null,
+          "1e-08": null,
+          "1e-10": null
+        },
+        "travel_intervals": [
+          {
+            "start": 0,
+            "end": 100,
+            "slope_path": 0.0017058337106248737,
+            "center_path_over_h": 0.8211970915590235,
+            "readout_path_over_alpha": 0.016269054864600927
+          },
+          {
+            "start": 100,
+            "end": 1000,
+            "slope_path": 0.0030048214638793667,
+            "center_path_over_h": 5.459946010373444,
+            "readout_path_over_alpha": 0.1081028876683792
+          },
+          {
+            "start": 1000,
+            "end": 20000,
+            "slope_path": 0.14473486260118126,
+            "center_path_over_h": 142.5832129429118,
+            "readout_path_over_alpha": 3.320928794400372
+          },
+          {
+            "start": 20000,
+            "end": 50000,
+            "slope_path": 0.3561913770722619,
+            "center_path_over_h": 22.604843863741912,
+            "readout_path_over_alpha": 1.4728384701215278
+          },
+          {
+            "start": 50000,
+            "end": 100000,
+            "slope_path": 0.3280405858356792,
+            "center_path_over_h": 31.16519594935555,
+            "readout_path_over_alpha": 1.1824956467898264
+          },
+          {
+            "start": 95000,
+            "end": 100000,
+            "slope_path": 0.02296089776087898,
+            "center_path_over_h": 2.078451337777159,
+            "readout_path_over_alpha": 0.08030830308009523
+          }
+        ]
+      }
+    ],
+    "new_case_updates": 600000,
+    "new_training_seconds": 44.40791497199961,
+    "checkpoint_seconds": 151.96536535500005,
+    "wall_seconds": 228.629453361
+  },
+  {
+    "group": "W512_mixed_s0_soft_pre_discovery",
+    "step": 100000,
+    "run_ids": [
+      "W512_mixed_s0_soft_pre_discovery_R0",
+      "W512_mixed_s0_soft_pre_discovery_Rlow",
+      "W512_mixed_s0_soft_pre_discovery_Rhigh",
+      "W512_mixed_s0_soft_pre_discovery_Rh",
+      "W512_mixed_s0_soft_pre_discovery_Gsmall",
+      "W512_mixed_s0_soft_pre_discovery_Bothsmall"
+    ],
+    "failed_at": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "current_mse": [
+      3.3214655518644703e-06,
+      0.00012792860200748138,
+      6.900382118942927e-06,
+      7.994063373638095e-08,
+      0.0002626880405594272,
+      1.9936427625927087e-05
+    ],
+    "endpoints": [
+      {
+        "run_id": "W512_mixed_s0_soft_pre_discovery_R0",
+        "target": "mixed",
+        "seed": 0,
+        "setting": "soft_pre",
+        "base_lr": 0.001,
+        "prescription": "R0",
+        "center_factor": "sqrt_h",
+        "failed_at": 0,
+        "recorded_updates": 100000,
+        "window_20k": 5.760874205050532e-05,
+        "window_50k": 2.249759705178367e-06,
+        "window_100k": 8.028768140145923e-07,
+        "first_2k_window_below": {
+          "0.0001": 19303,
+          "1e-06": 76761,
+          "1e-08": null,
+          "1e-10": null
+        },
+        "travel_intervals": [
+          {
+            "start": 0,
+            "end": 100,
+            "slope_path": 0.01612534860455089,
+            "center_path_over_h": 1.0055239243994123,
+            "readout_path_over_alpha": 0.3009402828980355
+          },
+          {
+            "start": 100,
+            "end": 1000,
+            "slope_path": 0.04726828760119117,
+            "center_path_over_h": 12.834043863691985,
+            "readout_path_over_alpha": 2.7893564757651266
+          },
+          {
+            "start": 1000,
+            "end": 20000,
+            "slope_path": 0.43810204033491473,
+            "center_path_over_h": 27.79383884955068,
+            "readout_path_over_alpha": 6.704432531680599
+          },
+          {
+            "start": 20000,
+            "end": 50000,
+            "slope_path": 0.8941728925408712,
+            "center_path_over_h": 13.664736882950228,
+            "readout_path_over_alpha": 5.373938740017087
+          },
+          {
+            "start": 50000,
+            "end": 100000,
+            "slope_path": 1.4225385895747316,
+            "center_path_over_h": 23.687625602403898,
+            "readout_path_over_alpha": 10.4743532821558
+          },
+          {
+            "start": 95000,
+            "end": 100000,
+            "slope_path": 0.13715080507757774,
+            "center_path_over_h": 2.35209231146409,
+            "readout_path_over_alpha": 1.0367630018655627
+          }
+        ]
+      },
+      {
+        "run_id": "W512_mixed_s0_soft_pre_discovery_Rlow",
+        "target": "mixed",
+        "seed": 0,
+        "setting": "soft_pre",
+        "base_lr": 0.0003,
+        "prescription": "Rlow",
+        "center_factor": "sqrt_h",
+        "failed_at": 0,
+        "recorded_updates": 100000,
+        "window_20k": 0.007152826572251417,
+        "window_50k": 0.0012212631485210722,
+        "window_100k": 0.0001340906387705206,
+        "first_2k_window_below": {
+          "0.0001": null,
+          "1e-06": null,
+          "1e-08": null,
+          "1e-10": null
+        },
+        "travel_intervals": [
+          {
+            "start": 0,
+            "end": 100,
+            "slope_path": 0.005617485973106855,
+            "center_path_over_h": 0.1854594293762047,
+            "readout_path_over_alpha": 0.05720442917555571
+          },
+          {
+            "start": 100,
+            "end": 1000,
+            "slope_path": 0.005008704423267428,
+            "center_path_over_h": 2.2425343020527455,
+            "readout_path_over_alpha": 0.6312570577712149
+          },
+          {
+            "start": 1000,
+            "end": 20000,
+            "slope_path": 0.24082246904500515,
+            "center_path_over_h": 33.119046491028,
+            "readout_path_over_alpha": 7.731562212926907
+          },
+          {
+            "start": 20000,
+            "end": 50000,
+            "slope_path": 0.39654921228585105,
+            "center_path_over_h": 8.459527266065388,
+            "readout_path_over_alpha": 2.744558284492747
+          },
+          {
+            "start": 50000,
+            "end": 100000,
+            "slope_path": 0.5108269296126524,
+            "center_path_over_h": 7.671454847022562,
+            "readout_path_over_alpha": 3.217273511067268
+          },
+          {
+            "start": 95000,
+            "end": 100000,
+            "slope_path": 0.03894052123556656,
+            "center_path_over_h": 0.5784280627449843,
+            "readout_path_over_alpha": 0.2875185079140002
+          }
+        ]
+      },
+      {
+        "run_id": "W512_mixed_s0_soft_pre_discovery_Rhigh",
+        "target": "mixed",
+        "seed": 0,
+        "setting": "soft_pre",
+        "base_lr": 0.003,
+        "prescription": "Rhigh",
+        "center_factor": "sqrt_h",
+        "failed_at": 0,
+        "recorded_updates": 100000,
+        "window_20k": 3.6385784366890383e-06,
+        "window_50k": 3.193189282191335e-06,
+        "window_100k": 3.5174805320215814e-06,
+        "first_2k_window_below": {
+          "0.0001": 9251,
+          "1e-06": null,
+          "1e-08": null,
+          "1e-10": null
+        },
+        "travel_intervals": [
+          {
+            "start": 0,
+            "end": 100,
+            "slope_path": 0.0478642109719713,
+            "center_path_over_h": 4.207440534966334,
+            "readout_path_over_alpha": 1.0576890966341466
+          },
+          {
+            "start": 100,
+            "end": 1000,
+            "slope_path": 0.03469390239286507,
+            "center_path_over_h": 9.142582633597746,
+            "readout_path_over_alpha": 1.080079393757663
+          },
+          {
+            "start": 1000,
+            "end": 20000,
+            "slope_path": 0.6451293149765053,
+            "center_path_over_h": 41.08343306832623,
+            "readout_path_over_alpha": 11.23892474577626
+          },
+          {
+            "start": 20000,
+            "end": 50000,
+            "slope_path": 1.9895570420362492,
+            "center_path_over_h": 38.22674834808869,
+            "readout_path_over_alpha": 16.8011897506853
+          },
+          {
+            "start": 50000,
+            "end": 100000,
+            "slope_path": 3.0863034046288274,
+            "center_path_over_h": 62.15426516403852,
+            "readout_path_over_alpha": 27.483753567773576
+          },
+          {
+            "start": 95000,
+            "end": 100000,
+            "slope_path": 0.3155439164407504,
+            "center_path_over_h": 6.437307636935233,
+            "readout_path_over_alpha": 2.855733571291681
+          }
+        ]
+      },
+      {
+        "run_id": "W512_mixed_s0_soft_pre_discovery_Rh",
+        "target": "mixed",
+        "seed": 0,
+        "setting": "soft_pre",
+        "base_lr": 0.001,
+        "prescription": "Rh",
+        "center_factor": "sqrt_h",
+        "failed_at": 0,
+        "recorded_updates": 100000,
+        "window_20k": 0.0005894346918434341,
+        "window_50k": 3.5878849248050277e-07,
+        "window_100k": 1.1663159744424758e-07,
+        "first_2k_window_below": {
+          "0.0001": 24925,
+          "1e-06": 33929,
+          "1e-08": null,
+          "1e-10": null
+        },
+        "travel_intervals": [
+          {
+            "start": 0,
+            "end": 100,
+            "slope_path": 0.015725769355170373,
+            "center_path_over_h": 0.9800832998536566,
+            "readout_path_over_alpha": 0.020315097671135575
+          },
+          {
+            "start": 100,
+            "end": 1000,
+            "slope_path": 0.01731848771042404,
+            "center_path_over_h": 10.219484313734942,
+            "readout_path_over_alpha": 0.22008431911322374
+          },
+          {
+            "start": 1000,
+            "end": 20000,
+            "slope_path": 0.7773640415251457,
+            "center_path_over_h": 76.53440396765114,
+            "readout_path_over_alpha": 2.129842909620618
+          },
+          {
+            "start": 20000,
+            "end": 50000,
+            "slope_path": 0.8949352932739417,
+            "center_path_over_h": 20.373381142754532,
+            "readout_path_over_alpha": 0.6779748253978912
+          },
+          {
+            "start": 50000,
+            "end": 100000,
+            "slope_path": 1.0026132412098443,
+            "center_path_over_h": 22.866629600506556,
+            "readout_path_over_alpha": 0.6331240876183785
+          },
+          {
+            "start": 95000,
+            "end": 100000,
+            "slope_path": 0.08645227687687226,
+            "center_path_over_h": 1.9893655704991466,
+            "readout_path_over_alpha": 0.05563820276601676
+          }
+        ]
+      },
+      {
+        "run_id": "W512_mixed_s0_soft_pre_discovery_Gsmall",
+        "target": "mixed",
+        "seed": 0,
+        "setting": "soft_pre",
+        "base_lr": 0.001,
+        "prescription": "Gsmall",
+        "center_factor": "sqrt_h",
+        "failed_at": 0,
+        "recorded_updates": 100000,
+        "window_20k": 0.00363480480862497,
+        "window_50k": 0.0020835633217871825,
+        "window_100k": 0.0002676047957736612,
+        "first_2k_window_below": {
+          "0.0001": null,
+          "1e-06": null,
+          "1e-08": null,
+          "1e-10": null
+        },
+        "travel_intervals": [
+          {
+            "start": 0,
+            "end": 100,
+            "slope_path": 0.001600569881965622,
+            "center_path_over_h": 0.6911983558414853,
+            "readout_path_over_alpha": 0.2141972031063815
+          },
+          {
+            "start": 100,
+            "end": 1000,
+            "slope_path": 0.0014798448910600954,
+            "center_path_over_h": 4.445876054322268,
+            "readout_path_over_alpha": 0.8081126286117164
+          },
+          {
+            "start": 1000,
+            "end": 20000,
+            "slope_path": 0.09111497181116004,
+            "center_path_over_h": 63.42023758275221,
+            "readout_path_over_alpha": 13.746009436745158
+          },
+          {
+            "start": 20000,
+            "end": 50000,
+            "slope_path": 0.09745060780542013,
+            "center_path_over_h": 15.640387110565204,
+            "readout_path_over_alpha": 6.948657133358141
+          },
+          {
+            "start": 50000,
+            "end": 100000,
+            "slope_path": 0.17209820624965777,
+            "center_path_over_h": 24.972966164685626,
+            "readout_path_over_alpha": 11.239455158348004
+          },
+          {
+            "start": 95000,
+            "end": 100000,
+            "slope_path": 0.013872335707181476,
+            "center_path_over_h": 2.204166161974948,
+            "readout_path_over_alpha": 1.1214049113770248
+          }
+        ]
+      },
+      {
+        "run_id": "W512_mixed_s0_soft_pre_discovery_Bothsmall",
+        "target": "mixed",
+        "seed": 0,
+        "setting": "soft_pre",
+        "base_lr": 0.001,
+        "prescription": "Bothsmall",
+        "center_factor": "sqrt_h",
+        "failed_at": 0,
+        "recorded_updates": 100000,
+        "window_20k": 0.005131099127283837,
+        "window_50k": 0.0002894814135179782,
+        "window_100k": 2.1229472889065555e-05,
+        "first_2k_window_below": {
+          "0.0001": 62541,
+          "1e-06": null,
+          "1e-08": null,
+          "1e-10": null
+        },
+        "travel_intervals": [
+          {
+            "start": 0,
+            "end": 100,
+            "slope_path": 0.0017194846253757738,
+            "center_path_over_h": 0.819883902422346,
+            "readout_path_over_alpha": 0.016256800122374966
+          },
+          {
+            "start": 100,
+            "end": 1000,
+            "slope_path": 0.003091132542846716,
+            "center_path_over_h": 5.477950191424373,
+            "readout_path_over_alpha": 0.10818967894489119
+          },
+          {
+            "start": 1000,
+            "end": 20000,
+            "slope_path": 0.17209583801542244,
+            "center_path_over_h": 123.71290824591385,
+            "readout_path_over_alpha": 3.096351167211582
+          },
+          {
+            "start": 20000,
+            "end": 50000,
+            "slope_path": 0.3649456469237473,
+            "center_path_over_h": 26.36161226436459,
+            "readout_path_over_alpha": 1.1523860669650947
+          },
+          {
+            "start": 50000,
+            "end": 100000,
+            "slope_path": 0.2793120468229659,
+            "center_path_over_h": 27.010556468818415,
+            "readout_path_over_alpha": 0.9487405327467076
+          },
+          {
+            "start": 95000,
+            "end": 100000,
+            "slope_path": 0.017376722841589195,
+            "center_path_over_h": 2.196661394561032,
+            "readout_path_over_alpha": 0.07366104473035706
+          }
+        ]
+      }
+    ],
+    "new_case_updates": 600000,
+    "new_training_seconds": 44.67758223399997,
+    "checkpoint_seconds": 144.80551017199988,
+    "wall_seconds": 219.33019352699998
+  },
+  {
+    "group": "W512_mixed_s0_soft_post_discovery",
+    "step": 100000,
+    "run_ids": [
+      "W512_mixed_s0_soft_post_discovery_R0",
+      "W512_mixed_s0_soft_post_discovery_Rlow",
+      "W512_mixed_s0_soft_post_discovery_Rhigh",
+      "W512_mixed_s0_soft_post_discovery_Rh",
+      "W512_mixed_s0_soft_post_discovery_Gsmall",
+      "W512_mixed_s0_soft_post_discovery_Bothsmall"
+    ],
+    "failed_at": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "current_mse": [
+      4.283300431878582e-05,
+      1.0571037038463477e-06,
+      8.1090364481629e-05,
+      0.0004599718695817861,
+      2.587903565890651e-08,
+      4.8810501651234586e-06
+    ],
+    "endpoints": [
+      {
+        "run_id": "W512_mixed_s0_soft_post_discovery_R0",
+        "target": "mixed",
+        "seed": 0,
+        "setting": "soft_post",
+        "base_lr": 0.001,
+        "prescription": "R0",
+        "center_factor": "sqrt_h",
+        "failed_at": 0,
+        "recorded_updates": 100000,
+        "window_20k": 5.936562115089614e-05,
+        "window_50k": 4.249580414300351e-05,
+        "window_100k": 4.242100589868123e-05,
+        "first_2k_window_below": {
+          "0.0001": 8123,
+          "1e-06": null,
+          "1e-08": null,
+          "1e-10": null
+        },
+        "travel_intervals": [
+          {
+            "start": 0,
+            "end": 100,
+            "slope_path": 2.9387345858985143,
+            "center_path_over_h": 1.2717528117521328,
+            "readout_path_over_alpha": 0.4329337185183698
+          },
+          {
+            "start": 100,
+            "end": 1000,
+            "slope_path": 0.0071707879665535235,
+            "center_path_over_h": 7.495581114597986,
+            "readout_path_over_alpha": 1.1618901923971072
+          },
+          {
+            "start": 1000,
+            "end": 20000,
+            "slope_path": 1.101556407933718,
+            "center_path_over_h": 9.904194720759659,
+            "readout_path_over_alpha": 3.1617096978009824
+          },
+          {
+            "start": 20000,
+            "end": 50000,
+            "slope_path": 0.7698720141995247,
+            "center_path_over_h": 12.079890798061978,
+            "readout_path_over_alpha": 5.005689018040076
+          },
+          {
+            "start": 50000,
+            "end": 100000,
+            "slope_path": 0.6359410513678283,
+            "center_path_over_h": 19.14348771193059,
+            "readout_path_over_alpha": 8.671786188215727
+          },
+          {
+            "start": 95000,
+            "end": 100000,
+            "slope_path": 0.058349691086834826,
+            "center_path_over_h": 1.9197353166098718,
+            "readout_path_over_alpha": 0.8731208499921463
+          }
+        ]
+      },
+      {
+        "run_id": "W512_mixed_s0_soft_post_discovery_Rlow",
+        "target": "mixed",
+        "seed": 0,
+        "setting": "soft_post",
+        "base_lr": 0.0003,
+        "prescription": "Rlow",
+        "center_factor": "sqrt_h",
+        "failed_at": 0,
+        "recorded_updates": 100000,
+        "window_20k": 2.0896510421788004e-05,
+        "window_50k": 1.3193175594234964e-06,
+        "window_100k": 1.1985327944023409e-06,
+        "first_2k_window_below": {
+          "0.0001": 9787,
+          "1e-06": null,
+          "1e-08": null,
+          "1e-10": null
+        },
+        "travel_intervals": [
+          {
+            "start": 0,
+            "end": 100,
+            "slope_path": 0.8634026420206221,
+            "center_path_over_h": 0.38270491068153567,
+            "readout_path_over_alpha": 0.15910108070764686
+          },
+          {
+            "start": 100,
+            "end": 1000,
+            "slope_path": 0.2552949159711484,
+            "center_path_over_h": 3.72580774911636,
+            "readout_path_over_alpha": 0.8449968001739026
+          },
+          {
+            "start": 1000,
+            "end": 20000,
+            "slope_path": 1.8572657691122236,
+            "center_path_over_h": 12.069226970929325,
+            "readout_path_over_alpha": 2.0098191534359637
+          },
+          {
+            "start": 20000,
+            "end": 50000,
+            "slope_path": 1.7114437720197575,
+            "center_path_over_h": 9.202277501555002,
+            "readout_path_over_alpha": 2.1123320040072846
+          },
+          {
+            "start": 50000,
+            "end": 100000,
+            "slope_path": 1.0733799103047272,
+            "center_path_over_h": 7.009377235348886,
+            "readout_path_over_alpha": 2.065551351664608
+          },
+          {
+            "start": 95000,
+            "end": 100000,
+            "slope_path": 0.09923017808656248,
+            "center_path_over_h": 0.6571141299940342,
+            "readout_path_over_alpha": 0.192724289619716
+          }
+        ]
+      },
+      {
+        "run_id": "W512_mixed_s0_soft_post_discovery_Rhigh",
+        "target": "mixed",
+        "seed": 0,
+        "setting": "soft_post",
+        "base_lr": 0.003,
+        "prescription": "Rhigh",
+        "center_factor": "sqrt_h",
+        "failed_at": 0,
+        "recorded_updates": 100000,
+        "window_20k": 9.76721238424257e-05,
+        "window_50k": 8.32254352316753e-05,
+        "window_100k": 8.28531662330564e-05,
+        "first_2k_window_below": {
+          "0.0001": 19672,
+          "1e-06": null,
+          "1e-08": null,
+          "1e-10": null
+        },
+        "travel_intervals": [
+          {
+            "start": 0,
+            "end": 100,
+            "slope_path": 9.130096434251884,
+            "center_path_over_h": 3.828287293509671,
+            "readout_path_over_alpha": 1.1018038978396396
+          },
+          {
+            "start": 100,
+            "end": 1000,
+            "slope_path": 0.0008623959905127688,
+            "center_path_over_h": 6.728548158476805,
+            "readout_path_over_alpha": 0.7876791040389428
+          },
+          {
+            "start": 1000,
+            "end": 20000,
+            "slope_path": 1.2345879503783168,
+            "center_path_over_h": 15.580348886123224,
+            "readout_path_over_alpha": 7.5266966447534545
+          },
+          {
+            "start": 20000,
+            "end": 50000,
+            "slope_path": 3.046856075799809,
+            "center_path_over_h": 31.665535731079594,
+            "readout_path_over_alpha": 14.736684066336679
+          },
+          {
+            "start": 50000,
+            "end": 100000,
+            "slope_path": 1.223256328883332,
+            "center_path_over_h": 52.77176164395849,
+            "readout_path_over_alpha": 24.52969568876123
+          },
+          {
+            "start": 95000,
+            "end": 100000,
+            "slope_path": 0.08712023600712676,
+            "center_path_over_h": 5.157749659631979,
+            "readout_path_over_alpha": 2.3964455680948333
+          }
+        ]
+      },
+      {
+        "run_id": "W512_mixed_s0_soft_post_discovery_Rh",
+        "target": "mixed",
+        "seed": 0,
+        "setting": "soft_post",
+        "base_lr": 0.001,
+        "prescription": "Rh",
+        "center_factor": "sqrt_h",
+        "failed_at": 0,
+        "recorded_updates": 100000,
+        "window_20k": 0.0011076951504652131,
+        "window_50k": 0.0008530408847259316,
+        "window_100k": 0.0004606217829568288,
+        "first_2k_window_below": {
+          "0.0001": null,
+          "1e-06": null,
+          "1e-08": null,
+          "1e-10": null
+        },
+        "travel_intervals": [
+          {
+            "start": 0,
+            "end": 100,
+            "slope_path": 2.729271120916284,
+            "center_path_over_h": 1.3643727252102875,
+            "readout_path_over_alpha": 0.04232121593583393
+          },
+          {
+            "start": 100,
+            "end": 1000,
+            "slope_path": 0.022241565624895668,
+            "center_path_over_h": 11.581864028650578,
+            "readout_path_over_alpha": 0.23282667637959228
+          },
+          {
+            "start": 1000,
+            "end": 20000,
+            "slope_path": 1.4125784939837096,
+            "center_path_over_h": 42.30870047995468,
+            "readout_path_over_alpha": 1.6057869224044323
+          },
+          {
+            "start": 20000,
+            "end": 50000,
+            "slope_path": 0.5381477789845618,
+            "center_path_over_h": 10.86700232979692,
+            "readout_path_over_alpha": 0.6998449759172476
+          },
+          {
+            "start": 50000,
+            "end": 100000,
+            "slope_path": 0.5911150181828804,
+            "center_path_over_h": 20.356128014719538,
+            "readout_path_over_alpha": 0.6765134069957944
+          },
+          {
+            "start": 95000,
+            "end": 100000,
+            "slope_path": 0.17509036384396678,
+            "center_path_over_h": 2.5812633749196703,
+            "readout_path_over_alpha": 0.14171441972742646
+          }
+        ]
+      },
+      {
+        "run_id": "W512_mixed_s0_soft_post_discovery_Gsmall",
+        "target": "mixed",
+        "seed": 0,
+        "setting": "soft_post",
+        "base_lr": 0.001,
+        "prescription": "Gsmall",
+        "center_factor": "sqrt_h",
+        "failed_at": 0,
+        "recorded_updates": 100000,
+        "window_20k": 3.4627980479200475e-06,
+        "window_50k": 4.033058523091038e-07,
+        "window_100k": 4.070861492216697e-07,
+        "first_2k_window_below": {
+          "0.0001": 7786,
+          "1e-06": 29865,
+          "1e-08": null,
+          "1e-10": null
+        },
+        "travel_intervals": [
+          {
+            "start": 0,
+            "end": 100,
+            "slope_path": 0.22425193946019029,
+            "center_path_over_h": 1.3441205633871998,
+            "readout_path_over_alpha": 0.40236841156544056
+          },
+          {
+            "start": 100,
+            "end": 1000,
+            "slope_path": 0.08010669127765768,
+            "center_path_over_h": 5.844940239180943,
+            "readout_path_over_alpha": 0.9301342089512191
+          },
+          {
+            "start": 1000,
+            "end": 20000,
+            "slope_path": 1.470308799670834,
+            "center_path_over_h": 20.812774887956614,
+            "readout_path_over_alpha": 4.789114345316019
+          },
+          {
+            "start": 20000,
+            "end": 50000,
+            "slope_path": 1.3542902615070687,
+            "center_path_over_h": 15.975035752062546,
+            "readout_path_over_alpha": 6.015201186261772
+          },
+          {
+            "start": 50000,
+            "end": 100000,
+            "slope_path": 0.47282362719382254,
+            "center_path_over_h": 18.705111268249027,
+            "readout_path_over_alpha": 8.369094150226685
+          },
+          {
+            "start": 95000,
+            "end": 100000,
+            "slope_path": 0.04008980667829058,
+            "center_path_over_h": 1.7624405549987399,
+            "readout_path_over_alpha": 0.7882947674893759
+          }
+        ]
+      },
+      {
+        "run_id": "W512_mixed_s0_soft_post_discovery_Bothsmall",
+        "target": "mixed",
+        "seed": 0,
+        "setting": "soft_post",
+        "base_lr": 0.001,
+        "prescription": "Bothsmall",
+        "center_factor": "sqrt_h",
+        "failed_at": 0,
+        "recorded_updates": 100000,
+        "window_20k": 0.00023512763634400178,
+        "window_50k": 2.4001690071213804e-05,
+        "window_100k": 4.8840155364729355e-06,
+        "first_2k_window_below": {
+          "0.0001": 27229,
+          "1e-06": null,
+          "1e-08": null,
+          "1e-10": null
+        },
+        "travel_intervals": [
+          {
+            "start": 0,
+            "end": 100,
+            "slope_path": 0.2171704516953885,
+            "center_path_over_h": 1.325529714002878,
+            "readout_path_over_alpha": 0.02958491975670026
+          },
+          {
+            "start": 100,
+            "end": 1000,
+            "slope_path": 0.23782593261934512,
+            "center_path_over_h": 10.624741979770327,
+            "readout_path_over_alpha": 0.27706640193678267
+          },
+          {
+            "start": 1000,
+            "end": 20000,
+            "slope_path": 1.1626939144672197,
+            "center_path_over_h": 37.730361861844244,
+            "readout_path_over_alpha": 1.4290128563238103
+          },
+          {
+            "start": 20000,
+            "end": 50000,
+            "slope_path": 0.5736058554857819,
+            "center_path_over_h": 28.7488427678101,
+            "readout_path_over_alpha": 0.9908368509841587
+          },
+          {
+            "start": 50000,
+            "end": 100000,
+            "slope_path": 0.23463243350010698,
+            "center_path_over_h": 26.65386072413844,
+            "readout_path_over_alpha": 0.784060176808228
+          },
+          {
+            "start": 95000,
+            "end": 100000,
+            "slope_path": 0.00653194123829871,
+            "center_path_over_h": 1.9631356053489333,
+            "readout_path_over_alpha": 0.06258987130659632
+          }
+        ]
+      }
+    ],
+    "new_case_updates": 570000,
+    "new_training_seconds": 42.81007847799992,
+    "checkpoint_seconds": 158.87425395499997,
+    "wall_seconds": 228.149030754
+  }
+]

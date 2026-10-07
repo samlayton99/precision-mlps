@@ -1,0 +1,80 @@
+Progress: 0 downloaded; 0 analyzed
+Progress: 0 downloaded; 0 analyzed
+Progress: 0 downloaded; 0 analyzed
+Progress: 0 downloaded; 0 analyzed
+Progress: 0 downloaded; 0 analyzed
+Progress: 0 downloaded; 0 analyzed
+W512_mixed_s0_ordinary_discovery downloaded 112
+W512_mixed_s0_ordinary_discovery_R0 verified
+W512_mixed_s0_ordinary_discovery_Rlow verified
+W512_mixed_s0_hard_pre_discovery downloaded 112
+Progress: 2 downloaded; 0 analyzed
+W512_mixed_s0_ordinary_discovery_Rhigh verified
+W512_mixed_s0_hard_pre_discovery_R0 verified
+W512_mixed_s0_ordinary_discovery_Rh verified
+W512_mixed_s0_hard_pre_discovery_Rlow verified
+W512_mixed_s0_ordinary_discovery_Gsmall verified
+Progress: 2 downloaded; 0 analyzed
+W512_mixed_s0_hard_pre_discovery_Rhigh verified
+W512_mixed_s0_ordinary_discovery_Bothsmall verified
+W512_mixed_s0_hard_pre_discovery_Rh verified
+W512_mixed_s0_hard_pre_discovery_Gsmall verified
+Progress: 2 downloaded; 1 analyzed
+W512_mixed_s0_hard_pre_discovery_Bothsmall verified
+Progress: 2 downloaded; 2 analyzed
+Progress: 2 downloaded; 2 analyzed
+Progress: 2 downloaded; 2 analyzed
+Progress: 2 downloaded; 2 analyzed
+Traceback (most recent call last):
+  File "/tmp/readout_gradient_follow.py", line 51, in <module>
+    if __name__=='__main__':main()
+                            ^^^^^^
+  File "/tmp/readout_gradient_follow.py", line 34, in main
+    download(group)
+  File "/private/tmp/cosine_download.py", line 10, in download
+    entries=[e for e in volume.iterdir('/'+RUN+'/'+group,recursive=True) if e.type==modal.volume.FileEntryType.FILE]
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/junmiaohu/Documents/Stanford/courses/CME391chris/precision-mlps/.venv/lib/python3.12/site-packages/modal/_object.py", line 56, in wrapped
+    async for item in stream:
+  File "/Users/junmiaohu/Documents/Stanford/courses/CME391chris/precision-mlps/.venv/lib/python3.12/site-packages/modal/volume.py", line 817, in iterdir
+    async for batch in self.client.stub.VolumeListFiles.unary_stream(req):
+  File "/Users/junmiaohu/Documents/Stanford/courses/CME391chris/precision-mlps/.venv/lib/python3.12/site-packages/modal/_grpc_client.py", line 191, in unary_stream
+    async for response in self.client._call_stream(self.wrapped_method, request, metadata=metadata):
+  File "/Users/junmiaohu/Documents/Stanford/courses/CME391chris/precision-mlps/.venv/lib/python3.12/site-packages/modal/client.py", line 518, in _call_stream
+    await self._call_safely(stream.send_message(request, end=True), f"{grpclib_method.name}.send_message")
+  File "/Users/junmiaohu/Documents/Stanford/courses/CME391chris/precision-mlps/.venv/lib/python3.12/site-packages/modal/client.py", line 462, in _call_safely
+    return await request_task
+           ^^^^^^^^^^^^^^^^^^
+  File "/Users/junmiaohu/Documents/Stanford/courses/CME391chris/precision-mlps/.venv/lib/python3.12/site-packages/grpclib/client.py", line 242, in send_message
+    await self.send_request()
+  File "/Users/junmiaohu/Documents/Stanford/courses/CME391chris/precision-mlps/.venv/lib/python3.12/site-packages/grpclib/client.py", line 174, in send_request
+    protocol = await self._channel.__connect__()
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/junmiaohu/Documents/Stanford/courses/CME391chris/precision-mlps/.venv/lib/python3.12/site-packages/modal/_utils/grpc_utils.py", line 130, in __connect__
+    return await super().__connect__()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/junmiaohu/Documents/Stanford/courses/CME391chris/precision-mlps/.venv/lib/python3.12/site-packages/grpclib/client.py", line 748, in __connect__
+    self._protocol = await self._create_connection()
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/junmiaohu/Documents/Stanford/courses/CME391chris/precision-mlps/.venv/lib/python3.12/site-packages/modal/_utils/grpc_utils.py", line 144, in _create_connection
+    return await super()._create_connection()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/junmiaohu/Documents/Stanford/courses/CME391chris/precision-mlps/.venv/lib/python3.12/site-packages/grpclib/client.py", line 725, in _create_connection
+    _, protocol = await self._loop.create_connection(
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/junmiaohu/.local/share/uv/python/cpython-3.12.10-macos-aarch64-none/lib/python3.12/asyncio/base_events.py", line 1083, in create_connection
+    infos = await self._ensure_resolved(
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/junmiaohu/.local/share/uv/python/cpython-3.12.10-macos-aarch64-none/lib/python3.12/asyncio/base_events.py", line 1466, in _ensure_resolved
+    return await loop.getaddrinfo(host, port, family=family, type=type,
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/junmiaohu/.local/share/uv/python/cpython-3.12.10-macos-aarch64-none/lib/python3.12/asyncio/base_events.py", line 905, in getaddrinfo
+    return await self.run_in_executor(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/junmiaohu/.local/share/uv/python/cpython-3.12.10-macos-aarch64-none/lib/python3.12/concurrent/futures/thread.py", line 59, in run
+    result = self.fn(*self.args, **self.kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/junmiaohu/.local/share/uv/python/cpython-3.12.10-macos-aarch64-none/lib/python3.12/socket.py", line 978, in getaddrinfo
+    for res in _socket.getaddrinfo(host, port, family, type, proto, flags):
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+socket.gaierror: [Errno 8] nodename nor servname provided, or not known

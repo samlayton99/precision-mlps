@@ -37,6 +37,24 @@ rates, while Adam's preferences change with center rate and target. The
 records the 1,296 outcomes and their limits. The evolving-rate hypothesis
 below remains untested by this campaign.
 
+**Readout-dependent execution — October 7, 2026.** A bounded follow-up now
+compares ordinary, hard-sign pre-Adam, soft-sign pre/post-Adam and fixed
+initial-gain pre/post-Adam slope rules. All 180 trajectories start from paired
+scale-aware initialization with zero moments and reach 100k at width 512.
+Physical centers remain learnable, following the intervening center and
+function studies; only the slope gradient/update rule changes. The six-cell
+rate ablation selects base $10^{-3}$ and readout $\sqrt h$ for every rule,
+slope $1/h$ for the pre rules, and $1/\sqrt h$ for the post rules. There are
+real changes in later acquisition and fitting speed, but no uniform accuracy
+winner across the five targets and two seeds. The fixed-initial-gain pre
+control is competitive and is equivalent to changing the physical slope
+epsilon, so evolving allocation is not established as the sole mechanism.
+See the [execution protocol](../experiments/expD06_fixed_center_scales/READOUT_GRADIENT_STUDY.md)
+and [completed report](../results/checkpoint_D_optimizers/expD06_fixed_center_scales/readout_gradient_100k/README.md)
+for the exact rules, equal-rate ablations, fixed-setting transfer, full
+trajectories and numerical qualifications. This implements a bounded
+moving-center Adam comparison, not every proposed grid or width law below.
+
 **Notation.** Training parameters and gradients are physical throughout. Bandwidth is a diagnostic, not a separately trained variable.
 
 | Symbol | Meaning |
@@ -76,14 +94,16 @@ The construction supplies a reason to investigate unequal rates: ordinary readou
 Both hypotheses concern useful responsiveness to the current approximation
 problem. Separate displacement inherited from the initial dynamics from
 continued geometry learning: later error reduction alone may come from
-readouts or centers adapting around slopes established at startup. A matched
-branch with slopes frozen after the transient can test whether subsequent
-slope learning contributes, while varying the residual's scale demands and
-the starting slopes tests whether the method can acquire different useful
+readouts or centers adapting around slopes established at startup. For the
+readout-dependent comparison, every method must train independently from the
+same initialization: modifying an existing trained state leaves the earlier
+trajectory and moment history confounded. Compare each method's own evolving
+executed/refit path and early versus later motion. Varying target scale demands
+and starting slopes in fresh runs can further test access to different useful
 scales. A moment reset at a later checkpoint does not undo the initial slope
-displacement. These are unresolved diagnostic comparisons, not outcomes of
-the existing fixed-rate sweep. Useful adaptation can require either sharper
-or broader features.
+displacement. The October 7 study measures later joint geometry changes; it
+does not separately identify the causal slope and center contributions.
+Useful adaptation can require either sharper or broader features.
 
 ## 2. The optimizer is followed by an explicit diagonal multiplier
 

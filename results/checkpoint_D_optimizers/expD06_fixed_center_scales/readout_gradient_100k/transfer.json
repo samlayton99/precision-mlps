@@ -1,0 +1,2990 @@
+[
+  {
+    "group": "W512_runge_s0_hard_pre_transfer",
+    "step": 100000,
+    "run_ids": [
+      "W512_runge_s0_hard_pre_transfer_R0"
+    ],
+    "failed_at": [
+      0
+    ],
+    "current_mse": [
+      1.1131035413382484e-08
+    ],
+    "endpoints": [
+      {
+        "run_id": "W512_runge_s0_hard_pre_transfer_R0",
+        "target": "runge",
+        "seed": 0,
+        "setting": "hard_pre",
+        "base_lr": 0.001,
+        "prescription": "R0",
+        "center_factor": "sqrt_h",
+        "failed_at": 0,
+        "recorded_updates": 100000,
+        "window_20k": 5.474537238724075e-07,
+        "window_50k": 3.4750790712921175e-07,
+        "window_100k": 3.2634388667241346e-07,
+        "first_2k_window_below": {
+          "0.0001": 2250,
+          "1e-06": 2569,
+          "1e-08": null,
+          "1e-10": null
+        },
+        "travel_intervals": [
+          {
+            "start": 0,
+            "end": 100,
+            "slope_path": 0.026738334506271968,
+            "center_path_over_h": 1.1240564556370944,
+            "readout_path_over_alpha": 0.4227335772696399
+          },
+          {
+            "start": 100,
+            "end": 1000,
+            "slope_path": 0.011165557045999273,
+            "center_path_over_h": 2.325085523333946,
+            "readout_path_over_alpha": 0.397781879786478
+          },
+          {
+            "start": 1000,
+            "end": 20000,
+            "slope_path": 0.21196387814835566,
+            "center_path_over_h": 4.499030060150371,
+            "readout_path_over_alpha": 1.840106553976415
+          },
+          {
+            "start": 20000,
+            "end": 50000,
+            "slope_path": 0.9374698377448082,
+            "center_path_over_h": 14.106805909452573,
+            "readout_path_over_alpha": 6.195330638564521
+          },
+          {
+            "start": 50000,
+            "end": 100000,
+            "slope_path": 1.8198126676403106,
+            "center_path_over_h": 27.778097005229604,
+            "readout_path_over_alpha": 12.720501327713084
+          },
+          {
+            "start": 95000,
+            "end": 100000,
+            "slope_path": 0.17281845698684206,
+            "center_path_over_h": 2.6964168660179153,
+            "readout_path_over_alpha": 1.2405217276306078
+          }
+        ]
+      }
+    ],
+    "new_case_updates": 100000,
+    "new_training_seconds": 13.300237275000168,
+    "checkpoint_seconds": 129.85456478,
+    "wall_seconds": 156.19542000200002
+  },
+  {
+    "group": "W512_runge_s0_ordinary_transfer",
+    "step": 100000,
+    "run_ids": [
+      "W512_runge_s0_ordinary_transfer_R0"
+    ],
+    "failed_at": [
+      0
+    ],
+    "current_mse": [
+      4.920817187169935e-09
+    ],
+    "endpoints": [
+      {
+        "run_id": "W512_runge_s0_ordinary_transfer_R0",
+        "target": "runge",
+        "seed": 0,
+        "setting": "ordinary",
+        "base_lr": 0.001,
+        "prescription": "R0",
+        "center_factor": "sqrt_h",
+        "failed_at": 0,
+        "recorded_updates": 100000,
+        "window_20k": 4.500278721527333e-07,
+        "window_50k": 2.587195390127685e-07,
+        "window_100k": 2.678839230042495e-07,
+        "first_2k_window_below": {
+          "0.0001": 2209,
+          "1e-06": 2500,
+          "1e-08": null,
+          "1e-10": null
+        },
+        "travel_intervals": [
+          {
+            "start": 0,
+            "end": 100,
+            "slope_path": 0.030573801036155597,
+            "center_path_over_h": 1.1318746874334313,
+            "readout_path_over_alpha": 0.4295093199841466
+          },
+          {
+            "start": 100,
+            "end": 1000,
+            "slope_path": 0.018222005317420333,
+            "center_path_over_h": 1.9869243549295168,
+            "readout_path_over_alpha": 0.3386507715091244
+          },
+          {
+            "start": 1000,
+            "end": 20000,
+            "slope_path": 0.13671697503540844,
+            "center_path_over_h": 4.073704362397785,
+            "readout_path_over_alpha": 1.6095510325204063
+          },
+          {
+            "start": 20000,
+            "end": 50000,
+            "slope_path": 0.4150880021682139,
+            "center_path_over_h": 11.904975636575012,
+            "readout_path_over_alpha": 5.911589910056044
+          },
+          {
+            "start": 50000,
+            "end": 100000,
+            "slope_path": 0.5017422107697342,
+            "center_path_over_h": 18.909095459457617,
+            "readout_path_over_alpha": 9.754844952429668
+          },
+          {
+            "start": 95000,
+            "end": 100000,
+            "slope_path": 0.04549376277353252,
+            "center_path_over_h": 1.8779048532667169,
+            "readout_path_over_alpha": 1.0049673984330156
+          }
+        ]
+      }
+    ],
+    "new_case_updates": 100000,
+    "new_training_seconds": 12.53292015900007,
+    "checkpoint_seconds": 132.32594164300002,
+    "wall_seconds": 157.822906262
+  },
+  {
+    "group": "W512_runge_s0_soft_post_transfer",
+    "step": 100000,
+    "run_ids": [
+      "W512_runge_s0_soft_post_transfer_Gsmall"
+    ],
+    "failed_at": [
+      0
+    ],
+    "current_mse": [
+      1.8676834659149616e-10
+    ],
+    "endpoints": [
+      {
+        "run_id": "W512_runge_s0_soft_post_transfer_Gsmall",
+        "target": "runge",
+        "seed": 0,
+        "setting": "soft_post",
+        "base_lr": 0.001,
+        "prescription": "Gsmall",
+        "center_factor": "sqrt_h",
+        "failed_at": 0,
+        "recorded_updates": 100000,
+        "window_20k": 3.9613628515346153e-07,
+        "window_50k": 3.7685782946689273e-07,
+        "window_100k": 3.6258011358883157e-07,
+        "first_2k_window_below": {
+          "0.0001": 2164,
+          "1e-06": 3651,
+          "1e-08": null,
+          "1e-10": null
+        },
+        "travel_intervals": [
+          {
+            "start": 0,
+            "end": 100,
+            "slope_path": 0.20475833294225212,
+            "center_path_over_h": 1.0479397933719186,
+            "readout_path_over_alpha": 0.3764236651816314
+          },
+          {
+            "start": 100,
+            "end": 1000,
+            "slope_path": 0.02012544411358183,
+            "center_path_over_h": 2.0185868507881213,
+            "readout_path_over_alpha": 0.21424613532941547
+          },
+          {
+            "start": 1000,
+            "end": 20000,
+            "slope_path": 0.2829058945649532,
+            "center_path_over_h": 8.165225686582787,
+            "readout_path_over_alpha": 1.9329392403079195
+          },
+          {
+            "start": 20000,
+            "end": 50000,
+            "slope_path": 0.7151993111815267,
+            "center_path_over_h": 10.950836072282552,
+            "readout_path_over_alpha": 4.917328710164102
+          },
+          {
+            "start": 50000,
+            "end": 100000,
+            "slope_path": 0.7765108708583678,
+            "center_path_over_h": 17.77179214959112,
+            "readout_path_over_alpha": 8.111169446765754
+          },
+          {
+            "start": 95000,
+            "end": 100000,
+            "slope_path": 0.06819078239650873,
+            "center_path_over_h": 1.8074067976797017,
+            "readout_path_over_alpha": 0.8273964510145091
+          }
+        ]
+      }
+    ],
+    "new_case_updates": 100000,
+    "new_training_seconds": 13.389392822999781,
+    "checkpoint_seconds": 138.4349099650001,
+    "wall_seconds": 159.433421645
+  },
+  {
+    "group": "W512_runge_s0_soft_pre_transfer",
+    "step": 100000,
+    "run_ids": [
+      "W512_runge_s0_soft_pre_transfer_R0"
+    ],
+    "failed_at": [
+      0
+    ],
+    "current_mse": [
+      2.856397119423686e-06
+    ],
+    "endpoints": [
+      {
+        "run_id": "W512_runge_s0_soft_pre_transfer_R0",
+        "target": "runge",
+        "seed": 0,
+        "setting": "soft_pre",
+        "base_lr": 0.001,
+        "prescription": "R0",
+        "center_factor": "sqrt_h",
+        "failed_at": 0,
+        "recorded_updates": 100000,
+        "window_20k": 4.88606169415694e-07,
+        "window_50k": 2.8103785839126595e-07,
+        "window_100k": 3.4911297049512676e-07,
+        "first_2k_window_below": {
+          "0.0001": 2239,
+          "1e-06": 2549,
+          "1e-08": null,
+          "1e-10": null
+        },
+        "travel_intervals": [
+          {
+            "start": 0,
+            "end": 100,
+            "slope_path": 0.028367856673613728,
+            "center_path_over_h": 1.1396663998201584,
+            "readout_path_over_alpha": 0.426947881803071
+          },
+          {
+            "start": 100,
+            "end": 1000,
+            "slope_path": 0.012009642157785322,
+            "center_path_over_h": 2.263575659497134,
+            "readout_path_over_alpha": 0.3766766644696964
+          },
+          {
+            "start": 1000,
+            "end": 20000,
+            "slope_path": 0.1768658752019055,
+            "center_path_over_h": 4.363328934215132,
+            "readout_path_over_alpha": 1.7683160025137654
+          },
+          {
+            "start": 20000,
+            "end": 50000,
+            "slope_path": 0.8512479884834206,
+            "center_path_over_h": 13.068892548200017,
+            "readout_path_over_alpha": 6.012309448110659
+          },
+          {
+            "start": 50000,
+            "end": 100000,
+            "slope_path": 1.3598132076618334,
+            "center_path_over_h": 21.196677343400662,
+            "readout_path_over_alpha": 9.929904125941063
+          },
+          {
+            "start": 95000,
+            "end": 100000,
+            "slope_path": 0.1340162340765691,
+            "center_path_over_h": 2.0957388255455336,
+            "readout_path_over_alpha": 0.9915820202966156
+          }
+        ]
+      }
+    ],
+    "new_case_updates": 100000,
+    "new_training_seconds": 13.526050546000391,
+    "checkpoint_seconds": 140.83505305500003,
+    "wall_seconds": 161.78669343
+  },
+  {
+    "group": "W512_runge_s0_frozen_pre_transfer",
+    "step": 100000,
+    "run_ids": [
+      "W512_runge_s0_frozen_pre_transfer_R0"
+    ],
+    "failed_at": [
+      0
+    ],
+    "current_mse": [
+      4.138669731436986e-08
+    ],
+    "endpoints": [
+      {
+        "run_id": "W512_runge_s0_frozen_pre_transfer_R0",
+        "target": "runge",
+        "seed": 0,
+        "setting": "frozen_pre",
+        "base_lr": 0.001,
+        "prescription": "R0",
+        "center_factor": "sqrt_h",
+        "failed_at": 0,
+        "recorded_updates": 100000,
+        "window_20k": 4.790475575263927e-07,
+        "window_50k": 2.5313551962122217e-07,
+        "window_100k": 3.1046655441802955e-07,
+        "first_2k_window_below": {
+          "0.0001": 2209,
+          "1e-06": 2499,
+          "1e-08": null,
+          "1e-10": null
+        },
+        "travel_intervals": [
+          {
+            "start": 0,
+            "end": 100,
+            "slope_path": 0.030779270721164115,
+            "center_path_over_h": 1.134771408810831,
+            "readout_path_over_alpha": 0.42995091843727745
+          },
+          {
+            "start": 100,
+            "end": 1000,
+            "slope_path": 0.017646532942502728,
+            "center_path_over_h": 1.9767636997094362,
+            "readout_path_over_alpha": 0.335015407208202
+          },
+          {
+            "start": 1000,
+            "end": 20000,
+            "slope_path": 0.17760978024967072,
+            "center_path_over_h": 4.23698900845354,
+            "readout_path_over_alpha": 1.6216621273996443
+          },
+          {
+            "start": 20000,
+            "end": 50000,
+            "slope_path": 0.8543032083112259,
+            "center_path_over_h": 12.84765558465661,
+            "readout_path_over_alpha": 5.930226397080317
+          },
+          {
+            "start": 50000,
+            "end": 100000,
+            "slope_path": 1.3887591682116232,
+            "center_path_over_h": 21.023589828265546,
+            "readout_path_over_alpha": 9.86790501355731
+          },
+          {
+            "start": 95000,
+            "end": 100000,
+            "slope_path": 0.1265142994686463,
+            "center_path_over_h": 1.9409265348858002,
+            "readout_path_over_alpha": 0.9155101595650672
+          }
+        ]
+      }
+    ],
+    "new_case_updates": 100000,
+    "new_training_seconds": 12.467575423999676,
+    "checkpoint_seconds": 131.81307846199985,
+    "wall_seconds": 151.40369596699998
+  },
+  {
+    "group": "W512_runge_s0_frozen_post_transfer",
+    "step": 100000,
+    "run_ids": [
+      "W512_runge_s0_frozen_post_transfer_Gsmall"
+    ],
+    "failed_at": [
+      0
+    ],
+    "current_mse": [
+      1.2330233143674172e-06
+    ],
+    "endpoints": [
+      {
+        "run_id": "W512_runge_s0_frozen_post_transfer_Gsmall",
+        "target": "runge",
+        "seed": 0,
+        "setting": "frozen_post",
+        "base_lr": 0.001,
+        "prescription": "Gsmall",
+        "center_factor": "sqrt_h",
+        "failed_at": 0,
+        "recorded_updates": 100000,
+        "window_20k": 4.090646729658427e-07,
+        "window_50k": 3.534220671659399e-07,
+        "window_100k": 3.239967812518633e-07,
+        "first_2k_window_below": {
+          "0.0001": 2162,
+          "1e-06": 3663,
+          "1e-08": null,
+          "1e-10": null
+        },
+        "travel_intervals": [
+          {
+            "start": 0,
+            "end": 100,
+            "slope_path": 0.20260581644564965,
+            "center_path_over_h": 1.046604585211077,
+            "readout_path_over_alpha": 0.3761743371428866
+          },
+          {
+            "start": 100,
+            "end": 1000,
+            "slope_path": 0.05131021008785072,
+            "center_path_over_h": 2.0128117595455897,
+            "readout_path_over_alpha": 0.20967621599514694
+          },
+          {
+            "start": 1000,
+            "end": 20000,
+            "slope_path": 0.28074329605155524,
+            "center_path_over_h": 8.161759175982496,
+            "readout_path_over_alpha": 2.015397218942162
+          },
+          {
+            "start": 20000,
+            "end": 50000,
+            "slope_path": 0.5705024030186557,
+            "center_path_over_h": 10.83087507815937,
+            "readout_path_over_alpha": 4.873948418547085
+          },
+          {
+            "start": 50000,
+            "end": 100000,
+            "slope_path": 0.5764574516858169,
+            "center_path_over_h": 16.636092605495925,
+            "readout_path_over_alpha": 7.555762457623873
+          },
+          {
+            "start": 95000,
+            "end": 100000,
+            "slope_path": 0.05193510256657613,
+            "center_path_over_h": 1.6876537085772854,
+            "readout_path_over_alpha": 0.7688339327268189
+          }
+        ]
+      }
+    ],
+    "new_case_updates": 100000,
+    "new_training_seconds": 12.767012119000299,
+    "checkpoint_seconds": 141.11720604700008,
+    "wall_seconds": 161.478907129
+  },
+  {
+    "group": "W512_runge_s1_hard_pre_transfer",
+    "step": 100000,
+    "run_ids": [
+      "W512_runge_s1_hard_pre_transfer_R0"
+    ],
+    "failed_at": [
+      0
+    ],
+    "current_mse": [
+      6.508650488266498e-07
+    ],
+    "endpoints": [
+      {
+        "run_id": "W512_runge_s1_hard_pre_transfer_R0",
+        "target": "runge",
+        "seed": 1,
+        "setting": "hard_pre",
+        "base_lr": 0.001,
+        "prescription": "R0",
+        "center_factor": "sqrt_h",
+        "failed_at": 0,
+        "recorded_updates": 100000,
+        "window_20k": 5.149142114988017e-07,
+        "window_50k": 3.763026646685657e-07,
+        "window_100k": 3.3174575127859716e-07,
+        "first_2k_window_below": {
+          "0.0001": 2252,
+          "1e-06": 3657,
+          "1e-08": null,
+          "1e-10": null
+        },
+        "travel_intervals": [
+          {
+            "start": 0,
+            "end": 100,
+            "slope_path": 0.026158468565122023,
+            "center_path_over_h": 1.0488346170482998,
+            "readout_path_over_alpha": 0.3809752643817922
+          },
+          {
+            "start": 100,
+            "end": 1000,
+            "slope_path": 0.010950574742610042,
+            "center_path_over_h": 2.2573566160061618,
+            "readout_path_over_alpha": 0.399852586373405
+          },
+          {
+            "start": 1000,
+            "end": 20000,
+            "slope_path": 0.18081210196934322,
+            "center_path_over_h": 4.50571958394213,
+            "readout_path_over_alpha": 1.8128519417478408
+          },
+          {
+            "start": 20000,
+            "end": 50000,
+            "slope_path": 0.7955376293021721,
+            "center_path_over_h": 12.519480386016891,
+            "readout_path_over_alpha": 5.483329011003496
+          },
+          {
+            "start": 50000,
+            "end": 100000,
+            "slope_path": 1.7258177588628136,
+            "center_path_over_h": 26.45251854136413,
+            "readout_path_over_alpha": 11.955250074884612
+          },
+          {
+            "start": 95000,
+            "end": 100000,
+            "slope_path": 0.18339664538122602,
+            "center_path_over_h": 2.8575293610728814,
+            "readout_path_over_alpha": 1.3009112742784437
+          }
+        ]
+      }
+    ],
+    "new_case_updates": 100000,
+    "new_training_seconds": 13.187578928997254,
+    "checkpoint_seconds": 123.52990563399982,
+    "wall_seconds": 144.79264219500004
+  },
+  {
+    "group": "W512_runge_s1_ordinary_transfer",
+    "step": 100000,
+    "run_ids": [
+      "W512_runge_s1_ordinary_transfer_R0"
+    ],
+    "failed_at": [
+      0
+    ],
+    "current_mse": [
+      1.2476472226960697e-10
+    ],
+    "endpoints": [
+      {
+        "run_id": "W512_runge_s1_ordinary_transfer_R0",
+        "target": "runge",
+        "seed": 1,
+        "setting": "ordinary",
+        "base_lr": 0.001,
+        "prescription": "R0",
+        "center_factor": "sqrt_h",
+        "failed_at": 0,
+        "recorded_updates": 100000,
+        "window_20k": 4.558290433464913e-07,
+        "window_50k": 3.0647467000930875e-07,
+        "window_100k": 2.644187427278305e-07,
+        "first_2k_window_below": {
+          "0.0001": 2216,
+          "1e-06": 3300,
+          "1e-08": null,
+          "1e-10": null
+        },
+        "travel_intervals": [
+          {
+            "start": 0,
+            "end": 100,
+            "slope_path": 0.029139717504102252,
+            "center_path_over_h": 1.04877929009813,
+            "readout_path_over_alpha": 0.38449773130280346
+          },
+          {
+            "start": 100,
+            "end": 1000,
+            "slope_path": 0.017986924020008177,
+            "center_path_over_h": 1.9943528216935973,
+            "readout_path_over_alpha": 0.34199412946773955
+          },
+          {
+            "start": 1000,
+            "end": 20000,
+            "slope_path": 0.13759029704199327,
+            "center_path_over_h": 4.156771603444983,
+            "readout_path_over_alpha": 1.7323570140998985
+          },
+          {
+            "start": 20000,
+            "end": 50000,
+            "slope_path": 0.4329384164611951,
+            "center_path_over_h": 12.738781684560905,
+            "readout_path_over_alpha": 6.050190156381444
+          },
+          {
+            "start": 50000,
+            "end": 100000,
+            "slope_path": 0.5274166622625952,
+            "center_path_over_h": 20.455570087232232,
+            "readout_path_over_alpha": 10.075722765012983
+          },
+          {
+            "start": 95000,
+            "end": 100000,
+            "slope_path": 0.04860640548184973,
+            "center_path_over_h": 2.063795575377818,
+            "readout_path_over_alpha": 1.0148372946461373
+          }
+        ]
+      }
+    ],
+    "new_case_updates": 100000,
+    "new_training_seconds": 12.353109440001163,
+    "checkpoint_seconds": 140.3489600140001,
+    "wall_seconds": 159.86118770600007
+  },
+  {
+    "group": "W512_runge_s1_soft_pre_transfer",
+    "step": 100000,
+    "run_ids": [
+      "W512_runge_s1_soft_pre_transfer_R0"
+    ],
+    "failed_at": [
+      0
+    ],
+    "current_mse": [
+      8.156803659852835e-07
+    ],
+    "endpoints": [
+      {
+        "run_id": "W512_runge_s1_soft_pre_transfer_R0",
+        "target": "runge",
+        "seed": 1,
+        "setting": "soft_pre",
+        "base_lr": 0.001,
+        "prescription": "R0",
+        "center_factor": "sqrt_h",
+        "failed_at": 0,
+        "recorded_updates": 100000,
+        "window_20k": 5.093366794720454e-07,
+        "window_50k": 3.341659976871312e-07,
+        "window_100k": 3.2467495539306515e-07,
+        "first_2k_window_below": {
+          "0.0001": 2247,
+          "1e-06": 3499,
+          "1e-08": null,
+          "1e-10": null
+        },
+        "travel_intervals": [
+          {
+            "start": 0,
+            "end": 100,
+            "slope_path": 0.026972279106339026,
+            "center_path_over_h": 1.0528883976796135,
+            "readout_path_over_alpha": 0.3824326384165076
+          },
+          {
+            "start": 100,
+            "end": 1000,
+            "slope_path": 0.012089902104361287,
+            "center_path_over_h": 2.4111500916117063,
+            "readout_path_over_alpha": 0.38248460873682055
+          },
+          {
+            "start": 1000,
+            "end": 20000,
+            "slope_path": 0.16621512893880666,
+            "center_path_over_h": 4.470358238250627,
+            "readout_path_over_alpha": 1.8250459932161038
+          },
+          {
+            "start": 20000,
+            "end": 50000,
+            "slope_path": 0.785572023295831,
+            "center_path_over_h": 12.702846042959711,
+            "readout_path_over_alpha": 5.673927877455551
+          },
+          {
+            "start": 50000,
+            "end": 100000,
+            "slope_path": 1.3889434090814228,
+            "center_path_over_h": 22.336734372374018,
+            "readout_path_over_alpha": 10.24585451184528
+          },
+          {
+            "start": 95000,
+            "end": 100000,
+            "slope_path": 0.14077958629774806,
+            "center_path_over_h": 2.3087593858522664,
+            "readout_path_over_alpha": 1.062998126980793
+          }
+        ]
+      }
+    ],
+    "new_case_updates": 100000,
+    "new_training_seconds": 13.700366927000232,
+    "checkpoint_seconds": 141.84100219599998,
+    "wall_seconds": 163.83591085800003
+  },
+  {
+    "group": "W512_runge_s1_soft_post_transfer",
+    "step": 100000,
+    "run_ids": [
+      "W512_runge_s1_soft_post_transfer_Gsmall"
+    ],
+    "failed_at": [
+      0
+    ],
+    "current_mse": [
+      7.482237299473549e-11
+    ],
+    "endpoints": [
+      {
+        "run_id": "W512_runge_s1_soft_post_transfer_Gsmall",
+        "target": "runge",
+        "seed": 1,
+        "setting": "soft_post",
+        "base_lr": 0.001,
+        "prescription": "Gsmall",
+        "center_factor": "sqrt_h",
+        "failed_at": 0,
+        "recorded_updates": 100000,
+        "window_20k": 4.2885337288895545e-07,
+        "window_50k": 3.6615494095079295e-07,
+        "window_100k": 3.524090799336744e-07,
+        "first_2k_window_below": {
+          "0.0001": 2175,
+          "1e-06": 3473,
+          "1e-08": null,
+          "1e-10": null
+        },
+        "travel_intervals": [
+          {
+            "start": 0,
+            "end": 100,
+            "slope_path": 0.18190143183355287,
+            "center_path_over_h": 0.973889225585705,
+            "readout_path_over_alpha": 0.36955400187372317
+          },
+          {
+            "start": 100,
+            "end": 1000,
+            "slope_path": 0.016057042622199993,
+            "center_path_over_h": 2.11898157218397,
+            "readout_path_over_alpha": 0.21891354075700512
+          },
+          {
+            "start": 1000,
+            "end": 20000,
+            "slope_path": 0.33928120320202415,
+            "center_path_over_h": 8.92403250655996,
+            "readout_path_over_alpha": 1.7957087745139433
+          },
+          {
+            "start": 20000,
+            "end": 50000,
+            "slope_path": 0.8535824424647462,
+            "center_path_over_h": 12.424912580574048,
+            "readout_path_over_alpha": 5.554588781571805
+          },
+          {
+            "start": 50000,
+            "end": 100000,
+            "slope_path": 1.0353504320373648,
+            "center_path_over_h": 20.34049436313685,
+            "readout_path_over_alpha": 8.981909165919763
+          },
+          {
+            "start": 95000,
+            "end": 100000,
+            "slope_path": 0.09188690433033006,
+            "center_path_over_h": 2.084755487653881,
+            "readout_path_over_alpha": 0.9280423683521619
+          }
+        ]
+      }
+    ],
+    "new_case_updates": 100000,
+    "new_training_seconds": 13.367246133997241,
+    "checkpoint_seconds": 140.6288734169998,
+    "wall_seconds": 161.56407581199994
+  },
+  {
+    "group": "W512_runge_s1_frozen_post_transfer",
+    "step": 100000,
+    "run_ids": [
+      "W512_runge_s1_frozen_post_transfer_Gsmall"
+    ],
+    "failed_at": [
+      0
+    ],
+    "current_mse": [
+      6.405089547559875e-09
+    ],
+    "endpoints": [
+      {
+        "run_id": "W512_runge_s1_frozen_post_transfer_Gsmall",
+        "target": "runge",
+        "seed": 1,
+        "setting": "frozen_post",
+        "base_lr": 0.001,
+        "prescription": "Gsmall",
+        "center_factor": "sqrt_h",
+        "failed_at": 0,
+        "recorded_updates": 100000,
+        "window_20k": 4.2602766724649126e-07,
+        "window_50k": 3.5278935063586297e-07,
+        "window_100k": 3.6027556714257614e-07,
+        "first_2k_window_below": {
+          "0.0001": 2172,
+          "1e-06": 3524,
+          "1e-08": null,
+          "1e-10": null
+        },
+        "travel_intervals": [
+          {
+            "start": 0,
+            "end": 100,
+            "slope_path": 0.17639814180064645,
+            "center_path_over_h": 0.9735301660879856,
+            "readout_path_over_alpha": 0.37009888175056865
+          },
+          {
+            "start": 100,
+            "end": 1000,
+            "slope_path": 0.0350608112470166,
+            "center_path_over_h": 2.1287704674161074,
+            "readout_path_over_alpha": 0.21474737290377027
+          },
+          {
+            "start": 1000,
+            "end": 20000,
+            "slope_path": 0.32915154249715084,
+            "center_path_over_h": 8.764317144459493,
+            "readout_path_over_alpha": 1.8142070345531944
+          },
+          {
+            "start": 20000,
+            "end": 50000,
+            "slope_path": 0.7119399359252163,
+            "center_path_over_h": 12.531190992498846,
+            "readout_path_over_alpha": 5.607302643568717
+          },
+          {
+            "start": 50000,
+            "end": 100000,
+            "slope_path": 0.8035852670605869,
+            "center_path_over_h": 20.49466460333784,
+            "readout_path_over_alpha": 9.104751643572236
+          },
+          {
+            "start": 95000,
+            "end": 100000,
+            "slope_path": 0.07473345924735006,
+            "center_path_over_h": 2.007971637070207,
+            "readout_path_over_alpha": 0.8998265658166982
+          }
+        ]
+      }
+    ],
+    "new_case_updates": 100000,
+    "new_training_seconds": 12.784488077998617,
+    "checkpoint_seconds": 137.73344970899984,
+    "wall_seconds": 158.07486296900004
+  },
+  {
+    "group": "W512_runge_s1_frozen_pre_transfer",
+    "step": 100000,
+    "run_ids": [
+      "W512_runge_s1_frozen_pre_transfer_R0"
+    ],
+    "failed_at": [
+      0
+    ],
+    "current_mse": [
+      1.060284929552354e-09
+    ],
+    "endpoints": [
+      {
+        "run_id": "W512_runge_s1_frozen_pre_transfer_R0",
+        "target": "runge",
+        "seed": 1,
+        "setting": "frozen_pre",
+        "base_lr": 0.001,
+        "prescription": "R0",
+        "center_factor": "sqrt_h",
+        "failed_at": 0,
+        "recorded_updates": 100000,
+        "window_20k": 4.927122124681891e-07,
+        "window_50k": 3.297636201703595e-07,
+        "window_100k": 3.069116005266802e-07,
+        "first_2k_window_below": {
+          "0.0001": 2216,
+          "1e-06": 3297,
+          "1e-08": null,
+          "1e-10": null
+        },
+        "travel_intervals": [
+          {
+            "start": 0,
+            "end": 100,
+            "slope_path": 0.029143337302502605,
+            "center_path_over_h": 1.048761418939561,
+            "readout_path_over_alpha": 0.38449332081081655
+          },
+          {
+            "start": 100,
+            "end": 1000,
+            "slope_path": 0.01808799809335744,
+            "center_path_over_h": 1.997931123755103,
+            "readout_path_over_alpha": 0.34170131311551877
+          },
+          {
+            "start": 1000,
+            "end": 20000,
+            "slope_path": 0.17158694899759241,
+            "center_path_over_h": 4.258314054286359,
+            "readout_path_over_alpha": 1.7684527607147136
+          },
+          {
+            "start": 20000,
+            "end": 50000,
+            "slope_path": 0.8381843464056535,
+            "center_path_over_h": 13.18681865044681,
+            "readout_path_over_alpha": 5.960318688656999
+          },
+          {
+            "start": 50000,
+            "end": 100000,
+            "slope_path": 1.408890788972308,
+            "center_path_over_h": 21.88592565381117,
+            "readout_path_over_alpha": 10.099394448805004
+          },
+          {
+            "start": 95000,
+            "end": 100000,
+            "slope_path": 0.1308816330191631,
+            "center_path_over_h": 2.0893511375543445,
+            "readout_path_over_alpha": 0.9571405440027239
+          }
+        ]
+      }
+    ],
+    "new_case_updates": 100000,
+    "new_training_seconds": 12.71721924499991,
+    "checkpoint_seconds": 139.69178539699988,
+    "wall_seconds": 159.634408302
+  },
+  {
+    "group": "W512_five_sine_phase_s0_ordinary_transfer",
+    "step": 100000,
+    "run_ids": [
+      "W512_five_sine_phase_s0_ordinary_transfer_R0"
+    ],
+    "failed_at": [
+      0
+    ],
+    "current_mse": [
+      8.009126896858811e-05
+    ],
+    "endpoints": [
+      {
+        "run_id": "W512_five_sine_phase_s0_ordinary_transfer_R0",
+        "target": "five_sine_phase",
+        "seed": 0,
+        "setting": "ordinary",
+        "base_lr": 0.001,
+        "prescription": "R0",
+        "center_factor": "sqrt_h",
+        "failed_at": 0,
+        "recorded_updates": 100000,
+        "window_20k": 0.0723371823691327,
+        "window_50k": 0.00540451094779385,
+        "window_100k": 0.0001040730223524132,
+        "first_2k_window_below": {
+          "0.0001": null,
+          "1e-06": null,
+          "1e-08": null,
+          "1e-10": null
+        },
+        "travel_intervals": [
+          {
+            "start": 0,
+            "end": 100,
+            "slope_path": 0.014236467952181557,
+            "center_path_over_h": 0.8096690768674435,
+            "readout_path_over_alpha": 0.24700502780014771
+          },
+          {
+            "start": 100,
+            "end": 1000,
+            "slope_path": 0.04884768886656475,
+            "center_path_over_h": 5.528277149421338,
+            "readout_path_over_alpha": 1.2564800369216012
+          },
+          {
+            "start": 1000,
+            "end": 20000,
+            "slope_path": 1.3645522669455248,
+            "center_path_over_h": 54.847068967099936,
+            "readout_path_over_alpha": 19.195390905222244
+          },
+          {
+            "start": 20000,
+            "end": 50000,
+            "slope_path": 1.699204096853745,
+            "center_path_over_h": 28.186028967409207,
+            "readout_path_over_alpha": 13.085889326634824
+          },
+          {
+            "start": 50000,
+            "end": 100000,
+            "slope_path": 2.184007322942909,
+            "center_path_over_h": 33.041164020416005,
+            "readout_path_over_alpha": 10.442289424746356
+          },
+          {
+            "start": 95000,
+            "end": 100000,
+            "slope_path": 0.1285847249858127,
+            "center_path_over_h": 2.217187249464565,
+            "readout_path_over_alpha": 1.0045924667911967
+          }
+        ]
+      }
+    ],
+    "new_case_updates": 100000,
+    "new_training_seconds": 12.36274869799945,
+    "checkpoint_seconds": 124.4508192529994,
+    "wall_seconds": 145.92750416899992
+  },
+  {
+    "group": "W512_five_sine_phase_s0_hard_pre_transfer",
+    "step": 100000,
+    "run_ids": [
+      "W512_five_sine_phase_s0_hard_pre_transfer_R0"
+    ],
+    "failed_at": [
+      0
+    ],
+    "current_mse": [
+      8.545385547091271e-06
+    ],
+    "endpoints": [
+      {
+        "run_id": "W512_five_sine_phase_s0_hard_pre_transfer_R0",
+        "target": "five_sine_phase",
+        "seed": 0,
+        "setting": "hard_pre",
+        "base_lr": 0.001,
+        "prescription": "R0",
+        "center_factor": "sqrt_h",
+        "failed_at": 0,
+        "recorded_updates": 100000,
+        "window_20k": 0.04309350648013374,
+        "window_50k": 0.0002112967560439316,
+        "window_100k": 2.567039032888913e-06,
+        "first_2k_window_below": {
+          "0.0001": 53781,
+          "1e-06": null,
+          "1e-08": null,
+          "1e-10": null
+        },
+        "travel_intervals": [
+          {
+            "start": 0,
+            "end": 100,
+            "slope_path": 0.013676722849318429,
+            "center_path_over_h": 0.8915340230270661,
+            "readout_path_over_alpha": 0.2718852505907226
+          },
+          {
+            "start": 100,
+            "end": 1000,
+            "slope_path": 0.014826360936161414,
+            "center_path_over_h": 5.694409947335791,
+            "readout_path_over_alpha": 1.221172485003783
+          },
+          {
+            "start": 1000,
+            "end": 20000,
+            "slope_path": 0.9544125027721025,
+            "center_path_over_h": 63.53264391246235,
+            "readout_path_over_alpha": 20.74366678151735
+          },
+          {
+            "start": 20000,
+            "end": 50000,
+            "slope_path": 1.5903998897852487,
+            "center_path_over_h": 28.198952598486542,
+            "readout_path_over_alpha": 9.971408026983951
+          },
+          {
+            "start": 50000,
+            "end": 100000,
+            "slope_path": 1.3027758296234508,
+            "center_path_over_h": 24.39872387972608,
+            "readout_path_over_alpha": 10.194453434023542
+          },
+          {
+            "start": 95000,
+            "end": 100000,
+            "slope_path": 0.10818547906649673,
+            "center_path_over_h": 2.5942047964462125,
+            "readout_path_over_alpha": 1.1569924431037786
+          }
+        ]
+      }
+    ],
+    "new_case_updates": 100000,
+    "new_training_seconds": 13.161175809999463,
+    "checkpoint_seconds": 127.17364627700022,
+    "wall_seconds": 147.85982832499997
+  },
+  {
+    "group": "W512_five_sine_phase_s0_soft_pre_transfer",
+    "step": 100000,
+    "run_ids": [
+      "W512_five_sine_phase_s0_soft_pre_transfer_R0"
+    ],
+    "failed_at": [
+      0
+    ],
+    "current_mse": [
+      1.0880113624251202e-05
+    ],
+    "endpoints": [
+      {
+        "run_id": "W512_five_sine_phase_s0_soft_pre_transfer_R0",
+        "target": "five_sine_phase",
+        "seed": 0,
+        "setting": "soft_pre",
+        "base_lr": 0.001,
+        "prescription": "R0",
+        "center_factor": "sqrt_h",
+        "failed_at": 0,
+        "recorded_updates": 100000,
+        "window_20k": 0.0567480644404437,
+        "window_50k": 0.002168080756977659,
+        "window_100k": 1.3876554363926646e-05,
+        "first_2k_window_below": {
+          "0.0001": 70058,
+          "1e-06": null,
+          "1e-08": null,
+          "1e-10": null
+        },
+        "travel_intervals": [
+          {
+            "start": 0,
+            "end": 100,
+            "slope_path": 0.013687840858994,
+            "center_path_over_h": 0.8384584251241252,
+            "readout_path_over_alpha": 0.25631005259313866
+          },
+          {
+            "start": 100,
+            "end": 1000,
+            "slope_path": 0.02000090487053629,
+            "center_path_over_h": 5.713517532304305,
+            "readout_path_over_alpha": 1.2223247338390353
+          },
+          {
+            "start": 1000,
+            "end": 20000,
+            "slope_path": 0.9951492273892582,
+            "center_path_over_h": 49.38020760422427,
+            "readout_path_over_alpha": 19.485864408687164
+          },
+          {
+            "start": 20000,
+            "end": 50000,
+            "slope_path": 2.0060916087124068,
+            "center_path_over_h": 29.932324698047907,
+            "readout_path_over_alpha": 11.551433636533694
+          },
+          {
+            "start": 50000,
+            "end": 100000,
+            "slope_path": 2.6190199813925084,
+            "center_path_over_h": 27.677287179215618,
+            "readout_path_over_alpha": 9.02608966754673
+          },
+          {
+            "start": 95000,
+            "end": 100000,
+            "slope_path": 0.17395985041724243,
+            "center_path_over_h": 2.069668344593463,
+            "readout_path_over_alpha": 0.8133699939273775
+          }
+        ]
+      }
+    ],
+    "new_case_updates": 100000,
+    "new_training_seconds": 13.353313157997718,
+    "checkpoint_seconds": 132.5168532049995,
+    "wall_seconds": 153.03129057600017
+  },
+  {
+    "group": "W512_five_sine_phase_s0_soft_post_transfer",
+    "step": 100000,
+    "run_ids": [
+      "W512_five_sine_phase_s0_soft_post_transfer_Gsmall"
+    ],
+    "failed_at": [
+      0
+    ],
+    "current_mse": [
+      3.2640193425309817e-06
+    ],
+    "endpoints": [
+      {
+        "run_id": "W512_five_sine_phase_s0_soft_post_transfer_Gsmall",
+        "target": "five_sine_phase",
+        "seed": 0,
+        "setting": "soft_post",
+        "base_lr": 0.001,
+        "prescription": "Gsmall",
+        "center_factor": "sqrt_h",
+        "failed_at": 0,
+        "recorded_updates": 100000,
+        "window_20k": 0.0028425665477642744,
+        "window_50k": 0.00016751107371805539,
+        "window_100k": 3.7695044786582107e-06,
+        "first_2k_window_below": {
+          "0.0001": 50323,
+          "1e-06": null,
+          "1e-08": null,
+          "1e-10": null
+        },
+        "travel_intervals": [
+          {
+            "start": 0,
+            "end": 100,
+            "slope_path": 0.23238944427638414,
+            "center_path_over_h": 1.2740843683417982,
+            "readout_path_over_alpha": 0.28448061380860706
+          },
+          {
+            "start": 100,
+            "end": 1000,
+            "slope_path": 0.297210402847899,
+            "center_path_over_h": 9.081576472730546,
+            "readout_path_over_alpha": 2.272146326315847
+          },
+          {
+            "start": 1000,
+            "end": 20000,
+            "slope_path": 1.2130682702326052,
+            "center_path_over_h": 33.083470692521985,
+            "readout_path_over_alpha": 16.059809088238843
+          },
+          {
+            "start": 20000,
+            "end": 50000,
+            "slope_path": 0.5295638369181871,
+            "center_path_over_h": 21.251737907021727,
+            "readout_path_over_alpha": 7.209193781332508
+          },
+          {
+            "start": 50000,
+            "end": 100000,
+            "slope_path": 0.29038792201543423,
+            "center_path_over_h": 20.475418514923305,
+            "readout_path_over_alpha": 9.387353239669668
+          },
+          {
+            "start": 95000,
+            "end": 100000,
+            "slope_path": 0.02344951554913234,
+            "center_path_over_h": 2.0843140997537253,
+            "readout_path_over_alpha": 0.9312180357803317
+          }
+        ]
+      }
+    ],
+    "new_case_updates": 100000,
+    "new_training_seconds": 13.89378174799981,
+    "checkpoint_seconds": 141.69443692000004,
+    "wall_seconds": 164.66695474200014
+  },
+  {
+    "group": "W512_five_sine_phase_s0_frozen_pre_transfer",
+    "step": 100000,
+    "run_ids": [
+      "W512_five_sine_phase_s0_frozen_pre_transfer_R0"
+    ],
+    "failed_at": [
+      0
+    ],
+    "current_mse": [
+      1.3772956327693198e-05
+    ],
+    "endpoints": [
+      {
+        "run_id": "W512_five_sine_phase_s0_frozen_pre_transfer_R0",
+        "target": "five_sine_phase",
+        "seed": 0,
+        "setting": "frozen_pre",
+        "base_lr": 0.001,
+        "prescription": "R0",
+        "center_factor": "sqrt_h",
+        "failed_at": 0,
+        "recorded_updates": 100000,
+        "window_20k": 0.032667977488409376,
+        "window_50k": 0.002328327737085317,
+        "window_100k": 5.463312808692657e-06,
+        "first_2k_window_below": {
+          "0.0001": 68816,
+          "1e-06": null,
+          "1e-08": null,
+          "1e-10": null
+        },
+        "travel_intervals": [
+          {
+            "start": 0,
+            "end": 100,
+            "slope_path": 0.014242124902038479,
+            "center_path_over_h": 0.8097366422760295,
+            "readout_path_over_alpha": 0.2470188421093956
+          },
+          {
+            "start": 100,
+            "end": 1000,
+            "slope_path": 0.04885106749162725,
+            "center_path_over_h": 5.528241228119697,
+            "readout_path_over_alpha": 1.2562754146413275
+          },
+          {
+            "start": 1000,
+            "end": 20000,
+            "slope_path": 1.5467039473122823,
+            "center_path_over_h": 59.25647640519342,
+            "readout_path_over_alpha": 19.575262676300323
+          },
+          {
+            "start": 20000,
+            "end": 50000,
+            "slope_path": 3.491532169821923,
+            "center_path_over_h": 23.896737749127766,
+            "readout_path_over_alpha": 9.97481142508527
+          },
+          {
+            "start": 50000,
+            "end": 100000,
+            "slope_path": 3.8168115741628936,
+            "center_path_over_h": 22.623584613519288,
+            "readout_path_over_alpha": 8.538287891149716
+          },
+          {
+            "start": 95000,
+            "end": 100000,
+            "slope_path": 0.2535510337911529,
+            "center_path_over_h": 2.0561148891934953,
+            "readout_path_over_alpha": 0.8180621432923767
+          }
+        ]
+      }
+    ],
+    "new_case_updates": 100000,
+    "new_training_seconds": 12.545243188995528,
+    "checkpoint_seconds": 138.51791452200018,
+    "wall_seconds": 158.57483380199983
+  },
+  {
+    "group": "W512_five_sine_phase_s0_frozen_post_transfer",
+    "step": 100000,
+    "run_ids": [
+      "W512_five_sine_phase_s0_frozen_post_transfer_Gsmall"
+    ],
+    "failed_at": [
+      0
+    ],
+    "current_mse": [
+      0.0025979335439443355
+    ],
+    "endpoints": [
+      {
+        "run_id": "W512_five_sine_phase_s0_frozen_post_transfer_Gsmall",
+        "target": "five_sine_phase",
+        "seed": 0,
+        "setting": "frozen_post",
+        "base_lr": 0.001,
+        "prescription": "Gsmall",
+        "center_factor": "sqrt_h",
+        "failed_at": 0,
+        "recorded_updates": 100000,
+        "window_20k": 0.0056408449041717625,
+        "window_50k": 0.002601441876001581,
+        "window_100k": 0.002597981220366416,
+        "first_2k_window_below": {
+          "0.0001": null,
+          "1e-06": null,
+          "1e-08": null,
+          "1e-10": null
+        },
+        "travel_intervals": [
+          {
+            "start": 0,
+            "end": 100,
+            "slope_path": 0.22507306077544884,
+            "center_path_over_h": 1.2671053519022497,
+            "readout_path_over_alpha": 0.2854741107262344
+          },
+          {
+            "start": 100,
+            "end": 1000,
+            "slope_path": 0.6446876934805605,
+            "center_path_over_h": 9.170202003313474,
+            "readout_path_over_alpha": 2.303092690793207
+          },
+          {
+            "start": 1000,
+            "end": 20000,
+            "slope_path": 4.996250269011676,
+            "center_path_over_h": 39.79726614549861,
+            "readout_path_over_alpha": 15.838849461455059
+          },
+          {
+            "start": 20000,
+            "end": 50000,
+            "slope_path": 1.408357574037007,
+            "center_path_over_h": 15.659676456339426,
+            "readout_path_over_alpha": 6.49250426673666
+          },
+          {
+            "start": 50000,
+            "end": 100000,
+            "slope_path": 0.4060560543822946,
+            "center_path_over_h": 17.06376154540169,
+            "readout_path_over_alpha": 7.882416832784534
+          },
+          {
+            "start": 95000,
+            "end": 100000,
+            "slope_path": 0.039269731779114816,
+            "center_path_over_h": 1.857502810685192,
+            "readout_path_over_alpha": 0.8509547952380786
+          }
+        ]
+      }
+    ],
+    "new_case_updates": 100000,
+    "new_training_seconds": 13.158722530000887,
+    "checkpoint_seconds": 139.69155801700026,
+    "wall_seconds": 160.55787129299983
+  },
+  {
+    "group": "W512_five_sine_phase_s1_ordinary_transfer",
+    "step": 100000,
+    "run_ids": [
+      "W512_five_sine_phase_s1_ordinary_transfer_R0"
+    ],
+    "failed_at": [
+      0
+    ],
+    "current_mse": [
+      5.486047302456943e-06
+    ],
+    "endpoints": [
+      {
+        "run_id": "W512_five_sine_phase_s1_ordinary_transfer_R0",
+        "target": "five_sine_phase",
+        "seed": 1,
+        "setting": "ordinary",
+        "base_lr": 0.001,
+        "prescription": "R0",
+        "center_factor": "sqrt_h",
+        "failed_at": 0,
+        "recorded_updates": 100000,
+        "window_20k": 0.044117360086120834,
+        "window_50k": 6.176245784540122e-05,
+        "window_100k": 6.471567030445714e-06,
+        "first_2k_window_below": {
+          "0.0001": 46803,
+          "1e-06": null,
+          "1e-08": null,
+          "1e-10": null
+        },
+        "travel_intervals": [
+          {
+            "start": 0,
+            "end": 100,
+            "slope_path": 0.010490020354471717,
+            "center_path_over_h": 0.6175803528780818,
+            "readout_path_over_alpha": 0.192506013988782
+          },
+          {
+            "start": 100,
+            "end": 1000,
+            "slope_path": 0.051480618122635775,
+            "center_path_over_h": 8.021098148663729,
+            "readout_path_over_alpha": 1.885739603620161
+          },
+          {
+            "start": 1000,
+            "end": 20000,
+            "slope_path": 1.5130827994952492,
+            "center_path_over_h": 52.074037064371765,
+            "readout_path_over_alpha": 20.170309230392366
+          },
+          {
+            "start": 20000,
+            "end": 50000,
+            "slope_path": 1.5025293174799423,
+            "center_path_over_h": 29.566659324947466,
+            "readout_path_over_alpha": 11.24569991533705
+          },
+          {
+            "start": 50000,
+            "end": 100000,
+            "slope_path": 1.0098974580603644,
+            "center_path_over_h": 23.020745150735017,
+            "readout_path_over_alpha": 9.102500366525199
+          },
+          {
+            "start": 95000,
+            "end": 100000,
+            "slope_path": 0.09331635780331154,
+            "center_path_over_h": 2.257965265111365,
+            "readout_path_over_alpha": 0.9884559030457889
+          }
+        ]
+      }
+    ],
+    "new_case_updates": 100000,
+    "new_training_seconds": 12.340627105001431,
+    "checkpoint_seconds": 132.41976065799986,
+    "wall_seconds": 151.87470491
+  },
+  {
+    "group": "W512_five_sine_phase_s1_hard_pre_transfer",
+    "step": 100000,
+    "run_ids": [
+      "W512_five_sine_phase_s1_hard_pre_transfer_R0"
+    ],
+    "failed_at": [
+      0
+    ],
+    "current_mse": [
+      1.4618845748783606e-05
+    ],
+    "endpoints": [
+      {
+        "run_id": "W512_five_sine_phase_s1_hard_pre_transfer_R0",
+        "target": "five_sine_phase",
+        "seed": 1,
+        "setting": "hard_pre",
+        "base_lr": 0.001,
+        "prescription": "R0",
+        "center_factor": "sqrt_h",
+        "failed_at": 0,
+        "recorded_updates": 100000,
+        "window_20k": 0.04337107123128908,
+        "window_50k": 0.004654639902275373,
+        "window_100k": 1.5400654878680342e-05,
+        "first_2k_window_below": {
+          "0.0001": 76694,
+          "1e-06": null,
+          "1e-08": null,
+          "1e-10": null
+        },
+        "travel_intervals": [
+          {
+            "start": 0,
+            "end": 100,
+            "slope_path": 0.01171267209682215,
+            "center_path_over_h": 0.7020864829833495,
+            "readout_path_over_alpha": 0.21980243785946293
+          },
+          {
+            "start": 100,
+            "end": 1000,
+            "slope_path": 0.018461952377391413,
+            "center_path_over_h": 8.183839586803765,
+            "readout_path_over_alpha": 1.6310018529665735
+          },
+          {
+            "start": 1000,
+            "end": 20000,
+            "slope_path": 0.9030948631496087,
+            "center_path_over_h": 59.680853157936845,
+            "readout_path_over_alpha": 19.545053967192356
+          },
+          {
+            "start": 20000,
+            "end": 50000,
+            "slope_path": 1.7886667753499164,
+            "center_path_over_h": 24.51927206039733,
+            "readout_path_over_alpha": 10.303062862940955
+          },
+          {
+            "start": 50000,
+            "end": 100000,
+            "slope_path": 2.2723080711361927,
+            "center_path_over_h": 26.697113175393312,
+            "readout_path_over_alpha": 9.42967674002612
+          },
+          {
+            "start": 95000,
+            "end": 100000,
+            "slope_path": 0.1973057367550114,
+            "center_path_over_h": 1.8940676147030122,
+            "readout_path_over_alpha": 0.7019845681080268
+          }
+        ]
+      }
+    ],
+    "new_case_updates": 100000,
+    "new_training_seconds": 13.17818720500054,
+    "checkpoint_seconds": 133.76801292699952,
+    "wall_seconds": 154.42730938299997
+  },
+  {
+    "group": "W512_five_sine_phase_s1_soft_pre_transfer",
+    "step": 100000,
+    "run_ids": [
+      "W512_five_sine_phase_s1_soft_pre_transfer_R0"
+    ],
+    "failed_at": [
+      0
+    ],
+    "current_mse": [
+      1.1255392499442105e-05
+    ],
+    "endpoints": [
+      {
+        "run_id": "W512_five_sine_phase_s1_soft_pre_transfer_R0",
+        "target": "five_sine_phase",
+        "seed": 1,
+        "setting": "soft_pre",
+        "base_lr": 0.001,
+        "prescription": "R0",
+        "center_factor": "sqrt_h",
+        "failed_at": 0,
+        "recorded_updates": 100000,
+        "window_20k": 0.05431312200527754,
+        "window_50k": 9.232892465452091e-05,
+        "window_100k": 1.362089793670621e-05,
+        "first_2k_window_below": {
+          "0.0001": 49340,
+          "1e-06": null,
+          "1e-08": null,
+          "1e-10": null
+        },
+        "travel_intervals": [
+          {
+            "start": 0,
+            "end": 100,
+            "slope_path": 0.010945066510075865,
+            "center_path_over_h": 0.6506098414327967,
+            "readout_path_over_alpha": 0.20485515466144136
+          },
+          {
+            "start": 100,
+            "end": 1000,
+            "slope_path": 0.028791760702499697,
+            "center_path_over_h": 8.064514260340852,
+            "readout_path_over_alpha": 1.8551290594681553
+          },
+          {
+            "start": 1000,
+            "end": 20000,
+            "slope_path": 0.9891031883184406,
+            "center_path_over_h": 51.19572920218085,
+            "readout_path_over_alpha": 19.848847060041862
+          },
+          {
+            "start": 20000,
+            "end": 50000,
+            "slope_path": 1.92083222136782,
+            "center_path_over_h": 30.409223858312334,
+            "readout_path_over_alpha": 12.699761197309236
+          },
+          {
+            "start": 50000,
+            "end": 100000,
+            "slope_path": 1.6817278572310688,
+            "center_path_over_h": 21.4270188340331,
+            "readout_path_over_alpha": 8.733499147324224
+          },
+          {
+            "start": 95000,
+            "end": 100000,
+            "slope_path": 0.12653273294636586,
+            "center_path_over_h": 2.6152997015905437,
+            "readout_path_over_alpha": 1.0987411798882079
+          }
+        ]
+      }
+    ],
+    "new_case_updates": 100000,
+    "new_training_seconds": 13.340625419996059,
+    "checkpoint_seconds": 145.4826633610005,
+    "wall_seconds": 166.28216806
+  },
+  {
+    "group": "W512_five_sine_phase_s1_soft_post_transfer",
+    "step": 100000,
+    "run_ids": [
+      "W512_five_sine_phase_s1_soft_post_transfer_Gsmall"
+    ],
+    "failed_at": [
+      0
+    ],
+    "current_mse": [
+      2.268594015493457e-06
+    ],
+    "endpoints": [
+      {
+        "run_id": "W512_five_sine_phase_s1_soft_post_transfer_Gsmall",
+        "target": "five_sine_phase",
+        "seed": 1,
+        "setting": "soft_post",
+        "base_lr": 0.001,
+        "prescription": "Gsmall",
+        "center_factor": "sqrt_h",
+        "failed_at": 0,
+        "recorded_updates": 100000,
+        "window_20k": 0.0019615829280852613,
+        "window_50k": 7.277847266846483e-06,
+        "window_100k": 2.733018251405369e-06,
+        "first_2k_window_below": {
+          "0.0001": 34572,
+          "1e-06": null,
+          "1e-08": null,
+          "1e-10": null
+        },
+        "travel_intervals": [
+          {
+            "start": 0,
+            "end": 100,
+            "slope_path": 0.20334172271071504,
+            "center_path_over_h": 1.2174370727591812,
+            "readout_path_over_alpha": 0.24614046076257243
+          },
+          {
+            "start": 100,
+            "end": 1000,
+            "slope_path": 0.2732942091182421,
+            "center_path_over_h": 9.078490376258255,
+            "readout_path_over_alpha": 2.0569722392813583
+          },
+          {
+            "start": 1000,
+            "end": 20000,
+            "slope_path": 1.404534529820831,
+            "center_path_over_h": 36.923607247061305,
+            "readout_path_over_alpha": 16.801789469243815
+          },
+          {
+            "start": 20000,
+            "end": 50000,
+            "slope_path": 0.38778046526620946,
+            "center_path_over_h": 16.700104143345527,
+            "readout_path_over_alpha": 6.9020067659618505
+          },
+          {
+            "start": 50000,
+            "end": 100000,
+            "slope_path": 0.18803974076356378,
+            "center_path_over_h": 20.201147161365107,
+            "readout_path_over_alpha": 9.18760512174216
+          },
+          {
+            "start": 95000,
+            "end": 100000,
+            "slope_path": 0.015478317179467823,
+            "center_path_over_h": 2.182404387479144,
+            "readout_path_over_alpha": 0.9843217083865105
+          }
+        ]
+      }
+    ],
+    "new_case_updates": 100000,
+    "new_training_seconds": 13.825033060998976,
+    "checkpoint_seconds": 136.40427906100012,
+    "wall_seconds": 157.47950639499982
+  },
+  {
+    "group": "W512_five_sine_phase_s1_frozen_pre_transfer",
+    "step": 100000,
+    "run_ids": [
+      "W512_five_sine_phase_s1_frozen_pre_transfer_R0"
+    ],
+    "failed_at": [
+      0
+    ],
+    "current_mse": [
+      2.2761849953908945e-06
+    ],
+    "endpoints": [
+      {
+        "run_id": "W512_five_sine_phase_s1_frozen_pre_transfer_R0",
+        "target": "five_sine_phase",
+        "seed": 1,
+        "setting": "frozen_pre",
+        "base_lr": 0.001,
+        "prescription": "R0",
+        "center_factor": "sqrt_h",
+        "failed_at": 0,
+        "recorded_updates": 100000,
+        "window_20k": 0.07405509986888958,
+        "window_50k": 3.5642378549612076e-05,
+        "window_100k": 3.570434159519022e-06,
+        "first_2k_window_below": {
+          "0.0001": 47707,
+          "1e-06": null,
+          "1e-08": null,
+          "1e-10": null
+        },
+        "travel_intervals": [
+          {
+            "start": 0,
+            "end": 100,
+            "slope_path": 0.010491150657637383,
+            "center_path_over_h": 0.617623416070145,
+            "readout_path_over_alpha": 0.1925170768609596
+          },
+          {
+            "start": 100,
+            "end": 1000,
+            "slope_path": 0.051315747366269246,
+            "center_path_over_h": 8.021305358275253,
+            "readout_path_over_alpha": 1.885758469664786
+          },
+          {
+            "start": 1000,
+            "end": 20000,
+            "slope_path": 1.4954172670327481,
+            "center_path_over_h": 47.34489918366812,
+            "readout_path_over_alpha": 18.49912946449894
+          },
+          {
+            "start": 20000,
+            "end": 50000,
+            "slope_path": 2.6981397048466054,
+            "center_path_over_h": 32.16741066318196,
+            "readout_path_over_alpha": 13.87585421845181
+          },
+          {
+            "start": 50000,
+            "end": 100000,
+            "slope_path": 3.3917538553295454,
+            "center_path_over_h": 23.745898379276824,
+            "readout_path_over_alpha": 8.93709254590616
+          },
+          {
+            "start": 95000,
+            "end": 100000,
+            "slope_path": 0.24527888036158216,
+            "center_path_over_h": 2.6140503569383853,
+            "readout_path_over_alpha": 0.9569740560168379
+          }
+        ]
+      }
+    ],
+    "new_case_updates": 100000,
+    "new_training_seconds": 12.499914289997378,
+    "checkpoint_seconds": 135.81887062299984,
+    "wall_seconds": 155.55548077799995
+  },
+  {
+    "group": "W512_five_sine_phase_s1_frozen_post_transfer",
+    "step": 100000,
+    "run_ids": [
+      "W512_five_sine_phase_s1_frozen_post_transfer_Gsmall"
+    ],
+    "failed_at": [
+      0
+    ],
+    "current_mse": [
+      0.00038655326233980665
+    ],
+    "endpoints": [
+      {
+        "run_id": "W512_five_sine_phase_s1_frozen_post_transfer_Gsmall",
+        "target": "five_sine_phase",
+        "seed": 1,
+        "setting": "frozen_post",
+        "base_lr": 0.001,
+        "prescription": "Gsmall",
+        "center_factor": "sqrt_h",
+        "failed_at": 0,
+        "recorded_updates": 100000,
+        "window_20k": 0.005559298998443364,
+        "window_50k": 0.0004030293607410661,
+        "window_100k": 0.0003851170976977587,
+        "first_2k_window_below": {
+          "0.0001": null,
+          "1e-06": null,
+          "1e-08": null,
+          "1e-10": null
+        },
+        "travel_intervals": [
+          {
+            "start": 0,
+            "end": 100,
+            "slope_path": 0.194193641646659,
+            "center_path_over_h": 1.2091628178575073,
+            "readout_path_over_alpha": 0.24480764233020708
+          },
+          {
+            "start": 100,
+            "end": 1000,
+            "slope_path": 0.5879571319093502,
+            "center_path_over_h": 9.253403205477646,
+            "readout_path_over_alpha": 2.12872468467725
+          },
+          {
+            "start": 1000,
+            "end": 20000,
+            "slope_path": 5.719882052533363,
+            "center_path_over_h": 45.95803308607357,
+            "readout_path_over_alpha": 16.326728384985103
+          },
+          {
+            "start": 20000,
+            "end": 50000,
+            "slope_path": 2.28082481679584,
+            "center_path_over_h": 26.787615489729976,
+            "readout_path_over_alpha": 9.098157081066784
+          },
+          {
+            "start": 50000,
+            "end": 100000,
+            "slope_path": 0.6153153501588555,
+            "center_path_over_h": 18.79332493085809,
+            "readout_path_over_alpha": 8.759255070455344
+          },
+          {
+            "start": 95000,
+            "end": 100000,
+            "slope_path": 0.058378968546476895,
+            "center_path_over_h": 1.8016774714822523,
+            "readout_path_over_alpha": 0.8254926094892189
+          }
+        ]
+      }
+    ],
+    "new_case_updates": 100000,
+    "new_training_seconds": 13.202326063999408,
+    "checkpoint_seconds": 133.50481904800017,
+    "wall_seconds": 154.12488619099986
+  },
+  {
+    "group": "W512_wavepacket_s0_ordinary_transfer",
+    "step": 100000,
+    "run_ids": [
+      "W512_wavepacket_s0_ordinary_transfer_R0"
+    ],
+    "failed_at": [
+      0
+    ],
+    "current_mse": [
+      2.678008843152815e-07
+    ],
+    "endpoints": [
+      {
+        "run_id": "W512_wavepacket_s0_ordinary_transfer_R0",
+        "target": "wavepacket",
+        "seed": 0,
+        "setting": "ordinary",
+        "base_lr": 0.001,
+        "prescription": "R0",
+        "center_factor": "sqrt_h",
+        "failed_at": 0,
+        "recorded_updates": 100000,
+        "window_20k": 0.999866350901996,
+        "window_50k": 6.504936006048325e-06,
+        "window_100k": 6.00887617454699e-07,
+        "first_2k_window_below": {
+          "0.0001": 46168,
+          "1e-06": 69686,
+          "1e-08": null,
+          "1e-10": null
+        },
+        "travel_intervals": [
+          {
+            "start": 0,
+            "end": 100,
+            "slope_path": 0.007331514700290128,
+            "center_path_over_h": 0.20183156299875374,
+            "readout_path_over_alpha": 0.1075669252384892
+          },
+          {
+            "start": 100,
+            "end": 1000,
+            "slope_path": 0.00014925938808190827,
+            "center_path_over_h": 0.0018478347533277995,
+            "readout_path_over_alpha": 0.0008531515154988665
+          },
+          {
+            "start": 1000,
+            "end": 20000,
+            "slope_path": 0.11934824562075391,
+            "center_path_over_h": 3.020292454323533,
+            "readout_path_over_alpha": 1.6353985463363285
+          },
+          {
+            "start": 20000,
+            "end": 50000,
+            "slope_path": 2.3004913027056157,
+            "center_path_over_h": 39.52450967739282,
+            "readout_path_over_alpha": 26.272251509810975
+          },
+          {
+            "start": 50000,
+            "end": 100000,
+            "slope_path": 0.6314017874852832,
+            "center_path_over_h": 20.587254487032695,
+            "readout_path_over_alpha": 10.126314450146676
+          },
+          {
+            "start": 95000,
+            "end": 100000,
+            "slope_path": 0.05204916035806863,
+            "center_path_over_h": 2.0275645924832686,
+            "readout_path_over_alpha": 1.0142492745484
+          }
+        ]
+      }
+    ],
+    "new_case_updates": 100000,
+    "new_training_seconds": 12.231915584996386,
+    "checkpoint_seconds": 132.63590042800047,
+    "wall_seconds": 152.21437668
+  },
+  {
+    "group": "W512_wavepacket_s0_hard_pre_transfer",
+    "step": 100000,
+    "run_ids": [
+      "W512_wavepacket_s0_hard_pre_transfer_R0"
+    ],
+    "failed_at": [
+      0
+    ],
+    "current_mse": [
+      9.842931178982522e-08
+    ],
+    "endpoints": [
+      {
+        "run_id": "W512_wavepacket_s0_hard_pre_transfer_R0",
+        "target": "wavepacket",
+        "seed": 0,
+        "setting": "hard_pre",
+        "base_lr": 0.001,
+        "prescription": "R0",
+        "center_factor": "sqrt_h",
+        "failed_at": 0,
+        "recorded_updates": 100000,
+        "window_20k": 0.9372064968747214,
+        "window_50k": 1.4017570846978965e-06,
+        "window_100k": 5.890919961688453e-07,
+        "first_2k_window_below": {
+          "0.0001": 32096,
+          "1e-06": 55323,
+          "1e-08": null,
+          "1e-10": null
+        },
+        "travel_intervals": [
+          {
+            "start": 0,
+            "end": 100,
+            "slope_path": 0.007971785877338792,
+            "center_path_over_h": 0.20272517332864656,
+            "readout_path_over_alpha": 0.10933572207102031
+          },
+          {
+            "start": 100,
+            "end": 1000,
+            "slope_path": 0.00018808861191972726,
+            "center_path_over_h": 0.005992214574708384,
+            "readout_path_over_alpha": 0.0016160531361474617
+          },
+          {
+            "start": 1000,
+            "end": 20000,
+            "slope_path": 0.9213639630795742,
+            "center_path_over_h": 18.360250121687844,
+            "readout_path_over_alpha": 7.464578117432119
+          },
+          {
+            "start": 20000,
+            "end": 50000,
+            "slope_path": 1.1958854673662347,
+            "center_path_over_h": 32.13146190021058,
+            "readout_path_over_alpha": 20.24194487455695
+          },
+          {
+            "start": 50000,
+            "end": 100000,
+            "slope_path": 1.0296139142316625,
+            "center_path_over_h": 19.90629602059486,
+            "readout_path_over_alpha": 8.798820943630531
+          },
+          {
+            "start": 95000,
+            "end": 100000,
+            "slope_path": 0.09454660498386969,
+            "center_path_over_h": 1.913468315508913,
+            "readout_path_over_alpha": 0.8535540786674674
+          }
+        ]
+      }
+    ],
+    "new_case_updates": 100000,
+    "new_training_seconds": 13.256116569998767,
+    "checkpoint_seconds": 124.47048583500055,
+    "wall_seconds": 146.13846699500004
+  },
+  {
+    "group": "W512_wavepacket_s0_soft_pre_transfer",
+    "step": 100000,
+    "run_ids": [
+      "W512_wavepacket_s0_soft_pre_transfer_R0"
+    ],
+    "failed_at": [
+      0
+    ],
+    "current_mse": [
+      2.9493435036183417e-07
+    ],
+    "endpoints": [
+      {
+        "run_id": "W512_wavepacket_s0_soft_pre_transfer_R0",
+        "target": "wavepacket",
+        "seed": 0,
+        "setting": "soft_pre",
+        "base_lr": 0.001,
+        "prescription": "R0",
+        "center_factor": "sqrt_h",
+        "failed_at": 0,
+        "recorded_updates": 100000,
+        "window_20k": 0.9998664729929567,
+        "window_50k": 1.224961493848676e-06,
+        "window_100k": 5.915468652711984e-07,
+        "first_2k_window_below": {
+          "0.0001": 35812,
+          "1e-06": 53369,
+          "1e-08": null,
+          "1e-10": null
+        },
+        "travel_intervals": [
+          {
+            "start": 0,
+            "end": 100,
+            "slope_path": 0.007489622652846089,
+            "center_path_over_h": 0.20041494045504352,
+            "readout_path_over_alpha": 0.10713546597723911
+          },
+          {
+            "start": 100,
+            "end": 1000,
+            "slope_path": 0.00014498386025742788,
+            "center_path_over_h": 0.0016546693357251134,
+            "readout_path_over_alpha": 0.0007783236802959646
+          },
+          {
+            "start": 1000,
+            "end": 20000,
+            "slope_path": 0.189640515610285,
+            "center_path_over_h": 3.787862012809054,
+            "readout_path_over_alpha": 1.8914176619659187
+          },
+          {
+            "start": 20000,
+            "end": 50000,
+            "slope_path": 1.8718626587749383,
+            "center_path_over_h": 43.79503248427745,
+            "readout_path_over_alpha": 27.99735402139505
+          },
+          {
+            "start": 50000,
+            "end": 100000,
+            "slope_path": 1.1488738138616772,
+            "center_path_over_h": 22.156217410157332,
+            "readout_path_over_alpha": 9.955342458859755
+          },
+          {
+            "start": 95000,
+            "end": 100000,
+            "slope_path": 0.09722716971365102,
+            "center_path_over_h": 1.97555480914041,
+            "readout_path_over_alpha": 0.8879633879966565
+          }
+        ]
+      }
+    ],
+    "new_case_updates": 100000,
+    "new_training_seconds": 13.205535802997474,
+    "checkpoint_seconds": 122.34919860400123,
+    "wall_seconds": 143.44323490199986
+  },
+  {
+    "group": "W512_wavepacket_s0_soft_post_transfer",
+    "step": 100000,
+    "run_ids": [
+      "W512_wavepacket_s0_soft_post_transfer_Gsmall"
+    ],
+    "failed_at": [
+      0
+    ],
+    "current_mse": [
+      7.954350583198656e-07
+    ],
+    "endpoints": [
+      {
+        "run_id": "W512_wavepacket_s0_soft_post_transfer_Gsmall",
+        "target": "wavepacket",
+        "seed": 0,
+        "setting": "soft_post",
+        "base_lr": 0.001,
+        "prescription": "Gsmall",
+        "center_factor": "sqrt_h",
+        "failed_at": 0,
+        "recorded_updates": 100000,
+        "window_20k": 0.0003197764713854852,
+        "window_50k": 4.479525341302058e-06,
+        "window_100k": 1.3097679870979244e-06,
+        "first_2k_window_below": {
+          "0.0001": 26756,
+          "1e-06": null,
+          "1e-08": null,
+          "1e-10": null
+        },
+        "travel_intervals": [
+          {
+            "start": 0,
+            "end": 100,
+            "slope_path": 0.30198213164262283,
+            "center_path_over_h": 0.5850800496822334,
+            "readout_path_over_alpha": 0.11190712169452283
+          },
+          {
+            "start": 100,
+            "end": 1000,
+            "slope_path": 0.6014588581901877,
+            "center_path_over_h": 2.6328321878394716,
+            "readout_path_over_alpha": 0.9380918208676171
+          },
+          {
+            "start": 1000,
+            "end": 20000,
+            "slope_path": 2.60306677646327,
+            "center_path_over_h": 26.953264143882286,
+            "readout_path_over_alpha": 20.806142888232266
+          },
+          {
+            "start": 20000,
+            "end": 50000,
+            "slope_path": 1.05728268563727,
+            "center_path_over_h": 10.997256625672009,
+            "readout_path_over_alpha": 5.476027788069372
+          },
+          {
+            "start": 50000,
+            "end": 100000,
+            "slope_path": 1.1640891367287214,
+            "center_path_over_h": 20.185282688499598,
+            "readout_path_over_alpha": 9.101416148866107
+          },
+          {
+            "start": 95000,
+            "end": 100000,
+            "slope_path": 0.10927778377045888,
+            "center_path_over_h": 2.0665473508610406,
+            "readout_path_over_alpha": 0.9345021753186192
+          }
+        ]
+      }
+    ],
+    "new_case_updates": 100000,
+    "new_training_seconds": 13.645214548000695,
+    "checkpoint_seconds": 123.14965205899989,
+    "wall_seconds": 144.100653685
+  },
+  {
+    "group": "W512_wavepacket_s0_frozen_post_transfer",
+    "step": 100000,
+    "run_ids": [
+      "W512_wavepacket_s0_frozen_post_transfer_Gsmall"
+    ],
+    "failed_at": [
+      0
+    ],
+    "current_mse": [
+      1.2241059140613715e-07
+    ],
+    "endpoints": [
+      {
+        "run_id": "W512_wavepacket_s0_frozen_post_transfer_Gsmall",
+        "target": "wavepacket",
+        "seed": 0,
+        "setting": "frozen_post",
+        "base_lr": 0.001,
+        "prescription": "Gsmall",
+        "center_factor": "sqrt_h",
+        "failed_at": 0,
+        "recorded_updates": 100000,
+        "window_20k": 3.5786542937235527e-06,
+        "window_50k": 7.980227514283448e-07,
+        "window_100k": 5.999901969898188e-07,
+        "first_2k_window_below": {
+          "0.0001": 14658,
+          "1e-06": 36028,
+          "1e-08": null,
+          "1e-10": null
+        },
+        "travel_intervals": [
+          {
+            "start": 0,
+            "end": 100,
+            "slope_path": 0.3183377056386159,
+            "center_path_over_h": 0.5729203361574711,
+            "readout_path_over_alpha": 0.1115572824344552
+          },
+          {
+            "start": 100,
+            "end": 1000,
+            "slope_path": 1.0485588008212117,
+            "center_path_over_h": 2.808758356324346,
+            "readout_path_over_alpha": 0.9521649567586021
+          },
+          {
+            "start": 1000,
+            "end": 20000,
+            "slope_path": 4.305351761433628,
+            "center_path_over_h": 21.91861032397155,
+            "readout_path_over_alpha": 19.532633981652207
+          },
+          {
+            "start": 20000,
+            "end": 50000,
+            "slope_path": 1.2645044518380244,
+            "center_path_over_h": 12.573666370297161,
+            "readout_path_over_alpha": 5.635323175602471
+          },
+          {
+            "start": 50000,
+            "end": 100000,
+            "slope_path": 1.7027956235133779,
+            "center_path_over_h": 21.366459528717847,
+            "readout_path_over_alpha": 9.651123127434758
+          },
+          {
+            "start": 95000,
+            "end": 100000,
+            "slope_path": 0.1703205921109366,
+            "center_path_over_h": 2.227057100290966,
+            "readout_path_over_alpha": 1.0090840130238403
+          }
+        ]
+      }
+    ],
+    "new_case_updates": 100000,
+    "new_training_seconds": 12.816364770002565,
+    "checkpoint_seconds": 128.85900537800035,
+    "wall_seconds": 148.84868843699996
+  },
+  {
+    "group": "W512_wavepacket_s0_frozen_pre_transfer",
+    "step": 100000,
+    "run_ids": [
+      "W512_wavepacket_s0_frozen_pre_transfer_R0"
+    ],
+    "failed_at": [
+      0
+    ],
+    "current_mse": [
+      1.9186484881337764e-07
+    ],
+    "endpoints": [
+      {
+        "run_id": "W512_wavepacket_s0_frozen_pre_transfer_R0",
+        "target": "wavepacket",
+        "seed": 0,
+        "setting": "frozen_pre",
+        "base_lr": 0.001,
+        "prescription": "R0",
+        "center_factor": "sqrt_h",
+        "failed_at": 0,
+        "recorded_updates": 100000,
+        "window_20k": 0.9998664200099889,
+        "window_50k": 1.744165214634977e-06,
+        "window_100k": 5.763131100842368e-07,
+        "first_2k_window_below": {
+          "0.0001": 37712,
+          "1e-06": 60295,
+          "1e-08": null,
+          "1e-10": null
+        },
+        "travel_intervals": [
+          {
+            "start": 0,
+            "end": 100,
+            "slope_path": 0.0073374912012758526,
+            "center_path_over_h": 0.20179575028599026,
+            "readout_path_over_alpha": 0.10751086050114662
+          },
+          {
+            "start": 100,
+            "end": 1000,
+            "slope_path": 0.00014839022203190478,
+            "center_path_over_h": 0.001850579583135244,
+            "readout_path_over_alpha": 0.0008516916640316482
+          },
+          {
+            "start": 1000,
+            "end": 20000,
+            "slope_path": 0.1781714066434916,
+            "center_path_over_h": 3.7389224643640913,
+            "readout_path_over_alpha": 1.848785722265487
+          },
+          {
+            "start": 20000,
+            "end": 50000,
+            "slope_path": 2.755383253307964,
+            "center_path_over_h": 41.475042454233375,
+            "readout_path_over_alpha": 27.358253951923206
+          },
+          {
+            "start": 50000,
+            "end": 100000,
+            "slope_path": 1.4481840275158044,
+            "center_path_over_h": 17.309353349423294,
+            "readout_path_over_alpha": 8.15081538573007
+          },
+          {
+            "start": 95000,
+            "end": 100000,
+            "slope_path": 0.11193805464445995,
+            "center_path_over_h": 1.6146821909930202,
+            "readout_path_over_alpha": 0.7628400661148894
+          }
+        ]
+      }
+    ],
+    "new_case_updates": 100000,
+    "new_training_seconds": 12.507590133006488,
+    "checkpoint_seconds": 137.53989567800045,
+    "wall_seconds": 157.1681547989997
+  },
+  {
+    "group": "W512_wavepacket_s1_ordinary_transfer",
+    "step": 100000,
+    "run_ids": [
+      "W512_wavepacket_s1_ordinary_transfer_R0"
+    ],
+    "failed_at": [
+      0
+    ],
+    "current_mse": [
+      5.744137319672378e-07
+    ],
+    "endpoints": [
+      {
+        "run_id": "W512_wavepacket_s1_ordinary_transfer_R0",
+        "target": "wavepacket",
+        "seed": 1,
+        "setting": "ordinary",
+        "base_lr": 0.001,
+        "prescription": "R0",
+        "center_factor": "sqrt_h",
+        "failed_at": 0,
+        "recorded_updates": 100000,
+        "window_20k": 0.999866311195372,
+        "window_50k": 1.6374565554022763e-06,
+        "window_100k": 5.900705072279183e-07,
+        "first_2k_window_below": {
+          "0.0001": 33578,
+          "1e-06": 63114,
+          "1e-08": null,
+          "1e-10": null
+        },
+        "travel_intervals": [
+          {
+            "start": 0,
+            "end": 100,
+            "slope_path": 0.007453369594308093,
+            "center_path_over_h": 0.23954940356177867,
+            "readout_path_over_alpha": 0.11460204056977712
+          },
+          {
+            "start": 100,
+            "end": 1000,
+            "slope_path": 0.0001570638550666143,
+            "center_path_over_h": 0.001114940741782935,
+            "readout_path_over_alpha": 0.000684564246226128
+          },
+          {
+            "start": 1000,
+            "end": 20000,
+            "slope_path": 0.09661350250411811,
+            "center_path_over_h": 2.4592482204135004,
+            "readout_path_over_alpha": 1.6218287888456886
+          },
+          {
+            "start": 20000,
+            "end": 50000,
+            "slope_path": 2.5272149937134265,
+            "center_path_over_h": 45.75828758946647,
+            "readout_path_over_alpha": 28.913265051194344
+          },
+          {
+            "start": 50000,
+            "end": 100000,
+            "slope_path": 0.4925379776876413,
+            "center_path_over_h": 21.105222446849595,
+            "readout_path_over_alpha": 10.414796046181134
+          },
+          {
+            "start": 95000,
+            "end": 100000,
+            "slope_path": 0.04089440359157584,
+            "center_path_over_h": 1.9176266247453093,
+            "readout_path_over_alpha": 0.9553585659156825
+          }
+        ]
+      }
+    ],
+    "new_case_updates": 100000,
+    "new_training_seconds": 12.409365950998108,
+    "checkpoint_seconds": 133.82076807300018,
+    "wall_seconds": 153.47730658599994
+  },
+  {
+    "group": "W512_wavepacket_s1_hard_pre_transfer",
+    "step": 100000,
+    "run_ids": [
+      "W512_wavepacket_s1_hard_pre_transfer_R0"
+    ],
+    "failed_at": [
+      0
+    ],
+    "current_mse": [
+      8.631316603090782e-07
+    ],
+    "endpoints": [
+      {
+        "run_id": "W512_wavepacket_s1_hard_pre_transfer_R0",
+        "target": "wavepacket",
+        "seed": 1,
+        "setting": "hard_pre",
+        "base_lr": 0.001,
+        "prescription": "R0",
+        "center_factor": "sqrt_h",
+        "failed_at": 0,
+        "recorded_updates": 100000,
+        "window_20k": 0.35738343912435355,
+        "window_50k": 6.958953176669791e-06,
+        "window_100k": 1.4768006253756126e-06,
+        "first_2k_window_below": {
+          "0.0001": 39099,
+          "1e-06": null,
+          "1e-08": null,
+          "1e-10": null
+        },
+        "travel_intervals": [
+          {
+            "start": 0,
+            "end": 100,
+            "slope_path": 0.008089505024730045,
+            "center_path_over_h": 0.24029003824295603,
+            "readout_path_over_alpha": 0.11673664603635465
+          },
+          {
+            "start": 100,
+            "end": 1000,
+            "slope_path": 0.00018367441490021213,
+            "center_path_over_h": 0.002912436664171251,
+            "readout_path_over_alpha": 0.0013285680980929325
+          },
+          {
+            "start": 1000,
+            "end": 20000,
+            "slope_path": 1.0527465202317907,
+            "center_path_over_h": 33.82568581475501,
+            "readout_path_over_alpha": 16.168295321341038
+          },
+          {
+            "start": 20000,
+            "end": 50000,
+            "slope_path": 1.3486902077746374,
+            "center_path_over_h": 27.543359950531848,
+            "readout_path_over_alpha": 18.535040953344414
+          },
+          {
+            "start": 50000,
+            "end": 100000,
+            "slope_path": 1.0817965455548246,
+            "center_path_over_h": 20.980328050703626,
+            "readout_path_over_alpha": 9.295889162839716
+          },
+          {
+            "start": 95000,
+            "end": 100000,
+            "slope_path": 0.10647192567207713,
+            "center_path_over_h": 2.1937743537890304,
+            "readout_path_over_alpha": 0.9770571515572719
+          }
+        ]
+      }
+    ],
+    "new_case_updates": 100000,
+    "new_training_seconds": 13.174485194000681,
+    "checkpoint_seconds": 128.4573577870001,
+    "wall_seconds": 149.1208662580002
+  },
+  {
+    "group": "W512_wavepacket_s1_soft_pre_transfer",
+    "step": 100000,
+    "run_ids": [
+      "W512_wavepacket_s1_soft_pre_transfer_R0"
+    ],
+    "failed_at": [
+      0
+    ],
+    "current_mse": [
+      1.2311413433363048e-07
+    ],
+    "endpoints": [
+      {
+        "run_id": "W512_wavepacket_s1_soft_pre_transfer_R0",
+        "target": "wavepacket",
+        "seed": 1,
+        "setting": "soft_pre",
+        "base_lr": 0.001,
+        "prescription": "R0",
+        "center_factor": "sqrt_h",
+        "failed_at": 0,
+        "recorded_updates": 100000,
+        "window_20k": 0.8917276334029323,
+        "window_50k": 9.318513813178636e-07,
+        "window_100k": 5.578224839180369e-07,
+        "first_2k_window_below": {
+          "0.0001": 31605,
+          "1e-06": 48334,
+          "1e-08": null,
+          "1e-10": null
+        },
+        "travel_intervals": [
+          {
+            "start": 0,
+            "end": 100,
+            "slope_path": 0.007629414604260777,
+            "center_path_over_h": 0.23820038810372332,
+            "readout_path_over_alpha": 0.11441326007059201
+          },
+          {
+            "start": 100,
+            "end": 1000,
+            "slope_path": 0.00015219295888771751,
+            "center_path_over_h": 0.0010175426673606316,
+            "readout_path_over_alpha": 0.000590316979231286
+          },
+          {
+            "start": 1000,
+            "end": 20000,
+            "slope_path": 0.6706525868249843,
+            "center_path_over_h": 16.76141319827378,
+            "readout_path_over_alpha": 7.975214944356451
+          },
+          {
+            "start": 20000,
+            "end": 50000,
+            "slope_path": 1.3122843373670539,
+            "center_path_over_h": 30.099903393737478,
+            "readout_path_over_alpha": 22.526169275845078
+          },
+          {
+            "start": 50000,
+            "end": 100000,
+            "slope_path": 1.103990776085123,
+            "center_path_over_h": 21.89619649274524,
+            "readout_path_over_alpha": 9.830480793934226
+          },
+          {
+            "start": 95000,
+            "end": 100000,
+            "slope_path": 0.10794775319002949,
+            "center_path_over_h": 2.228190608851726,
+            "readout_path_over_alpha": 1.003359202041541
+          }
+        ]
+      }
+    ],
+    "new_case_updates": 100000,
+    "new_training_seconds": 13.566307554004197,
+    "checkpoint_seconds": 137.12310750199958,
+    "wall_seconds": 158.7000510730004
+  },
+  {
+    "group": "W512_wavepacket_s1_soft_post_transfer",
+    "step": 100000,
+    "run_ids": [
+      "W512_wavepacket_s1_soft_post_transfer_Gsmall"
+    ],
+    "failed_at": [
+      0
+    ],
+    "current_mse": [
+      6.103869573520144e-07
+    ],
+    "endpoints": [
+      {
+        "run_id": "W512_wavepacket_s1_soft_post_transfer_Gsmall",
+        "target": "wavepacket",
+        "seed": 1,
+        "setting": "soft_post",
+        "base_lr": 0.001,
+        "prescription": "Gsmall",
+        "center_factor": "sqrt_h",
+        "failed_at": 0,
+        "recorded_updates": 100000,
+        "window_20k": 0.0001251018865790257,
+        "window_50k": 2.5291710276286326e-06,
+        "window_100k": 9.6116447928594e-07,
+        "first_2k_window_below": {
+          "0.0001": 21091,
+          "1e-06": 94945,
+          "1e-08": null,
+          "1e-10": null
+        },
+        "travel_intervals": [
+          {
+            "start": 0,
+            "end": 100,
+            "slope_path": 0.37177989820616986,
+            "center_path_over_h": 0.48915572001908,
+            "readout_path_over_alpha": 0.12933452419821764
+          },
+          {
+            "start": 100,
+            "end": 1000,
+            "slope_path": 0.6521769223351415,
+            "center_path_over_h": 2.414971329362895,
+            "readout_path_over_alpha": 1.8415300642277195
+          },
+          {
+            "start": 1000,
+            "end": 20000,
+            "slope_path": 1.5476521487010535,
+            "center_path_over_h": 16.902863723500218,
+            "readout_path_over_alpha": 20.97075911557211
+          },
+          {
+            "start": 20000,
+            "end": 50000,
+            "slope_path": 1.025414462146631,
+            "center_path_over_h": 12.313219077294294,
+            "readout_path_over_alpha": 5.821891757425218
+          },
+          {
+            "start": 50000,
+            "end": 100000,
+            "slope_path": 0.9485145029470334,
+            "center_path_over_h": 21.00868526608786,
+            "readout_path_over_alpha": 9.475240980872165
+          },
+          {
+            "start": 95000,
+            "end": 100000,
+            "slope_path": 0.0802206690654994,
+            "center_path_over_h": 2.134679097475146,
+            "readout_path_over_alpha": 0.962920158295907
+          }
+        ]
+      }
+    ],
+    "new_case_updates": 100000,
+    "new_training_seconds": 13.364222975003486,
+    "checkpoint_seconds": 136.07974831800038,
+    "wall_seconds": 156.5936892339996
+  },
+  {
+    "group": "W512_wavepacket_s1_frozen_pre_transfer",
+    "step": 100000,
+    "run_ids": [
+      "W512_wavepacket_s1_frozen_pre_transfer_R0"
+    ],
+    "failed_at": [
+      0
+    ],
+    "current_mse": [
+      3.2884701185760857e-07
+    ],
+    "endpoints": [
+      {
+        "run_id": "W512_wavepacket_s1_frozen_pre_transfer_R0",
+        "target": "wavepacket",
+        "seed": 1,
+        "setting": "frozen_pre",
+        "base_lr": 0.001,
+        "prescription": "R0",
+        "center_factor": "sqrt_h",
+        "failed_at": 0,
+        "recorded_updates": 100000,
+        "window_20k": 0.9828286078662491,
+        "window_50k": 1.1110151429695452e-06,
+        "window_100k": 5.425863336892069e-07,
+        "first_2k_window_below": {
+          "0.0001": 33346,
+          "1e-06": 52288,
+          "1e-08": null,
+          "1e-10": null
+        },
+        "travel_intervals": [
+          {
+            "start": 0,
+            "end": 100,
+            "slope_path": 0.007465676861558862,
+            "center_path_over_h": 0.23910769278014207,
+            "readout_path_over_alpha": 0.11454440164729225
+          },
+          {
+            "start": 100,
+            "end": 1000,
+            "slope_path": 0.0001508945533664674,
+            "center_path_over_h": 0.0010660880639480944,
+            "readout_path_over_alpha": 0.0006252802323536791
+          },
+          {
+            "start": 1000,
+            "end": 20000,
+            "slope_path": 0.5720199452790427,
+            "center_path_over_h": 10.67235524993812,
+            "readout_path_over_alpha": 4.686922352741832
+          },
+          {
+            "start": 20000,
+            "end": 50000,
+            "slope_path": 2.6475762443843243,
+            "center_path_over_h": 40.70825635590602,
+            "readout_path_over_alpha": 27.31738239840171
+          },
+          {
+            "start": 50000,
+            "end": 100000,
+            "slope_path": 1.1841170396195686,
+            "center_path_over_h": 16.519916652363392,
+            "readout_path_over_alpha": 7.915147439532287
+          },
+          {
+            "start": 95000,
+            "end": 100000,
+            "slope_path": 0.10898747956922936,
+            "center_path_over_h": 1.6662654603392117,
+            "readout_path_over_alpha": 0.7855274206796542
+          }
+        ]
+      }
+    ],
+    "new_case_updates": 100000,
+    "new_training_seconds": 12.512794453002698,
+    "checkpoint_seconds": 127.79313452800034,
+    "wall_seconds": 147.3924768669999
+  },
+  {
+    "group": "W512_wavepacket_s1_frozen_post_transfer",
+    "step": 100000,
+    "run_ids": [
+      "W512_wavepacket_s1_frozen_post_transfer_Gsmall"
+    ],
+    "failed_at": [
+      0
+    ],
+    "current_mse": [
+      1.4104022494717672e-07
+    ],
+    "endpoints": [
+      {
+        "run_id": "W512_wavepacket_s1_frozen_post_transfer_Gsmall",
+        "target": "wavepacket",
+        "seed": 1,
+        "setting": "frozen_post",
+        "base_lr": 0.001,
+        "prescription": "Gsmall",
+        "center_factor": "sqrt_h",
+        "failed_at": 0,
+        "recorded_updates": 100000,
+        "window_20k": 3.582011063245291e-06,
+        "window_50k": 8.325368639415981e-07,
+        "window_100k": 6.228885421459922e-07,
+        "first_2k_window_below": {
+          "0.0001": 14380,
+          "1e-06": 39367,
+          "1e-08": null,
+          "1e-10": null
+        },
+        "travel_intervals": [
+          {
+            "start": 0,
+            "end": 100,
+            "slope_path": 0.412728602603325,
+            "center_path_over_h": 0.49184613213166717,
+            "readout_path_over_alpha": 0.13280955675629305
+          },
+          {
+            "start": 100,
+            "end": 1000,
+            "slope_path": 1.3896838458185206,
+            "center_path_over_h": 2.416120664995399,
+            "readout_path_over_alpha": 1.8824877424911048
+          },
+          {
+            "start": 1000,
+            "end": 20000,
+            "slope_path": 4.354258583099878,
+            "center_path_over_h": 24.206150654052436,
+            "readout_path_over_alpha": 20.547133212253716
+          },
+          {
+            "start": 20000,
+            "end": 50000,
+            "slope_path": 1.1411264907618595,
+            "center_path_over_h": 11.956447212281866,
+            "readout_path_over_alpha": 5.3897327493821905
+          },
+          {
+            "start": 50000,
+            "end": 100000,
+            "slope_path": 1.5229861394371156,
+            "center_path_over_h": 21.091635349125397,
+            "readout_path_over_alpha": 9.496654651387269
+          },
+          {
+            "start": 95000,
+            "end": 100000,
+            "slope_path": 0.14513744943837653,
+            "center_path_over_h": 2.0575819890364206,
+            "readout_path_over_alpha": 0.9286529059725657
+          }
+        ]
+      }
+    ],
+    "new_case_updates": 100000,
+    "new_training_seconds": 12.852536465996309,
+    "checkpoint_seconds": 140.89893811299862,
+    "wall_seconds": 161.2438291210001
+  }
+]
