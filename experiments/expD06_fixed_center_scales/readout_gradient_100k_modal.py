@@ -29,11 +29,11 @@ def main(phase: str="benchmark", output: str=str(study.ROOT)):
         raise ValueError(phase)
     selected = json.loads((destination/"selection.json").read_text())["selected"] if phase == "transfer" else None
     rows = study.manifest("transfer" if phase == "transfer" else "discovery", selected)
-    study.io.write_csv(destination/f"{phase}_manifest.csv", rows)
     groups = [list(values) for _,values in itertools.groupby(rows, key=lambda r:r["group"])]
     if phase == "benchmark":
         groups = [g for g in groups if (g[0]["target"],g[0]["seed"],g[0]["rule"])
                   in (("mixed",0,"ordinary"),("mixed",0,"soft_post"))]
+    study.io.write_csv(destination/f"{phase}_manifest.csv", [row for group in groups for row in group])
     results = []
     for result in train.starmap([(g,5000 if phase == "benchmark" else study.STEPS) for g in groups], order_outputs=False):
         results.append(result)
