@@ -1,0 +1,40 @@
+{
+  "focused": {
+    "passed": 185,
+    "skipped": 5,
+    "log": "pytest_focused.log"
+  },
+  "full": {
+    "failed": 17,
+    "passed": 749,
+    "skipped": 9,
+    "failures": [
+      "constructions/test_tensor_qi_2d.py::test_accuracy_both_precisions[product_sines]",
+      "constructions/test_tensor_qi_2d.py::test_accuracy_both_precisions[radial_bump]",
+      "tests/test_expD17n_norm_factorial.py::test_tabular_is_two_layers_with_layer1_geometry",
+      "tests/test_expD17n_norm_factorial.py::test_tabular_metric_is_variance_normalized",
+      "tests/test_expF10_qi_operator.py::test_rough_darcy_reconstruction_is_bounded",
+      "tests/test_expF10_qi_operator.py::test_load_darcy_downsamples",
+      "tests/test_expF10_qi_operator.py::test_models_forward_backward",
+      "tests/test_expF10_qi_operator.py::test_smoke_train_one_config_returns_finite_loss",
+      "tests/test_expF11_qi_fno_init.py::test_u_qi_is_a_sane_solution",
+      "tests/test_expF11_qi_fno_init.py::test_train_eval_all_methods_finite",
+      "tests/test_expF11_qi_fno_init.py::test_pretrain_init_lowers_starting_loss",
+      "tests/test_expF12_tensor_ns3d.py::test_newton_solve_tiny_converges",
+      "tests/test_expF17_method_scaling_suite.py::test_1d_qi_floor_anchor_lorenz",
+      "tests/test_expF17_method_scaling_suite.py::test_1d_spectral_dynamic_floor_lorenz",
+      "tests/test_expG03_extrapolation.py::test_evaluate_cell_holdout_is_finite_and_harder",
+      "tests/test_expG03_extrapolation.py::test_viz_writes_figures",
+      "tests/test_expI02_block_prior.py::test_structured_regression_loaders"
+    ],
+    "log": "pytest_full.log"
+  },
+  "baseline_revision": "11c63e4f",
+  "baseline_audit": "../function_sweep_100k/test_audit.json",
+  "new_failure_ids": [],
+  "resolved_failure_ids": [],
+  "log_sha256": {
+    "pytest_full.log": "7eb2893fb0dc641adf94c8b947cbf0fcfd170011fe76dc143b697e0d6a2e2a7d",
+    "pytest_focused.log": "9bb9c1d525aabbb59a53b3d8172c27efe82b98ec9717c8857dc6d64eef6c68ed"
+  }
+}

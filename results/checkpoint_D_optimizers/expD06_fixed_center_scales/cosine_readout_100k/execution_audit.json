@@ -1,0 +1,2386 @@
+{
+  "status": "complete",
+  "cases": [
+    {
+      "group": "W512_sine_adam_s0_early",
+      "environment": {
+        "python": "3.12.10",
+        "packages": {
+          "jax": "0.11.1",
+          "jaxlib": "0.11.1",
+          "optax": "0.2.8",
+          "numpy": "2.5.1",
+          "scipy": "1.18.0"
+        },
+        "devices": [
+          "cuda:0"
+        ],
+        "device_kind": "NVIDIA H100 80GB HBM3"
+      },
+      "hashes": {
+        "configuration.json": "d911b35b671623d24150129311115e805ed503b8b24acd876310b9ccf68e0085",
+        "lineage.json": "a353cf345b8eb5002db8db1490c71c96467dfb4e74c8cc7e61149830dba16c0c",
+        "initial.npz": "7d96f4fdd05913d08fc185c63627ef005405d25dfb63d32bd4aa1bda56c192d5",
+        "latest.pkl": "95ec5994dfc384b973e08e8aedfbb295c3a2d6bb64bd6b56ead7be7834ba2fe1",
+        "trace.npz": "c318529262bf36f1a07656e8381df2b73dbdcb0fbc8107eb3b5e131af5f65f0d",
+        "readout_rates.npz": "f8af43fa477baac4d3229ea3705c066b7a2beb453fbd905de8af9194220bfe11"
+      },
+      "lineage": {
+        "source_run": null,
+        "imported_step": 0
+      }
+    },
+    {
+      "group": "W512_sine_adam_s0_late",
+      "environment": {
+        "python": "3.12.10",
+        "packages": {
+          "jax": "0.11.1",
+          "jaxlib": "0.11.1",
+          "optax": "0.2.8",
+          "numpy": "2.5.1",
+          "scipy": "1.18.0"
+        },
+        "devices": [
+          "cuda:0"
+        ],
+        "device_kind": "NVIDIA H100 80GB HBM3"
+      },
+      "hashes": {
+        "configuration.json": "63638f59a848e1a0469090c8f23d1458ce2acf36a6dfc5af2158a7f296eb2280",
+        "lineage.json": "3d02d3ada111f3cab9824f972dbfadcf3b8294c6cf4baa3227fc2d2f94b454c0",
+        "initial.npz": "7d96f4fdd05913d08fc185c63627ef005405d25dfb63d32bd4aa1bda56c192d5",
+        "latest.pkl": "e1dfd776df88328a8e0e46b0f1ad4146c5733561b5053e6632db7b5e0917c80e",
+        "trace.npz": "286085135541b43a5fe464c2a4a0fddabdaa79066d732435febf5b7dc4cba4f0",
+        "readout_rates.npz": "37985292f9681b281fa7b0fc640a46c5f006c92add4bb912185381907a14598c"
+      },
+      "lineage": {
+        "source_run": "function-sweep-100k-v1",
+        "source_group": "W512_sine_adam_s0",
+        "source_run_id": "W512_sine_adam_s0_C",
+        "source_index": 1,
+        "imported_step": 50000,
+        "source_checkpoint_sha256": "763a531d57628244c1180e98237605f9396a0efa5a95807c7631720efa95a819",
+        "source_configuration_sha256": "a14fff8caa9d1eca1269a83b558635e0ba8e969109ae4b1fc5debfc9ef536c19",
+        "preserved_state_fields": [
+          "center_path_over_h",
+          "failed_at",
+          "gradient",
+          "lambda_path",
+          "m",
+          "mse",
+          "params",
+          "step",
+          "v"
+        ]
+      }
+    },
+    {
+      "group": "W512_sine_adam_s1_early",
+      "environment": {
+        "python": "3.12.10",
+        "packages": {
+          "jax": "0.11.1",
+          "jaxlib": "0.11.1",
+          "optax": "0.2.8",
+          "numpy": "2.5.1",
+          "scipy": "1.18.0"
+        },
+        "devices": [
+          "cuda:0"
+        ],
+        "device_kind": "NVIDIA H100 80GB HBM3"
+      },
+      "hashes": {
+        "configuration.json": "fdb43203d74d144b2549f7e3a065b0d25ad1a33cfa87ef6551cba7c42cdc22df",
+        "lineage.json": "a353cf345b8eb5002db8db1490c71c96467dfb4e74c8cc7e61149830dba16c0c",
+        "initial.npz": "b4332783e776b85d0aaeec313a63329e72597a3cc1951e94bfcebcfebd99b141",
+        "latest.pkl": "a3b4a6d949efef305785ea8368fb52d6e4532e15251eb0954f12e1adda4fe6da",
+        "trace.npz": "81eafa8707af8217bd3f65091b59b9093724b8cc62f90605aab1338dcf05e7df",
+        "readout_rates.npz": "f8af43fa477baac4d3229ea3705c066b7a2beb453fbd905de8af9194220bfe11"
+      },
+      "lineage": {
+        "source_run": null,
+        "imported_step": 0
+      }
+    },
+    {
+      "group": "W512_sine_adam_s1_late",
+      "environment": {
+        "python": "3.12.10",
+        "packages": {
+          "jax": "0.11.1",
+          "jaxlib": "0.11.1",
+          "optax": "0.2.8",
+          "numpy": "2.5.1",
+          "scipy": "1.18.0"
+        },
+        "devices": [
+          "cuda:0"
+        ],
+        "device_kind": "NVIDIA H100 80GB HBM3"
+      },
+      "hashes": {
+        "configuration.json": "4c3459f4de81eb3cfe0471446bd91bb9014a5c09126de94341f049f19ea90b7b",
+        "lineage.json": "7d45a6ea56f50c7669219cd8fdfda3a4afdd632db2dd1a62d8a6dc68c092b883",
+        "initial.npz": "b4332783e776b85d0aaeec313a63329e72597a3cc1951e94bfcebcfebd99b141",
+        "latest.pkl": "f6c24b08a1e4c5550c76788235f903b77c123613864fb917b5067c14f4fb44f5",
+        "trace.npz": "01bfcce6ae814e38768427d5a77d634d5af4d6571711a28905a41708e109fbc2",
+        "readout_rates.npz": "37985292f9681b281fa7b0fc640a46c5f006c92add4bb912185381907a14598c"
+      },
+      "lineage": {
+        "source_run": "function-sweep-100k-v1",
+        "source_group": "W512_sine_adam_s1",
+        "source_run_id": "W512_sine_adam_s1_C",
+        "source_index": 1,
+        "imported_step": 50000,
+        "source_checkpoint_sha256": "a756191abb6884720b04572e44a42997c5e6b503e7e3e59d6f48e384844bf566",
+        "source_configuration_sha256": "91589123cc63b76397c1890e42ca93ac30f64abbed01fe4a1562fa6f9608abc1",
+        "preserved_state_fields": [
+          "center_path_over_h",
+          "failed_at",
+          "gradient",
+          "lambda_path",
+          "m",
+          "mse",
+          "params",
+          "step",
+          "v"
+        ]
+      }
+    },
+    {
+      "group": "W512_sine_4_adam_s0_early",
+      "environment": {
+        "python": "3.12.10",
+        "packages": {
+          "jax": "0.11.1",
+          "jaxlib": "0.11.1",
+          "optax": "0.2.8",
+          "numpy": "2.5.1",
+          "scipy": "1.18.0"
+        },
+        "devices": [
+          "cuda:0"
+        ],
+        "device_kind": "NVIDIA H100 80GB HBM3"
+      },
+      "hashes": {
+        "configuration.json": "0a2f53b550ddb6a26462d94f52ea9d339c4110b872bac4f4f18a0ff094e55251",
+        "lineage.json": "a353cf345b8eb5002db8db1490c71c96467dfb4e74c8cc7e61149830dba16c0c",
+        "initial.npz": "7d96f4fdd05913d08fc185c63627ef005405d25dfb63d32bd4aa1bda56c192d5",
+        "latest.pkl": "aa2a5e8bad8cb4fb12f9f3da71551c9ec6e3e290313ec6d3a3db048f73c29fab",
+        "trace.npz": "3bcfe76a28aaebfd2b73958b8e4e253f0f0a6ad182807298c200437edcd696af",
+        "readout_rates.npz": "f8af43fa477baac4d3229ea3705c066b7a2beb453fbd905de8af9194220bfe11"
+      },
+      "lineage": {
+        "source_run": null,
+        "imported_step": 0
+      }
+    },
+    {
+      "group": "W512_sine_4_adam_s0_late",
+      "environment": {
+        "python": "3.12.10",
+        "packages": {
+          "jax": "0.11.1",
+          "jaxlib": "0.11.1",
+          "optax": "0.2.8",
+          "numpy": "2.5.1",
+          "scipy": "1.18.0"
+        },
+        "devices": [
+          "cuda:0"
+        ],
+        "device_kind": "NVIDIA H100 80GB HBM3"
+      },
+      "hashes": {
+        "configuration.json": "3612e81a88720a4434a3e834c36cc585305c7156ee771bc1b2dee772543dd848",
+        "lineage.json": "c950e6822b0d44331faa30aad357cc54d73fb688517701573cfbee7f1498730c",
+        "initial.npz": "7d96f4fdd05913d08fc185c63627ef005405d25dfb63d32bd4aa1bda56c192d5",
+        "latest.pkl": "92c8ffabae513b07439963f5cec18b8062e9a01c9c4696c84566bf29791eded5",
+        "trace.npz": "ee167385d9d7de12e14f0aeb3145e9feb6a68c42e25f09d60efc6aa996250b68",
+        "readout_rates.npz": "37985292f9681b281fa7b0fc640a46c5f006c92add4bb912185381907a14598c"
+      },
+      "lineage": {
+        "source_run": "function-sweep-100k-v1",
+        "source_group": "W512_sine_4_adam_s0",
+        "source_run_id": "W512_sine_4_adam_s0_C",
+        "source_index": 1,
+        "imported_step": 50000,
+        "source_checkpoint_sha256": "8b61eb51acca58794308b1a56821e9a121ab5231bced6ac232b95fb5bfa38a90",
+        "source_configuration_sha256": "f1cc640503fc8a8a43391921fae6fc94d3ab76e851b4e210741b20dfef51e3c0",
+        "preserved_state_fields": [
+          "center_path_over_h",
+          "failed_at",
+          "gradient",
+          "lambda_path",
+          "m",
+          "mse",
+          "params",
+          "step",
+          "v"
+        ]
+      }
+    },
+    {
+      "group": "W512_sine_4_adam_s1_early",
+      "environment": {
+        "python": "3.12.10",
+        "packages": {
+          "jax": "0.11.1",
+          "jaxlib": "0.11.1",
+          "optax": "0.2.8",
+          "numpy": "2.5.1",
+          "scipy": "1.18.0"
+        },
+        "devices": [
+          "cuda:0"
+        ],
+        "device_kind": "NVIDIA H100 80GB HBM3"
+      },
+      "hashes": {
+        "configuration.json": "985dab11e1d44cf6951f67824bbd7c9c57cba5eef090fa50a856c068c6e016dc",
+        "lineage.json": "a353cf345b8eb5002db8db1490c71c96467dfb4e74c8cc7e61149830dba16c0c",
+        "initial.npz": "b4332783e776b85d0aaeec313a63329e72597a3cc1951e94bfcebcfebd99b141",
+        "latest.pkl": "a0ae9be2e4f766ee9462201f955f6e7d0234169d81c1494ec718b48dff7f7bd1",
+        "trace.npz": "b9526b2d34c8a8bafa00498ee8c5fc78d2ae91a66837a9a084f4da1bb97c9b4d",
+        "readout_rates.npz": "f8af43fa477baac4d3229ea3705c066b7a2beb453fbd905de8af9194220bfe11"
+      },
+      "lineage": {
+        "source_run": null,
+        "imported_step": 0
+      }
+    },
+    {
+      "group": "W512_sine_4_adam_s1_late",
+      "environment": {
+        "python": "3.12.10",
+        "packages": {
+          "jax": "0.11.1",
+          "jaxlib": "0.11.1",
+          "optax": "0.2.8",
+          "numpy": "2.5.1",
+          "scipy": "1.18.0"
+        },
+        "devices": [
+          "cuda:0"
+        ],
+        "device_kind": "NVIDIA H100 80GB HBM3"
+      },
+      "hashes": {
+        "configuration.json": "07750a9edca621fcfff3adf786cc99142b78215e063939dc0723db4613a278b1",
+        "lineage.json": "fecf1392790ac60a4d8cd5119dabc4f90b25b49b81dce69bb6fbc705c7d26553",
+        "initial.npz": "b4332783e776b85d0aaeec313a63329e72597a3cc1951e94bfcebcfebd99b141",
+        "latest.pkl": "e1d2cbe7bd89f41c84b5c8d1caa73fa02baf5390e2b6ae92455f84d7ca72b9cf",
+        "trace.npz": "526eab03d5f22b554e1cc4883a917751b23a8ac8c319b8524f113a89eed0dad5",
+        "readout_rates.npz": "37985292f9681b281fa7b0fc640a46c5f006c92add4bb912185381907a14598c"
+      },
+      "lineage": {
+        "source_run": "function-sweep-100k-v1",
+        "source_group": "W512_sine_4_adam_s1",
+        "source_run_id": "W512_sine_4_adam_s1_C",
+        "source_index": 1,
+        "imported_step": 50000,
+        "source_checkpoint_sha256": "04baf7fa3e1b845d6415901af6b292180afe1c77c390a4f53ea7a3d8df7fe3b3",
+        "source_configuration_sha256": "947cff7881aa5a0497d289d8ef75fe211e1730ab1c7e08140df7879bfd53c8f0",
+        "preserved_state_fields": [
+          "center_path_over_h",
+          "failed_at",
+          "gradient",
+          "lambda_path",
+          "m",
+          "mse",
+          "params",
+          "step",
+          "v"
+        ]
+      }
+    },
+    {
+      "group": "W512_sine_16_adam_s0_early",
+      "environment": {
+        "python": "3.12.10",
+        "packages": {
+          "jax": "0.11.1",
+          "jaxlib": "0.11.1",
+          "optax": "0.2.8",
+          "numpy": "2.5.1",
+          "scipy": "1.18.0"
+        },
+        "devices": [
+          "cuda:0"
+        ],
+        "device_kind": "NVIDIA H100 80GB HBM3"
+      },
+      "hashes": {
+        "configuration.json": "be57f268d00bb672f3cad64f358fb93487f966facff9c5041bcca28b4ebc407e",
+        "lineage.json": "a353cf345b8eb5002db8db1490c71c96467dfb4e74c8cc7e61149830dba16c0c",
+        "initial.npz": "7d96f4fdd05913d08fc185c63627ef005405d25dfb63d32bd4aa1bda56c192d5",
+        "latest.pkl": "026c3500f624eb3a8537333328c2a725285d38eeeef25b69b28a1e7953a2bf80",
+        "trace.npz": "5dc603f61b436a0ede23792f6a587c604f643e518f1a8e1d7c76996e86df9339",
+        "readout_rates.npz": "f8af43fa477baac4d3229ea3705c066b7a2beb453fbd905de8af9194220bfe11"
+      },
+      "lineage": {
+        "source_run": null,
+        "imported_step": 0
+      }
+    },
+    {
+      "group": "W512_sine_16_adam_s0_late",
+      "environment": {
+        "python": "3.12.10",
+        "packages": {
+          "jax": "0.11.1",
+          "jaxlib": "0.11.1",
+          "optax": "0.2.8",
+          "numpy": "2.5.1",
+          "scipy": "1.18.0"
+        },
+        "devices": [
+          "cuda:0"
+        ],
+        "device_kind": "NVIDIA H100 80GB HBM3"
+      },
+      "hashes": {
+        "configuration.json": "7f5b5c24f2bfe7ec2f6e12c67043ee465489bfd001ff8b795755dd6f0da3be47",
+        "lineage.json": "9135e5e09c6282e0d89366bd20a069866e087aa82b594c5d41677802097d39bb",
+        "initial.npz": "7d96f4fdd05913d08fc185c63627ef005405d25dfb63d32bd4aa1bda56c192d5",
+        "latest.pkl": "3cc1756a9a7e47c1e330521af37fe33074cef569d024b8dc4088947a2cb1dc86",
+        "trace.npz": "edd4dde2f447d5967e05aa3eb82027e27af9a4889b1d3e575932da2180890f1e",
+        "readout_rates.npz": "37985292f9681b281fa7b0fc640a46c5f006c92add4bb912185381907a14598c"
+      },
+      "lineage": {
+        "source_run": "function-sweep-100k-v1",
+        "source_group": "W512_sine_16_adam_s0",
+        "source_run_id": "W512_sine_16_adam_s0_C",
+        "source_index": 1,
+        "imported_step": 50000,
+        "source_checkpoint_sha256": "2abaa9cae15a23d4aa6340c3cab452323c757c13e86de67779a3a4566e8ff1c4",
+        "source_configuration_sha256": "929fd4f43fd8b738b3c12f775a5f99211a1fc29a5b79689e00289442bdac3a14",
+        "preserved_state_fields": [
+          "center_path_over_h",
+          "failed_at",
+          "gradient",
+          "lambda_path",
+          "m",
+          "mse",
+          "params",
+          "step",
+          "v"
+        ]
+      }
+    },
+    {
+      "group": "W512_sine_16_adam_s1_early",
+      "environment": {
+        "python": "3.12.10",
+        "packages": {
+          "jax": "0.11.1",
+          "jaxlib": "0.11.1",
+          "optax": "0.2.8",
+          "numpy": "2.5.1",
+          "scipy": "1.18.0"
+        },
+        "devices": [
+          "cuda:0"
+        ],
+        "device_kind": "NVIDIA H100 80GB HBM3"
+      },
+      "hashes": {
+        "configuration.json": "225430985cc135e36237c924af60aa5a3da9359af48154d057a7f1c162d5865d",
+        "lineage.json": "a353cf345b8eb5002db8db1490c71c96467dfb4e74c8cc7e61149830dba16c0c",
+        "initial.npz": "b4332783e776b85d0aaeec313a63329e72597a3cc1951e94bfcebcfebd99b141",
+        "latest.pkl": "21ca23f3d9afccb167a88c40453725145e6cb546b48a1fd291d9e12c638738c8",
+        "trace.npz": "0106601debb2460b7f646091bd30241e5e8c3674928fa4be7044d15da78159c0",
+        "readout_rates.npz": "f8af43fa477baac4d3229ea3705c066b7a2beb453fbd905de8af9194220bfe11"
+      },
+      "lineage": {
+        "source_run": null,
+        "imported_step": 0
+      }
+    },
+    {
+      "group": "W512_sine_16_adam_s1_late",
+      "environment": {
+        "python": "3.12.10",
+        "packages": {
+          "jax": "0.11.1",
+          "jaxlib": "0.11.1",
+          "optax": "0.2.8",
+          "numpy": "2.5.1",
+          "scipy": "1.18.0"
+        },
+        "devices": [
+          "cuda:0"
+        ],
+        "device_kind": "NVIDIA H100 80GB HBM3"
+      },
+      "hashes": {
+        "configuration.json": "7b7ac9fb9b937e2469479382a12092c56e45f36c5ac850e931f1d3330e426710",
+        "lineage.json": "1c5329b80a7fa2d6f2181cb42e2041e2ac78804130635c956db6c45306604325",
+        "initial.npz": "b4332783e776b85d0aaeec313a63329e72597a3cc1951e94bfcebcfebd99b141",
+        "latest.pkl": "a229c19d0308cf77270577a4f6dabd2b01d6036480de854976b608073d5c2690",
+        "trace.npz": "dcc70e98c7497ea9910d90be1afc06c48976e1b25166d168a13eb7b437f35556",
+        "readout_rates.npz": "37985292f9681b281fa7b0fc640a46c5f006c92add4bb912185381907a14598c"
+      },
+      "lineage": {
+        "source_run": "function-sweep-100k-v1",
+        "source_group": "W512_sine_16_adam_s1",
+        "source_run_id": "W512_sine_16_adam_s1_C",
+        "source_index": 1,
+        "imported_step": 50000,
+        "source_checkpoint_sha256": "6db2b8b18a12b472d6ae3f33c55deb923772181be0586a18f3e486b1ccd5d91a",
+        "source_configuration_sha256": "5a55f3cad330240e45240380e1e80b5ad0619db6d4e786422f8f950b4d817cf1",
+        "preserved_state_fields": [
+          "center_path_over_h",
+          "failed_at",
+          "gradient",
+          "lambda_path",
+          "m",
+          "mse",
+          "params",
+          "step",
+          "v"
+        ]
+      }
+    },
+    {
+      "group": "W512_mixed_adam_s0_early",
+      "environment": {
+        "python": "3.12.10",
+        "packages": {
+          "jax": "0.11.1",
+          "jaxlib": "0.11.1",
+          "optax": "0.2.8",
+          "numpy": "2.5.1",
+          "scipy": "1.18.0"
+        },
+        "devices": [
+          "cuda:0"
+        ],
+        "device_kind": "NVIDIA H100 80GB HBM3"
+      },
+      "hashes": {
+        "configuration.json": "095df50a2f3535c748586b0628f828e3b4085386694b95df592aa229bd7c13ca",
+        "lineage.json": "a353cf345b8eb5002db8db1490c71c96467dfb4e74c8cc7e61149830dba16c0c",
+        "initial.npz": "7d96f4fdd05913d08fc185c63627ef005405d25dfb63d32bd4aa1bda56c192d5",
+        "latest.pkl": "fffbea3bde37843e3675bf8d77cde88a3c28d841882a0b0aaba1d08b65ab02b0",
+        "trace.npz": "d0366e0cdcbf6ccb5d3624e9b77c3c23a52bcdad0a008ccc56551622eecc844f",
+        "readout_rates.npz": "f8af43fa477baac4d3229ea3705c066b7a2beb453fbd905de8af9194220bfe11"
+      },
+      "lineage": {
+        "source_run": null,
+        "imported_step": 0
+      }
+    },
+    {
+      "group": "W512_mixed_adam_s0_late",
+      "environment": {
+        "python": "3.12.10",
+        "packages": {
+          "jax": "0.11.1",
+          "jaxlib": "0.11.1",
+          "optax": "0.2.8",
+          "numpy": "2.5.1",
+          "scipy": "1.18.0"
+        },
+        "devices": [
+          "cuda:0"
+        ],
+        "device_kind": "NVIDIA H100 80GB HBM3"
+      },
+      "hashes": {
+        "configuration.json": "e912af6f33130322494a57c95ecd942f2c85601a1a20b53e016728314beeedea",
+        "lineage.json": "40645c8e6df71895a210bd66ef7907382c5f5a55092e5aa1ecaf2c9c0123804f",
+        "initial.npz": "7d96f4fdd05913d08fc185c63627ef005405d25dfb63d32bd4aa1bda56c192d5",
+        "latest.pkl": "95674b61dbe32d1931fb2db607052e2116da66e5ddb7eb41578ba1235b4511a7",
+        "trace.npz": "abf8f446a8bf38caa6910b45d282166d789be005bd25ac5934de37756b035c09",
+        "readout_rates.npz": "37985292f9681b281fa7b0fc640a46c5f006c92add4bb912185381907a14598c"
+      },
+      "lineage": {
+        "source_run": "function-sweep-100k-v1",
+        "source_group": "W512_mixed_adam_s0_imported",
+        "source_run_id": "W512_mixed_adam_s0_imported_C",
+        "source_index": 1,
+        "imported_step": 50000,
+        "source_checkpoint_sha256": "3be9027a65b202e4ffd4ba9a68dfd5911329ab84557f8589c36e5ecc868e37e1",
+        "source_configuration_sha256": "42b9520c56818b50c552facd9a0662394f6b531eff9696f72d46c3abcc4f0d76",
+        "preserved_state_fields": [
+          "center_path_over_h",
+          "failed_at",
+          "gradient",
+          "lambda_path",
+          "m",
+          "mse",
+          "params",
+          "step",
+          "v"
+        ]
+      }
+    },
+    {
+      "group": "W512_mixed_adam_s1_early",
+      "environment": {
+        "python": "3.12.10",
+        "packages": {
+          "jax": "0.11.1",
+          "jaxlib": "0.11.1",
+          "optax": "0.2.8",
+          "numpy": "2.5.1",
+          "scipy": "1.18.0"
+        },
+        "devices": [
+          "cuda:0"
+        ],
+        "device_kind": "NVIDIA H100 80GB HBM3"
+      },
+      "hashes": {
+        "configuration.json": "f7186ba5de39b39a04b3e6ffe0b3ee885a75ff367adcac62b48bcbc3f1427313",
+        "lineage.json": "a353cf345b8eb5002db8db1490c71c96467dfb4e74c8cc7e61149830dba16c0c",
+        "initial.npz": "b4332783e776b85d0aaeec313a63329e72597a3cc1951e94bfcebcfebd99b141",
+        "latest.pkl": "9883b4d900e24061d32b9644764684d84756d33686bc9de41e803ea8a3b5f0e9",
+        "trace.npz": "5c26f1e1493ea5147f01da66dcd842ec6d05346f23e557e1aa8545ee7788acda",
+        "readout_rates.npz": "f8af43fa477baac4d3229ea3705c066b7a2beb453fbd905de8af9194220bfe11"
+      },
+      "lineage": {
+        "source_run": null,
+        "imported_step": 0
+      }
+    },
+    {
+      "group": "W512_mixed_adam_s1_late",
+      "environment": {
+        "python": "3.12.10",
+        "packages": {
+          "jax": "0.11.1",
+          "jaxlib": "0.11.1",
+          "optax": "0.2.8",
+          "numpy": "2.5.1",
+          "scipy": "1.18.0"
+        },
+        "devices": [
+          "cuda:0"
+        ],
+        "device_kind": "NVIDIA H100 80GB HBM3"
+      },
+      "hashes": {
+        "configuration.json": "72b3232b12e512d8ce1a7a85b39645c876dbf91a4665374873c68eae4ee5470c",
+        "lineage.json": "0e554d208154ceddacadb1146013463a1495bec4814c2d706eafca029c6cd916",
+        "initial.npz": "b4332783e776b85d0aaeec313a63329e72597a3cc1951e94bfcebcfebd99b141",
+        "latest.pkl": "9a6dbbc7a11695fd8cb8c28840f95ca3403806afeaa28eb2859605c21cbf7f1f",
+        "trace.npz": "3c1834879a8d7db317e564b9ed2179db2d57ede23b8a7b78b32a33b9de00393d",
+        "readout_rates.npz": "37985292f9681b281fa7b0fc640a46c5f006c92add4bb912185381907a14598c"
+      },
+      "lineage": {
+        "source_run": "function-sweep-100k-v1",
+        "source_group": "W512_mixed_adam_s1_imported",
+        "source_run_id": "W512_mixed_adam_s1_imported_C",
+        "source_index": 1,
+        "imported_step": 50000,
+        "source_checkpoint_sha256": "bcd322bf972705f1e922eef954d3e38422c22fd632ec7a3e4e2fd07896707e12",
+        "source_configuration_sha256": "65710844fe3f6997ebd67afad02b33c68e533d0a04d1aa3c802eb594d684959a",
+        "preserved_state_fields": [
+          "center_path_over_h",
+          "failed_at",
+          "gradient",
+          "lambda_path",
+          "m",
+          "mse",
+          "params",
+          "step",
+          "v"
+        ]
+      }
+    },
+    {
+      "group": "W512_two_sine_equal_adam_s0_early",
+      "environment": {
+        "python": "3.12.10",
+        "packages": {
+          "jax": "0.11.1",
+          "jaxlib": "0.11.1",
+          "optax": "0.2.8",
+          "numpy": "2.5.1",
+          "scipy": "1.18.0"
+        },
+        "devices": [
+          "cuda:0"
+        ],
+        "device_kind": "NVIDIA H100 80GB HBM3"
+      },
+      "hashes": {
+        "configuration.json": "b2c40f3da373d4f82ef08fd3bfb6e64e42ba178cf7eca95d4b53231feb52b7ba",
+        "lineage.json": "a353cf345b8eb5002db8db1490c71c96467dfb4e74c8cc7e61149830dba16c0c",
+        "initial.npz": "7d96f4fdd05913d08fc185c63627ef005405d25dfb63d32bd4aa1bda56c192d5",
+        "latest.pkl": "c2eb327fe58c86801b18aab33119d6daa302a381776c36aaa4b276f9079c5d97",
+        "trace.npz": "0bcd09c6d622978a0907a3bb38f1f8fb9f34a9e8e7e655e2f2edc8285a9f7b57",
+        "readout_rates.npz": "f8af43fa477baac4d3229ea3705c066b7a2beb453fbd905de8af9194220bfe11"
+      },
+      "lineage": {
+        "source_run": null,
+        "imported_step": 0
+      }
+    },
+    {
+      "group": "W512_two_sine_equal_adam_s0_late",
+      "environment": {
+        "python": "3.12.10",
+        "packages": {
+          "jax": "0.11.1",
+          "jaxlib": "0.11.1",
+          "optax": "0.2.8",
+          "numpy": "2.5.1",
+          "scipy": "1.18.0"
+        },
+        "devices": [
+          "cuda:0"
+        ],
+        "device_kind": "NVIDIA H100 80GB HBM3"
+      },
+      "hashes": {
+        "configuration.json": "d7e4295ad2f7be27bb547fe0c3f2190e94185a1e1f4f8103a43b3900cacc2b3a",
+        "lineage.json": "fc08f0b1a4d1b033b0235b9b823ab1dfe37a3ad8434d9ca741e075fe648375b2",
+        "initial.npz": "7d96f4fdd05913d08fc185c63627ef005405d25dfb63d32bd4aa1bda56c192d5",
+        "latest.pkl": "f7625bbae59ccfe20ffae96930ce9bd0ce5dbaf7cc8b1f4dc679e22ce11d3eb7",
+        "trace.npz": "020a8dd53fb59989dd37992c4d4eb8ef62af2a3fcacef924902792581152af97",
+        "readout_rates.npz": "37985292f9681b281fa7b0fc640a46c5f006c92add4bb912185381907a14598c"
+      },
+      "lineage": {
+        "source_run": "function-sweep-100k-v1",
+        "source_group": "W512_two_sine_equal_adam_s0",
+        "source_run_id": "W512_two_sine_equal_adam_s0_C",
+        "source_index": 1,
+        "imported_step": 50000,
+        "source_checkpoint_sha256": "3a98e38f8a18be8d24d74429e7a3b8ce7bf84c93bfe5489cd59f5010281ae804",
+        "source_configuration_sha256": "151f116ef84d9e7c2c27b579cce6afa1c75b54807f3c1938cde321929e663c56",
+        "preserved_state_fields": [
+          "center_path_over_h",
+          "failed_at",
+          "gradient",
+          "lambda_path",
+          "m",
+          "mse",
+          "params",
+          "step",
+          "v"
+        ]
+      }
+    },
+    {
+      "group": "W512_two_sine_equal_adam_s1_early",
+      "environment": {
+        "python": "3.12.10",
+        "packages": {
+          "jax": "0.11.1",
+          "jaxlib": "0.11.1",
+          "optax": "0.2.8",
+          "numpy": "2.5.1",
+          "scipy": "1.18.0"
+        },
+        "devices": [
+          "cuda:0"
+        ],
+        "device_kind": "NVIDIA H100 80GB HBM3"
+      },
+      "hashes": {
+        "configuration.json": "f7875d00c2d7cbaf5ef7af11ea4a855bc779a958c2f9ca062aa7f0723ae06bff",
+        "lineage.json": "a353cf345b8eb5002db8db1490c71c96467dfb4e74c8cc7e61149830dba16c0c",
+        "initial.npz": "b4332783e776b85d0aaeec313a63329e72597a3cc1951e94bfcebcfebd99b141",
+        "latest.pkl": "c33374db325108fee6caa4351255b33fe7c2dded738d221b43a9bb57aeaf6f4e",
+        "trace.npz": "43a83bfd06a1293162371c6cfaf0cc29df15c877c8c329fa1315040d105a859c",
+        "readout_rates.npz": "f8af43fa477baac4d3229ea3705c066b7a2beb453fbd905de8af9194220bfe11"
+      },
+      "lineage": {
+        "source_run": null,
+        "imported_step": 0
+      }
+    },
+    {
+      "group": "W512_two_sine_equal_adam_s1_late",
+      "environment": {
+        "python": "3.12.10",
+        "packages": {
+          "jax": "0.11.1",
+          "jaxlib": "0.11.1",
+          "optax": "0.2.8",
+          "numpy": "2.5.1",
+          "scipy": "1.18.0"
+        },
+        "devices": [
+          "cuda:0"
+        ],
+        "device_kind": "NVIDIA H100 80GB HBM3"
+      },
+      "hashes": {
+        "configuration.json": "00551e10ecc3246328658d21acb5bada9c7668d8803a1f560a8841d4159abf52",
+        "lineage.json": "53e1e68628068d05c36aeaec2da830d243baab6f053fa4c9e8b233169aaf8046",
+        "initial.npz": "b4332783e776b85d0aaeec313a63329e72597a3cc1951e94bfcebcfebd99b141",
+        "latest.pkl": "9cad2bf7dad1ab22ea7dc9ac35535dec8d417c088b3a829ff691de72d0c2a8cf",
+        "trace.npz": "0609625ca1eff657ce201273adc782c1a0e9a1b10be5d00f5b12c1557f80acf5",
+        "readout_rates.npz": "37985292f9681b281fa7b0fc640a46c5f006c92add4bb912185381907a14598c"
+      },
+      "lineage": {
+        "source_run": "function-sweep-100k-v1",
+        "source_group": "W512_two_sine_equal_adam_s1",
+        "source_run_id": "W512_two_sine_equal_adam_s1_C",
+        "source_index": 1,
+        "imported_step": 50000,
+        "source_checkpoint_sha256": "1e28be9e14ba9fd0f618cb7427c1b30b9368fb723734d99e33fb3606fef2f113",
+        "source_configuration_sha256": "30b9fe94bf211152c28b1bd873586400fbd63583881ec23aec5dacd747c06242",
+        "preserved_state_fields": [
+          "center_path_over_h",
+          "failed_at",
+          "gradient",
+          "lambda_path",
+          "m",
+          "mse",
+          "params",
+          "step",
+          "v"
+        ]
+      }
+    },
+    {
+      "group": "W512_three_sine_adam_s0_early",
+      "environment": {
+        "python": "3.12.10",
+        "packages": {
+          "jax": "0.11.1",
+          "jaxlib": "0.11.1",
+          "optax": "0.2.8",
+          "numpy": "2.5.1",
+          "scipy": "1.18.0"
+        },
+        "devices": [
+          "cuda:0"
+        ],
+        "device_kind": "NVIDIA H100 80GB HBM3"
+      },
+      "hashes": {
+        "configuration.json": "d4ab27506d7a7b6e7841398067dab257164b015db3f671edfb08e8522fb72707",
+        "lineage.json": "a353cf345b8eb5002db8db1490c71c96467dfb4e74c8cc7e61149830dba16c0c",
+        "initial.npz": "7d96f4fdd05913d08fc185c63627ef005405d25dfb63d32bd4aa1bda56c192d5",
+        "latest.pkl": "0e2557acc9abaf324866418114427f5f3ab41213451bcc05d4b5efc225f1c4ce",
+        "trace.npz": "39580b555f2311eb1ca23526d3918831aa9f04005de107c4276cbcd382a7aad5",
+        "readout_rates.npz": "f8af43fa477baac4d3229ea3705c066b7a2beb453fbd905de8af9194220bfe11"
+      },
+      "lineage": {
+        "source_run": null,
+        "imported_step": 0
+      }
+    },
+    {
+      "group": "W512_three_sine_adam_s0_late",
+      "environment": {
+        "python": "3.12.10",
+        "packages": {
+          "jax": "0.11.1",
+          "jaxlib": "0.11.1",
+          "optax": "0.2.8",
+          "numpy": "2.5.1",
+          "scipy": "1.18.0"
+        },
+        "devices": [
+          "cuda:0"
+        ],
+        "device_kind": "NVIDIA H100 80GB HBM3"
+      },
+      "hashes": {
+        "configuration.json": "9ab1f4f11c061ba21bc974faea6c7d8cd16ba4f8d026a7e6c1f6cf2566e5c0e3",
+        "lineage.json": "4897a5c6432e669d625a0e30d0aa0b5a1ed64d77c7df1435269e0bd76cff7d44",
+        "initial.npz": "7d96f4fdd05913d08fc185c63627ef005405d25dfb63d32bd4aa1bda56c192d5",
+        "latest.pkl": "e211a5d328afe3df8ead670b2a410b56c333bc11915f6a130c6f27c6c79df6ee",
+        "trace.npz": "1f071d8ac5087039659afd2f8545f8b9ee0b7455420d791a1cf88dd09c6aa4cd",
+        "readout_rates.npz": "37985292f9681b281fa7b0fc640a46c5f006c92add4bb912185381907a14598c"
+      },
+      "lineage": {
+        "source_run": "function-sweep-100k-v1",
+        "source_group": "W512_three_sine_adam_s0",
+        "source_run_id": "W512_three_sine_adam_s0_C",
+        "source_index": 0,
+        "imported_step": 50000,
+        "source_checkpoint_sha256": "5943a315501c3c4f0e132053840d6ebe529a13ddcf4cd143ef0dfbc1640aadd5",
+        "source_configuration_sha256": "1bd7171fbfae8df266ca997a21cce38098a64b9d57cdb6d956b78a619f559040",
+        "preserved_state_fields": [
+          "center_path_over_h",
+          "failed_at",
+          "gradient",
+          "lambda_path",
+          "m",
+          "mse",
+          "params",
+          "step",
+          "v"
+        ]
+      }
+    },
+    {
+      "group": "W512_three_sine_adam_s1_early",
+      "environment": {
+        "python": "3.12.10",
+        "packages": {
+          "jax": "0.11.1",
+          "jaxlib": "0.11.1",
+          "optax": "0.2.8",
+          "numpy": "2.5.1",
+          "scipy": "1.18.0"
+        },
+        "devices": [
+          "cuda:0"
+        ],
+        "device_kind": "NVIDIA H100 80GB HBM3"
+      },
+      "hashes": {
+        "configuration.json": "07a602cea8ddb310e1f19b4bec34b07bee49cce4849e737713ea5f343f502387",
+        "lineage.json": "a353cf345b8eb5002db8db1490c71c96467dfb4e74c8cc7e61149830dba16c0c",
+        "initial.npz": "b4332783e776b85d0aaeec313a63329e72597a3cc1951e94bfcebcfebd99b141",
+        "latest.pkl": "0a874c71522ee9c6453cac1cffc948cdebc50d07cc8c3eaac79c5a8129dfaeba",
+        "trace.npz": "9def5fc01fe29f9e8cdf40306a38ce70800421264c942497cc2504c710315efd",
+        "readout_rates.npz": "f8af43fa477baac4d3229ea3705c066b7a2beb453fbd905de8af9194220bfe11"
+      },
+      "lineage": {
+        "source_run": null,
+        "imported_step": 0
+      }
+    },
+    {
+      "group": "W512_three_sine_adam_s1_late",
+      "environment": {
+        "python": "3.12.10",
+        "packages": {
+          "jax": "0.11.1",
+          "jaxlib": "0.11.1",
+          "optax": "0.2.8",
+          "numpy": "2.5.1",
+          "scipy": "1.18.0"
+        },
+        "devices": [
+          "cuda:0"
+        ],
+        "device_kind": "NVIDIA H100 80GB HBM3"
+      },
+      "hashes": {
+        "configuration.json": "1f93aeccbe912226dee6ded0dad1a372a509af39c25d66bf82c57c3db27664d8",
+        "lineage.json": "83050e8c2bd3652ae3d189a9473a42a29400479e564a12fe79e2c89b2ab0d9c4",
+        "initial.npz": "b4332783e776b85d0aaeec313a63329e72597a3cc1951e94bfcebcfebd99b141",
+        "latest.pkl": "2be7f0d2783a491bcc272a9246e97dc6d9c87961431b8561c1a689a950813300",
+        "trace.npz": "bba963ab20a853914e3cb0c2715f958fe4e11da7bf304fa5a63f9079ec94cfa2",
+        "readout_rates.npz": "37985292f9681b281fa7b0fc640a46c5f006c92add4bb912185381907a14598c"
+      },
+      "lineage": {
+        "source_run": "function-sweep-100k-v1",
+        "source_group": "W512_three_sine_adam_s1",
+        "source_run_id": "W512_three_sine_adam_s1_C",
+        "source_index": 0,
+        "imported_step": 50000,
+        "source_checkpoint_sha256": "814baf922b56f551e9317ad95ab05ea0158ef3c4eafcf5de0c124a452abbd93f",
+        "source_configuration_sha256": "93f385e6f95bc4ca0b9fe5614d4e168aa5f643b5dd3efabb3402a0165b916db9",
+        "preserved_state_fields": [
+          "center_path_over_h",
+          "failed_at",
+          "gradient",
+          "lambda_path",
+          "m",
+          "mse",
+          "params",
+          "step",
+          "v"
+        ]
+      }
+    },
+    {
+      "group": "W512_five_sine_adam_s0_early",
+      "environment": {
+        "python": "3.12.10",
+        "packages": {
+          "jax": "0.11.1",
+          "jaxlib": "0.11.1",
+          "optax": "0.2.8",
+          "numpy": "2.5.1",
+          "scipy": "1.18.0"
+        },
+        "devices": [
+          "cuda:0"
+        ],
+        "device_kind": "NVIDIA H100 80GB HBM3"
+      },
+      "hashes": {
+        "configuration.json": "dec77d1c4cfcabc7d6378cb96ce7814de02c59c0c9bfaa6b89ea53bcdb007791",
+        "lineage.json": "a353cf345b8eb5002db8db1490c71c96467dfb4e74c8cc7e61149830dba16c0c",
+        "initial.npz": "7d96f4fdd05913d08fc185c63627ef005405d25dfb63d32bd4aa1bda56c192d5",
+        "latest.pkl": "5b51f75103054df3f97dbc24d97c1306bb66e627381e4540f36166c1df64f90f",
+        "trace.npz": "9dda6ce510923ae64c71e54342ff1c5e2ec5258d67fb88d640be31319cdc1699",
+        "readout_rates.npz": "f8af43fa477baac4d3229ea3705c066b7a2beb453fbd905de8af9194220bfe11"
+      },
+      "lineage": {
+        "source_run": null,
+        "imported_step": 0
+      }
+    },
+    {
+      "group": "W512_five_sine_adam_s0_late",
+      "environment": {
+        "python": "3.12.10",
+        "packages": {
+          "jax": "0.11.1",
+          "jaxlib": "0.11.1",
+          "optax": "0.2.8",
+          "numpy": "2.5.1",
+          "scipy": "1.18.0"
+        },
+        "devices": [
+          "cuda:0"
+        ],
+        "device_kind": "NVIDIA H100 80GB HBM3"
+      },
+      "hashes": {
+        "configuration.json": "d2e7be29c5ad6f4a69daf364f45b2e7e9ddb8faae8428941269897eb2f74ca1f",
+        "lineage.json": "1ad4202b1cf0aacbab660bcc589880a5273ca4fb9ef4ffa62f0ea4794a371986",
+        "initial.npz": "7d96f4fdd05913d08fc185c63627ef005405d25dfb63d32bd4aa1bda56c192d5",
+        "latest.pkl": "c7ac3fe62c99f4bf98c3b4850e1cdd404cba63963baece33f717cd2406298344",
+        "trace.npz": "2be88df6417ab0fd4dc3e44cf09af1a54fca40af2c8014edf4d1843059df0bda",
+        "readout_rates.npz": "37985292f9681b281fa7b0fc640a46c5f006c92add4bb912185381907a14598c"
+      },
+      "lineage": {
+        "source_run": "function-sweep-100k-v1",
+        "source_group": "W512_five_sine_adam_s0_imported",
+        "source_run_id": "W512_five_sine_adam_s0_imported_C",
+        "source_index": 1,
+        "imported_step": 50000,
+        "source_checkpoint_sha256": "8640330787fd70fbe67d5c4cff4b7d67f62eef597a04b8c95556d361fa239106",
+        "source_configuration_sha256": "0f38878d412c74e062c8cd9a2977b67fa223a61c6fd5fe6d0d87f0b86d56b969",
+        "preserved_state_fields": [
+          "center_path_over_h",
+          "failed_at",
+          "gradient",
+          "lambda_path",
+          "m",
+          "mse",
+          "params",
+          "step",
+          "v"
+        ]
+      }
+    },
+    {
+      "group": "W512_five_sine_adam_s1_early",
+      "environment": {
+        "python": "3.12.10",
+        "packages": {
+          "jax": "0.11.1",
+          "jaxlib": "0.11.1",
+          "optax": "0.2.8",
+          "numpy": "2.5.1",
+          "scipy": "1.18.0"
+        },
+        "devices": [
+          "cuda:0"
+        ],
+        "device_kind": "NVIDIA H100 80GB HBM3"
+      },
+      "hashes": {
+        "configuration.json": "f79829a9f234ac135b79a4043ef725deb494354c148d7d4e438d4b5cfe8eb197",
+        "lineage.json": "a353cf345b8eb5002db8db1490c71c96467dfb4e74c8cc7e61149830dba16c0c",
+        "initial.npz": "b4332783e776b85d0aaeec313a63329e72597a3cc1951e94bfcebcfebd99b141",
+        "latest.pkl": "79d5db587d420fcac02fac7d2c73297acdf7c179efbc208ae2d65fdcc6c792fa",
+        "trace.npz": "ebe4a21a0c0cec5beab1ca88082968f73e2e4c2e5a4f235b79fc7ca1ef18f22c",
+        "readout_rates.npz": "f8af43fa477baac4d3229ea3705c066b7a2beb453fbd905de8af9194220bfe11"
+      },
+      "lineage": {
+        "source_run": null,
+        "imported_step": 0
+      }
+    },
+    {
+      "group": "W512_five_sine_adam_s1_late",
+      "environment": {
+        "python": "3.12.10",
+        "packages": {
+          "jax": "0.11.1",
+          "jaxlib": "0.11.1",
+          "optax": "0.2.8",
+          "numpy": "2.5.1",
+          "scipy": "1.18.0"
+        },
+        "devices": [
+          "cuda:0"
+        ],
+        "device_kind": "NVIDIA H100 80GB HBM3"
+      },
+      "hashes": {
+        "configuration.json": "ecf490c92b15ee1633fe48b17dcf90fd3b87daa4876580f707466c60b0319020",
+        "lineage.json": "e2929b01639d23e6167848662aa7b4f30c2fbe5de534cb55a06266ffb9daa02b",
+        "initial.npz": "b4332783e776b85d0aaeec313a63329e72597a3cc1951e94bfcebcfebd99b141",
+        "latest.pkl": "abe6cfa172810aab6bf96f44ed058bafee4150c572f8a07404a27e805000e66c",
+        "trace.npz": "05dcd19c12a1d9659a1b91e0fb6cfa29f6317c1df0c4d0bfdf8d489e4c00bdad",
+        "readout_rates.npz": "37985292f9681b281fa7b0fc640a46c5f006c92add4bb912185381907a14598c"
+      },
+      "lineage": {
+        "source_run": "function-sweep-100k-v1",
+        "source_group": "W512_five_sine_adam_s1_imported",
+        "source_run_id": "W512_five_sine_adam_s1_imported_C",
+        "source_index": 1,
+        "imported_step": 50000,
+        "source_checkpoint_sha256": "714971cddb07db441c5ebbbe6240f2a4f4c3e6c46bfc2a9991ed89076fee283b",
+        "source_configuration_sha256": "0a4dad5234a9bb58863e4548f6b7adade6281252248c54b4c7aec7a6604f9275",
+        "preserved_state_fields": [
+          "center_path_over_h",
+          "failed_at",
+          "gradient",
+          "lambda_path",
+          "m",
+          "mse",
+          "params",
+          "step",
+          "v"
+        ]
+      }
+    },
+    {
+      "group": "W512_five_sine_decay_adam_s0_early",
+      "environment": {
+        "python": "3.12.10",
+        "packages": {
+          "jax": "0.11.1",
+          "jaxlib": "0.11.1",
+          "optax": "0.2.8",
+          "numpy": "2.5.1",
+          "scipy": "1.18.0"
+        },
+        "devices": [
+          "cuda:0"
+        ],
+        "device_kind": "NVIDIA H100 80GB HBM3"
+      },
+      "hashes": {
+        "configuration.json": "0efe699f9919f6ea146f786d9744bae61c1e820b51b5656dbb57ee9d2172049f",
+        "lineage.json": "a353cf345b8eb5002db8db1490c71c96467dfb4e74c8cc7e61149830dba16c0c",
+        "initial.npz": "7d96f4fdd05913d08fc185c63627ef005405d25dfb63d32bd4aa1bda56c192d5",
+        "latest.pkl": "a29c25d76f158f0f878f2e3d448562e26247dfa1569623c21cae202f78e21878",
+        "trace.npz": "fd00350f52d07312b72027e18e2bb1a4559287c31f7d28dce27560bab873f05d",
+        "readout_rates.npz": "f8af43fa477baac4d3229ea3705c066b7a2beb453fbd905de8af9194220bfe11"
+      },
+      "lineage": {
+        "source_run": null,
+        "imported_step": 0
+      }
+    },
+    {
+      "group": "W512_five_sine_decay_adam_s0_late",
+      "environment": {
+        "python": "3.12.10",
+        "packages": {
+          "jax": "0.11.1",
+          "jaxlib": "0.11.1",
+          "optax": "0.2.8",
+          "numpy": "2.5.1",
+          "scipy": "1.18.0"
+        },
+        "devices": [
+          "cuda:0"
+        ],
+        "device_kind": "NVIDIA H100 80GB HBM3"
+      },
+      "hashes": {
+        "configuration.json": "a83affe196dc75238a0d846282e60d7df1f1b57bfc1acb290086a630bb0b18eb",
+        "lineage.json": "4434d7d270a4ffe1806e5c0809b6146646fb73c2e2bb50912792ba8a6870648f",
+        "initial.npz": "7d96f4fdd05913d08fc185c63627ef005405d25dfb63d32bd4aa1bda56c192d5",
+        "latest.pkl": "ad35d587a0be99dd6ed355eea5fef3c4397ac1ea8e97fb1e360f01c4c2a0a33b",
+        "trace.npz": "e82d70ac15fb225de5dc1e1328e6f39fc3542fabf7434273bd89350378f30c7c",
+        "readout_rates.npz": "37985292f9681b281fa7b0fc640a46c5f006c92add4bb912185381907a14598c"
+      },
+      "lineage": {
+        "source_run": "function-sweep-100k-v1",
+        "source_group": "W512_five_sine_decay_adam_s0",
+        "source_run_id": "W512_five_sine_decay_adam_s0_C",
+        "source_index": 1,
+        "imported_step": 50000,
+        "source_checkpoint_sha256": "8e5e9e9782d4201a6a89d06ddb49d3c6df273d70195124b41ae929c8994f843c",
+        "source_configuration_sha256": "12433a5b10bb5bfb93413ba55d442a2c7de5efc34abf737677986a708cdb78bf",
+        "preserved_state_fields": [
+          "center_path_over_h",
+          "failed_at",
+          "gradient",
+          "lambda_path",
+          "m",
+          "mse",
+          "params",
+          "step",
+          "v"
+        ]
+      }
+    },
+    {
+      "group": "W512_five_sine_decay_adam_s1_early",
+      "environment": {
+        "python": "3.12.10",
+        "packages": {
+          "jax": "0.11.1",
+          "jaxlib": "0.11.1",
+          "optax": "0.2.8",
+          "numpy": "2.5.1",
+          "scipy": "1.18.0"
+        },
+        "devices": [
+          "cuda:0"
+        ],
+        "device_kind": "NVIDIA H100 80GB HBM3"
+      },
+      "hashes": {
+        "configuration.json": "b351c42adb7903ebef795035cf97b020a391ed3028d33e643d32a21ba64e9c1a",
+        "lineage.json": "a353cf345b8eb5002db8db1490c71c96467dfb4e74c8cc7e61149830dba16c0c",
+        "initial.npz": "b4332783e776b85d0aaeec313a63329e72597a3cc1951e94bfcebcfebd99b141",
+        "latest.pkl": "a4b56e7983058046c57dac5ff8499fafb4441ffa138f6091197c3f325349828a",
+        "trace.npz": "702b6746817683144383a6011449789aacff076402f7d54b363a6b66ed9f558f",
+        "readout_rates.npz": "f8af43fa477baac4d3229ea3705c066b7a2beb453fbd905de8af9194220bfe11"
+      },
+      "lineage": {
+        "source_run": null,
+        "imported_step": 0
+      }
+    },
+    {
+      "group": "W512_five_sine_decay_adam_s1_late",
+      "environment": {
+        "python": "3.12.10",
+        "packages": {
+          "jax": "0.11.1",
+          "jaxlib": "0.11.1",
+          "optax": "0.2.8",
+          "numpy": "2.5.1",
+          "scipy": "1.18.0"
+        },
+        "devices": [
+          "cuda:0"
+        ],
+        "device_kind": "NVIDIA H100 80GB HBM3"
+      },
+      "hashes": {
+        "configuration.json": "f98426a598f875c2d1add42ebd861b8ac21ac1cf41752cd3079950947d965106",
+        "lineage.json": "18c9156cfb2f8084a909285c36976c5e7bf7f6a7d675eb995597ffd894e569bc",
+        "initial.npz": "b4332783e776b85d0aaeec313a63329e72597a3cc1951e94bfcebcfebd99b141",
+        "latest.pkl": "4ede0c78b19661021b3ede164c2ab73cbbf8f0559f48c0cb4186e2e307a08264",
+        "trace.npz": "1e6b7f0cfafa6dd37c92a7cdffbcdc1ced06927ad54b86cebc4c45092559e4e5",
+        "readout_rates.npz": "37985292f9681b281fa7b0fc640a46c5f006c92add4bb912185381907a14598c"
+      },
+      "lineage": {
+        "source_run": "function-sweep-100k-v1",
+        "source_group": "W512_five_sine_decay_adam_s1",
+        "source_run_id": "W512_five_sine_decay_adam_s1_C",
+        "source_index": 1,
+        "imported_step": 50000,
+        "source_checkpoint_sha256": "8e1d9ebb2e81479457097781d451f894d024d3ec3313e410e95b71ed4c3c72ae",
+        "source_configuration_sha256": "6da9c3f0cb40e3654ad452ee6271c918270ed4bee9d8485d1af3cf64020ac7c0",
+        "preserved_state_fields": [
+          "center_path_over_h",
+          "failed_at",
+          "gradient",
+          "lambda_path",
+          "m",
+          "mse",
+          "params",
+          "step",
+          "v"
+        ]
+      }
+    },
+    {
+      "group": "W512_five_sine_phase_adam_s0_early",
+      "environment": {
+        "python": "3.12.10",
+        "packages": {
+          "jax": "0.11.1",
+          "jaxlib": "0.11.1",
+          "optax": "0.2.8",
+          "numpy": "2.5.1",
+          "scipy": "1.18.0"
+        },
+        "devices": [
+          "cuda:0"
+        ],
+        "device_kind": "NVIDIA H100 80GB HBM3"
+      },
+      "hashes": {
+        "configuration.json": "0955e8e7212e351586ce826c36eb605061eb5d01faeab9d14a526009f1789e47",
+        "lineage.json": "a353cf345b8eb5002db8db1490c71c96467dfb4e74c8cc7e61149830dba16c0c",
+        "initial.npz": "7d96f4fdd05913d08fc185c63627ef005405d25dfb63d32bd4aa1bda56c192d5",
+        "latest.pkl": "f867b4b4d3c029c6791bda96cc1619ebeb7659e66a0c084042cba8723f8a9158",
+        "trace.npz": "425d5d6d4ea2765942538e93c21b7262505abcf531254aa93e7d6a4d924dbab7",
+        "readout_rates.npz": "f8af43fa477baac4d3229ea3705c066b7a2beb453fbd905de8af9194220bfe11"
+      },
+      "lineage": {
+        "source_run": null,
+        "imported_step": 0
+      }
+    },
+    {
+      "group": "W512_five_sine_phase_adam_s0_late",
+      "environment": {
+        "python": "3.12.10",
+        "packages": {
+          "jax": "0.11.1",
+          "jaxlib": "0.11.1",
+          "optax": "0.2.8",
+          "numpy": "2.5.1",
+          "scipy": "1.18.0"
+        },
+        "devices": [
+          "cuda:0"
+        ],
+        "device_kind": "NVIDIA H100 80GB HBM3"
+      },
+      "hashes": {
+        "configuration.json": "19d155dd15db23ddea2a2880e6158f04c0e99caec2885cbf87972ae389b51515",
+        "lineage.json": "7c8a4f0e856b524cbfe38dae5cd57a4320b44c269ccd42e074be7a5fbf1ef5cd",
+        "initial.npz": "7d96f4fdd05913d08fc185c63627ef005405d25dfb63d32bd4aa1bda56c192d5",
+        "latest.pkl": "b376ed5a024b0e53bd5d3f07779f4e3b294150819bad6ea0e2d4fc4cdaa57f0a",
+        "trace.npz": "ece0f9e8d486f5977a8ec162120931ac192918e82a82315df719e24011ad11eb",
+        "readout_rates.npz": "37985292f9681b281fa7b0fc640a46c5f006c92add4bb912185381907a14598c"
+      },
+      "lineage": {
+        "source_run": "function-sweep-100k-v1",
+        "source_group": "W512_five_sine_phase_adam_s0",
+        "source_run_id": "W512_five_sine_phase_adam_s0_C",
+        "source_index": 1,
+        "imported_step": 50000,
+        "source_checkpoint_sha256": "48110eca95e879b11ce73c43e072d138c60134f97c1a27333aefd4973adf1b19",
+        "source_configuration_sha256": "72ec5aeb17ea38733d97a35bf587dd0e5dea0ddd3f21707a611b602ca4267da3",
+        "preserved_state_fields": [
+          "center_path_over_h",
+          "failed_at",
+          "gradient",
+          "lambda_path",
+          "m",
+          "mse",
+          "params",
+          "step",
+          "v"
+        ]
+      }
+    },
+    {
+      "group": "W512_five_sine_phase_adam_s1_early",
+      "environment": {
+        "python": "3.12.10",
+        "packages": {
+          "jax": "0.11.1",
+          "jaxlib": "0.11.1",
+          "optax": "0.2.8",
+          "numpy": "2.5.1",
+          "scipy": "1.18.0"
+        },
+        "devices": [
+          "cuda:0"
+        ],
+        "device_kind": "NVIDIA H100 80GB HBM3"
+      },
+      "hashes": {
+        "configuration.json": "6d8affd5620bacac147c77dff46cf16e2afc164e2d0d01d76daf5cf471a96e0a",
+        "lineage.json": "a353cf345b8eb5002db8db1490c71c96467dfb4e74c8cc7e61149830dba16c0c",
+        "initial.npz": "b4332783e776b85d0aaeec313a63329e72597a3cc1951e94bfcebcfebd99b141",
+        "latest.pkl": "3621ddc13c7e9560f8f13b92f6d0a17eb4720605797ef48fd7c66bc1fb893d67",
+        "trace.npz": "11d4763ca16ede744b32ebc6cacecb5092c7c04595423a1f0578dec4fc396a51",
+        "readout_rates.npz": "f8af43fa477baac4d3229ea3705c066b7a2beb453fbd905de8af9194220bfe11"
+      },
+      "lineage": {
+        "source_run": null,
+        "imported_step": 0
+      }
+    },
+    {
+      "group": "W512_five_sine_phase_adam_s1_late",
+      "environment": {
+        "python": "3.12.10",
+        "packages": {
+          "jax": "0.11.1",
+          "jaxlib": "0.11.1",
+          "optax": "0.2.8",
+          "numpy": "2.5.1",
+          "scipy": "1.18.0"
+        },
+        "devices": [
+          "cuda:0"
+        ],
+        "device_kind": "NVIDIA H100 80GB HBM3"
+      },
+      "hashes": {
+        "configuration.json": "e432e67c8c6f5cdb6cb2e86d06bc83e833f83846bf84b9e997faa2e1f00f19b4",
+        "lineage.json": "2defb271845b1a02df537576359b8c16ca7ecc9ab33099cf1e83ef33f76816fc",
+        "initial.npz": "b4332783e776b85d0aaeec313a63329e72597a3cc1951e94bfcebcfebd99b141",
+        "latest.pkl": "2e6d729f845777088c83b099a847e0cc9848558dc00156512a46d04b93a54261",
+        "trace.npz": "ace562ede0314c4c36a19c6016ccd9d39aef9b96c9c11db5cb96788a57ef2ed8",
+        "readout_rates.npz": "37985292f9681b281fa7b0fc640a46c5f006c92add4bb912185381907a14598c"
+      },
+      "lineage": {
+        "source_run": "function-sweep-100k-v1",
+        "source_group": "W512_five_sine_phase_adam_s1",
+        "source_run_id": "W512_five_sine_phase_adam_s1_C",
+        "source_index": 1,
+        "imported_step": 50000,
+        "source_checkpoint_sha256": "e92ab5124697237f559456abc7767d0b3530df26cc5835d2af8da10ebf1e62fe",
+        "source_configuration_sha256": "0f4c40a1466cd5c12fce91665da80beb97f0e6fd8a3a1b4f8f63d663de766762",
+        "preserved_state_fields": [
+          "center_path_over_h",
+          "failed_at",
+          "gradient",
+          "lambda_path",
+          "m",
+          "mse",
+          "params",
+          "step",
+          "v"
+        ]
+      }
+    },
+    {
+      "group": "W512_quadratic_adam_s0_early",
+      "environment": {
+        "python": "3.12.10",
+        "packages": {
+          "jax": "0.11.1",
+          "jaxlib": "0.11.1",
+          "optax": "0.2.8",
+          "numpy": "2.5.1",
+          "scipy": "1.18.0"
+        },
+        "devices": [
+          "cuda:0"
+        ],
+        "device_kind": "NVIDIA H100 80GB HBM3"
+      },
+      "hashes": {
+        "configuration.json": "1f136f8a6195fb9c3e3a2d4c2c5e3c547e4591650415cdf83036dacb018d1beb",
+        "lineage.json": "a353cf345b8eb5002db8db1490c71c96467dfb4e74c8cc7e61149830dba16c0c",
+        "initial.npz": "7d96f4fdd05913d08fc185c63627ef005405d25dfb63d32bd4aa1bda56c192d5",
+        "latest.pkl": "ce11233126ff6e9e2d24e8a83cd86efb36f4d0e022d16ac3eb1e36ded219fb9c",
+        "trace.npz": "334f1de3da4d2e2db431db9adcfc9ab5bd1c59a0d944b59a2a8877ed43aaf129",
+        "readout_rates.npz": "f8af43fa477baac4d3229ea3705c066b7a2beb453fbd905de8af9194220bfe11"
+      },
+      "lineage": {
+        "source_run": null,
+        "imported_step": 0
+      }
+    },
+    {
+      "group": "W512_quadratic_adam_s0_late",
+      "environment": {
+        "python": "3.12.10",
+        "packages": {
+          "jax": "0.11.1",
+          "jaxlib": "0.11.1",
+          "optax": "0.2.8",
+          "numpy": "2.5.1",
+          "scipy": "1.18.0"
+        },
+        "devices": [
+          "cuda:0"
+        ],
+        "device_kind": "NVIDIA H100 80GB HBM3"
+      },
+      "hashes": {
+        "configuration.json": "58cfe0e07eee3cae57bacd1424ce97435223425240753550091a656f23c55f49",
+        "lineage.json": "b785c7f7965eace1d2a7f7d3b06a8c37d5fc0ec157117b3eb72fbdb749b276f5",
+        "initial.npz": "7d96f4fdd05913d08fc185c63627ef005405d25dfb63d32bd4aa1bda56c192d5",
+        "latest.pkl": "a754dc17f6d2da9a6e227bb3e1781397224955906782bcfce58ae568243d123c",
+        "trace.npz": "46615d4cc88e7134a83634e16154463638d8bf18c2e5c073a0a4ef08b700cc78",
+        "readout_rates.npz": "37985292f9681b281fa7b0fc640a46c5f006c92add4bb912185381907a14598c"
+      },
+      "lineage": {
+        "source_run": "function-sweep-100k-v1",
+        "source_group": "W512_quadratic_adam_s0",
+        "source_run_id": "W512_quadratic_adam_s0_C",
+        "source_index": 1,
+        "imported_step": 50000,
+        "source_checkpoint_sha256": "9533697227755bfd3ef1fe8e3aecb5e33042a01514d9174699d66c721fdcbd27",
+        "source_configuration_sha256": "e59e8ae98d8db5a0e7ba98fde68be59c766fdee84bff10c2713a7e2cd9b786c0",
+        "preserved_state_fields": [
+          "center_path_over_h",
+          "failed_at",
+          "gradient",
+          "lambda_path",
+          "m",
+          "mse",
+          "params",
+          "step",
+          "v"
+        ]
+      }
+    },
+    {
+      "group": "W512_quadratic_adam_s1_early",
+      "environment": {
+        "python": "3.12.10",
+        "packages": {
+          "jax": "0.11.1",
+          "jaxlib": "0.11.1",
+          "optax": "0.2.8",
+          "numpy": "2.5.1",
+          "scipy": "1.18.0"
+        },
+        "devices": [
+          "cuda:0"
+        ],
+        "device_kind": "NVIDIA H100 80GB HBM3"
+      },
+      "hashes": {
+        "configuration.json": "9678a4bce683e3b7f738f6f2bf56e2a01a86967db30857a62680e06dc19d3dff",
+        "lineage.json": "a353cf345b8eb5002db8db1490c71c96467dfb4e74c8cc7e61149830dba16c0c",
+        "initial.npz": "b4332783e776b85d0aaeec313a63329e72597a3cc1951e94bfcebcfebd99b141",
+        "latest.pkl": "e9c0e763670414451896efefee5b8c832c779499f5797842210d06e7b7ca2172",
+        "trace.npz": "441972289b24192db1fb96c9b735dd9b3385ab9c8655ca0b73f1754a9e39bbec",
+        "readout_rates.npz": "f8af43fa477baac4d3229ea3705c066b7a2beb453fbd905de8af9194220bfe11"
+      },
+      "lineage": {
+        "source_run": null,
+        "imported_step": 0
+      }
+    },
+    {
+      "group": "W512_quadratic_adam_s1_late",
+      "environment": {
+        "python": "3.12.10",
+        "packages": {
+          "jax": "0.11.1",
+          "jaxlib": "0.11.1",
+          "optax": "0.2.8",
+          "numpy": "2.5.1",
+          "scipy": "1.18.0"
+        },
+        "devices": [
+          "cuda:0"
+        ],
+        "device_kind": "NVIDIA H100 80GB HBM3"
+      },
+      "hashes": {
+        "configuration.json": "631449d3b2b298eea3f4f7f61e9b81353b8788455a8bf12ae5c2f84a76707ffb",
+        "lineage.json": "0475c999707a1bdf7ce21dbc9ad689aa306e4a080bd0204b777ee03d4a1d93e4",
+        "initial.npz": "b4332783e776b85d0aaeec313a63329e72597a3cc1951e94bfcebcfebd99b141",
+        "latest.pkl": "a8f03dec5d4d4d6963799c1e42b6d405a1b6239175faff7f0af3671c517bdd84",
+        "trace.npz": "93297eb37b7ff3f5e32d27fddc107e1c0dc5b7bd557819fb54c55d30b1ca3bc3",
+        "readout_rates.npz": "37985292f9681b281fa7b0fc640a46c5f006c92add4bb912185381907a14598c"
+      },
+      "lineage": {
+        "source_run": "function-sweep-100k-v1",
+        "source_group": "W512_quadratic_adam_s1",
+        "source_run_id": "W512_quadratic_adam_s1_C",
+        "source_index": 1,
+        "imported_step": 50000,
+        "source_checkpoint_sha256": "5cb05a34371e24fa0d7b6aa9d7c70bc12779cacbe4566ca9296e9f6ffafef4cd",
+        "source_configuration_sha256": "55490a8440d23ab4c952925fc1e65c418c32e02810a14f2cabe3ea7a74e2be7a",
+        "preserved_state_fields": [
+          "center_path_over_h",
+          "failed_at",
+          "gradient",
+          "lambda_path",
+          "m",
+          "mse",
+          "params",
+          "step",
+          "v"
+        ]
+      }
+    },
+    {
+      "group": "W512_runge_adam_s0_early",
+      "environment": {
+        "python": "3.12.10",
+        "packages": {
+          "jax": "0.11.1",
+          "jaxlib": "0.11.1",
+          "optax": "0.2.8",
+          "numpy": "2.5.1",
+          "scipy": "1.18.0"
+        },
+        "devices": [
+          "cuda:0"
+        ],
+        "device_kind": "NVIDIA H100 80GB HBM3"
+      },
+      "hashes": {
+        "configuration.json": "840126eb226f0fd660452ff440d3e59acbda06734cc6049d53ff3c5575c0ffed",
+        "lineage.json": "a353cf345b8eb5002db8db1490c71c96467dfb4e74c8cc7e61149830dba16c0c",
+        "initial.npz": "7d96f4fdd05913d08fc185c63627ef005405d25dfb63d32bd4aa1bda56c192d5",
+        "latest.pkl": "3a0cd96b878bf472347f19319c3f6d400609257be931ddb25a532fb160f95052",
+        "trace.npz": "984503465f51ef9d52b8619d15a44d95887290c585ba31bd66d8a95606c7d63c",
+        "readout_rates.npz": "f8af43fa477baac4d3229ea3705c066b7a2beb453fbd905de8af9194220bfe11"
+      },
+      "lineage": {
+        "source_run": null,
+        "imported_step": 0
+      }
+    },
+    {
+      "group": "W512_runge_adam_s0_late",
+      "environment": {
+        "python": "3.12.10",
+        "packages": {
+          "jax": "0.11.1",
+          "jaxlib": "0.11.1",
+          "optax": "0.2.8",
+          "numpy": "2.5.1",
+          "scipy": "1.18.0"
+        },
+        "devices": [
+          "cuda:0"
+        ],
+        "device_kind": "NVIDIA H100 80GB HBM3"
+      },
+      "hashes": {
+        "configuration.json": "21f34528e5d9036bfa327a8802e4dbcd4bf54d86d88f5145136a7182bdba25cb",
+        "lineage.json": "5fc81433db2364e73800c4747a87932a8d71346d754c135aef6d6bf0aff34e9d",
+        "initial.npz": "7d96f4fdd05913d08fc185c63627ef005405d25dfb63d32bd4aa1bda56c192d5",
+        "latest.pkl": "454ff5108f0e5ac68b2bb573ef8bac508bab8e6dec24779611243598e11f055c",
+        "trace.npz": "da4d6b0809100058b4b2d9f4c5b495507a4d6780962ffe28bb49900fd0899ab0",
+        "readout_rates.npz": "37985292f9681b281fa7b0fc640a46c5f006c92add4bb912185381907a14598c"
+      },
+      "lineage": {
+        "source_run": "function-sweep-100k-v1",
+        "source_group": "W512_runge_adam_s0_imported",
+        "source_run_id": "W512_runge_adam_s0_imported_C",
+        "source_index": 1,
+        "imported_step": 50000,
+        "source_checkpoint_sha256": "08e3cbc02ac466a667f7c1a83df8d4e6a9d526c688456e0dfe45f6222f91359b",
+        "source_configuration_sha256": "a6c82e6d2d202449c9384db9c8a0f67dcc05bf5e292174712c4ce56ea758c5d5",
+        "preserved_state_fields": [
+          "center_path_over_h",
+          "failed_at",
+          "gradient",
+          "lambda_path",
+          "m",
+          "mse",
+          "params",
+          "step",
+          "v"
+        ]
+      }
+    },
+    {
+      "group": "W512_runge_adam_s1_early",
+      "environment": {
+        "python": "3.12.10",
+        "packages": {
+          "jax": "0.11.1",
+          "jaxlib": "0.11.1",
+          "optax": "0.2.8",
+          "numpy": "2.5.1",
+          "scipy": "1.18.0"
+        },
+        "devices": [
+          "cuda:0"
+        ],
+        "device_kind": "NVIDIA H100 80GB HBM3"
+      },
+      "hashes": {
+        "configuration.json": "96508e22d6d6139a32d36ba913a0879c21e9795852070ecafc99fbf0b6cd19ac",
+        "lineage.json": "a353cf345b8eb5002db8db1490c71c96467dfb4e74c8cc7e61149830dba16c0c",
+        "initial.npz": "b4332783e776b85d0aaeec313a63329e72597a3cc1951e94bfcebcfebd99b141",
+        "latest.pkl": "ddfbdbac33a5ac93b43fcd46d81de39b8bbde0200991b64b9cceb90aba1c7b90",
+        "trace.npz": "6f5236d40ef4172ea39cbc2a74a48c942a45621da6847ebc90b5d1687ad996b8",
+        "readout_rates.npz": "f8af43fa477baac4d3229ea3705c066b7a2beb453fbd905de8af9194220bfe11"
+      },
+      "lineage": {
+        "source_run": null,
+        "imported_step": 0
+      }
+    },
+    {
+      "group": "W512_runge_adam_s1_late",
+      "environment": {
+        "python": "3.12.10",
+        "packages": {
+          "jax": "0.11.1",
+          "jaxlib": "0.11.1",
+          "optax": "0.2.8",
+          "numpy": "2.5.1",
+          "scipy": "1.18.0"
+        },
+        "devices": [
+          "cuda:0"
+        ],
+        "device_kind": "NVIDIA H100 80GB HBM3"
+      },
+      "hashes": {
+        "configuration.json": "c8273e55568eead33256bf162a81c5ff9cb4de082ca8e0b7c8cf285f86a10bac",
+        "lineage.json": "16fb36c849f3a528636d1710cf2a890e85f2358c0b5efc282a8b50be835ce59e",
+        "initial.npz": "b4332783e776b85d0aaeec313a63329e72597a3cc1951e94bfcebcfebd99b141",
+        "latest.pkl": "54467376ba80877f3eef20446d4f5058379d7a5800f3f7b97c69d7a9bee0f50e",
+        "trace.npz": "c0b194235f16eb4317fdd0804759768ef8fa4db5e0615332d60285ceb0afa761",
+        "readout_rates.npz": "37985292f9681b281fa7b0fc640a46c5f006c92add4bb912185381907a14598c"
+      },
+      "lineage": {
+        "source_run": "function-sweep-100k-v1",
+        "source_group": "W512_runge_adam_s1_imported",
+        "source_run_id": "W512_runge_adam_s1_imported_C",
+        "source_index": 1,
+        "imported_step": 50000,
+        "source_checkpoint_sha256": "955fa6e5e613a5bda05319411542fa686a55502c956952b3de97f0d6b7447ae6",
+        "source_configuration_sha256": "038806c26972336e2add440f3902f6861beec20e4404b4e50047b7bf099d51e6",
+        "preserved_state_fields": [
+          "center_path_over_h",
+          "failed_at",
+          "gradient",
+          "lambda_path",
+          "m",
+          "mse",
+          "params",
+          "step",
+          "v"
+        ]
+      }
+    },
+    {
+      "group": "W512_runge_local_adam_s0_early",
+      "environment": {
+        "python": "3.12.10",
+        "packages": {
+          "jax": "0.11.1",
+          "jaxlib": "0.11.1",
+          "optax": "0.2.8",
+          "numpy": "2.5.1",
+          "scipy": "1.18.0"
+        },
+        "devices": [
+          "cuda:0"
+        ],
+        "device_kind": "NVIDIA H100 80GB HBM3"
+      },
+      "hashes": {
+        "configuration.json": "95eace299bb0d9877228537a184db0393844884a795d88f46146d34a6cccec8c",
+        "lineage.json": "a353cf345b8eb5002db8db1490c71c96467dfb4e74c8cc7e61149830dba16c0c",
+        "initial.npz": "7d96f4fdd05913d08fc185c63627ef005405d25dfb63d32bd4aa1bda56c192d5",
+        "latest.pkl": "b9f17e754bd39557ddc484f03f14cbe2d468b8a1e2078b96f01c4c7578ce7f59",
+        "trace.npz": "dce66e99cc5577ac377107601787bcd689361f48b392931fa105a81466b1710c",
+        "readout_rates.npz": "f8af43fa477baac4d3229ea3705c066b7a2beb453fbd905de8af9194220bfe11"
+      },
+      "lineage": {
+        "source_run": null,
+        "imported_step": 0
+      }
+    },
+    {
+      "group": "W512_runge_local_adam_s0_late",
+      "environment": {
+        "python": "3.12.10",
+        "packages": {
+          "jax": "0.11.1",
+          "jaxlib": "0.11.1",
+          "optax": "0.2.8",
+          "numpy": "2.5.1",
+          "scipy": "1.18.0"
+        },
+        "devices": [
+          "cuda:0"
+        ],
+        "device_kind": "NVIDIA H100 80GB HBM3"
+      },
+      "hashes": {
+        "configuration.json": "f17602caa8cc8c1aade28fb81785d90f817e420c1d922822a073f60aaf6a5e11",
+        "lineage.json": "2ca9ff4d7ded58407bce8621edc5d9eb7dad58983970eed7a8075715136e57e7",
+        "initial.npz": "7d96f4fdd05913d08fc185c63627ef005405d25dfb63d32bd4aa1bda56c192d5",
+        "latest.pkl": "c2fe1c420b1336562a1d27ac9762186f69f70fc0ec01ea8fd4b06e589e667d80",
+        "trace.npz": "2420086c6df97a84b5f4970840d8327fa3c5cf5c878cfbb69bd7b4ea4c09ce6e",
+        "readout_rates.npz": "37985292f9681b281fa7b0fc640a46c5f006c92add4bb912185381907a14598c"
+      },
+      "lineage": {
+        "source_run": "function-sweep-100k-v1",
+        "source_group": "W512_runge_local_adam_s0",
+        "source_run_id": "W512_runge_local_adam_s0_C",
+        "source_index": 1,
+        "imported_step": 50000,
+        "source_checkpoint_sha256": "685085493e96062191e732e4d8d2677e054f762eaa7271bbbc86f1f7767dcd4f",
+        "source_configuration_sha256": "ee277e6ba42200834534158dd2a81f40b4aa8bc1ff163c93194e9df6a0074120",
+        "preserved_state_fields": [
+          "center_path_over_h",
+          "failed_at",
+          "gradient",
+          "lambda_path",
+          "m",
+          "mse",
+          "params",
+          "step",
+          "v"
+        ]
+      }
+    },
+    {
+      "group": "W512_runge_local_adam_s1_early",
+      "environment": {
+        "python": "3.12.10",
+        "packages": {
+          "jax": "0.11.1",
+          "jaxlib": "0.11.1",
+          "optax": "0.2.8",
+          "numpy": "2.5.1",
+          "scipy": "1.18.0"
+        },
+        "devices": [
+          "cuda:0"
+        ],
+        "device_kind": "NVIDIA H100 80GB HBM3"
+      },
+      "hashes": {
+        "configuration.json": "100826ee7b83cf35b853bb05cef51c52c3b813179c7874ed77c2f20d8d3fb6d1",
+        "lineage.json": "a353cf345b8eb5002db8db1490c71c96467dfb4e74c8cc7e61149830dba16c0c",
+        "initial.npz": "b4332783e776b85d0aaeec313a63329e72597a3cc1951e94bfcebcfebd99b141",
+        "latest.pkl": "d7b1c42ced84323310fa95320c06d00a1302ce22336ea4365e7797b8870f4e2e",
+        "trace.npz": "f4c659af2cd616f1045f857f05eea185ae0751c80c623323885957b49a7286bc",
+        "readout_rates.npz": "f8af43fa477baac4d3229ea3705c066b7a2beb453fbd905de8af9194220bfe11"
+      },
+      "lineage": {
+        "source_run": null,
+        "imported_step": 0
+      }
+    },
+    {
+      "group": "W512_runge_local_adam_s1_late",
+      "environment": {
+        "python": "3.12.10",
+        "packages": {
+          "jax": "0.11.1",
+          "jaxlib": "0.11.1",
+          "optax": "0.2.8",
+          "numpy": "2.5.1",
+          "scipy": "1.18.0"
+        },
+        "devices": [
+          "cuda:0"
+        ],
+        "device_kind": "NVIDIA H100 80GB HBM3"
+      },
+      "hashes": {
+        "configuration.json": "82f93e0391bdd94df3a02522717f0d024670dbc0a8c7622fd2c3dd509c6d98dc",
+        "lineage.json": "9c0ad84905c507b45438d93f6e7bbf9de9d26e2fa59984e12e5eab58001d8075",
+        "initial.npz": "b4332783e776b85d0aaeec313a63329e72597a3cc1951e94bfcebcfebd99b141",
+        "latest.pkl": "f8669d14a14a7f5118ece64798e88a65b213d1c4e3bc7df5762432210b534c92",
+        "trace.npz": "750400f087c057d04dbce4be54b098ebc2e0b7d26f27b8a1ba16ea2ee039e2b6",
+        "readout_rates.npz": "37985292f9681b281fa7b0fc640a46c5f006c92add4bb912185381907a14598c"
+      },
+      "lineage": {
+        "source_run": "function-sweep-100k-v1",
+        "source_group": "W512_runge_local_adam_s1",
+        "source_run_id": "W512_runge_local_adam_s1_C",
+        "source_index": 1,
+        "imported_step": 50000,
+        "source_checkpoint_sha256": "59d4ee8fe5941bff1391d97e81cd5fc830d5f43fe1c0d0a00640e901d8033d8e",
+        "source_configuration_sha256": "6a2832247004da09d586589fdc3aa6ee989805d55750ccc76a10f1866684d94d",
+        "preserved_state_fields": [
+          "center_path_over_h",
+          "failed_at",
+          "gradient",
+          "lambda_path",
+          "m",
+          "mse",
+          "params",
+          "step",
+          "v"
+        ]
+      }
+    },
+    {
+      "group": "W512_chirp_adam_s0_early",
+      "environment": {
+        "python": "3.12.10",
+        "packages": {
+          "jax": "0.11.1",
+          "jaxlib": "0.11.1",
+          "optax": "0.2.8",
+          "numpy": "2.5.1",
+          "scipy": "1.18.0"
+        },
+        "devices": [
+          "cuda:0"
+        ],
+        "device_kind": "NVIDIA H100 80GB HBM3"
+      },
+      "hashes": {
+        "configuration.json": "f0f2f70872829448ffa3d944f1b2704acb0444ca2e081b937a32af6050b308b7",
+        "lineage.json": "a353cf345b8eb5002db8db1490c71c96467dfb4e74c8cc7e61149830dba16c0c",
+        "initial.npz": "7d96f4fdd05913d08fc185c63627ef005405d25dfb63d32bd4aa1bda56c192d5",
+        "latest.pkl": "57e8f57f677b083fe1c90bb8569fd8e1b0cf03f00b846eefc0e7feb4436425d7",
+        "trace.npz": "ccd222808b039b6ef1ec835c4c196a4f51b81a48f50970a956a49788749abeab",
+        "readout_rates.npz": "f8af43fa477baac4d3229ea3705c066b7a2beb453fbd905de8af9194220bfe11"
+      },
+      "lineage": {
+        "source_run": null,
+        "imported_step": 0
+      }
+    },
+    {
+      "group": "W512_chirp_adam_s0_late",
+      "environment": {
+        "python": "3.12.10",
+        "packages": {
+          "jax": "0.11.1",
+          "jaxlib": "0.11.1",
+          "optax": "0.2.8",
+          "numpy": "2.5.1",
+          "scipy": "1.18.0"
+        },
+        "devices": [
+          "cuda:0"
+        ],
+        "device_kind": "NVIDIA H100 80GB HBM3"
+      },
+      "hashes": {
+        "configuration.json": "651e4935b50b8155605f3f9385457e78f6452a3bc125244a1eb95c50d7d671ed",
+        "lineage.json": "94383bd00eef90ff62bed44d05b5c3e9841c770ca3df0152a7e59789fb2083d2",
+        "initial.npz": "7d96f4fdd05913d08fc185c63627ef005405d25dfb63d32bd4aa1bda56c192d5",
+        "latest.pkl": "c59c4b3506f9551330f9e5ebe1c0d2d73fb62acaf2c125bcc5b807b18131cc23",
+        "trace.npz": "e02e26f33a986cecd62051afd83d1ebfe1c65be803fcd29812dfa9cdbcbc3bf7",
+        "readout_rates.npz": "37985292f9681b281fa7b0fc640a46c5f006c92add4bb912185381907a14598c"
+      },
+      "lineage": {
+        "source_run": "function-sweep-100k-v1",
+        "source_group": "W512_chirp_adam_s0",
+        "source_run_id": "W512_chirp_adam_s0_C",
+        "source_index": 1,
+        "imported_step": 50000,
+        "source_checkpoint_sha256": "ec250f7a6a9cfab29eca1a8078c5e7363e9e764bcf42c82be223387c25bdef82",
+        "source_configuration_sha256": "44cd74ea4dbc1588b9b6090284fa2bf432c47170a01d3ef9189cd5086bd7561e",
+        "preserved_state_fields": [
+          "center_path_over_h",
+          "failed_at",
+          "gradient",
+          "lambda_path",
+          "m",
+          "mse",
+          "params",
+          "step",
+          "v"
+        ]
+      }
+    },
+    {
+      "group": "W512_chirp_adam_s1_early",
+      "environment": {
+        "python": "3.12.10",
+        "packages": {
+          "jax": "0.11.1",
+          "jaxlib": "0.11.1",
+          "optax": "0.2.8",
+          "numpy": "2.5.1",
+          "scipy": "1.18.0"
+        },
+        "devices": [
+          "cuda:0"
+        ],
+        "device_kind": "NVIDIA H100 80GB HBM3"
+      },
+      "hashes": {
+        "configuration.json": "fbcf9987b820ea075123bdf045d49e7b5f9e80e206b94bdb9ce4d88ab4a2b4f2",
+        "lineage.json": "a353cf345b8eb5002db8db1490c71c96467dfb4e74c8cc7e61149830dba16c0c",
+        "initial.npz": "b4332783e776b85d0aaeec313a63329e72597a3cc1951e94bfcebcfebd99b141",
+        "latest.pkl": "48b0f772300760ac03d9a8fd77e1c4404a6eeed62568356906f51f76d08e320b",
+        "trace.npz": "0804d88e16b3c040dcbf4da06cdc4ace5f1bc6d980e338f342a83cb5c5ac3e9e",
+        "readout_rates.npz": "f8af43fa477baac4d3229ea3705c066b7a2beb453fbd905de8af9194220bfe11"
+      },
+      "lineage": {
+        "source_run": null,
+        "imported_step": 0
+      }
+    },
+    {
+      "group": "W512_chirp_adam_s1_late",
+      "environment": {
+        "python": "3.12.10",
+        "packages": {
+          "jax": "0.11.1",
+          "jaxlib": "0.11.1",
+          "optax": "0.2.8",
+          "numpy": "2.5.1",
+          "scipy": "1.18.0"
+        },
+        "devices": [
+          "cuda:0"
+        ],
+        "device_kind": "NVIDIA H100 80GB HBM3"
+      },
+      "hashes": {
+        "configuration.json": "d7098010cd0dbe2e9ab26f239daa5c438593272d63af7062aa63a681cd2df614",
+        "lineage.json": "8f560a436c70bbccabd105cbc9594c8745e923f6ace073250967e28c69e7a82a",
+        "initial.npz": "b4332783e776b85d0aaeec313a63329e72597a3cc1951e94bfcebcfebd99b141",
+        "latest.pkl": "dbcda569d8fc098ad98688be8c6b8428c9611054f8fde9b4aa457694bcf94808",
+        "trace.npz": "800ce50927d6dd36e5a481384fd132ab164ed80032ffb792db9cdc28c9862faa",
+        "readout_rates.npz": "37985292f9681b281fa7b0fc640a46c5f006c92add4bb912185381907a14598c"
+      },
+      "lineage": {
+        "source_run": "function-sweep-100k-v1",
+        "source_group": "W512_chirp_adam_s1",
+        "source_run_id": "W512_chirp_adam_s1_C",
+        "source_index": 1,
+        "imported_step": 50000,
+        "source_checkpoint_sha256": "58e06894064362d1d1707d0730f64f1fb9571736927d115e07d63b572c08db00",
+        "source_configuration_sha256": "d3d2cd356d24eb7bae0fb91ffbe942cbb06de5ce7ebf86997bf31d569cc3421d",
+        "preserved_state_fields": [
+          "center_path_over_h",
+          "failed_at",
+          "gradient",
+          "lambda_path",
+          "m",
+          "mse",
+          "params",
+          "step",
+          "v"
+        ]
+      }
+    },
+    {
+      "group": "W512_wavepacket_adam_s0_early",
+      "environment": {
+        "python": "3.12.10",
+        "packages": {
+          "jax": "0.11.1",
+          "jaxlib": "0.11.1",
+          "optax": "0.2.8",
+          "numpy": "2.5.1",
+          "scipy": "1.18.0"
+        },
+        "devices": [
+          "cuda:0"
+        ],
+        "device_kind": "NVIDIA H100 80GB HBM3"
+      },
+      "hashes": {
+        "configuration.json": "eb483412418acfb0f1db2b04adcd657ba49dc8dfed4db53e9cc5ebd4a14b2a91",
+        "lineage.json": "a353cf345b8eb5002db8db1490c71c96467dfb4e74c8cc7e61149830dba16c0c",
+        "initial.npz": "7d96f4fdd05913d08fc185c63627ef005405d25dfb63d32bd4aa1bda56c192d5",
+        "latest.pkl": "2875a24df00fc9ac1348a2b3f21104b6d33379fb7e4d2b96349e4484cc5f4c4a",
+        "trace.npz": "88dc85a67b47b2f6c489f9a03b89484e818c60488b825b71c8c0e809eae47245",
+        "readout_rates.npz": "f8af43fa477baac4d3229ea3705c066b7a2beb453fbd905de8af9194220bfe11"
+      },
+      "lineage": {
+        "source_run": null,
+        "imported_step": 0
+      }
+    },
+    {
+      "group": "W512_wavepacket_adam_s0_late",
+      "environment": {
+        "python": "3.12.10",
+        "packages": {
+          "jax": "0.11.1",
+          "jaxlib": "0.11.1",
+          "optax": "0.2.8",
+          "numpy": "2.5.1",
+          "scipy": "1.18.0"
+        },
+        "devices": [
+          "cuda:0"
+        ],
+        "device_kind": "NVIDIA H100 80GB HBM3"
+      },
+      "hashes": {
+        "configuration.json": "e4b218f23e3353982ae4a105fa0a6738418fc9b2578ca85cbad6024616b89806",
+        "lineage.json": "5dec7b3e78c87dc53b28f7b6c0d7b8192dae6146d1c9d9da95a4002136b61936",
+        "initial.npz": "7d96f4fdd05913d08fc185c63627ef005405d25dfb63d32bd4aa1bda56c192d5",
+        "latest.pkl": "d81eba74150f89af34903850c1d17babc7f54bdc1fb3eb3d35de90bd186feff5",
+        "trace.npz": "41003176c5802aa09271b46805f14df94f8e4fcd003c7e3d1eba21042218c486",
+        "readout_rates.npz": "37985292f9681b281fa7b0fc640a46c5f006c92add4bb912185381907a14598c"
+      },
+      "lineage": {
+        "source_run": "function-sweep-100k-v1",
+        "source_group": "W512_wavepacket_adam_s0",
+        "source_run_id": "W512_wavepacket_adam_s0_C",
+        "source_index": 1,
+        "imported_step": 50000,
+        "source_checkpoint_sha256": "f3fc1610e277ad0ad3a06ae9cb288a8286f932368f769c6275b3812a0d058dd8",
+        "source_configuration_sha256": "7affb090dd8faeb7e2ca8c2b65be70cfc0f1073097156fd08b644d7487778659",
+        "preserved_state_fields": [
+          "center_path_over_h",
+          "failed_at",
+          "gradient",
+          "lambda_path",
+          "m",
+          "mse",
+          "params",
+          "step",
+          "v"
+        ]
+      }
+    },
+    {
+      "group": "W512_wavepacket_adam_s1_early",
+      "environment": {
+        "python": "3.12.10",
+        "packages": {
+          "jax": "0.11.1",
+          "jaxlib": "0.11.1",
+          "optax": "0.2.8",
+          "numpy": "2.5.1",
+          "scipy": "1.18.0"
+        },
+        "devices": [
+          "cuda:0"
+        ],
+        "device_kind": "NVIDIA H100 80GB HBM3"
+      },
+      "hashes": {
+        "configuration.json": "c32d07140060874cc126be893ca2ad13be2e56625b3cca82ef15212f236ebf5a",
+        "lineage.json": "a353cf345b8eb5002db8db1490c71c96467dfb4e74c8cc7e61149830dba16c0c",
+        "initial.npz": "b4332783e776b85d0aaeec313a63329e72597a3cc1951e94bfcebcfebd99b141",
+        "latest.pkl": "a62853717390f715b54ffbd17cbe91677bdc2578a41d0067f86945b19daad628",
+        "trace.npz": "3a7db9893e7f36daf9ee34561963295f4790c79b4c1ea32cb3ce10ef93c91226",
+        "readout_rates.npz": "f8af43fa477baac4d3229ea3705c066b7a2beb453fbd905de8af9194220bfe11"
+      },
+      "lineage": {
+        "source_run": null,
+        "imported_step": 0
+      }
+    },
+    {
+      "group": "W512_wavepacket_adam_s1_late",
+      "environment": {
+        "python": "3.12.10",
+        "packages": {
+          "jax": "0.11.1",
+          "jaxlib": "0.11.1",
+          "optax": "0.2.8",
+          "numpy": "2.5.1",
+          "scipy": "1.18.0"
+        },
+        "devices": [
+          "cuda:0"
+        ],
+        "device_kind": "NVIDIA H100 80GB HBM3"
+      },
+      "hashes": {
+        "configuration.json": "39d6152e454feefcad1ce613f2ed076146ae4ee099674bcfc1c9287ea042afec",
+        "lineage.json": "6ec7af723522c5926c12d530ad723cf8c5d68daa2efe8a1571148661cb053ff1",
+        "initial.npz": "b4332783e776b85d0aaeec313a63329e72597a3cc1951e94bfcebcfebd99b141",
+        "latest.pkl": "718f7caa46ac94417e6368c0c33c5a1e861791601d4283fa95c29be858d46f69",
+        "trace.npz": "879d3c0aebec0b8f298cdfb7930de0be1e8c0c72b9dce68732fc8036879acf36",
+        "readout_rates.npz": "37985292f9681b281fa7b0fc640a46c5f006c92add4bb912185381907a14598c"
+      },
+      "lineage": {
+        "source_run": "function-sweep-100k-v1",
+        "source_group": "W512_wavepacket_adam_s1",
+        "source_run_id": "W512_wavepacket_adam_s1_C",
+        "source_index": 1,
+        "imported_step": 50000,
+        "source_checkpoint_sha256": "bb4283225a3b9d8bfb16814862bee69204fac0ae18bbea27b430c252567d241e",
+        "source_configuration_sha256": "3b2d0946f8e5d1ef8fbd0ca093eb778d4125ce411c1509673d2296fa79a5e448",
+        "preserved_state_fields": [
+          "center_path_over_h",
+          "failed_at",
+          "gradient",
+          "lambda_path",
+          "m",
+          "mse",
+          "params",
+          "step",
+          "v"
+        ]
+      }
+    },
+    {
+      "group": "W512_tanh_step_adam_s0_early",
+      "environment": {
+        "python": "3.12.10",
+        "packages": {
+          "jax": "0.11.1",
+          "jaxlib": "0.11.1",
+          "optax": "0.2.8",
+          "numpy": "2.5.1",
+          "scipy": "1.18.0"
+        },
+        "devices": [
+          "cuda:0"
+        ],
+        "device_kind": "NVIDIA H100 80GB HBM3"
+      },
+      "hashes": {
+        "configuration.json": "edfb1b6c5f2d8671c54265df35610081a68382147fe68e8533882ba16a151787",
+        "lineage.json": "a353cf345b8eb5002db8db1490c71c96467dfb4e74c8cc7e61149830dba16c0c",
+        "initial.npz": "7d96f4fdd05913d08fc185c63627ef005405d25dfb63d32bd4aa1bda56c192d5",
+        "latest.pkl": "5a0b6c30b0543cf200933a6d255044be9fed55ec80a5be9131a8a0d04ab629d6",
+        "trace.npz": "a34173f0fe8903129226e5acbf673d52dd418fd5a33c057de8015c035ba7cc30",
+        "readout_rates.npz": "f8af43fa477baac4d3229ea3705c066b7a2beb453fbd905de8af9194220bfe11"
+      },
+      "lineage": {
+        "source_run": null,
+        "imported_step": 0
+      }
+    },
+    {
+      "group": "W512_tanh_step_adam_s0_late",
+      "environment": {
+        "python": "3.12.10",
+        "packages": {
+          "jax": "0.11.1",
+          "jaxlib": "0.11.1",
+          "optax": "0.2.8",
+          "numpy": "2.5.1",
+          "scipy": "1.18.0"
+        },
+        "devices": [
+          "cuda:0"
+        ],
+        "device_kind": "NVIDIA H100 80GB HBM3"
+      },
+      "hashes": {
+        "configuration.json": "f0baa45144f785c69cde5d5ec9f9abbe52e6fbc8d7a94892523dd0f7dc82abb3",
+        "lineage.json": "b203b00d72240e6138a5dcd357471045615c15c7072a60544ba147f2d1c37207",
+        "initial.npz": "7d96f4fdd05913d08fc185c63627ef005405d25dfb63d32bd4aa1bda56c192d5",
+        "latest.pkl": "5c8657f466869049d6d547141b6bc1e0f120560337b7bc02c21737e5a43592e0",
+        "trace.npz": "5100cd8ba116ca1a46d343a8ec12e550f08eb37f98893c6457d0ebaa1810c9ff",
+        "readout_rates.npz": "37985292f9681b281fa7b0fc640a46c5f006c92add4bb912185381907a14598c"
+      },
+      "lineage": {
+        "source_run": "function-sweep-100k-v1",
+        "source_group": "W512_tanh_step_adam_s0",
+        "source_run_id": "W512_tanh_step_adam_s0_C",
+        "source_index": 1,
+        "imported_step": 50000,
+        "source_checkpoint_sha256": "173172c19012553c31174efe394677b4ad399a7658cfb329ee7abed4afd8d155",
+        "source_configuration_sha256": "511b8165c5ab2cd6c5aa2fc7732a4f0352b57578c93c11c503fbcec7b9609552",
+        "preserved_state_fields": [
+          "center_path_over_h",
+          "failed_at",
+          "gradient",
+          "lambda_path",
+          "m",
+          "mse",
+          "params",
+          "step",
+          "v"
+        ]
+      }
+    },
+    {
+      "group": "W512_tanh_step_adam_s1_early",
+      "environment": {
+        "python": "3.12.10",
+        "packages": {
+          "jax": "0.11.1",
+          "jaxlib": "0.11.1",
+          "optax": "0.2.8",
+          "numpy": "2.5.1",
+          "scipy": "1.18.0"
+        },
+        "devices": [
+          "cuda:0"
+        ],
+        "device_kind": "NVIDIA H100 80GB HBM3"
+      },
+      "hashes": {
+        "configuration.json": "4be24e61f4ee8973ba03859cf7210349969cdd96c38474cad0b5e05f991b58f1",
+        "lineage.json": "a353cf345b8eb5002db8db1490c71c96467dfb4e74c8cc7e61149830dba16c0c",
+        "initial.npz": "b4332783e776b85d0aaeec313a63329e72597a3cc1951e94bfcebcfebd99b141",
+        "latest.pkl": "322c64d7bf0164e129560c5ad95395c873cdeda1869f65444ae19b4a093f4072",
+        "trace.npz": "c0bd30f04c0b2148d18b70995ee6deb9f7a2971ecbaf5d8601731f827d0d26b4",
+        "readout_rates.npz": "f8af43fa477baac4d3229ea3705c066b7a2beb453fbd905de8af9194220bfe11"
+      },
+      "lineage": {
+        "source_run": null,
+        "imported_step": 0
+      }
+    },
+    {
+      "group": "W512_tanh_step_adam_s1_late",
+      "environment": {
+        "python": "3.12.10",
+        "packages": {
+          "jax": "0.11.1",
+          "jaxlib": "0.11.1",
+          "optax": "0.2.8",
+          "numpy": "2.5.1",
+          "scipy": "1.18.0"
+        },
+        "devices": [
+          "cuda:0"
+        ],
+        "device_kind": "NVIDIA H100 80GB HBM3"
+      },
+      "hashes": {
+        "configuration.json": "8344fa0a3ecc9effbfcc2f9d777848affd7f3eaaa649dd848de1a58b5dd16163",
+        "lineage.json": "bb080ba3f5c55856dd30e619732fd05449ec13e96102144d0abf4ef333844047",
+        "initial.npz": "b4332783e776b85d0aaeec313a63329e72597a3cc1951e94bfcebcfebd99b141",
+        "latest.pkl": "dd036d5c4d82e900bf9024a2004de4f5bbbe3d18a365778187424885712b0c4f",
+        "trace.npz": "3989f5e4c402f9f83c3a001f214de33253721eeb26b9bb279a6ad6168716ebf0",
+        "readout_rates.npz": "37985292f9681b281fa7b0fc640a46c5f006c92add4bb912185381907a14598c"
+      },
+      "lineage": {
+        "source_run": "function-sweep-100k-v1",
+        "source_group": "W512_tanh_step_adam_s1",
+        "source_run_id": "W512_tanh_step_adam_s1_C",
+        "source_index": 1,
+        "imported_step": 50000,
+        "source_checkpoint_sha256": "287c0de5fccd27b4620f527329ccbdce5d0822f7a5b3c87fad51d9962968f1e8",
+        "source_configuration_sha256": "6e4be1ce2672ec740bcfae30cc8d7eefdba7a0c8229a99a39fd23f4fe03fc06e",
+        "preserved_state_fields": [
+          "center_path_over_h",
+          "failed_at",
+          "gradient",
+          "lambda_path",
+          "m",
+          "mse",
+          "params",
+          "step",
+          "v"
+        ]
+      }
+    },
+    {
+      "group": "W512_cusp_adam_s0_early",
+      "environment": {
+        "python": "3.12.10",
+        "packages": {
+          "jax": "0.11.1",
+          "jaxlib": "0.11.1",
+          "optax": "0.2.8",
+          "numpy": "2.5.1",
+          "scipy": "1.18.0"
+        },
+        "devices": [
+          "cuda:0"
+        ],
+        "device_kind": "NVIDIA H100 80GB HBM3"
+      },
+      "hashes": {
+        "configuration.json": "227323ea63a10fb9357309a3e2e246f7e88273599a9acd857162fa13590aa704",
+        "lineage.json": "a353cf345b8eb5002db8db1490c71c96467dfb4e74c8cc7e61149830dba16c0c",
+        "initial.npz": "7d96f4fdd05913d08fc185c63627ef005405d25dfb63d32bd4aa1bda56c192d5",
+        "latest.pkl": "bf6d87abf75ca8335379a5050a97d8eb2d175066b166c581cda755543bc419b1",
+        "trace.npz": "64f2c70530392e461c0b35beb99fc27ff86d7bbd39deb0ebdf64a6d4278d1ca8",
+        "readout_rates.npz": "f8af43fa477baac4d3229ea3705c066b7a2beb453fbd905de8af9194220bfe11"
+      },
+      "lineage": {
+        "source_run": null,
+        "imported_step": 0
+      }
+    },
+    {
+      "group": "W512_cusp_adam_s0_late",
+      "environment": {
+        "python": "3.12.10",
+        "packages": {
+          "jax": "0.11.1",
+          "jaxlib": "0.11.1",
+          "optax": "0.2.8",
+          "numpy": "2.5.1",
+          "scipy": "1.18.0"
+        },
+        "devices": [
+          "cuda:0"
+        ],
+        "device_kind": "NVIDIA H100 80GB HBM3"
+      },
+      "hashes": {
+        "configuration.json": "08120fb45f37b98574b4fff8f1bd0e08a4487d3b5342966222cb82c0a3cf7abe",
+        "lineage.json": "f5c9d57b888565d1de633da88bb1fe229242063b97d1fc2d68a229dfd7c9229b",
+        "initial.npz": "7d96f4fdd05913d08fc185c63627ef005405d25dfb63d32bd4aa1bda56c192d5",
+        "latest.pkl": "f613faa555756d355be33334f019be947c60a758c61a16ce30cc7ac2e49e71bf",
+        "trace.npz": "40c1ba2c132171708e7e273813916aa0c1f70e9fffc12064580f05fcf0cf196e",
+        "readout_rates.npz": "37985292f9681b281fa7b0fc640a46c5f006c92add4bb912185381907a14598c"
+      },
+      "lineage": {
+        "source_run": "function-sweep-100k-v1",
+        "source_group": "W512_cusp_adam_s0",
+        "source_run_id": "W512_cusp_adam_s0_C",
+        "source_index": 1,
+        "imported_step": 50000,
+        "source_checkpoint_sha256": "06b8aa053e0e6e0ab8bb6315ed78915e76e9d3dbfa643bcf5fa43a6d505b94c0",
+        "source_configuration_sha256": "f74dbb2889499a4d72bbc463ac8bbe057f3adbe2346b35f9dd3defd1838fc3c6",
+        "preserved_state_fields": [
+          "center_path_over_h",
+          "failed_at",
+          "gradient",
+          "lambda_path",
+          "m",
+          "mse",
+          "params",
+          "step",
+          "v"
+        ]
+      }
+    },
+    {
+      "group": "W512_cusp_adam_s1_early",
+      "environment": {
+        "python": "3.12.10",
+        "packages": {
+          "jax": "0.11.1",
+          "jaxlib": "0.11.1",
+          "optax": "0.2.8",
+          "numpy": "2.5.1",
+          "scipy": "1.18.0"
+        },
+        "devices": [
+          "cuda:0"
+        ],
+        "device_kind": "NVIDIA H100 80GB HBM3"
+      },
+      "hashes": {
+        "configuration.json": "d819609cd7b9fe7eeb5649d8c480dabb2470667d1d722631ac9e23c7535c3933",
+        "lineage.json": "a353cf345b8eb5002db8db1490c71c96467dfb4e74c8cc7e61149830dba16c0c",
+        "initial.npz": "b4332783e776b85d0aaeec313a63329e72597a3cc1951e94bfcebcfebd99b141",
+        "latest.pkl": "5c94ea5310e7d5b4b8dc6bb8f1db3648f33346b780fbfa96287efdf13ba3b9a5",
+        "trace.npz": "001cb3ec174afeb6d0bbb55a57fc200d9d4ff0d03149bcd625b2872b7a3439e3",
+        "readout_rates.npz": "f8af43fa477baac4d3229ea3705c066b7a2beb453fbd905de8af9194220bfe11"
+      },
+      "lineage": {
+        "source_run": null,
+        "imported_step": 0
+      }
+    },
+    {
+      "group": "W512_cusp_adam_s1_late",
+      "environment": {
+        "python": "3.12.10",
+        "packages": {
+          "jax": "0.11.1",
+          "jaxlib": "0.11.1",
+          "optax": "0.2.8",
+          "numpy": "2.5.1",
+          "scipy": "1.18.0"
+        },
+        "devices": [
+          "cuda:0"
+        ],
+        "device_kind": "NVIDIA H100 80GB HBM3"
+      },
+      "hashes": {
+        "configuration.json": "ba1aec9d5edebf27838696df593f6143a681a65d6ac607c8ae48fecdc2b64ee1",
+        "lineage.json": "c424bc3e91602e2a80a84a4772068df3d50e239fecd45f845ec648b7d0c2b65f",
+        "initial.npz": "b4332783e776b85d0aaeec313a63329e72597a3cc1951e94bfcebcfebd99b141",
+        "latest.pkl": "62fe04f519c9a2c2a50f63e50395851a283b2d04e11497e84222d61e6843c0ae",
+        "trace.npz": "52b47705229dbcf484a2633b6f99da29537055977bfe5501309eb88ca62f87f0",
+        "readout_rates.npz": "37985292f9681b281fa7b0fc640a46c5f006c92add4bb912185381907a14598c"
+      },
+      "lineage": {
+        "source_run": "function-sweep-100k-v1",
+        "source_group": "W512_cusp_adam_s1",
+        "source_run_id": "W512_cusp_adam_s1_C",
+        "source_index": 1,
+        "imported_step": 50000,
+        "source_checkpoint_sha256": "f96a8c246ebefd911067ed900aa882f6e1ed4586b8845b60606bac30a477ab20",
+        "source_configuration_sha256": "d17edf7ef9de3afb30eb6cafe8f827b8ae5702a4db08c2d6ce0511e3880bce76",
+        "preserved_state_fields": [
+          "center_path_over_h",
+          "failed_at",
+          "gradient",
+          "lambda_path",
+          "m",
+          "mse",
+          "params",
+          "step",
+          "v"
+        ]
+      }
+    }
+  ],
+  "scheduled_trajectories": 64,
+  "finite_endpoints": 64,
+  "comparison_trajectories": 128,
+  "production_new_updates": 4799200,
+  "retained_smoke_updates": 800,
+  "study_new_updates": 4800000,
+  "worker_limit": 2,
+  "production_worker_wall_seconds": 4940.120052257999,
+  "production_training_seconds": 632.2127306019761,
+  "production_app": "https://modal.com/apps/kinematic-pretrain/main/ap-GVoJccFEEt2u9B9iZZUvJN",
+  "benchmark_app": "https://modal.com/apps/kinematic-pretrain/main/ap-PKM6df0H0rlkXbcsguja7W",
+  "numerical_source_sha256": "e67227e9ef080e153566a6e9082bae80a9fe6f5af7ad5610c56d80907af8c4a0",
+  "runner_sha256": "ab02b3e293761c385d30e80ba37d98fa6b8640db2ea33ddb6b8f1676bec3baa4"
+}

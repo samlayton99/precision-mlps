@@ -1,0 +1,24 @@
+{
+  "device": "NVIDIA H100 80GB HBM3",
+  "x64_enabled": true,
+  "source_checkpoint_sha256": "ec250f7a6a9cfab29eca1a8078c5e7363e9e764bcf42c82be223387c25bdef82",
+  "source_group": "W512_chirp_adam_s0",
+  "source_case_index": 1,
+  "source_batch_size": 2,
+  "start": 50000,
+  "updates_per_comparison": 8,
+  "constant_kernel": {
+    "bitwise_equal": true,
+    "max_absolute_difference": 0.0
+  },
+  "original_single_vs_batched": {
+    "bitwise_equal": false,
+    "max_absolute_difference": 5.421010862427522e-20
+  },
+  "split_schedule": {
+    "bitwise_equal": true,
+    "max_absolute_difference": 0.0
+  },
+  "note": "Short correctness probes only; no study trajectory was changed.",
+  "audit_source_sha256": "713a02c20df16adc49ab00e03edfa031d8454f672428b71a73caf4140320c5d1"
+}

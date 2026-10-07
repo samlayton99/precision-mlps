@@ -1,0 +1,429 @@
+{
+  "final_window_comparisons": [
+    {
+      "arm": "early",
+      "reference": "C",
+      "both_seeds_lower": [
+        "sine",
+        "sine_4",
+        "mixed",
+        "five_sine_decay",
+        "runge",
+        "runge_local",
+        "tanh_step"
+      ],
+      "split_seeds": [],
+      "neither_seed_lower": [
+        "sine_16",
+        "two_sine_equal",
+        "three_sine",
+        "five_sine",
+        "five_sine_phase",
+        "quadratic",
+        "chirp",
+        "wavepacket",
+        "cusp"
+      ]
+    },
+    {
+      "arm": "late",
+      "reference": "C",
+      "both_seeds_lower": [
+        "sine",
+        "sine_4",
+        "sine_16",
+        "mixed",
+        "two_sine_equal",
+        "five_sine",
+        "five_sine_decay",
+        "runge",
+        "runge_local",
+        "chirp",
+        "wavepacket",
+        "tanh_step"
+      ],
+      "split_seeds": [
+        "three_sine"
+      ],
+      "neither_seed_lower": [
+        "five_sine_phase",
+        "quadratic",
+        "cusp"
+      ]
+    },
+    {
+      "arm": "early",
+      "reference": "A",
+      "both_seeds_lower": [
+        "sine_16",
+        "three_sine",
+        "five_sine",
+        "five_sine_decay",
+        "five_sine_phase",
+        "quadratic",
+        "runge",
+        "chirp",
+        "tanh_step"
+      ],
+      "split_seeds": [
+        "sine_4",
+        "mixed",
+        "runge_local",
+        "wavepacket"
+      ],
+      "neither_seed_lower": [
+        "sine",
+        "two_sine_equal",
+        "cusp"
+      ]
+    },
+    {
+      "arm": "late",
+      "reference": "A",
+      "both_seeds_lower": [
+        "sine_4",
+        "sine_16",
+        "three_sine",
+        "five_sine",
+        "five_sine_decay",
+        "five_sine_phase",
+        "quadratic",
+        "runge",
+        "chirp",
+        "wavepacket",
+        "tanh_step"
+      ],
+      "split_seeds": [
+        "mixed",
+        "two_sine_equal",
+        "runge_local"
+      ],
+      "neither_seed_lower": [
+        "sine",
+        "cusp"
+      ]
+    },
+    {
+      "arm": "early",
+      "reference": "late",
+      "both_seeds_lower": [],
+      "split_seeds": [
+        "five_sine_decay"
+      ],
+      "neither_seed_lower": [
+        "sine",
+        "sine_4",
+        "sine_16",
+        "mixed",
+        "two_sine_equal",
+        "three_sine",
+        "five_sine",
+        "five_sine_phase",
+        "quadratic",
+        "runge",
+        "runge_local",
+        "chirp",
+        "wavepacket",
+        "tanh_step",
+        "cusp"
+      ]
+    }
+  ],
+  "sampling": {
+    "executed": {
+      "worst_relative": {
+        "run_id": "W512_sine_4_adam_s0_A",
+        "coarse": 1.5356151662940636e-07,
+        "fine": 1.535831064670766e-07,
+        "relative_change": 0.00014059406382616046,
+        "absolute_change": 2.1589837670231986e-11
+      },
+      "worst_absolute": {
+        "run_id": "W512_three_sine_adam_s1_imported_A",
+        "coarse": 0.007619079441567806,
+        "fine": 0.007619101947251877,
+        "relative_change": 2.9538586969746206e-06,
+        "absolute_change": 2.2505684071569276e-08
+      }
+    },
+    "refit_1e-10": {
+      "worst_relative": {
+        "run_id": "W512_sine_adam_s0_late",
+        "coarse": 3.6698494412133404e-19,
+        "fine": 3.670752560286541e-19,
+        "relative_change": 0.0002460915870439173,
+        "absolute_change": 9.031190732006269e-23
+      },
+      "worst_absolute": {
+        "run_id": "W512_three_sine_adam_s1_imported_A",
+        "coarse": 0.004723299931866579,
+        "fine": 0.004723322675728328,
+        "relative_change": 4.8152482536867325e-06,
+        "absolute_change": 2.274386174880294e-08
+      }
+    },
+    "refit_1e-12": {
+      "worst_relative": {
+        "run_id": "W512_sine_adam_s0_A",
+        "coarse": 2.7580183918004622e-19,
+        "fine": 2.75899340957606e-19,
+        "relative_change": 0.00035352112897313326,
+        "absolute_change": 9.750177755978823e-23
+      },
+      "worst_absolute": {
+        "run_id": "W512_three_sine_adam_s1_imported_A",
+        "coarse": 0.004723285002235009,
+        "fine": 0.004723307746066113,
+        "relative_change": 4.81525698603491e-06,
+        "absolute_change": 2.2743831104045376e-08
+      }
+    },
+    "refit_1e-14": {
+      "worst_relative": {
+        "run_id": "W512_sine_adam_s0_A",
+        "coarse": 9.198894539798979e-22,
+        "fine": 9.20240414586775e-22,
+        "relative_change": 0.0003815247640450714,
+        "absolute_change": 3.5096060687713356e-25
+      },
+      "worst_absolute": {
+        "run_id": "W512_three_sine_adam_s1_imported_A",
+        "coarse": 0.004723285002235009,
+        "fine": 0.004723307746066113,
+        "relative_change": 4.81525698603491e-06,
+        "absolute_change": 2.2743831104045376e-08
+      }
+    }
+  },
+  "attainment": {
+    "A": {
+      "0.0001": [
+        "W512_sine_adam_s0_A",
+        "W512_sine_adam_s1_A",
+        "W512_sine_4_adam_s0_A",
+        "W512_sine_4_adam_s1_A",
+        "W512_mixed_adam_s0_imported_A",
+        "W512_mixed_adam_s1_imported_A",
+        "W512_two_sine_equal_adam_s0_A",
+        "W512_two_sine_equal_adam_s1_A",
+        "W512_five_sine_adam_s0_imported_A",
+        "W512_five_sine_decay_adam_s0_A",
+        "W512_five_sine_decay_adam_s1_A",
+        "W512_runge_adam_s0_imported_A",
+        "W512_runge_adam_s1_imported_A",
+        "W512_runge_local_adam_s0_A",
+        "W512_runge_local_adam_s1_A",
+        "W512_chirp_adam_s0_A",
+        "W512_chirp_adam_s1_A",
+        "W512_tanh_step_adam_s0_A",
+        "W512_tanh_step_adam_s1_A",
+        "W512_cusp_adam_s0_A",
+        "W512_cusp_adam_s1_A"
+      ],
+      "1e-06": [
+        "W512_sine_adam_s0_A",
+        "W512_sine_adam_s1_A",
+        "W512_sine_4_adam_s0_A",
+        "W512_sine_4_adam_s1_A",
+        "W512_mixed_adam_s0_imported_A",
+        "W512_mixed_adam_s1_imported_A",
+        "W512_two_sine_equal_adam_s0_A",
+        "W512_two_sine_equal_adam_s1_A",
+        "W512_five_sine_decay_adam_s0_A",
+        "W512_five_sine_decay_adam_s1_A",
+        "W512_runge_adam_s0_imported_A",
+        "W512_runge_adam_s1_imported_A",
+        "W512_runge_local_adam_s0_A",
+        "W512_runge_local_adam_s1_A",
+        "W512_tanh_step_adam_s0_A",
+        "W512_tanh_step_adam_s1_A"
+      ],
+      "1e-08": [
+        "W512_runge_adam_s1_imported_A"
+      ],
+      "1e-10": []
+    },
+    "C": {
+      "0.0001": [
+        "W512_sine_adam_s0_C",
+        "W512_sine_adam_s1_C",
+        "W512_sine_4_adam_s0_C",
+        "W512_sine_4_adam_s1_C",
+        "W512_sine_16_adam_s0_C",
+        "W512_sine_16_adam_s1_C",
+        "W512_mixed_adam_s0_imported_C",
+        "W512_mixed_adam_s1_imported_C",
+        "W512_two_sine_equal_adam_s0_C",
+        "W512_two_sine_equal_adam_s1_C",
+        "W512_three_sine_adam_s0_C",
+        "W512_three_sine_adam_s1_C",
+        "W512_five_sine_adam_s0_imported_C",
+        "W512_five_sine_adam_s1_imported_C",
+        "W512_five_sine_decay_adam_s0_C",
+        "W512_five_sine_decay_adam_s1_C",
+        "W512_five_sine_phase_adam_s0_C",
+        "W512_five_sine_phase_adam_s1_C",
+        "W512_quadratic_adam_s0_C",
+        "W512_quadratic_adam_s1_C",
+        "W512_runge_adam_s0_imported_C",
+        "W512_runge_adam_s1_imported_C",
+        "W512_runge_local_adam_s0_C",
+        "W512_runge_local_adam_s1_C",
+        "W512_chirp_adam_s0_C",
+        "W512_chirp_adam_s1_C",
+        "W512_wavepacket_adam_s0_C",
+        "W512_wavepacket_adam_s1_C",
+        "W512_tanh_step_adam_s0_C",
+        "W512_tanh_step_adam_s1_C",
+        "W512_cusp_adam_s0_C",
+        "W512_cusp_adam_s1_C"
+      ],
+      "1e-06": [
+        "W512_sine_adam_s0_C",
+        "W512_sine_adam_s1_C",
+        "W512_sine_4_adam_s0_C",
+        "W512_sine_4_adam_s1_C",
+        "W512_mixed_adam_s0_imported_C",
+        "W512_mixed_adam_s1_imported_C",
+        "W512_two_sine_equal_adam_s0_C",
+        "W512_five_sine_decay_adam_s0_C",
+        "W512_five_sine_decay_adam_s1_C",
+        "W512_runge_adam_s0_imported_C",
+        "W512_runge_adam_s1_imported_C",
+        "W512_runge_local_adam_s0_C",
+        "W512_runge_local_adam_s1_C",
+        "W512_chirp_adam_s0_C",
+        "W512_chirp_adam_s1_C",
+        "W512_wavepacket_adam_s0_C",
+        "W512_wavepacket_adam_s1_C",
+        "W512_tanh_step_adam_s0_C",
+        "W512_tanh_step_adam_s1_C"
+      ],
+      "1e-08": [],
+      "1e-10": []
+    },
+    "early": {
+      "0.0001": [
+        "W512_sine_adam_s0_early",
+        "W512_sine_adam_s1_early",
+        "W512_sine_4_adam_s0_early",
+        "W512_sine_4_adam_s1_early",
+        "W512_sine_16_adam_s0_early",
+        "W512_sine_16_adam_s1_early",
+        "W512_mixed_adam_s0_early",
+        "W512_mixed_adam_s1_early",
+        "W512_two_sine_equal_adam_s0_early",
+        "W512_two_sine_equal_adam_s1_early",
+        "W512_three_sine_adam_s1_early",
+        "W512_five_sine_adam_s0_early",
+        "W512_five_sine_adam_s1_early",
+        "W512_five_sine_decay_adam_s0_early",
+        "W512_five_sine_decay_adam_s1_early",
+        "W512_quadratic_adam_s1_early",
+        "W512_runge_adam_s0_early",
+        "W512_runge_adam_s1_early",
+        "W512_runge_local_adam_s0_early",
+        "W512_runge_local_adam_s1_early",
+        "W512_chirp_adam_s0_early",
+        "W512_chirp_adam_s1_early",
+        "W512_wavepacket_adam_s1_early",
+        "W512_tanh_step_adam_s0_early",
+        "W512_tanh_step_adam_s1_early",
+        "W512_cusp_adam_s1_early"
+      ],
+      "1e-06": [
+        "W512_sine_adam_s0_early",
+        "W512_sine_adam_s1_early",
+        "W512_sine_4_adam_s0_early",
+        "W512_sine_4_adam_s1_early",
+        "W512_mixed_adam_s0_early",
+        "W512_mixed_adam_s1_early",
+        "W512_five_sine_decay_adam_s0_early",
+        "W512_five_sine_decay_adam_s1_early",
+        "W512_runge_adam_s0_early",
+        "W512_runge_adam_s1_early",
+        "W512_runge_local_adam_s0_early",
+        "W512_runge_local_adam_s1_early",
+        "W512_wavepacket_adam_s1_early",
+        "W512_tanh_step_adam_s0_early",
+        "W512_tanh_step_adam_s1_early"
+      ],
+      "1e-08": [
+        "W512_runge_adam_s0_early",
+        "W512_runge_adam_s1_early"
+      ],
+      "1e-10": []
+    },
+    "late": {
+      "0.0001": [
+        "W512_sine_adam_s0_late",
+        "W512_sine_adam_s1_late",
+        "W512_sine_4_adam_s0_late",
+        "W512_sine_4_adam_s1_late",
+        "W512_sine_16_adam_s0_late",
+        "W512_sine_16_adam_s1_late",
+        "W512_mixed_adam_s0_late",
+        "W512_mixed_adam_s1_late",
+        "W512_two_sine_equal_adam_s0_late",
+        "W512_two_sine_equal_adam_s1_late",
+        "W512_three_sine_adam_s0_late",
+        "W512_three_sine_adam_s1_late",
+        "W512_five_sine_adam_s0_late",
+        "W512_five_sine_adam_s1_late",
+        "W512_five_sine_decay_adam_s0_late",
+        "W512_five_sine_decay_adam_s1_late",
+        "W512_five_sine_phase_adam_s0_late",
+        "W512_five_sine_phase_adam_s1_late",
+        "W512_quadratic_adam_s0_late",
+        "W512_quadratic_adam_s1_late",
+        "W512_runge_adam_s0_late",
+        "W512_runge_adam_s1_late",
+        "W512_runge_local_adam_s0_late",
+        "W512_runge_local_adam_s1_late",
+        "W512_chirp_adam_s0_late",
+        "W512_chirp_adam_s1_late",
+        "W512_wavepacket_adam_s0_late",
+        "W512_wavepacket_adam_s1_late",
+        "W512_tanh_step_adam_s0_late",
+        "W512_tanh_step_adam_s1_late",
+        "W512_cusp_adam_s0_late",
+        "W512_cusp_adam_s1_late"
+      ],
+      "1e-06": [
+        "W512_sine_adam_s0_late",
+        "W512_sine_adam_s1_late",
+        "W512_sine_4_adam_s0_late",
+        "W512_sine_4_adam_s1_late",
+        "W512_mixed_adam_s0_late",
+        "W512_mixed_adam_s1_late",
+        "W512_two_sine_equal_adam_s0_late",
+        "W512_two_sine_equal_adam_s1_late",
+        "W512_five_sine_adam_s0_late",
+        "W512_five_sine_adam_s1_late",
+        "W512_five_sine_decay_adam_s0_late",
+        "W512_five_sine_decay_adam_s1_late",
+        "W512_runge_adam_s0_late",
+        "W512_runge_adam_s1_late",
+        "W512_runge_local_adam_s0_late",
+        "W512_runge_local_adam_s1_late",
+        "W512_chirp_adam_s0_late",
+        "W512_chirp_adam_s1_late",
+        "W512_wavepacket_adam_s0_late",
+        "W512_wavepacket_adam_s1_late",
+        "W512_tanh_step_adam_s0_late",
+        "W512_tanh_step_adam_s1_late"
+      ],
+      "1e-08": [
+        "W512_runge_adam_s0_late",
+        "W512_runge_adam_s1_late",
+        "W512_tanh_step_adam_s0_late",
+        "W512_tanh_step_adam_s1_late"
+      ],
+      "1e-10": []
+    }
+  },
+  "error_band_candidates": 640,
+  "matched_error_bands": 122,
+  "missing_error_bands": 518,
+  "identical_late_C_prefix_matches": 24
+}

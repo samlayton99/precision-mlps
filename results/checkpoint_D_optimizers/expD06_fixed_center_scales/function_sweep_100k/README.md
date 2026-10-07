@@ -28,8 +28,12 @@ $1/h$ versus $1/h^2$ or GD comparison. Constant-rate joint Adam still does not
 deliver uniformly high precision: none of the 64 trajectories has a complete
 2k-update mean-MSE window below $10^{-10}$ by 100k.
 
-The follow-up [cosine readout execution plan](#execution-plan-cosine-readout-schedules)
-below specifies the next experiment. Its runs have not been launched.
+The follow-up [cosine readout study](../cosine_readout_100k/README.md) is complete:
+all 64 scheduled trajectories reached 100k. The late taper improves final-window
+error over constant $\sqrt h$ in both seeds on twelve of sixteen targets,
+usually with geometry close to the constant-rate trajectory. Early tapering
+can delay useful acquisition. The original
+[execution plan](#execution-plan-cosine-readout-schedules) is retained below.
 
 ## Model, rates and measurements
 
@@ -415,7 +419,9 @@ and the endpoint motion intervals; Table 2 defines the net-movement statistic.
 
 ## Execution plan: cosine readout schedules
 
-**Status: planned; no cosine-schedule results are included in this report.**
+**Status: completed.** The [cosine study report](../cosine_readout_100k/README.md)
+contains the four-arm results, geometry diagnostics and verification records.
+The text below preserves the predeclared execution plan.
 The question is whether changing the relative readout rate during training
 controls useful scale acquisition, its subsequent adjustment, and the ability
 to fit the acquired dictionary accurately. The intervention is a cosine taper
