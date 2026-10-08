@@ -55,6 +55,20 @@ for the exact rules, equal-rate ablations, fixed-setting transfer, full
 trajectories and numerical qualifications. This implements a bounded
 moving-center Adam comparison, not every proposed grid or width law below.
 
+**Unchanged-rule continuation — October 7, 2026.** Sixteen selected trajectories
+now continue from their own 100k states to 300k, preserving parameters,
+moments, rates and data. Hard-sign pre-Adam has lower final-window MSE than
+ordinary Adam in all four five-sine / phase-shifted-five-sine seed pairs,
+by factors of 1.25–2.34, and primary detached refits improve by 2.95–8.93×
+relative to ordinary. Both seed-1 rankings reverse, while ordinary closes
+large seed-0 gaps. Useful continued dictionary adaptation does not require
+a large rise in median slope. The fixed-initial-gain control remains
+competitive, and one hard-sign versus ordinary refit ranking reverses at
+cutoff $10^{-14}$. See the [300k continuation report](../results/checkpoint_D_optimizers/expD06_fixed_center_scales/readout_gradient_300k/README.md)
+for all sixteen outcomes, trajectory and distribution plots, cutoff
+sensitivity and verification. None reaches a complete 2k window below
+$10^{-8}$ at these constant rates.
+
 **Notation.** Training parameters and gradients are physical throughout. Bandwidth is a diagnostic, not a separately trained variable.
 
 | Symbol | Meaning |
