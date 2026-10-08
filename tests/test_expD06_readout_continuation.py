@@ -43,3 +43,21 @@ def test_disk_continuation_preserves_moments_history_and_origin(tmp_path,monkeyp
     cfg.write_text(json.dumps(changed))
     with pytest.raises(ValueError,match="different source"):
         study.run_case(row,tmp_path/"split",source,stop=800,samples_per_cell=1)
+
+
+def test_continuation_scores_use_absolute_ages_and_preserve_threshold_history():
+    from experiments.expD06_fixed_center_scales.readout_gradient_300k_analysis import scores
+    trace=np.zeros((300000,len(study.prior.kernel.TRACE)))
+    trace[:100000,0]=2e-6
+    trace[100000:,0]=.5e-6
+    result,curve=scores(study.manifest()[0],trace,0)
+    np.testing.assert_allclose(result["window_100k"],2e-6,rtol=1e-8)
+    np.testing.assert_allclose(result["window_300k"],.5e-6,rtol=1e-8)
+    assert result["first_2k_window_below"]["0.0001"]==2000
+    assert result["first_2k_window_below"]["1e-06"]==101334
+    assert result["first_2k_window_below"]["1e-08"] is None
+    assert len(curve)==298001
+    trace[200200:]=np.nan
+    result,_=scores(study.manifest()[0],trace,200201)
+    assert result["window_200k"] is not None and result["window_250k"] is None
+    assert result["first_2k_window_below"]["1e-06"]==101334
