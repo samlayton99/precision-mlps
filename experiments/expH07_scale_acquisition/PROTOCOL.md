@@ -146,3 +146,23 @@ The report will distinguish useful continued geometry adaptation from startup
 displacement, direction-discovery difficulty and unexploited refit quality.
 Slope growth alone is insufficient. Conclusions are conditional on this width,
 initialization, fixed center/direction rates and two problem realizations.
+
+## Execution commands
+
+Run from the repository root. Each phase writes its manifest and returned
+evidence beneath `results/checkpoint_H_highdim/expH07_scale_acquisition`.
+Remote raw states use `scale-direction-100k-v1` on the existing
+`precision-mlps-lr-sweep-20k` volume. Discovery continues the benchmark's own
+states; do not rerun the shorter benchmark after discovery has advanced them.
+
+```bash
+.venv/bin/modal run --detach -m experiments.expH07_scale_acquisition.modal_run --phase benchmark
+.venv/bin/modal run --detach -m experiments.expH07_scale_acquisition.modal_run --phase discovery
+.venv/bin/modal run -m experiments.expH07_scale_acquisition.modal_run --phase select
+.venv/bin/modal run --detach -m experiments.expH07_scale_acquisition.modal_run --phase transfer
+```
+
+Execute these phases sequentially. Selection refuses to replace a different
+existing selection record. Training processes access only training and
+validation samples. Copy the complete raw namespace locally after training
+for analysis and verification; raw checkpoints and traces remain untracked.
