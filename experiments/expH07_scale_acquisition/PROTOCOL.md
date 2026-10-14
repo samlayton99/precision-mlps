@@ -176,4 +176,12 @@ benchmark mode uses training and validation samples only.
 ```bash
 OPENBLAS_NUM_THREADS=2 OMP_NUM_THREADS=2 VECLIB_MAXIMUM_THREADS=2 .venv/bin/python -m experiments.expH07_scale_acquisition.analysis --benchmark
 OPENBLAS_NUM_THREADS=2 OMP_NUM_THREADS=2 VECLIB_MAXIMUM_THREADS=2 .venv/bin/python -m experiments.expH07_scale_acquisition.analysis --workers 2
+.venv/bin/python -m experiments.expH07_scale_acquisition.plots
 ```
+
+The figure command writes only plots and numerical comparisons. It includes
+the full validation rate grid, final test errors, cutoff sensitivity,
+executed/refit trajectories, scale quantiles, direction allocation, scale versus
+alignment, and sine/cosine component errors. Marker sizes in the alignment
+plots encode activity relative to each run's mean, capped at five times that
+mean. Scientific report prose and captions are authored directly after review.
