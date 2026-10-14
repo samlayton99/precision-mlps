@@ -107,6 +107,39 @@ def build(root):
                                 Line2D([0],[0],color="black",marker="^",ls="",label="Seed 1")],loc="outside upper center",ncol=5)
     save(fig,"accuracy_across_targets.png")
 
+    for direction in study.DIRECTIONS:
+        fig,axs=plt.subplots(3,3,figsize=(14,10),layout="constrained")
+        for i,r in enumerate(data.RS):
+            for j,kappa in enumerate(data.KAPPAS):
+                ax=axs[i,j]
+                for row in selected_rows(r,kappa,direction):
+                    saved=arrays(row["group"]);prefix=row["run_id"]
+                    color=COLORS[row["plot_treatment"]];style="-" if row["seed"] == 0 else "--"
+                    ax.plot(saved[prefix+"_window_ages"],saved[prefix+"_window"],color=color,ls=style,lw=1.2)
+                    history=histories[prefix]
+                    ax.scatter([a["step"] for a in history],[a["executed_test_mse"] for a in history],
+                               facecolors="none",edgecolors=color,s=18,marker="o" if row["seed"] == 0 else "^")
+                ax.set(xscale="symlog",yscale="log",xlim=(0,data.STEPS),xlabel="Update",ylabel="MSE",
+                       title=f"{direction.capitalize()} directions · r={r}, κ={kappa:g}")
+        fig.legend(handles=handles+seed_handles+[Line2D([0],[0],color="black",marker="o",mfc="none",ls="",label="Test checkpoints")],
+                   loc="outside upper center",ncol=6)
+        save(fig,f"convergence_{direction}.png")
+
+    moving=[t for t in treatments if t != "frozen"]
+    fig,axs=plt.subplots(2,len(moving),figsize=(11,7),layout="constrained",squeeze=False,sharey=True)
+    for i,seed in enumerate(data.SEEDS):
+        for j,treatment in enumerate(moving):
+            ax=axs[i,j]
+            row=next((a for a in selected_rows(2,1.,"learned",seed) if a["plot_treatment"] == treatment),None)
+            if row is None:continue
+            saved=arrays(row["group"]);history=histories[row["run_id"]]
+            gamma=np.stack([saved[row["run_id"]+f"_t{a['step']}_gamma"] for a in history])
+            ax.plot([a["step"] for a in history],gamma,color=COLORS[treatment],alpha=.06,lw=.6)
+            ax.set(xscale="symlog",xlim=(0,data.STEPS),xlabel="Update",ylabel="Signed physical slope γ",
+                   title=f"{LABELS[treatment]} · seed {seed}")
+    fig.suptitle("Discovery target r=2, κ=1: all 512 neuron slope histories; learned directions")
+    save(fig,"signed_slope_histories.png")
+
     fig,axs=plt.subplots(2,len(treatments),figsize=(14,8),layout="constrained",squeeze=False)
     for i,seed in enumerate(data.SEEDS):
         for j,treatment in enumerate(treatments):
