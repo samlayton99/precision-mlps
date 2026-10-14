@@ -167,3 +167,13 @@ Execute these phases sequentially. Selection refuses to replace a different
 existing selection record. Training processes access only training and
 validation samples. Copy the complete raw namespace locally after training
 for analysis and verification; raw checkpoints and traces remain untracked.
+
+The local analysis CLI enforces completion of the full declared campaign before
+opening test samples. It uses actual saved oracle-frame coordinates to avoid
+platform-dependent QR differences when reconstructing the target. Its separate
+benchmark mode uses training and validation samples only.
+
+```bash
+OPENBLAS_NUM_THREADS=2 OMP_NUM_THREADS=2 VECLIB_MAXIMUM_THREADS=2 .venv/bin/python -m experiments.expH07_scale_acquisition.analysis --benchmark
+OPENBLAS_NUM_THREADS=2 OMP_NUM_THREADS=2 VECLIB_MAXIMUM_THREADS=2 .venv/bin/python -m experiments.expH07_scale_acquisition.analysis --workers 2
+```
