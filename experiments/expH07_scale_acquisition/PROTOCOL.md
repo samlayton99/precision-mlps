@@ -157,6 +157,7 @@ states; do not rerun the shorter benchmark after discovery has advanced them.
 
 ```bash
 .venv/bin/modal run --detach -m experiments.expH07_scale_acquisition.modal_run --phase benchmark
+.venv/bin/modal run -m experiments.expH07_scale_acquisition.modal_run --phase audit
 .venv/bin/modal run --detach -m experiments.expH07_scale_acquisition.modal_run --phase discovery
 .venv/bin/modal run -m experiments.expH07_scale_acquisition.modal_run --phase select
 .venv/bin/modal run --detach -m experiments.expH07_scale_acquisition.modal_run --phase transfer

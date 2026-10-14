@@ -1,0 +1,11 @@
+run_id,group,stage,target,r,kappa,seed,direction,treatment,rate_c,rate_gamma,rate_center,rate_direction,width,dimension,steps,optimizer,dtype,epsilon
+discovery_r2_k1_s0_learned_c1e-03_g0e+00,discovery_r2_k1_s0_learned_c1e-03,discovery,r2_k1,2,1.0,0,learned,frozen,0.001,0.0,0.001,0.001,512,16,100000,projected_adam,float64,1e-08
+discovery_r2_k1_s0_learned_c1e-03_g1e-04,discovery_r2_k1_s0_learned_c1e-03,discovery,r2_k1,2,1.0,0,learned,grid,0.001,0.0001,0.001,0.001,512,16,100000,projected_adam,float64,1e-08
+discovery_r2_k1_s0_learned_c1e-03_g1e-03,discovery_r2_k1_s0_learned_c1e-03,discovery,r2_k1,2,1.0,0,learned,grid,0.001,0.001,0.001,0.001,512,16,100000,projected_adam,float64,1e-08
+discovery_r2_k1_s0_learned_c1e-03_g1e-02,discovery_r2_k1_s0_learned_c1e-03,discovery,r2_k1,2,1.0,0,learned,grid,0.001,0.01,0.001,0.001,512,16,100000,projected_adam,float64,1e-08
+discovery_r2_k1_s0_learned_c1e-03_g1e-01,discovery_r2_k1_s0_learned_c1e-03,discovery,r2_k1,2,1.0,0,learned,grid,0.001,0.1,0.001,0.001,512,16,100000,projected_adam,float64,1e-08
+discovery_r2_k1_s0_oracle_c1e-03_g0e+00,discovery_r2_k1_s0_oracle_c1e-03,discovery,r2_k1,2,1.0,0,oracle,frozen,0.001,0.0,0.001,0.0,512,16,100000,projected_adam,float64,1e-08
+discovery_r2_k1_s0_oracle_c1e-03_g1e-04,discovery_r2_k1_s0_oracle_c1e-03,discovery,r2_k1,2,1.0,0,oracle,grid,0.001,0.0001,0.001,0.0,512,16,100000,projected_adam,float64,1e-08
+discovery_r2_k1_s0_oracle_c1e-03_g1e-03,discovery_r2_k1_s0_oracle_c1e-03,discovery,r2_k1,2,1.0,0,oracle,grid,0.001,0.001,0.001,0.0,512,16,100000,projected_adam,float64,1e-08
+discovery_r2_k1_s0_oracle_c1e-03_g1e-02,discovery_r2_k1_s0_oracle_c1e-03,discovery,r2_k1,2,1.0,0,oracle,grid,0.001,0.01,0.001,0.0,512,16,100000,projected_adam,float64,1e-08
+discovery_r2_k1_s0_oracle_c1e-03_g1e-01,discovery_r2_k1_s0_oracle_c1e-03,discovery,r2_k1,2,1.0,0,oracle,grid,0.001,0.1,0.001,0.0,512,16,100000,projected_adam,float64,1e-08
