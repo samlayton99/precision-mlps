@@ -114,13 +114,15 @@ def phase(rows,checkpoints,start=0):
                     arrowprops=dict(arrowstyle="->",color=color(row),lw=.6))
             for i,p in enumerate(cp):
                 if p["step"] in (0,1000,20000,100000):
+                    offset=(5,-12) if p["step"]==100000 else (5,10) if p["step"]==20000 else (3,3)
                     ax.annotate("0" if not p["step"] else f'{p["step"]//1000}k',(x[i],y[i]),
-                                xytext=(3,3),textcoords="offset points",fontsize=7,color=color(row))
+                                xytext=offset,textcoords="offset points",fontsize=7,color=color(row))
         if not values: continue
         low,high=min(values)*.65,max(values)*1.5
         ax.plot([low,high],[low,high],color="black",ls=":",lw=.8)
         ax.set(xscale="log",yscale="log",xlim=(low,high),ylim=(low,high),
                xlabel="Detached-refit test MSE",ylabel="Executed test MSE",title=f"Seed {seed}")
+        ax.set_aspect("equal",adjustable="box")
     return fig
 
 
@@ -150,7 +152,7 @@ def geometry(rows,archives):
                      if row["stage"]=="reproduction" else row["kappa"]*np.array([1.,2.,4.]))
         for omega in frequencies:
             axes[1].axvline(omega,color="gray",ls=":",lw=.7)
-        axes[1].set(xscale="symlog",xlabel="Raw |γ| · dotted lines: target ω",ylim=(-.02,1.02))
+        axes[1].set(xscale="symlog",xlim=(0,None),xlabel="Raw |γ| · dotted lines: target ω",ylim=(-.02,1.02))
         axes[2].scatter(a[terminal+"centers"]*row["input_scale"],abs(a[terminal+"gamma"])*a["h_ref"],
             c=np.where(a[terminal+"c"]>=0,"#2378b5","#c53b39"),s=sizes,alpha=.5,linewidths=0)
         axes[2].set_yscale("symlog",linthresh=.001)
@@ -158,7 +160,8 @@ def geometry(rows,archives):
         for step,c in ((1000,"#bbbbbb"),(20000,"#888888"),(50000,"#555555"),(100000,color(row))):
             values=np.sort(abs(a[prefix+f"t{step}_c"])/a["alpha"])
             axes[3].plot(values,(np.arange(len(values))+.5)/len(values),color=c,label=f"{step//1000}k")
-        axes[3].set(xscale="log",xlabel="|readout| / reference allowance α",ylim=(0,1))
+        axes[3].set_xscale("symlog",linthresh=1e-3)
+        axes[3].set(xlim=(0,None),xlabel="|readout| / reference allowance α",ylim=(0,1))
     for i,title in enumerate(("Signed γ traces; |γ| summaries","Nearest-direction alignment²","|γ| h_ref at 100k","Neuron fraction")):
         axs[i,0].set_ylabel(title)
     axs[3,0].legend(fontsize=8)

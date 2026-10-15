@@ -218,6 +218,9 @@ geometry plots. Files preserve both seeds separately. The figure manifest
 records the plotting source and numerical input hashes. Dotted target-frequency
 references in geometry scatter plots are dimensional comparisons, not an
 identification of a tanh slope with a sine frequency.
+Phase axes use equal distances per decade. Readout CDF axes are linear within
+$|c|/\alpha\leq10^{-3}$ and logarithmic beyond it; this is a display scale,
+not a coefficient cutoff, and retains all neurons including zero readouts.
 
 Full histories use raw saved training losses; late loss views use trailing 2k
 means. The late scale panel shows quantiles of per-neuron changes in
