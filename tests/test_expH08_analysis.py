@@ -49,6 +49,11 @@ def test_saved_group_analysis(tmp_path,monkeypatch):
     monkeypatch.setattr(data,"REFIT_AGES",(0,10,20))
     monkeypatch.setattr(data,"SNAPSHOT_AGES",(0,1,2,5,10,20))
     monkeypatch.setattr(data,"SIZES",dict(train=32,validation=24,test=48))
+    # Exercise final-evaluation plumbing on a validation fixture, without
+    # drawing samples from the production campaign's reserved test stream.
+    original_samples = data.samples
+    monkeypatch.setattr(data,"samples",lambda row,split,count=None: original_samples(
+        row,"validation" if split=="test" else split,48 if split=="test" else count))
     monkeypatch.setattr(analysis,"ready_manifest",lambda root:rows)
     run.run_group(rows,tmp_path/study.RUN,stop=20)
     assert analysis.analyze_group(tmp_path,rows[0]["group"]) == rows[0]["group"]
