@@ -69,6 +69,22 @@ for all sixteen outcomes, trajectory and distribution plots, cutoff
 sensitivity and verification. None reaches a complete 2k window below
 $10^{-8}$ at these constant rates.
 
+**Unknown-direction control — October 14, 2026.** The scale/direction study
+is complete: 156 width-512 trajectories in 16 input dimensions, two paired
+seeds and 100k updates each. Both learned-slope settings beat frozen slopes
+on all sixteen learned-direction transfer pairs, but the selected tenfold
+slope/readout rate ratio improves late executed test MSE in only seven.
+Useful dictionary adaptation can continue after 20k without increasing the
+typical scale. Conversely, at the highest frequency demand, continued slope
+growth can improve training error while worsening test error. Correct frozen
+directions provide a control with much better execution on those targets.
+The [completed report](../results/checkpoint_H_highdim/expH07_scale_acquisition/README.md)
+and [protocol](../experiments/expH07_scale_acquisition/PROTOCOL.md) retain the
+rate matrix, paired trajectories, scale/alignment distributions, checkpoint
+sampling limitation and Gaussian-tail failures of detached readout refits.
+This is a scalar additive-target control, not a test of deep or vector-output
+networks, and it uses no transplanted one-dimensional spacing parameter.
+
 **Notation.** Training parameters and gradients are physical throughout. Bandwidth is a diagnostic, not a separately trained variable.
 
 | Symbol | Meaning |
