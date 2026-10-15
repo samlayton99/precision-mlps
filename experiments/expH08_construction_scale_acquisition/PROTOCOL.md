@@ -209,7 +209,12 @@ Generate the figures after the detached analysis:
 
 ```bash
 .venv/bin/python -m experiments.expH08_construction_scale_acquisition.plots
+.venv/bin/python -m experiments.expH08_construction_scale_acquisition.report_evidence
 ```
+
+The latter command produces numerical comparison records in
+`analysis/report_evidence.json`, including fixed-activity histories, paired
+ratios and late-motion summaries. It does not generate report text or tables.
 
 Every target/direction family gets a joint history, a full phase path, a
 20k–100k phase path for the two construction prescriptions, and component-error
