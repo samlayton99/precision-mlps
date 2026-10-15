@@ -163,3 +163,24 @@ Keep H07 numerical source and checkpoints unchanged. Author the scientific
 report directly after inspecting the evidence; large early motion, a low
 endpoint or near equality of executed/refit error is not evidence of convergence
 or sustained useful slope acquisition by itself.
+
+## Commands and artifacts
+
+Run the focused checks before launching. Execute the benchmark and audit before
+production; the audit reads the retained 1k states without modifying them.
+
+```bash
+JAX_PLATFORMS=cpu .venv/bin/python -m pytest tests/test_expH08_construction_scale.py tests/test_expH08_runner.py -q
+.venv/bin/modal run --detach -m experiments.expH08_construction_scale_acquisition.modal_run --phase benchmark
+.venv/bin/modal run -m experiments.expH08_construction_scale_acquisition.modal_run --phase audit
+.venv/bin/modal run --detach -m experiments.expH08_construction_scale_acquisition.modal_run --phase run
+```
+
+The `reproduction`, `main`, `width` and `local` phases can execute the same
+declared subsets separately; `run` covers all of them. Never launch overlapping
+phases concurrently. Each group saves the complete case configuration, numerical
+source hashes, physical rate vectors and raw-unit update equivalents, fixed
+reference arrays and initialization draws, actual target frame, training and
+validation data, full states, per-update trace, validation history, environment,
+timings and failure ages. The manifest contains 200 unique cases; benchmarks
+add no cases. Raw checkpoints remain untracked.
