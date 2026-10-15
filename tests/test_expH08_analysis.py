@@ -48,6 +48,7 @@ def test_saved_group_analysis(tmp_path,monkeypatch):
     monkeypatch.setattr(data,"LATE_AGES",(10,20))
     monkeypatch.setattr(data,"REFIT_AGES",(0,10,20))
     monkeypatch.setattr(data,"SNAPSHOT_AGES",(0,1,2,5,10,20))
+    monkeypatch.setattr(analysis,"INTERVALS",((0,10),(10,20)))
     monkeypatch.setattr(data,"SIZES",dict(train=32,validation=24,test=48))
     # Exercise final-evaluation plumbing on a validation fixture, without
     # drawing samples from the production campaign's reserved test stream.
@@ -61,3 +62,9 @@ def test_saved_group_analysis(tmp_path,monkeypatch):
     saved = json.loads((tmp_path/"analysis"/(rows[0]["group"]+".json")).read_text())
     assert len(saved["checkpoints"]) == 12
     assert all(np.isfinite(r["test_late_mean"]) for r in saved["endpoints"])
+    for endpoint in saved["endpoints"]:
+        assert len(endpoint["motion"]) == 2
+        for motion in endpoint["motion"]:
+            value = motion["fixed_activity_abs_slope_net_rms"]
+            assert np.isfinite(value) and value>=0
+            assert (value==0) == (endpoint["setting"]=="frozen")

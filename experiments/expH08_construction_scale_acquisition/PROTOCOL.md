@@ -221,3 +221,6 @@ means. The late scale panel shows quantiles of per-neuron changes in
 $|\gamma|h_j$ from 50k under fixed terminal activity weights. The late direction
 panel shows changes in alignment from 50k. These plotting choices expose late
 motion without mixing startup losses into the first smoothed training point.
+Interval records include both count-based and fixed-terminal-activity-weighted
+net motion. Loss windows also retain time means of every recorded gradient,
+update and epsilon-fraction diagnostic, alongside the complete per-update trace.

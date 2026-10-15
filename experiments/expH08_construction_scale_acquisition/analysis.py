@@ -199,6 +199,9 @@ def analyze_group(root,group):
         arrays[prefix+"window"] = np.array([trace[t-2000:t,i,0].mean() for t in window_ages])
         endpoint = endpoints[i]
         endpoint["motion"] = []
+        terminal_activity = arrays.get(prefix+f"t{data.STEPS}_activity")
+        weights = (terminal_activity/terminal_activity.sum() if terminal_activity is not None
+                   and terminal_activity.sum() else None)
         for start,end in INTERVALS:
             if start not in valid_ages or end not in valid_ages:
                 continue
@@ -207,9 +210,16 @@ def analyze_group(root,group):
             motion.update(lambda_net_rms=float(np.sqrt(np.mean((geo["h_ref"]*(b["gamma"]-a["gamma"]))**2))),
                 lambda_path=float(trace[start:end,i,-3].sum()),
                 center_over_h_path=float(trace[start:end,i,-2].sum()))
+            if weights is not None:
+                angular=2*np.arcsin(np.minimum(np.linalg.norm(b["u"]-a["u"],axis=1)/2,1.))
+                for name,delta in dict(abs_slope=abs(b["gamma"])-abs(a["gamma"]),
+                    abs_lambda=geo["h_ref"]*(abs(b["gamma"])-abs(a["gamma"])),
+                    direction_angle=angular,center_over_h=(b["centers"]-a["centers"])/geo["h_ref"]).items():
+                    motion["fixed_activity_"+name+"_net_rms"]=float(np.sqrt(weights@(delta*delta)))
             endpoint["motion"].append(motion)
         endpoint["windows"] = [dict(start=start,end=end,train_mean=float(trace[start:end,i,0].mean()),
-            validation_mean=float(np.mean(arrays[prefix+"validation"][(val_ages>start)&(val_ages<=end)])))
+            validation_mean=float(np.mean(arrays[prefix+"validation"][(val_ages>start)&(val_ages<=end)])),
+            trace_means={name:float(trace[start:end,i,j].mean()) for j,name in enumerate(kernel.TRACE)})
             for start,end in ((10000,20000),(40000,50000),(80000,90000),(90000,100000))
             if end<=len(trace) and (not failed[i] or end<failed[i])]
         if not failed[i] and len(trace)==data.STEPS:
