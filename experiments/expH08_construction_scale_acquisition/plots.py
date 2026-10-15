@@ -8,6 +8,7 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from matplotlib.lines import Line2D
+from matplotlib.ticker import LogFormatterSciNotation, LogLocator, NullFormatter
 import numpy as np
 
 from . import analysis, data, run, study
@@ -115,6 +116,8 @@ def phase(rows,checkpoints,start=0):
             for i,p in enumerate(cp):
                 if p["step"] in (0,1000,20000,100000):
                     offset=(5,-12) if p["step"]==100000 else (5,10) if p["step"]==20000 else (3,3)
+                    if row["stage"]=="local" and row["h_policy"]=="local" and p["step"] in (20000,100000):
+                        offset=(offset[0],offset[1]+(12 if p["step"]==20000 else -12))
                     ax.annotate("0" if not p["step"] else f'{p["step"]//1000}k',(x[i],y[i]),
                                 xytext=offset,textcoords="offset points",fontsize=7,color=color(row))
         if not values: continue
@@ -123,6 +126,11 @@ def phase(rows,checkpoints,start=0):
         ax.set(xscale="log",yscale="log",xlim=(low,high),ylim=(low,high),
                xlabel="Detached-refit test MSE",ylabel="Executed test MSE",title=f"Seed {seed}")
         ax.set_aspect("equal",adjustable="box")
+        for axis in (ax.xaxis,ax.yaxis):
+            axis.set_minor_formatter(NullFormatter())
+            if np.log10(high/low)<2:
+                axis.set_major_locator(LogLocator(base=10,subs=(1.,2.,5.)))
+                axis.set_major_formatter(LogFormatterSciNotation(minor_thresholds=(np.inf,np.inf)))
     return fig
 
 
