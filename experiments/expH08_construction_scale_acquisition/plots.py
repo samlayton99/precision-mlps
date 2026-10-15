@@ -184,7 +184,8 @@ def modes(rows,checkpoints):
                         ls=styles[j//len(frequencies)],lw=1.)
             time_axis(ax); ax.set(yscale="log",ylabel="Relative sine/cosine coefficient error",
                                  title=f'Seed {seed} · {label(row)}')
-    handles=[Line2D([],[],color=plt.get_cmap("tab10")(i),label=f'ω={float(f):g}'+(" cycles/coordinate" if rows[0]["stage"]=="reproduction" else " rad/raw unit")) for i,f in enumerate(frequencies)]
+    symbol,unit=("f","cycles/coordinate") if rows[0]["stage"]=="reproduction" else ("ω","rad/raw unit")
+    handles=[Line2D([],[],color=plt.get_cmap("tab10")(i),label=f'{symbol}={float(f):g} {unit}') for i,f in enumerate(frequencies)]
     handles += [Line2D([],[],color="black",ls=styles[i],label=f"Direction {i+1}") for i in range(rows[0]["r"])]
     fig.legend(handles=handles,loc="outside lower center",ncol=4,fontsize=8)
     return fig
