@@ -121,8 +121,11 @@ def analyze_group(root,group):
     output.parent.mkdir(parents=True,exist_ok=True)
     cfg = json.loads((folder/"configuration.json").read_text())
     assert cfg["source_sha256"] == run.source_hashes() and cfg["cases"] == rows
+    input_names = ["latest.pkl","trace.npz","data.npz","initial.npz","reference.npz","rates.npz",
+                   "configuration.json","endpoints.json"]
+    input_names += [path.name for path in sorted(folder.glob("step_*.pkl"))]
     provenance = dict(analysis_sha256=run.sha(__file__),previous_analysis_sha256=run.sha(previous.__file__),
-        **{name:run.sha(folder/name) for name in ("latest.pkl","trace.npz","data.npz","initial.npz","reference.npz","rates.npz")})
+        **{name:run.sha(folder/name) for name in input_names})
     if output.with_suffix(".json").exists() and output.with_suffix(".npz").exists():
         if json.loads(output.with_suffix(".json").read_text())["provenance"] == provenance:
             return group
@@ -151,8 +154,10 @@ def analyze_group(root,group):
     ye,basis = target_and_basis(xe,first,frame)
     basis_qr = np.linalg.qr(basis,mode="reduced")
     covariance = np.cov(x,rowvar=False,bias=True)
-    states = {age:run.read(folder/f"step_{age:06d}.pkl") for age in data.SNAPSHOT_AGES
-              if age<=len(trace) and (folder/f"step_{age:06d}.pkl").exists()}
+    expected_ages = [age for age in data.SNAPSHOT_AGES if age<=len(trace)]
+    if any(not (folder/f"step_{age:06d}.pkl").exists() for age in expected_ages):
+        raise ValueError("Incomplete downloaded snapshot history")
+    states = {age:run.read(folder/f"step_{age:06d}.pkl") for age in expected_ages}
     for age,state in states.items():
         assert np.all(state["step"]==age)
     with np.load(folder/"initial.npz") as archive:
@@ -238,7 +243,7 @@ def analyze_group(root,group):
                 if t in (1,10,100,1000,20000,50000,100000)]
         else:
             endpoint.update(test_late_mean=None,test_late_values=[],test_late_block_means=[])
-    for name in ("latest.pkl","trace.npz","reference.npz","rates.npz"):
+    for name in input_names:
         assert run.sha(folder/name) == provenance[name]
     audit = dict(train_input_sha256=run.array_sha(x),validation_input_sha256=run.array_sha(xv),
         test_input_sha256=run.array_sha(xe),target_frame_sha256=run.array_sha(frame),

@@ -201,6 +201,9 @@ loss, frozen coordinates, unchanged state/reference files, actual rate vectors,
 paired initializations, split identities, and retention of the benchmark states
 and trace prefixes. Per-group caches are bound to analysis source and raw input
 hashes. Reproduction and Gaussian refit metrics remain explicitly distinguished.
+All required snapshot files must be present. Every individual snapshot and the
+configuration/endpoints metadata enter the cache fingerprint and unchanged-input
+audit, so repairing an interrupted transfer invalidates affected cached analysis.
 
 Generate the figures after the detached analysis:
 

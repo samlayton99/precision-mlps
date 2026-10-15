@@ -60,6 +60,8 @@ def test_saved_group_analysis(tmp_path,monkeypatch):
     assert analysis.analyze_group(tmp_path,rows[0]["group"]) == rows[0]["group"]
     import json
     saved = json.loads((tmp_path/"analysis"/(rows[0]["group"]+".json")).read_text())
+    assert saved["provenance"]["step_000010.pkl"] == run.sha(
+        tmp_path/study.RUN/rows[0]["group"]/"step_000010.pkl")
     assert len(saved["checkpoints"]) == 12
     assert all(np.isfinite(r["test_late_mean"]) for r in saved["endpoints"])
     for endpoint in saved["endpoints"]:
