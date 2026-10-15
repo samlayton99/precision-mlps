@@ -263,9 +263,23 @@ def collect(root,workers=2):
         saved = json.loads((root/"analysis"/(name+".json")).read_text())
         records.extend(saved["checkpoints"]);endpoints.extend(saved["endpoints"]);audits[name]=saved["audit"]
     for seed in data.SEEDS:
-        selected_audits = [audits[r[0]["group"]] for r in study.groups(rows) if r[0]["seed"] == seed]
+        seed_rows = [r[0] for r in study.groups(rows) if r[0]["seed"] == seed]
+        selected_audits = [audits[r["group"]] for r in seed_rows]
         for key in ("train_input_sha256","validation_input_sha256","test_input_sha256"):
             assert len({a[key] for a in selected_audits}) == 1
+        initials = []
+        for row in seed_rows:
+            with np.load(root/study.RUN/row["group"]/"initial.npz") as archive:
+                initials.append({key:archive[key] for key in kernel.GROUPS})
+        learned_u = next(p["u"] for row,p in zip(seed_rows,initials) if row["direction"] == "learned")
+        max_r = max(row["r"] for row in seed_rows)
+        full_frame = next(p["u"][:max_r].T for row,p in zip(seed_rows,initials)
+                          if row["direction"] == "oracle" and row["r"] == max_r)
+        for row,p in zip(seed_rows,initials):
+            for key in ("c","gamma","centers","b"):
+                np.testing.assert_array_equal(p[key],initials[0][key])
+            expected_u = learned_u if row["direction"] == "learned" else full_frame[:,np.arange(data.WIDTH)%row["r"]].T
+            np.testing.assert_array_equal(p["u"],expected_u)
     retained = json.loads((root/"benchmark_retention.json").read_text())
     for record in retained:
         folder = root/study.RUN/record["group"]
@@ -276,7 +290,8 @@ def collect(root,workers=2):
     summary = dict(trajectories=len(endpoints),finite_complete=sum(not r["failed_at"] and r["recorded_updates"] == data.STEPS for r in endpoints),
                    retained_case_updates=sum(r["recorded_updates"] for r in endpoints),
                    checkpoint_dictionaries=len(records),refit_evaluations=len(records)*len(CUTOFFS),
-                   benchmark_prefixes_verified=True,split_hashes_verified=True,audits=audits)
+                   benchmark_prefixes_verified=True,split_hashes_verified=True,
+                   paired_initial_arrays_verified=True,audits=audits)
     for name,value in (("checkpoints",records),("endpoints",endpoints),("verification",summary)):
         run.io.write_json(root/"analysis"/(name+".json"),value)
     flat = [{k:r[k] for k in (*study.manifest()[0].keys(),"recorded_updates","failed_at","train_window_mse",
