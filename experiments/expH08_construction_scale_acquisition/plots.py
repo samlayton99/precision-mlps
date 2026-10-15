@@ -50,35 +50,47 @@ def history(rows,checkpoints,archives):
             w=a[prefix+"terminal_activity"]; w=w/w.sum()
             lam=abs(a[prefix+"gamma_history"])*a["h_ref"]
             impulse=abs(a[prefix+"impulse_history"])*a["h_ref"]
+            if late:
+                lam=lam-lam[np.flatnonzero(ages==50000)[0]]
             actual=np.array([analysis.weighted_quantiles(v,w) for v in lam])
             predicted=np.array([analysis.weighted_quantiles(v,w) for v in impulse])
             axes[1].fill_between(ages[take],actual[take,1],actual[take,5],color=c,alpha=.12)
             axes[1].plot(ages[take],actual[take,3],color=c)
-            axes[1].plot(ages[take],predicted[take,3],color=c,ls="--",lw=.8)
-            for age_key,value_key,style in (("window_ages","window","-"),("validation_ages","validation","--")):
-                t=a[prefix+age_key]; use=t>=50000 if late else np.ones(len(t),bool)
-                axes[0].plot(t[use],a[prefix+value_key][use],color=c,ls=style,lw=.9)
-            if not late:
-                t=a[prefix+"trace_ages"]; use=t<2000
-                axes[0].plot(t[use],a[prefix+"trace"][use,0],color=c,lw=.8)
+            if not late: axes[1].plot(ages,predicted[:,3],color=c,ls="--",lw=.8)
+            t=a[prefix+("window_ages" if late else "trace_ages")]
+            values=a[prefix+"window"] if late else a[prefix+"trace"][:,0]
+            use=t>=50000 if late else np.ones(len(t),bool)
+            axes[0].plot(t[use],values[use],color=c,lw=.9)
+            t=a[prefix+"validation_ages"]; use=t>=50000 if late else np.ones(len(t),bool)
+            axes[0].plot(t[use],a[prefix+"validation"][use],color=c,ls="--",lw=.9)
             cp=checkpoints[row["run_id"]]
             if late: cp=[p for p in cp if p["step"]>=50000]
             t=np.array([p["step"] for p in cp])
             alignment=np.stack([a[prefix+f't{p["step"]}_alignment']**2 for p in cp])
-            axes[2].plot(t,alignment.sum(axis=2)@w,color=c)
-            axes[2].plot(t,alignment.max(axis=2)@w,color=c,ls="--",lw=.8)
+            subspace,nearest=alignment.sum(axis=2)@w,alignment.max(axis=2)@w
+            if late:
+                subspace=subspace-subspace[0]; nearest=nearest-nearest[0]
+            axes[2].plot(t,subspace,color=c)
+            axes[2].plot(t,nearest,color=c,ls="--",lw=.8)
             axes[3].plot(t,[p["executed_test_mse"] for p in cp],color=c,marker=".",ms=3)
             axes[3].plot(t,[p["refits"][1]["test_mse"] for p in cp],color=c,ls="--",marker=".",ms=3)
             axes[4].plot(t,[p["executed_train_mse"]/max(p["refits"][1]["train_mse"],1e-300) for p in cp],color=c,marker=".",ms=3)
         axes[0].set_yscale("log"); axes[3].set_yscale("log"); axes[4].set_yscale("log")
-        axes[1].set_yscale("symlog",linthresh=1e-3); axes[1].set_ylim(bottom=0)
-        axes[2].set_ylim(-.02,1.02); axes[4].axhline(1,color="black",ls=":",lw=.7)
+        if late:
+            axes[1].axhline(0,color="black",ls=":",lw=.7)
+            axes[2].axhline(0,color="black",ls=":",lw=.7)
+            axes[1].set_ylabel("Δ(|γ| h_ref) since 50k")
+            axes[2].set_ylabel("Δ alignment² since 50k")
+        else:
+            axes[1].set_yscale("symlog",linthresh=1e-3); axes[1].set_ylim(bottom=0)
+            axes[2].set_ylim(-.02,1.02)
+        axes[4].axhline(1,color="black",ls=":",lw=.7)
         axes[0].set_title(f'Seed {seed} · '+("50k–100k" if late else "full history"))
         for ax in axes: time_axis(ax,late)
     for i,title in enumerate(("Training / validation MSE","|γ| h_ref · fixed activity weights",
                               "Direction alignment · fixed weights","Executed / refit test MSE","Training executed / refit MSE")):
         axs[i,0].set_ylabel(title)
-    for i,items in ((0,[("-","Train: raw early, trailing 2k later"),("--","Validation: every 200")]),
+    for i,items in ((0,[("-","Train: raw; late panels: trailing 2k"),("--","Validation: every 200")]),
                     (1,[("-","Activity-weighted median, 10–90% band"),("--","Initial-gradient impulse median")]),
                     (2,[("-","Relevant subspace"),("--","Nearest true direction")]),
                     (3,[("-","Executed"),("--","Detached readout refit")])):
@@ -198,7 +210,7 @@ def build(root):
         stem=f'{stage}_W{width}_{target}_{direction}'
         handles=[Line2D([],[],color=color(r),label=label(r)) for r in rows if r["seed"]==0]
         fig=history(rows,checkpoints,archives)
-        fig.suptitle(title+"\nFixed terminal activity weights; late panels have their own vertical ranges")
+        fig.suptitle(title+"\nFixed terminal activity weights; late scale/direction panels show changes since 50k")
         fig.legend(handles=handles,loc="outside lower center",ncol=2,fontsize=9)
         save(fig,stem+"_history.png")
         fig=phase(rows,checkpoints); fig.suptitle(title+"\nTrain-fitted readout, primary cutoff 1e-12; arrows follow updates")

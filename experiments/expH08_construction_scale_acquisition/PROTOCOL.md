@@ -215,3 +215,9 @@ geometry plots. Files preserve both seeds separately. The figure manifest
 records the plotting source and numerical input hashes. Dotted target-frequency
 references in geometry scatter plots are dimensional comparisons, not an
 identification of a tanh slope with a sine frequency.
+
+Full histories use raw saved training losses; late loss views use trailing 2k
+means. The late scale panel shows quantiles of per-neuron changes in
+$|\gamma|h_j$ from 50k under fixed terminal activity weights. The late direction
+panel shows changes in alignment from 50k. These plotting choices expose late
+motion without mixing startup losses into the first smoothed training point.
