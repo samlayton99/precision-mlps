@@ -184,3 +184,20 @@ reference arrays and initialization draws, actual target frame, training and
 validation data, full states, per-update trace, validation history, environment,
 timings and failure ages. The manifest contains 200 unique cases; benchmarks
 add no cases. Raw checkpoints remain untracked.
+
+After downloading benchmark artifacts, time detached fits using training and
+validation only. The full analysis refuses test evaluation until all 200 cases
+have completed or recorded failure.
+
+```bash
+.venv/bin/modal volume get precision-mlps-lr-sweep-20k construction-scale-direction-100k-v1 results/checkpoint_H_highdim/expH08_construction_scale_acquisition --force
+OPENBLAS_NUM_THREADS=2 OMP_NUM_THREADS=2 .venv/bin/python -m experiments.expH08_construction_scale_acquisition.analysis --benchmark
+OPENBLAS_NUM_THREADS=2 OMP_NUM_THREADS=2 .venv/bin/python -m experiments.expH08_construction_scale_acquisition.analysis --workers 2
+```
+
+The analysis writes numerical records and arrays only. It checks stored source
+hashes, target reconstruction using the saved frame, reconstruction of training
+loss, frozen coordinates, unchanged state/reference files, actual rate vectors,
+paired initializations, split identities, and retention of the benchmark states
+and trace prefixes. Per-group caches are bound to analysis source and raw input
+hashes. Reproduction and Gaussian refit metrics remain explicitly distinguished.
