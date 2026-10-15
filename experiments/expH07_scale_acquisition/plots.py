@@ -119,10 +119,12 @@ def build(root):
                     history=histories[prefix]
                     ax.scatter([a["step"] for a in history],[a["executed_test_mse"] for a in history],
                                facecolors="none",edgecolors=color,s=18,marker="o" if row["seed"] == 0 else "^")
-                ax.set(xscale="symlog",yscale="log",xlim=(0,data.STEPS),xlabel="Update",ylabel="MSE",
+                ax.set_xscale("symlog",linthresh=100)
+                ax.set(yscale="log",xlim=(0,data.STEPS),xlabel="Update",ylabel="MSE",
                        title=f"{direction.capitalize()} directions · r={r}, κ={kappa:g}")
-        fig.legend(handles=handles+seed_handles+[Line2D([0],[0],color="black",marker="o",mfc="none",ls="",label="Test checkpoints")],
-                   loc="outside upper center",ncol=6)
+        fig.legend(handles=handles+seed_handles+[Line2D([0],[0],color="black",lw=1.2,label="Train: trailing 2k mean"),
+                   Line2D([0],[0],color="black",marker="o",mfc="none",ls="",label="Test checkpoints")],
+                   loc="outside upper center",ncol=4)
         save(fig,f"convergence_{direction}.png")
 
     moving=[t for t in treatments if t != "frozen"]
@@ -135,7 +137,9 @@ def build(root):
             saved=arrays(row["group"]);history=histories[row["run_id"]]
             gamma=np.stack([saved[row["run_id"]+f"_t{a['step']}_gamma"] for a in history])
             ax.plot([a["step"] for a in history],gamma,color=COLORS[treatment],alpha=.06,lw=.6)
-            ax.set(xscale="symlog",xlim=(0,data.STEPS),xlabel="Update",ylabel="Signed physical slope γ",
+            ax.set_xscale("symlog",linthresh=100)
+            ax.set_yscale("symlog",linthresh=1)
+            ax.set(xlim=(0,data.STEPS),xlabel="Update",ylabel="Signed physical slope γ",
                    title=f"{LABELS[treatment]} · seed {seed}")
     fig.suptitle("Discovery target r=2, κ=1: all 512 neuron slope histories; learned directions")
     save(fig,"signed_slope_histories.png")
@@ -164,24 +168,30 @@ def build(root):
     save(fig,"direction_allocation.png")
 
     for r in data.RS:
-        fig,axs=plt.subplots(2,3,figsize=(14,8),layout="constrained")
-        for i,seed in enumerate(data.SEEDS):
-            for j,kappa in enumerate(data.KAPPAS):
-                ax=axs[i,j]
-                for row in selected_rows(r,kappa,seed=seed):
-                    history=histories[row["run_id"]]
-                    e=[a["executed_test_mse"] for a in history];ref=[a["refits"][1]["test_mse"] for a in history]
-                    color=COLORS[row["plot_treatment"]];style="-" if row["direction"] == "learned" else "--"
-                    ax.plot(e,ref,color=color,ls=style,lw=1.3,alpha=.9)
-                    ax.scatter(e[-1],ref[-1],color=color,marker="*",s=65)
-                    for age,marker in ((1000,"o"),(20000,"s"),(50000,"D")):
-                        found=next((a for a in history if a["step"] == age),None)
-                        if found:ax.scatter(found["executed_test_mse"],found["refits"][1]["test_mse"],color=color,marker=marker,s=13)
-                ax.set(xscale="log",yscale="log",xlabel="Executed test MSE",ylabel="Detached-refit test MSE",title=f"r={r}, κ={kappa:g} · seed {seed}")
-                low=min(*ax.get_xlim(),*ax.get_ylim());high=max(*ax.get_xlim(),*ax.get_ylim())
-                ax.plot([low,high],[low,high],color="black",alpha=.25,lw=.8)
-        fig.legend(handles=handles+direction_handles,loc="outside upper center",ncol=5)
-        save(fig,f"phase_r{r}.png")
+        for direction in study.DIRECTIONS:
+            fig,axs=plt.subplots(2,3,figsize=(14,8),layout="constrained")
+            for i,seed in enumerate(data.SEEDS):
+                for j,kappa in enumerate(data.KAPPAS):
+                    ax=axs[i,j]
+                    for row in selected_rows(r,kappa,direction,seed):
+                        history=histories[row["run_id"]]
+                        e=[a["executed_test_mse"] for a in history];ref=[a["refits"][1]["test_mse"] for a in history]
+                        color=COLORS[row["plot_treatment"]]
+                        ax.plot(e,ref,color=color,lw=1.3,alpha=.9)
+                        ax.scatter(e[-1],ref[-1],color=color,marker="*",s=65)
+                        for age,marker in ((1000,"o"),(20000,"s"),(50000,"D")):
+                            found=next((a for a in history if a["step"] == age),None)
+                            if found:ax.scatter(found["executed_test_mse"],found["refits"][1]["test_mse"],color=color,marker=marker,s=13)
+                    ax.set(xscale="log",yscale="log",xlabel="Executed test MSE",ylabel="Detached-refit test MSE",
+                           title=f"{direction.capitalize()} · r={r}, κ={kappa:g} · seed {seed}")
+                    xlim,ylim=ax.get_xlim(),ax.get_ylim()
+                    low=max(xlim[0],ylim[0]);high=min(xlim[1],ylim[1])
+                    if low < high:ax.plot([low,high],[low,high],color="black",alpha=.25,lw=.8)
+                    ax.set(xlim=xlim,ylim=ylim)
+            age_handles=[Line2D([0],[0],color="black",ls="",marker=m,label=l,ms=5)
+                         for m,l in (("o","1k"),("s","20k"),("D","50k"),("*","100k"))]
+            fig.legend(handles=handles+age_handles,loc="outside upper center",ncol=4)
+            save(fig,f"phase_r{r}{'_oracle' if direction == 'oracle' else ''}.png")
 
         fig,axs=plt.subplots(4,3,figsize=(14,12),layout="constrained")
         for j,kappa in enumerate(data.KAPPAS):
@@ -195,12 +205,15 @@ def build(root):
                                       [a["activity_scale_quantiles"][5] for a in history],color=color,alpha=.055)
                 axs[2,j].plot(ages,[a["activity_subspace_mass"] for a in history],color=color,ls=style)
                 axs[3,j].plot(ages,[a["basis_remainder_mse"] for a in history],color=color,ls=style)
-            axs[0,j].set(yscale="log",title=f"Learned directions · r={r}, κ={kappa:g}",ylabel="Count scale median; 10–90%")
+            axs[0,j].set_yscale("symlog",linthresh=1e-6)
+            axs[0,j].set(title=f"Learned directions · r={r}, κ={kappa:g}",ylabel="Count scale median; 10–90%")
             axs[1,j].set(yscale="log",ylabel="Activity-weighted scale; 10–90%")
             axs[2,j].set(ylim=(-.02,1.02),ylabel="Activity-weighted subspace mass")
             axs[2,j].axhline(r/data.D,color="black",ls=":",lw=.8,alpha=.5)
             axs[3,j].set(yscale="log",ylabel="MSE outside target sine/cosine basis")
-            for i in range(4):axs[i,j].set(xscale="symlog",xlim=(0,data.STEPS),xlabel="Update")
+            for i in range(4):
+                axs[i,j].set_xscale("symlog",linthresh=100)
+                axs[i,j].set(xlim=(0,data.STEPS),xlabel="Update")
         fig.legend(handles=handles+seed_handles,loc="outside upper center",ncol=5)
         save(fig,f"geometry_r{r}.png")
 
@@ -214,7 +227,8 @@ def build(root):
                     activity=saved[prefix+"activity"]
                     sizes=3+12*np.minimum(activity/max(activity.mean(),1e-30),5)
                     ax.scatter(scale,alignment,s=sizes,alpha=.24,color=COLORS[row["plot_treatment"]],edgecolors="none")
-                ax.set(xscale="log",ylim=(-.02,1.02),xlabel="Projected-data scale |γ| std(u·x)",ylabel="Best target-direction alignment",title=f"r={r}, κ={kappa:g} · seed {seed}")
+                ax.set_xscale("symlog",linthresh=1e-3)
+                ax.set(ylim=(-.02,1.02),xlabel="Projected-data scale |γ| std(u·x)",ylabel="Best target-direction alignment",title=f"r={r}, κ={kappa:g} · seed {seed}")
         fig.legend(handles=handles,loc="outside upper center",ncol=3)
         save(fig,f"scale_alignment_r{r}.png")
 
