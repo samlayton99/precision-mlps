@@ -188,3 +188,15 @@ neurons for both learned-slope settings and seeds on the discovery target.
 Marker sizes in the alignment
 plots encode activity relative to each run's mean, capped at five times that
 mean. Scientific report prose and captions are authored directly after review.
+
+## Post-hoc refit extrapolation check
+
+Large oracle-refit test errors motivated an additional diagnostic after training
+and selection. For the $r=1$, $\kappa=2$ oracle runs at 100k, it measures how
+much refit error comes from test projections outside the observed training
+projection range, verifies the stored refit MSE, and plots prediction error
+along that projection. This is an interpretation of the final fits.
+
+```bash
+OPENBLAS_NUM_THREADS=2 OMP_NUM_THREADS=2 VECLIB_MAXIMUM_THREADS=2 .venv/bin/python -m experiments.expH07_scale_acquisition.refit_tail_audit
+```
