@@ -177,12 +177,15 @@ def build(root):
                         history=histories[row["run_id"]]
                         e=[a["executed_test_mse"] for a in history];ref=[a["refits"][1]["test_mse"] for a in history]
                         color=COLORS[row["plot_treatment"]]
-                        ax.plot(e,ref,color=color,lw=1.3,alpha=.9)
-                        ax.scatter(e[-1],ref[-1],color=color,marker="*",s=65)
+                        ax.plot(ref,e,color=color,lw=1.3,alpha=.9)
+                        ax.scatter(ref[-1],e[-1],color=color,marker="*",s=65)
+                        for index in range(1,len(history)):
+                            ax.annotate("",xy=(ref[index],e[index]),xytext=(ref[index-1],e[index-1]),
+                                        arrowprops=dict(arrowstyle="->",color=color,lw=.6,alpha=.45,mutation_scale=6))
                         for age,marker in ((1000,"o"),(20000,"s"),(50000,"D")):
                             found=next((a for a in history if a["step"] == age),None)
-                            if found:ax.scatter(found["executed_test_mse"],found["refits"][1]["test_mse"],color=color,marker=marker,s=13)
-                    ax.set(xscale="log",yscale="log",xlabel="Executed test MSE",ylabel="Detached-refit test MSE",
+                            if found:ax.scatter(found["refits"][1]["test_mse"],found["executed_test_mse"],color=color,marker=marker,s=13)
+                    ax.set(xscale="log",yscale="log",xlabel="Detached-refit test MSE",ylabel="Executed test MSE",
                            title=f"{direction.capitalize()} · r={r}, κ={kappa:g} · seed {seed}")
                     xlim,ylim=ax.get_xlim(),ax.get_ylim()
                     low=max(xlim[0],ylim[0]);high=min(xlim[1],ylim[1])

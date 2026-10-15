@@ -288,6 +288,12 @@ higher refit error. More slope movement therefore does not give a uniform
 prediction of learning speed. The [fixed-weight movement evidence](analysis/central_movement.json)
 retains the full quantiles and other time intervals.
 
+Phase plots use the earlier reports' convention: detached-refit MSE $R$ on
+the horizontal axis and executed MSE $E$ on the vertical axis. Moving left
+improves the specified readout-refit diagnostic; moving down improves the
+executed predictor. The first version of this report reversed these axes;
+the plots now restore the established convention and include arrows in time.
+
 The successful seed-0 trajectory also stays close to the held-out $E=R$ line:
 $E/R$ is about 1.10 at 20k and 1.05 at 100k. Moving along that line can accompany
 useful geometry optimization. A single point near the line cannot establish
@@ -295,7 +301,7 @@ that geometry has stopped moving or that additional training is futile.
 
 <figure>
   <img src="figures/phase_r2.png" alt="Executed versus detached-refit test-error trajectories for two relevant directions across three frequency demands" style="max-width: 100%;">
-  <figcaption>Figure 3. Learned-direction trajectories for r = 2, with seeds in rows and κ in columns. Both axes are test MSE, with training-only refits at cutoff 10⁻¹² on the vertical axis. Lines connect 14 saved analysis ages; markers identify 1k, 20k, 50k and 100k, and the gray diagonal is E = R. In the central upper panel, the selected-rate trajectory continues toward lower errors after 20k while remaining near the diagonal. The highest-frequency trajectories can move back toward larger errors. Axis ranges vary across panels.</figcaption>
+  <figcaption>Figure 3. Learned-direction trajectories for r = 2, with seeds in rows and κ in columns. Horizontal: test MSE after a training-only refit at cutoff 10⁻¹². Vertical: executed test MSE. Lines connect 14 saved analysis ages, arrows follow time, markers identify 1k, 20k, 50k and 100k, and the gray diagonal is E = R. In the central upper panel, the selected-rate trajectory continues toward lower errors after 20k while remaining near the diagonal. The highest-frequency trajectories can move back toward larger errors. Axis ranges vary across panels.</figcaption>
 </figure>
 
 <figure>
