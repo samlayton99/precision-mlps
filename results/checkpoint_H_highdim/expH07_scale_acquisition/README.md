@@ -1,22 +1,24 @@
 # Scale acquisition with unknown relevant directions
 
-Learning feature scale remains useful when a shallow network must also discover
-relevant input directions. All 156 trajectories completed 100k updates. On the
-eight transfer targets, both learned-slope settings beat frozen slopes in all
-16 paired seed comparisons. However, the faster slope rate selected on one
-target beats equal readout/slope rates in only 7 of those 16 comparisons. It
-improves the test performance of a separately fitted readout in 10 of 16 cases,
-but loses all six comparisons at the highest frequency demand. Continued scale
-growth can accompany either useful approximation or worsening generalization.
+Learning feature scale helps at the tested 100k-update budget when a shallow
+network must also discover relevant input directions. Both learned-slope
+settings beat frozen slopes in all sixteen transfer seed comparisons of late
+checkpoint errors. This is not a comparison of converged solutions: training
+and validation histories show useful late improvement in some runs, persistent fluctuations in others,
+and continued training improvement with worsening generalization at high
+frequency. Near equality between executed and separately refitted test errors
+does not distinguish those outcomes.
 
-One successful trajectory improves its separately fitted readout's test error
-9.23× between 20k and 100k while its typical feature scale barely changes.
-This supports continued useful geometry adaptation beyond startup. The scope
-is a scalar-output, width-512 network in 16 input dimensions, with two paired
-problem realizations, fixed direction/center rates, and additive Gaussian-input
-targets. Constant-rate oscillations limit checkpoint averages; unstable
-detached readout fits can fail on Gaussian tails. Neither a universal rate
-ratio nor transfer to deep or vector-output networks is established.
+The first-gradient Adam drift explanation that matched the earlier $1/h^2$
+experiment does not predict these slope trajectories. There is useful geometry
+adaptation after startup: two examples improve refitted test error 5.52× and
+6.48× from 50k to 100k. However, the faster slope rate often establishes typical
+scales within 100–1,000 updates and refines them afterward; slow useful scale
+growth is not established uniformly. Its extra speed beats equal rates in only
+7/16 transfer execution comparisons and loses all six highest-frequency refit
+comparisons. The scope is a scalar-output, width-512 network in 16 input
+dimensions with two paired problem realizations. Sparse validation sampling,
+constant-rate oscillations and unstable refit extrapolation limit interpretation.
 
 **Table 1. Terms used in this experiment. Frequencies are angular frequencies,
 in radians per unit of projected input.**
@@ -30,12 +32,15 @@ in radians per unit of projected input.**
 | $\gamma_j,t_j,c_j,b$ | Signed slope, projected center, readout coefficient and output bias |
 | $\eta_c,\eta_\gamma$ | Constant physical readout/bias and slope learning rates, applied after Adam normalization |
 | Oracle directions | Neurons start on the known target directions and retain those directions; other allowed parameters train |
-| $s_j$ | Projected-data scale $|\gamma_j|\operatorname{std}_{\rm train}(u_j^\top x)$ |
-| Activity | $|c_j|$ times the test-sample standard deviation of neuron $j$'s feature |
+| $s_j$ | Projected-data scale $\lvert\gamma_j\rvert\operatorname{std}_{\rm train}(u_j^\top x)$ |
+| Activity | $\lvert c_j\rvert$ times the test-sample standard deviation of neuron $j$'s feature |
 | $E(t)$ | Test MSE of the parameters actually reached at update $t$ |
 | $R_\tau(t)$ | Test MSE after fitting a detached linear readout to training samples, with relative SVD cutoff $\tau$ |
+| $E_{\rm train},R_{{\rm train},\tau}$ | Executed and detached-refit MSE on the training samples at the same saved state |
 | Late executed MSE | Mean of $E(t)$ at the ten checkpoints 98,200, 98,400, ..., 100,000 |
 | Subspace mass | Activity-weighted mean of $\sum_{k=1}^r(u_j^\top v_k)^2$; lies between zero and one |
+| Fixed terminal activity, $w_j^*$ | Neuron $j$'s activity at 100k, reused to weight that same neuron's earlier slopes and changes |
+| Initial-gradient impulse | Algebraic Adam response to the actual initial slope gradient, followed by zero supplied gradients; not a trained counterfactual model |
 
 ## Question and controls
 
@@ -116,6 +121,12 @@ Adam moments are formed, its normalized update is projected again, and the
 updated vector is normalized. Moments remain in ambient coordinates. Slopes
 and centers are physical parameters, rather than an unconstrained affine
 weight/bias parameterization.
+
+The 100k stopping time is a common budget, not a convergence criterion. The
+[training-horizon analysis](#training-horizon-and-validation-curves) below
+examines the full recorded histories before interpreting the endpoint ranking.
+Its additional window summaries and impulse comparison are post-hoc diagnostics;
+they do not change selection, reset moments or extend a training trajectory.
 
 Discovery crosses $\eta_c\in\{10^{-4},10^{-3},10^{-2}\}$ with
 $\eta_\gamma\in\{0,10^{-4},10^{-3},10^{-2},10^{-1}\}$. Selection uses only
@@ -450,7 +461,72 @@ of representation quality.
   <figcaption>Figure 7. Post-hoc extrapolation audit for r = 1, κ = 2, oracle directions and 100k updates. Columns compare slope rates 0.01 and 0.1; rows show the two seeds. Black curves are absolute executed prediction errors and magenta curves use the detached training refit at cutoff 10⁻¹². The horizontal range spans observed test projections, in input standard deviations; gray shading marks the observed training projection range. Errors are plotted on a logarithmic axis, with display floor 10⁻¹⁴. The refit improves most interior predictions but can extrapolate extremely poorly outside the sampled training range, especially in seed 1.</figcaption>
 </figure>
 
-## Checkpoint sampling and scope of the conclusion
+## Training horizon and validation curves
+
+The earlier [100k phase-space study](../../checkpoint_D_optimizers/expD06_fixed_center_scales/phase_space_100k/README.md)
+and [sixteen-function study](../../checkpoint_D_optimizers/expD06_fixed_center_scales/function_sweep_100k/README.md)
+judged progress through time, including late dictionary improvements and dense
+training windows. The same question matters here: an endpoint ranking alone
+does not establish that the rates have had enough updates.
+
+Figure 6 already showed training and sparse test evaluations. The additional
+curves below include the validation histories recorded during training, with
+each seed shown separately and a linear-time enlargement of 50k–100k. Training
+lines average every update in the trailing 2k window; validation points are
+individual evaluations at initialization, every 1k updates, and the extra late
+scoring ages. Neither connecting the validation points nor smoothing training
+reconstructs the missing validation values between checkpoints.
+
+<figure>
+  <img src="trajectory_diagnostics/loss_r2_learned.png" alt="Full and late training and validation histories for both seeds of all three two-direction targets" style="max-width: 100%;">
+  <figcaption>Figure 8. Training and validation MSE for r = 2, learned directions, width 512 and readout rate 0.01. Columns vary κ; each seed has a full-history row and a 50k–100k row. Gray freezes slopes, blue uses slope rate 0.01 and orange uses 0.1. Solid lines average all training updates in a trailing 2k window; dashed lines and dots retain individual validation checkpoints. Full-history time is linear through 1k and logarithmic afterward; late rows use linear time. The central seed-0 run improves late, seed 1 has a large late validation spike, and the highest-frequency runs reduce training error while validation error remains much larger. Vertical ranges vary by panel.</figcaption>
+</figure>
+
+For an exact late comparison, Table 7 averages training over updates
+40,001–50,000 and 90,001–100,000. Validation averages ten regular checkpoints
+41k–50k and 91k–100k, excluding the extra final-window samples to keep the
+sampling density equal. Refit ratios use the single saved states at the stated
+ages. These measurements have different temporal resolutions and are not
+interchangeable estimates of one loss curve.
+
+**Table 7. Late progress in three diagnostic target families, with learned
+directions and readout rate 0.01. Entries give seeds 0; 1. Every factor is earlier
+error divided by later error, so values above one indicate improvement. Training
+and validation compare the 10k windows ending at 50k and 100k; refits use cutoff
+$10^{-12}$. The examples span useful late learning, fluctuations and worsening
+generalization; they were chosen after inspecting the results.**
+
+| Target $(r,\kappa)$ | Slope rate | Training-window factor | Validation-window factor | $R(50k)/R(100k)$ | $R(90k)/R(100k)$ |
+|---|---:|---:|---:|---:|---:|
+| $(2,1)$ | 0.01 | 2.22; 2.46 | 1.02; 1.96 | 0.995; 2.04 | 0.987; 1.11 |
+| $(2,1)$ | 0.1 | 2.23; 1.63 | 3.92; 0.159 | 5.52; 1.50 | 1.06; 0.944 |
+| $(4,1)$ | 0.01 | 1.43; 3.02 | 1.15; 2.33 | 1.32; 1.97 | 1.04; 1.07 |
+| $(4,1)$ | 0.1 | 2.51; 1.46 | 6.42; 2.52 | 6.48; 1.66 | 1.29; 1.02 |
+| $(1,2)$ | 0.01 | 11.1; 1.38 | 4.82; 1.22 | 1.33; 1.25 | 0.990; 1.10 |
+| $(1,2)$ | 0.1 | 1.35; 1.41 | 0.979; 0.965 | 0.977; 0.970 | 1.001; 0.996 |
+
+At $(4,1)$, selected-rate seed 0 improves both training and validation windows,
+and its detached-refit test MSE falls another 22.4% from 90k to 100k. Its 50k–100k
+refit improvement is 6.48×, and seed 1 improves 1.66×. These factors are nearly
+unchanged across all three SVD cutoffs. This is useful late dictionary adaptation
+in addition to the central seed-0 example, rather than evidence that 100k has
+exhausted the trajectory. At $(2,1)$, equal-rate seed 1 also improves its refit
+2.04× after 50k. The phenomenon is not exclusive to the selected slope rate.
+
+The selected central seed-1 run gives a different warning. Its validation
+median drops from $2.25\times10^{-3}$ to $1.26\times10^{-3}$ between those
+windows, while the mean rises from $2.52\times10^{-3}$ to $1.59\times10^{-2}$
+because the later ten samples include a spike to 0.147. The median describes
+typical sampled behavior but does not erase that failure. Neither a single
+endpoint nor a smooth lower envelope represents this constant-rate run.
+
+For $(1,2)$ at the faster slope rate, the training window continues to improve
+but validation and refit test errors worsen from 50k to 100k in both seeds.
+That history does not support expecting more updates alone to repair the
+generalization failure. Conversely, a temporarily flat refit curve cannot prove
+that a later improvement is impossible. The available evidence supports a
+run-specific horizon assessment, not a common claim of convergence or of an
+inevitable future catch-up.
 
 The late test score is a mean of ten checkpoint errors, not a test evaluation
 at every update in the final 2k window. A post-hoc
@@ -470,14 +546,176 @@ Consequently, the 7/16 executed win count describes that scoring rule, not
 every possible stopping time. Test-block errors address variation across
 samples, not this temporal sampling limitation.
 
+## Initial Adam drift versus continued useful adaptation
+
+The [earlier center-rate report](../../checkpoint_D_optimizers/expD06_fixed_center_scales/center_wiggle_20k/adam_center_analysis/README.md#adams-initial-momentum-predicts-the-early-steepness)
+identified a specific confound in the $1/h^2$ setting. After the first update,
+slope gradients collapsed, and Adam's decaying initial moments accurately
+predicted the early slope displacement. To test that same explanation here,
+start with the actual initial slope vector and its actual gradient $g_1$.
+Supply $g_1$ once and zero gradients thereafter. Componentwise,
+
+$$
+m_n=(1-\beta_1)\beta_1^{n-1}g_1,\qquad
+v_n=(1-\beta_2)\beta_2^{n-1}g_1^2,
+$$
+
+$$
+\gamma_n^{\rm impulse}=\gamma_0-
+\eta_\gamma\sum_{q=1}^n
+\frac{m_q/(1-\beta_1^q)}{\sqrt{v_q/(1-\beta_2^q)}+\epsilon}.
+$$
+
+This is an algebraic optimizer reference, not a restarted model or a claim
+about how gradients would evolve under an intervention. It retains the actual
+$\epsilon=10^{-8}$ and bias corrections. When epsilon is negligible, the total
+displacement is approximately $-6.0055079\eta_\gamma\operatorname{sign}(g_1)$.
+The reference's first update matches all saved trajectories to maximum absolute
+error $5.6\times10^{-17}$.
+
+Across the 36 learned-direction runs at readout rate 0.01 and slope rates
+0.01/0.1, the slope-gradient RMS after the first update is 0.904–16.3 times its
+initial value. There is no analogue of the old immediate gradient collapse.
+By update 100, the slope-vector discrepancy from the impulse reference is
+0.69–2.47 times the actual net displacement from initialization. Only
+0.043–1.10% of total slope path occurs in the first 100 updates, and 76.3–90.8%
+occurs after 20k. Here path means the sum of per-update RMS displacements;
+repeated oscillations and inactive outliers can make it large, so these path
+fractions establish ongoing movement, not useful learning by themselves.
+
+The plots retain all 512 neuron identities at 104 saved ages: 0, 1, 10, 100,
+and every 1k through 100k. To avoid confusing a change in readout weights with
+a change in slopes, each run's weighted curves reuse the same terminal weights
+at every age:
+
+$$
+w_j^*=|c_j(100k)|\operatorname{std}_{\rm test}
+\big(\tanh[\gamma_j(100k)(u_j(100k)^\top x-t_j(100k))]\big).
+$$
+
+This is a retrospective view of features active at the endpoint, not their
+activity at the earlier time, and
+it does not account for cancellation. Unweighted individual curves remain
+visible. Since population projected-input variance is one, $|\gamma_j|$ is
+also the population projected scale; Figure 4 instead uses empirical training
+standard deviations and time-varying activity weights.
+
+<figure>
+  <img src="trajectory_diagnostics/slope_impulse_r2.png" alt="Individual slope magnitudes and fixed-activity distributions compared with the initial-gradient-only Adam prediction for two-direction targets" style="max-width: 100%;">
+  <figcaption>Figure 9. Actual and initial-gradient-only slope histories for r = 2, learned directions and readout rate 0.01. Columns vary κ; rows alternate slope rates 0.01 and 0.1 within each seed. Gray curves preserve all 512 identities. Blue/orange curves and bands show actual medians and 10th–90th percentiles under fixed terminal-activity weights; magenta dashed curves and bands use the same weights for the algebraic impulse reference. Time is linear through 100 and logarithmic afterward; magnitude is linear below 0.01 and logarithmic above it. All panels share magnitude limits and retain outliers. At κ = 0.5 the faster rate establishes its typical scale early; at κ = 1 substantial later dictionary improvement occurs with only modest changes in the median. The impulse prediction does not reproduce either complete trajectory.</figcaption>
+</figure>
+
+Rejecting the initial-gradient explanation does not make every acquired scale
+useful, or make acquisition uniformly slow. At $(2,0.5)$ with slope rate 0.1,
+the fixed-weight median magnitude is already 1.63/1.81 at update 100, versus
+1.63/1.79 at 100k for seeds 0/1. At $(2,1)$, seed 0 reaches 2.57 by 1k and
+ends at 2.17. Its useful late evolution is refinement of a joint slope,
+center and direction configuration, rather than continued growth of a typical
+scale. The equal rate generally reaches order-one scales later, but the
+comparison does not identify a universally preferable acquisition timescale.
+
+To measure actual late changes without matching quantiles across different
+neurons, compute $\big||\gamma_j(100k)|-|\gamma_j(50k)|\big|$ for each identity
+and then take its fixed-weight median. Center displacements use the same
+identities and weights. Direction change is the acute line angle
+$\arccos|u_j(50k)^\top u_j(100k)|$ in radians. These net changes complement
+the accumulated path; both increases and decreases in magnitude can be useful.
+
+**Table 8. Identity-preserving geometry changes from 50k to 100k, learned
+directions and readout rate 0.01. Entries give seeds 0; 1. Each movement column
+is a median under fixed terminal activity, not a difference of two medians.
+Slopes are inverse projected-input units, centers are projected-input units,
+and angles are radians. Refit factors use the primary cutoff. Large slope
+movement occurs in both useful and poorly generalizing trajectories.**
+
+| Target $(r,\kappa)$ | Slope rate | Median absolute magnitude change | Median center displacement | Median direction angle | $R(50k)/R(100k)$ |
+|---|---:|---:|---:|---:|---:|
+| $(2,1)$ | 0.01 | 0.0826; 0.118 | 0.0404; 0.0217 | 0.0127; 0.117 | 0.995; 2.04 |
+| $(2,1)$ | 0.1 | 0.206; 0.485 | 0.0230; 0.0217 | 0.0114; 0.0130 | 5.52; 1.50 |
+| $(4,1)$ | 0.1 | 0.109; 0.0877 | 0.00832; 0.0208 | 0.0464; 0.0249 | 6.48; 1.66 |
+| $(1,2)$ | 0.1 | 0.962; 1.82 | 0.00229; 0.00199 | 0.0157; 0.0150 | 0.977; 0.970 |
+
+For $(1,2)$, the selected-rate terminal fixed-weight median magnitudes are
+18.8 and 23.4, whereas the impulse predicts only 0.586 and 0.624. Much of
+that scale is acquired after 20k, while held-out errors worsen. This is a
+counterexample to equating gradual scale growth with useful scale acquisition.
+
+<figure>
+  <img src="trajectory_diagnostics/slope_impulse_r1.png" alt="One-direction slope histories showing late sharpening on the highest-frequency target despite worsening validation error" style="max-width: 100%;">
+  <figcaption>Figure 10. The same slope and impulse comparison for r = 1, with both seeds and slope rates 0.01/0.1. Weights, bands and axis transforms match Figure 9. In the right column, the faster-rate active median keeps growing after startup and greatly exceeds the initial-gradient prediction. Training and validation histories for these same runs show that this late sharpening improves the training fit while worsening held-out error. Thus continued movement alone does not demonstrate useful acquisition.</figcaption>
+</figure>
+
+The favorable cases meet the earlier $1/h$, readout-$\sqrt h$ study's qualitative
+test of dictionary improvement well after startup. They do not establish that
+late slope changes alone caused the improvement: slopes, centers and directions
+evolve together. The detached evaluation removes the executed readout-fitting
+gap at each state, but does not isolate which geometry parameter caused its
+dictionary to improve. Early Adam dynamics can still influence the subsequent
+parameter trajectory even though decaying initial moments do not predict the
+observed slopes.
+
+## Reading the near-diagonal phase trajectories
+
+All phase panels use the earlier reports' convention: detached-refit test MSE
+$R$ on the horizontal axis and executed test MSE $E$ on the vertical axis.
+Arrows indicate increasing training time. Being near $E=R$ says that the
+specified training-only readout fit gives similar test error at that geometry.
+It says neither that geometry gradients vanish nor that training is complete.
+The selected central seed-0 trajectory moves toward smaller errors along this
+line; the selected $(1,2)$ trajectories move toward larger errors along it.
+
+The closeness is not solely an artifact of showing the largest readout rate.
+Across all 24 nonzero-slope learned-direction discovery cells, terminal test
+$E/R$ lies between 0.958 and 1.187. However, the corresponding training
+$E_{\rm train}/R_{{\rm train},10^{-12}}$ ranges from 1.014 to 2.545. On the
+central equal-rate seeds, the test ratios are 0.997 and 1.187 while the training
+ratios are 1.505 and 2.099. The refit therefore reduces training error without
+producing the same proportional improvement on held-out samples. Test equality
+is a weaker statement than readout optimality on the training objective.
+
+<figure>
+  <img src="trajectory_diagnostics/readout_tightness.png" alt="Training and test executed-to-refit error ratios for every discovery learning-rate pair and both seeds" style="max-width: 100%;">
+  <figcaption>Figure 11. Terminal executed/refit MSE ratios for the complete learned-direction discovery grid at r = 2, κ = 1 and width 512. Columns separate seeds; rows separate training and test evaluation. Each panel's rows vary readout rate and columns vary slope rate. Numbers are ratios; color encodes their base-10 logarithm with white at equality. Every detached readout is fitted only on training samples at SVD cutoff 10⁻¹². Most test ratios are near one, including cells whose training residual improves appreciably under refitting. Ratios below one mean that execution generalizes better than that fitted readout.</figcaption>
+</figure>
+
+This differs materially from a near-exact one-dimensional interpolation
+experiment. The current run learns directions from a finite Gaussian sample,
+and a training residual can be small while held-out error remains much larger.
+The older function study also used a different domain, initialization and
+reference-metric refit; this study uses the raw-feature SVD specified above.
+Its readout/slope physical rates were about $6.54\times10^{-5}/0.2335$ for
+readout $\sqrt h$ and slope $1/h$, whereas the selected rates here are
+$0.01/0.1$. Those numbers describe different parameter scales and cannot be
+transplanted as an equivalent ratio. We can establish the near-diagonal
+behavior within this experiment, but cannot assign the cross-study difference
+to the learning-rate ratio alone.
+
+**Table 9. Complete training/validation and slope views supporting the horizon
+and mechanism checks. Each loss figure retains both seeds, all saved validation
+points and dense trailing-2k training means. Transfer-comparison figures also
+enlarge 50k–100k. Discovery figures retain every rate cell, including slow cells;
+slope figures preserve every neuron identity under the Figure 9 convention.**
+
+| Evidence | Learned directions | Oracle directions |
+|---|---|---|
+| $r=1$, all three $\kappa$ | [Training and validation](trajectory_diagnostics/loss_r1_learned.png) | [Training and validation](trajectory_diagnostics/loss_r1_oracle.png) |
+| $r=2$, all three $\kappa$ | [Training and validation](trajectory_diagnostics/loss_r2_learned.png) | [Training and validation](trajectory_diagnostics/loss_r2_oracle.png) |
+| $r=4$, all three $\kappa$ | [Training and validation](trajectory_diagnostics/loss_r4_learned.png) | [Training and validation](trajectory_diagnostics/loss_r4_oracle.png) |
+| Full discovery grid | [Seed 0](trajectory_diagnostics/discovery_loss_learned_s0.png), [seed 1](trajectory_diagnostics/discovery_loss_learned_s1.png) | [Seed 0](trajectory_diagnostics/discovery_loss_oracle_s0.png), [seed 1](trajectory_diagnostics/discovery_loss_oracle_s1.png) |
+| Individual slopes and initial-gradient prediction | [$r=1$](trajectory_diagnostics/slope_impulse_r1.png), [$r=2$](trajectory_diagnostics/slope_impulse_r2.png), [$r=4$](trajectory_diagnostics/slope_impulse_r4.png) | — |
+
+## Scope of the conclusion
+
 The experiment supports making scale learnable under unknown relevant
-directions, and it supplies a concrete case of useful adaptation after 20k.
-It also shows why increasing slope speed alone is insufficient: the same
-selected rates can improve a lower-frequency dictionary, create unstable
-execution, or fit the finite training sample with poorly generalizing sharp
-features. A next controlled question would separate the relative speeds of
-scale and direction learning, with denser late scoring. That experiment has
-not been run here.
+directions and supplies several cases of useful geometry adaptation after
+50k. It does not reproduce the old initial-gradient-only drift mechanism,
+but it also does not establish uniformly slow, useful scale acquisition.
+Increasing slope speed can improve a dictionary, create unstable execution,
+or fit the finite training sample with poorly generalizing sharp features.
+A continuation would need to retain both late-improving and worsening cases
+to assess the horizon honestly. A separate rate study could distinguish the
+relative speeds of scale and direction learning. Neither follow-up was run
+for this diagnostic revision.
 
 The limits are substantive. Only one width, one small-slope initialization,
 one sample size, and fixed center/direction rates were tested. Changing slope
@@ -541,7 +779,28 @@ contain the exact ratios behind the transfer statements. The
 [figure manifest](figure_manifest.json) binds the main plots to their analysis
 inputs and plotting source. The post-hoc tail figure has its own audit record.
 
-**Table 7. Supporting figures for checking the main interpretation. All use
+The additional [trajectory audit](../../../experiments/expH07_scale_acquisition/trajectory_diagnostics.py)
+reads saved states and traces without updating a model. Its
+[records](trajectory_diagnostics/records.json) retain window means and medians,
+identity-preserving changes, path fractions, initial-gradient comparisons and
+late refit factors for all 156 trajectories. The
+[verification record](trajectory_diagnostics/verification.json) binds the
+inputs to hashes and checks nonmutation of 4,576 saved group states, all traces
+and all validation files. Zero-gradient and zero-rate impulse controls passed;
+a unit gradient reproduces the epsilon-adjusted total displacement 6.00550774.
+The thirteen focused experiment tests also passed after adding these diagnostics.
+No numerical training source changed. The new
+[plotting code](../../../experiments/expH07_scale_acquisition/trajectory_plots.py)
+and [manifest](trajectory_diagnostics/figure_manifest.json) reproduce the fourteen
+additional figures; their intermediate curve archive is excluded from Git.
+With the local raw states and original analysis present, run:
+
+```sh
+OPENBLAS_NUM_THREADS=2 .venv/bin/python -m experiments.expH07_scale_acquisition.trajectory_diagnostics
+OPENBLAS_NUM_THREADS=2 .venv/bin/python -m experiments.expH07_scale_acquisition.trajectory_plots
+```
+
+**Table 10. Supporting figures for checking the main interpretation. All use
 width 512, readout rate 0.01, slopes frozen or trained at 0.01/0.1, and both
 seeds. These views retain targets and controls beyond the examples embedded
 above; their metric definitions are the same.**
