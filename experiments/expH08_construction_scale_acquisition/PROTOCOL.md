@@ -201,3 +201,17 @@ loss, frozen coordinates, unchanged state/reference files, actual rate vectors,
 paired initializations, split identities, and retention of the benchmark states
 and trace prefixes. Per-group caches are bound to analysis source and raw input
 hashes. Reproduction and Gaussian refit metrics remain explicitly distinguished.
+
+Generate the figures after the detached analysis:
+
+```bash
+.venv/bin/python -m experiments.expH08_construction_scale_acquisition.plots
+```
+
+Every target/direction family gets a joint history, a full phase path, a
+20k–100k phase path for the two construction prescriptions, and component-error
+curves. Learned-direction families and reproduction also get neuron-level
+geometry plots. Files preserve both seeds separately. The figure manifest
+records the plotting source and numerical input hashes. Dotted target-frequency
+references in geometry scatter plots are dimensional comparisons, not an
+identification of a tanh slope with a sine frequency.
