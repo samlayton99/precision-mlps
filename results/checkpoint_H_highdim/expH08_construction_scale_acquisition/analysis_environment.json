@@ -1,0 +1,55 @@
+{
+  "python": "3.12.10 (main, Apr  9 2025, 03:49:38) [Clang 20.1.0 ]",
+  "platform": "macOS-27.0-arm64-arm-64bit",
+  "machine": "arm64",
+  "packages": {
+    "numpy": "2.5.1",
+    "scipy": "1.18.0",
+    "jax": "0.11.1",
+    "jaxlib": "0.11.1",
+    "matplotlib": "3.11.0"
+  },
+  "thread_environment": {
+    "OPENBLAS_NUM_THREADS": "2",
+    "OMP_NUM_THREADS": "2",
+    "VECLIB_MAXIMUM_THREADS": "2",
+    "JAX_PLATFORMS": "cpu"
+  },
+  "commands": [
+    [
+      "/Users/junmiaohu/Documents/Stanford/courses/CME391chris/precision-mlps/.venv/bin/modal",
+      "volume",
+      "get",
+      "precision-mlps-lr-sweep-20k",
+      "construction-scale-direction-100k-v1",
+      "/Users/junmiaohu/Documents/Stanford/courses/CME391chris/precision-mlps/results/checkpoint_H_highdim/expH08_construction_scale_acquisition",
+      "--force"
+    ],
+    [
+      "/Users/junmiaohu/Documents/Stanford/courses/CME391chris/precision-mlps/.venv/bin/python",
+      "-m",
+      "experiments.expH08_construction_scale_acquisition.analysis",
+      "--workers",
+      "2"
+    ],
+    [
+      "/Users/junmiaohu/Documents/Stanford/courses/CME391chris/precision-mlps/.venv/bin/python",
+      "-m",
+      "experiments.expH08_construction_scale_acquisition.plots"
+    ]
+  ],
+  "download_recovery": {
+    "initial_command": "Interrupted after transfer ceased making progress; a fresh client responded normally.",
+    "resume_script_sha256": "ece6c0a722c1fbd0bf71ad803bd0f263985eafe379c4c8b0c30cafbef3c8b060",
+    "procedure": "Re-list remote files; skip matching byte sizes; download missing or truncated files atomically with six concurrent readers; verify all remote sizes before analysis.",
+    "final_verification": "Every file matched a SHA-256 computed by a read-only remote-volume audit; ten equal-size incomplete local copies were repaired.",
+    "remote_audit_app": "https://modal.com/apps/kinematic-pretrain/main/ap-dgDGVlYYHITbRR6eGewjjm",
+    "remote_audit_source_sha256": "2761db84d157aafa17540243556622f5c24005bf5f93ba1beb69987a9a8b1056",
+    "integrity_record": "transfer_integrity.json"
+  },
+  "early_analysis_launch": {
+    "purpose": "Analyze two already transferred groups while recovering the download",
+    "first_attempt": "macOS fork/Accelerate crash before producing evidence; rerun with standard spawned workers",
+    "second_attempt": "One group completed; another exposed an equal-size incomplete trace archive. The latter was repaired by the remote SHA-256 audit. All snapshots now enter the cache fingerprint."
+  }
+}

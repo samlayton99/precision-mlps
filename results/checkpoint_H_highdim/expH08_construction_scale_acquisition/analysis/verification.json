@@ -1,0 +1,1172 @@
+{
+  "trajectories": 200,
+  "finite_complete": 200,
+  "checkpoint_dictionaries": 3200,
+  "benchmark_prefixes_verified": true,
+  "training_state_unchanged": true,
+  "paired_initializations_verified": true,
+  "rate_vectors_verified": true,
+  "split_hashes_verified": true,
+  "audits": {
+    "reproduction_W512_mixed_s0_oracle": {
+      "train_input_sha256": "7a5cf8cb99a336c1f36d4854104b3717eda739c44c7dee1d883e674e0bbf5d1a",
+      "validation_input_sha256": "7c5b26c2de1cb0652c27e6ebb835171398ac372ae84c79ace0c746da79201582",
+      "test_input_sha256": "7c5b26c2de1cb0652c27e6ebb835171398ac372ae84c79ace0c746da79201582",
+      "target_frame_sha256": "8c28732d8e2befb4dd4c60cfceecc5280ea3a358ca4cb1d2fb297421d01398aa",
+      "source_sha256": {
+        "data": "c77ba9dbfa2695376976e4f833c051836cf06912dda9b8f4a566149ea1940b3e",
+        "kernel": "33cd7cd787084f5e5e1e81e43d685f7ba6c2c0dc7aba8d41fb09e754feca0a8b",
+        "study": "6f5d53ce05bcdaee6623a9d4f4c40ba6190ee8d61129a67c5141d220aaadc48f",
+        "previous_kernel": "d91d925bee78f0bef60cd0fe2fa63d0d207f002824441276b8f3549908724bdb",
+        "previous_data": "7e4a2df6d0de4fa33cffd4e6619c6c3dd36c856123c1676d53cf16f5cb5f2fcc",
+        "construction": "11e29cd3b1d526ef4a2cb4f0f78651586e1986f3bd3afdab6c9517fcfdefb063",
+        "targets": "a799cf90fd49a0f0e0de855a2ace993bc5fd1ac85d06ca9cd191fae115609d9b",
+        "original_targets": "b28504e1d5e94cab8e321689658626271b8f755e0985437a55792d91a4ad0983",
+        "checkpoint_io": "b2d2e414ac84845097178410c35abc557745efb056598e5e0ed8b885c8b61cf3",
+        "runner": "69571f7e13c391f9bdd37b2a4671f60d0bb455d98962410573f25bb9ef3a8126"
+      },
+      "checkpoint_dictionaries": 32,
+      "test_role": "Final evaluation after declared campaign completion; reproduction uses midpoint sampling"
+    },
+    "reproduction_W512_mixed_s1_oracle": {
+      "train_input_sha256": "7a5cf8cb99a336c1f36d4854104b3717eda739c44c7dee1d883e674e0bbf5d1a",
+      "validation_input_sha256": "7c5b26c2de1cb0652c27e6ebb835171398ac372ae84c79ace0c746da79201582",
+      "test_input_sha256": "7c5b26c2de1cb0652c27e6ebb835171398ac372ae84c79ace0c746da79201582",
+      "target_frame_sha256": "015a221f40cda689126f062f75a606ef246086e9aa759fb272c7c0edb4235df8",
+      "source_sha256": {
+        "data": "c77ba9dbfa2695376976e4f833c051836cf06912dda9b8f4a566149ea1940b3e",
+        "kernel": "33cd7cd787084f5e5e1e81e43d685f7ba6c2c0dc7aba8d41fb09e754feca0a8b",
+        "study": "6f5d53ce05bcdaee6623a9d4f4c40ba6190ee8d61129a67c5141d220aaadc48f",
+        "previous_kernel": "d91d925bee78f0bef60cd0fe2fa63d0d207f002824441276b8f3549908724bdb",
+        "previous_data": "7e4a2df6d0de4fa33cffd4e6619c6c3dd36c856123c1676d53cf16f5cb5f2fcc",
+        "construction": "11e29cd3b1d526ef4a2cb4f0f78651586e1986f3bd3afdab6c9517fcfdefb063",
+        "targets": "a799cf90fd49a0f0e0de855a2ace993bc5fd1ac85d06ca9cd191fae115609d9b",
+        "original_targets": "b28504e1d5e94cab8e321689658626271b8f755e0985437a55792d91a4ad0983",
+        "checkpoint_io": "b2d2e414ac84845097178410c35abc557745efb056598e5e0ed8b885c8b61cf3",
+        "runner": "69571f7e13c391f9bdd37b2a4671f60d0bb455d98962410573f25bb9ef3a8126"
+      },
+      "checkpoint_dictionaries": 32,
+      "test_role": "Final evaluation after declared campaign completion; reproduction uses midpoint sampling"
+    },
+    "reproduction_W512_five_sine_s0_oracle": {
+      "train_input_sha256": "7a5cf8cb99a336c1f36d4854104b3717eda739c44c7dee1d883e674e0bbf5d1a",
+      "validation_input_sha256": "7c5b26c2de1cb0652c27e6ebb835171398ac372ae84c79ace0c746da79201582",
+      "test_input_sha256": "7c5b26c2de1cb0652c27e6ebb835171398ac372ae84c79ace0c746da79201582",
+      "target_frame_sha256": "8c28732d8e2befb4dd4c60cfceecc5280ea3a358ca4cb1d2fb297421d01398aa",
+      "source_sha256": {
+        "data": "c77ba9dbfa2695376976e4f833c051836cf06912dda9b8f4a566149ea1940b3e",
+        "kernel": "33cd7cd787084f5e5e1e81e43d685f7ba6c2c0dc7aba8d41fb09e754feca0a8b",
+        "study": "6f5d53ce05bcdaee6623a9d4f4c40ba6190ee8d61129a67c5141d220aaadc48f",
+        "previous_kernel": "d91d925bee78f0bef60cd0fe2fa63d0d207f002824441276b8f3549908724bdb",
+        "previous_data": "7e4a2df6d0de4fa33cffd4e6619c6c3dd36c856123c1676d53cf16f5cb5f2fcc",
+        "construction": "11e29cd3b1d526ef4a2cb4f0f78651586e1986f3bd3afdab6c9517fcfdefb063",
+        "targets": "a799cf90fd49a0f0e0de855a2ace993bc5fd1ac85d06ca9cd191fae115609d9b",
+        "original_targets": "b28504e1d5e94cab8e321689658626271b8f755e0985437a55792d91a4ad0983",
+        "checkpoint_io": "b2d2e414ac84845097178410c35abc557745efb056598e5e0ed8b885c8b61cf3",
+        "runner": "69571f7e13c391f9bdd37b2a4671f60d0bb455d98962410573f25bb9ef3a8126"
+      },
+      "checkpoint_dictionaries": 32,
+      "test_role": "Final evaluation after declared campaign completion; reproduction uses midpoint sampling"
+    },
+    "reproduction_W512_five_sine_s1_oracle": {
+      "train_input_sha256": "7a5cf8cb99a336c1f36d4854104b3717eda739c44c7dee1d883e674e0bbf5d1a",
+      "validation_input_sha256": "7c5b26c2de1cb0652c27e6ebb835171398ac372ae84c79ace0c746da79201582",
+      "test_input_sha256": "7c5b26c2de1cb0652c27e6ebb835171398ac372ae84c79ace0c746da79201582",
+      "target_frame_sha256": "67d8d20bfbd5951b149acb71af1d7f576016141ad9863d3c60d5e6f4465a8d26",
+      "source_sha256": {
+        "data": "c77ba9dbfa2695376976e4f833c051836cf06912dda9b8f4a566149ea1940b3e",
+        "kernel": "33cd7cd787084f5e5e1e81e43d685f7ba6c2c0dc7aba8d41fb09e754feca0a8b",
+        "study": "6f5d53ce05bcdaee6623a9d4f4c40ba6190ee8d61129a67c5141d220aaadc48f",
+        "previous_kernel": "d91d925bee78f0bef60cd0fe2fa63d0d207f002824441276b8f3549908724bdb",
+        "previous_data": "7e4a2df6d0de4fa33cffd4e6619c6c3dd36c856123c1676d53cf16f5cb5f2fcc",
+        "construction": "11e29cd3b1d526ef4a2cb4f0f78651586e1986f3bd3afdab6c9517fcfdefb063",
+        "targets": "a799cf90fd49a0f0e0de855a2ace993bc5fd1ac85d06ca9cd191fae115609d9b",
+        "original_targets": "b28504e1d5e94cab8e321689658626271b8f755e0985437a55792d91a4ad0983",
+        "checkpoint_io": "b2d2e414ac84845097178410c35abc557745efb056598e5e0ed8b885c8b61cf3",
+        "runner": "69571f7e13c391f9bdd37b2a4671f60d0bb455d98962410573f25bb9ef3a8126"
+      },
+      "checkpoint_dictionaries": 32,
+      "test_role": "Final evaluation after declared campaign completion; reproduction uses midpoint sampling"
+    },
+    "main_W512_r1_k0p5_s0_learned": {
+      "train_input_sha256": "b9383a0b012e30697a4da4363bee4be771a264accc8c51efcc260b9888dc82a2",
+      "validation_input_sha256": "57a98c502b25c1f888762099a4e0968bc2cef5bdaafb734348ce4f96f91fa5f2",
+      "test_input_sha256": "067637a73a3cfc3d6c658962deea08525d87f2f4d35e8eef0bc18ecb417b2ac5",
+      "target_frame_sha256": "33926bb7638c226583c66991024e0e5d3d74d7ab07873cee0afa152b52e8dfca",
+      "source_sha256": {
+        "data": "c77ba9dbfa2695376976e4f833c051836cf06912dda9b8f4a566149ea1940b3e",
+        "kernel": "33cd7cd787084f5e5e1e81e43d685f7ba6c2c0dc7aba8d41fb09e754feca0a8b",
+        "study": "6f5d53ce05bcdaee6623a9d4f4c40ba6190ee8d61129a67c5141d220aaadc48f",
+        "previous_kernel": "d91d925bee78f0bef60cd0fe2fa63d0d207f002824441276b8f3549908724bdb",
+        "previous_data": "7e4a2df6d0de4fa33cffd4e6619c6c3dd36c856123c1676d53cf16f5cb5f2fcc",
+        "construction": "11e29cd3b1d526ef4a2cb4f0f78651586e1986f3bd3afdab6c9517fcfdefb063",
+        "targets": "a799cf90fd49a0f0e0de855a2ace993bc5fd1ac85d06ca9cd191fae115609d9b",
+        "original_targets": "b28504e1d5e94cab8e321689658626271b8f755e0985437a55792d91a4ad0983",
+        "checkpoint_io": "b2d2e414ac84845097178410c35abc557745efb056598e5e0ed8b885c8b61cf3",
+        "runner": "69571f7e13c391f9bdd37b2a4671f60d0bb455d98962410573f25bb9ef3a8126"
+      },
+      "checkpoint_dictionaries": 64,
+      "test_role": "Final evaluation after declared campaign completion; reproduction uses midpoint sampling"
+    },
+    "main_W512_r1_k0p5_s1_learned": {
+      "train_input_sha256": "136cc758ae5092f3a697dceb1995c4fe54c089cb604c68e0cf3b882cf5b59ed0",
+      "validation_input_sha256": "7e3ecbdfe5a0818a86ada56780b7716d8d35fd5f1f6a10a9f53e8bef1a283abf",
+      "test_input_sha256": "91c95ef775d31fe4a133ee6a2deef5e5f88ebaffc1d36d86f7c70d44fad8ee11",
+      "target_frame_sha256": "67d8d20bfbd5951b149acb71af1d7f576016141ad9863d3c60d5e6f4465a8d26",
+      "source_sha256": {
+        "data": "c77ba9dbfa2695376976e4f833c051836cf06912dda9b8f4a566149ea1940b3e",
+        "kernel": "33cd7cd787084f5e5e1e81e43d685f7ba6c2c0dc7aba8d41fb09e754feca0a8b",
+        "study": "6f5d53ce05bcdaee6623a9d4f4c40ba6190ee8d61129a67c5141d220aaadc48f",
+        "previous_kernel": "d91d925bee78f0bef60cd0fe2fa63d0d207f002824441276b8f3549908724bdb",
+        "previous_data": "7e4a2df6d0de4fa33cffd4e6619c6c3dd36c856123c1676d53cf16f5cb5f2fcc",
+        "construction": "11e29cd3b1d526ef4a2cb4f0f78651586e1986f3bd3afdab6c9517fcfdefb063",
+        "targets": "a799cf90fd49a0f0e0de855a2ace993bc5fd1ac85d06ca9cd191fae115609d9b",
+        "original_targets": "b28504e1d5e94cab8e321689658626271b8f755e0985437a55792d91a4ad0983",
+        "checkpoint_io": "b2d2e414ac84845097178410c35abc557745efb056598e5e0ed8b885c8b61cf3",
+        "runner": "69571f7e13c391f9bdd37b2a4671f60d0bb455d98962410573f25bb9ef3a8126"
+      },
+      "checkpoint_dictionaries": 64,
+      "test_role": "Final evaluation after declared campaign completion; reproduction uses midpoint sampling"
+    },
+    "main_W512_r1_k0p5_s0_oracle": {
+      "train_input_sha256": "b9383a0b012e30697a4da4363bee4be771a264accc8c51efcc260b9888dc82a2",
+      "validation_input_sha256": "57a98c502b25c1f888762099a4e0968bc2cef5bdaafb734348ce4f96f91fa5f2",
+      "test_input_sha256": "067637a73a3cfc3d6c658962deea08525d87f2f4d35e8eef0bc18ecb417b2ac5",
+      "target_frame_sha256": "8c28732d8e2befb4dd4c60cfceecc5280ea3a358ca4cb1d2fb297421d01398aa",
+      "source_sha256": {
+        "data": "c77ba9dbfa2695376976e4f833c051836cf06912dda9b8f4a566149ea1940b3e",
+        "kernel": "33cd7cd787084f5e5e1e81e43d685f7ba6c2c0dc7aba8d41fb09e754feca0a8b",
+        "study": "6f5d53ce05bcdaee6623a9d4f4c40ba6190ee8d61129a67c5141d220aaadc48f",
+        "previous_kernel": "d91d925bee78f0bef60cd0fe2fa63d0d207f002824441276b8f3549908724bdb",
+        "previous_data": "7e4a2df6d0de4fa33cffd4e6619c6c3dd36c856123c1676d53cf16f5cb5f2fcc",
+        "construction": "11e29cd3b1d526ef4a2cb4f0f78651586e1986f3bd3afdab6c9517fcfdefb063",
+        "targets": "a799cf90fd49a0f0e0de855a2ace993bc5fd1ac85d06ca9cd191fae115609d9b",
+        "original_targets": "b28504e1d5e94cab8e321689658626271b8f755e0985437a55792d91a4ad0983",
+        "checkpoint_io": "b2d2e414ac84845097178410c35abc557745efb056598e5e0ed8b885c8b61cf3",
+        "runner": "69571f7e13c391f9bdd37b2a4671f60d0bb455d98962410573f25bb9ef3a8126"
+      },
+      "checkpoint_dictionaries": 64,
+      "test_role": "Final evaluation after declared campaign completion; reproduction uses midpoint sampling"
+    },
+    "main_W512_r1_k0p5_s1_oracle": {
+      "train_input_sha256": "136cc758ae5092f3a697dceb1995c4fe54c089cb604c68e0cf3b882cf5b59ed0",
+      "validation_input_sha256": "7e3ecbdfe5a0818a86ada56780b7716d8d35fd5f1f6a10a9f53e8bef1a283abf",
+      "test_input_sha256": "91c95ef775d31fe4a133ee6a2deef5e5f88ebaffc1d36d86f7c70d44fad8ee11",
+      "target_frame_sha256": "015a221f40cda689126f062f75a606ef246086e9aa759fb272c7c0edb4235df8",
+      "source_sha256": {
+        "data": "c77ba9dbfa2695376976e4f833c051836cf06912dda9b8f4a566149ea1940b3e",
+        "kernel": "33cd7cd787084f5e5e1e81e43d685f7ba6c2c0dc7aba8d41fb09e754feca0a8b",
+        "study": "6f5d53ce05bcdaee6623a9d4f4c40ba6190ee8d61129a67c5141d220aaadc48f",
+        "previous_kernel": "d91d925bee78f0bef60cd0fe2fa63d0d207f002824441276b8f3549908724bdb",
+        "previous_data": "7e4a2df6d0de4fa33cffd4e6619c6c3dd36c856123c1676d53cf16f5cb5f2fcc",
+        "construction": "11e29cd3b1d526ef4a2cb4f0f78651586e1986f3bd3afdab6c9517fcfdefb063",
+        "targets": "a799cf90fd49a0f0e0de855a2ace993bc5fd1ac85d06ca9cd191fae115609d9b",
+        "original_targets": "b28504e1d5e94cab8e321689658626271b8f755e0985437a55792d91a4ad0983",
+        "checkpoint_io": "b2d2e414ac84845097178410c35abc557745efb056598e5e0ed8b885c8b61cf3",
+        "runner": "69571f7e13c391f9bdd37b2a4671f60d0bb455d98962410573f25bb9ef3a8126"
+      },
+      "checkpoint_dictionaries": 64,
+      "test_role": "Final evaluation after declared campaign completion; reproduction uses midpoint sampling"
+    },
+    "main_W512_r1_k1_s0_learned": {
+      "train_input_sha256": "b9383a0b012e30697a4da4363bee4be771a264accc8c51efcc260b9888dc82a2",
+      "validation_input_sha256": "57a98c502b25c1f888762099a4e0968bc2cef5bdaafb734348ce4f96f91fa5f2",
+      "test_input_sha256": "067637a73a3cfc3d6c658962deea08525d87f2f4d35e8eef0bc18ecb417b2ac5",
+      "target_frame_sha256": "8c28732d8e2befb4dd4c60cfceecc5280ea3a358ca4cb1d2fb297421d01398aa",
+      "source_sha256": {
+        "data": "c77ba9dbfa2695376976e4f833c051836cf06912dda9b8f4a566149ea1940b3e",
+        "kernel": "33cd7cd787084f5e5e1e81e43d685f7ba6c2c0dc7aba8d41fb09e754feca0a8b",
+        "study": "6f5d53ce05bcdaee6623a9d4f4c40ba6190ee8d61129a67c5141d220aaadc48f",
+        "previous_kernel": "d91d925bee78f0bef60cd0fe2fa63d0d207f002824441276b8f3549908724bdb",
+        "previous_data": "7e4a2df6d0de4fa33cffd4e6619c6c3dd36c856123c1676d53cf16f5cb5f2fcc",
+        "construction": "11e29cd3b1d526ef4a2cb4f0f78651586e1986f3bd3afdab6c9517fcfdefb063",
+        "targets": "a799cf90fd49a0f0e0de855a2ace993bc5fd1ac85d06ca9cd191fae115609d9b",
+        "original_targets": "b28504e1d5e94cab8e321689658626271b8f755e0985437a55792d91a4ad0983",
+        "checkpoint_io": "b2d2e414ac84845097178410c35abc557745efb056598e5e0ed8b885c8b61cf3",
+        "runner": "69571f7e13c391f9bdd37b2a4671f60d0bb455d98962410573f25bb9ef3a8126"
+      },
+      "checkpoint_dictionaries": 64,
+      "test_role": "Final evaluation after declared campaign completion; reproduction uses midpoint sampling"
+    },
+    "main_W512_r1_k1_s1_learned": {
+      "train_input_sha256": "136cc758ae5092f3a697dceb1995c4fe54c089cb604c68e0cf3b882cf5b59ed0",
+      "validation_input_sha256": "7e3ecbdfe5a0818a86ada56780b7716d8d35fd5f1f6a10a9f53e8bef1a283abf",
+      "test_input_sha256": "91c95ef775d31fe4a133ee6a2deef5e5f88ebaffc1d36d86f7c70d44fad8ee11",
+      "target_frame_sha256": "67d8d20bfbd5951b149acb71af1d7f576016141ad9863d3c60d5e6f4465a8d26",
+      "source_sha256": {
+        "data": "c77ba9dbfa2695376976e4f833c051836cf06912dda9b8f4a566149ea1940b3e",
+        "kernel": "33cd7cd787084f5e5e1e81e43d685f7ba6c2c0dc7aba8d41fb09e754feca0a8b",
+        "study": "6f5d53ce05bcdaee6623a9d4f4c40ba6190ee8d61129a67c5141d220aaadc48f",
+        "previous_kernel": "d91d925bee78f0bef60cd0fe2fa63d0d207f002824441276b8f3549908724bdb",
+        "previous_data": "7e4a2df6d0de4fa33cffd4e6619c6c3dd36c856123c1676d53cf16f5cb5f2fcc",
+        "construction": "11e29cd3b1d526ef4a2cb4f0f78651586e1986f3bd3afdab6c9517fcfdefb063",
+        "targets": "a799cf90fd49a0f0e0de855a2ace993bc5fd1ac85d06ca9cd191fae115609d9b",
+        "original_targets": "b28504e1d5e94cab8e321689658626271b8f755e0985437a55792d91a4ad0983",
+        "checkpoint_io": "b2d2e414ac84845097178410c35abc557745efb056598e5e0ed8b885c8b61cf3",
+        "runner": "69571f7e13c391f9bdd37b2a4671f60d0bb455d98962410573f25bb9ef3a8126"
+      },
+      "checkpoint_dictionaries": 64,
+      "test_role": "Final evaluation after declared campaign completion; reproduction uses midpoint sampling"
+    },
+    "main_W512_r1_k1_s0_oracle": {
+      "train_input_sha256": "b9383a0b012e30697a4da4363bee4be771a264accc8c51efcc260b9888dc82a2",
+      "validation_input_sha256": "57a98c502b25c1f888762099a4e0968bc2cef5bdaafb734348ce4f96f91fa5f2",
+      "test_input_sha256": "067637a73a3cfc3d6c658962deea08525d87f2f4d35e8eef0bc18ecb417b2ac5",
+      "target_frame_sha256": "33926bb7638c226583c66991024e0e5d3d74d7ab07873cee0afa152b52e8dfca",
+      "source_sha256": {
+        "data": "c77ba9dbfa2695376976e4f833c051836cf06912dda9b8f4a566149ea1940b3e",
+        "kernel": "33cd7cd787084f5e5e1e81e43d685f7ba6c2c0dc7aba8d41fb09e754feca0a8b",
+        "study": "6f5d53ce05bcdaee6623a9d4f4c40ba6190ee8d61129a67c5141d220aaadc48f",
+        "previous_kernel": "d91d925bee78f0bef60cd0fe2fa63d0d207f002824441276b8f3549908724bdb",
+        "previous_data": "7e4a2df6d0de4fa33cffd4e6619c6c3dd36c856123c1676d53cf16f5cb5f2fcc",
+        "construction": "11e29cd3b1d526ef4a2cb4f0f78651586e1986f3bd3afdab6c9517fcfdefb063",
+        "targets": "a799cf90fd49a0f0e0de855a2ace993bc5fd1ac85d06ca9cd191fae115609d9b",
+        "original_targets": "b28504e1d5e94cab8e321689658626271b8f755e0985437a55792d91a4ad0983",
+        "checkpoint_io": "b2d2e414ac84845097178410c35abc557745efb056598e5e0ed8b885c8b61cf3",
+        "runner": "69571f7e13c391f9bdd37b2a4671f60d0bb455d98962410573f25bb9ef3a8126"
+      },
+      "checkpoint_dictionaries": 64,
+      "test_role": "Final evaluation after declared campaign completion; reproduction uses midpoint sampling"
+    },
+    "main_W512_r1_k1_s1_oracle": {
+      "train_input_sha256": "136cc758ae5092f3a697dceb1995c4fe54c089cb604c68e0cf3b882cf5b59ed0",
+      "validation_input_sha256": "7e3ecbdfe5a0818a86ada56780b7716d8d35fd5f1f6a10a9f53e8bef1a283abf",
+      "test_input_sha256": "91c95ef775d31fe4a133ee6a2deef5e5f88ebaffc1d36d86f7c70d44fad8ee11",
+      "target_frame_sha256": "67d8d20bfbd5951b149acb71af1d7f576016141ad9863d3c60d5e6f4465a8d26",
+      "source_sha256": {
+        "data": "c77ba9dbfa2695376976e4f833c051836cf06912dda9b8f4a566149ea1940b3e",
+        "kernel": "33cd7cd787084f5e5e1e81e43d685f7ba6c2c0dc7aba8d41fb09e754feca0a8b",
+        "study": "6f5d53ce05bcdaee6623a9d4f4c40ba6190ee8d61129a67c5141d220aaadc48f",
+        "previous_kernel": "d91d925bee78f0bef60cd0fe2fa63d0d207f002824441276b8f3549908724bdb",
+        "previous_data": "7e4a2df6d0de4fa33cffd4e6619c6c3dd36c856123c1676d53cf16f5cb5f2fcc",
+        "construction": "11e29cd3b1d526ef4a2cb4f0f78651586e1986f3bd3afdab6c9517fcfdefb063",
+        "targets": "a799cf90fd49a0f0e0de855a2ace993bc5fd1ac85d06ca9cd191fae115609d9b",
+        "original_targets": "b28504e1d5e94cab8e321689658626271b8f755e0985437a55792d91a4ad0983",
+        "checkpoint_io": "b2d2e414ac84845097178410c35abc557745efb056598e5e0ed8b885c8b61cf3",
+        "runner": "69571f7e13c391f9bdd37b2a4671f60d0bb455d98962410573f25bb9ef3a8126"
+      },
+      "checkpoint_dictionaries": 64,
+      "test_role": "Final evaluation after declared campaign completion; reproduction uses midpoint sampling"
+    },
+    "main_W512_r1_k2_s0_learned": {
+      "train_input_sha256": "b9383a0b012e30697a4da4363bee4be771a264accc8c51efcc260b9888dc82a2",
+      "validation_input_sha256": "57a98c502b25c1f888762099a4e0968bc2cef5bdaafb734348ce4f96f91fa5f2",
+      "test_input_sha256": "067637a73a3cfc3d6c658962deea08525d87f2f4d35e8eef0bc18ecb417b2ac5",
+      "target_frame_sha256": "8c28732d8e2befb4dd4c60cfceecc5280ea3a358ca4cb1d2fb297421d01398aa",
+      "source_sha256": {
+        "data": "c77ba9dbfa2695376976e4f833c051836cf06912dda9b8f4a566149ea1940b3e",
+        "kernel": "33cd7cd787084f5e5e1e81e43d685f7ba6c2c0dc7aba8d41fb09e754feca0a8b",
+        "study": "6f5d53ce05bcdaee6623a9d4f4c40ba6190ee8d61129a67c5141d220aaadc48f",
+        "previous_kernel": "d91d925bee78f0bef60cd0fe2fa63d0d207f002824441276b8f3549908724bdb",
+        "previous_data": "7e4a2df6d0de4fa33cffd4e6619c6c3dd36c856123c1676d53cf16f5cb5f2fcc",
+        "construction": "11e29cd3b1d526ef4a2cb4f0f78651586e1986f3bd3afdab6c9517fcfdefb063",
+        "targets": "a799cf90fd49a0f0e0de855a2ace993bc5fd1ac85d06ca9cd191fae115609d9b",
+        "original_targets": "b28504e1d5e94cab8e321689658626271b8f755e0985437a55792d91a4ad0983",
+        "checkpoint_io": "b2d2e414ac84845097178410c35abc557745efb056598e5e0ed8b885c8b61cf3",
+        "runner": "69571f7e13c391f9bdd37b2a4671f60d0bb455d98962410573f25bb9ef3a8126"
+      },
+      "checkpoint_dictionaries": 64,
+      "test_role": "Final evaluation after declared campaign completion; reproduction uses midpoint sampling"
+    },
+    "main_W512_r1_k2_s1_learned": {
+      "train_input_sha256": "136cc758ae5092f3a697dceb1995c4fe54c089cb604c68e0cf3b882cf5b59ed0",
+      "validation_input_sha256": "7e3ecbdfe5a0818a86ada56780b7716d8d35fd5f1f6a10a9f53e8bef1a283abf",
+      "test_input_sha256": "91c95ef775d31fe4a133ee6a2deef5e5f88ebaffc1d36d86f7c70d44fad8ee11",
+      "target_frame_sha256": "67d8d20bfbd5951b149acb71af1d7f576016141ad9863d3c60d5e6f4465a8d26",
+      "source_sha256": {
+        "data": "c77ba9dbfa2695376976e4f833c051836cf06912dda9b8f4a566149ea1940b3e",
+        "kernel": "33cd7cd787084f5e5e1e81e43d685f7ba6c2c0dc7aba8d41fb09e754feca0a8b",
+        "study": "6f5d53ce05bcdaee6623a9d4f4c40ba6190ee8d61129a67c5141d220aaadc48f",
+        "previous_kernel": "d91d925bee78f0bef60cd0fe2fa63d0d207f002824441276b8f3549908724bdb",
+        "previous_data": "7e4a2df6d0de4fa33cffd4e6619c6c3dd36c856123c1676d53cf16f5cb5f2fcc",
+        "construction": "11e29cd3b1d526ef4a2cb4f0f78651586e1986f3bd3afdab6c9517fcfdefb063",
+        "targets": "a799cf90fd49a0f0e0de855a2ace993bc5fd1ac85d06ca9cd191fae115609d9b",
+        "original_targets": "b28504e1d5e94cab8e321689658626271b8f755e0985437a55792d91a4ad0983",
+        "checkpoint_io": "b2d2e414ac84845097178410c35abc557745efb056598e5e0ed8b885c8b61cf3",
+        "runner": "69571f7e13c391f9bdd37b2a4671f60d0bb455d98962410573f25bb9ef3a8126"
+      },
+      "checkpoint_dictionaries": 64,
+      "test_role": "Final evaluation after declared campaign completion; reproduction uses midpoint sampling"
+    },
+    "main_W512_r1_k2_s0_oracle": {
+      "train_input_sha256": "b9383a0b012e30697a4da4363bee4be771a264accc8c51efcc260b9888dc82a2",
+      "validation_input_sha256": "57a98c502b25c1f888762099a4e0968bc2cef5bdaafb734348ce4f96f91fa5f2",
+      "test_input_sha256": "067637a73a3cfc3d6c658962deea08525d87f2f4d35e8eef0bc18ecb417b2ac5",
+      "target_frame_sha256": "33926bb7638c226583c66991024e0e5d3d74d7ab07873cee0afa152b52e8dfca",
+      "source_sha256": {
+        "data": "c77ba9dbfa2695376976e4f833c051836cf06912dda9b8f4a566149ea1940b3e",
+        "kernel": "33cd7cd787084f5e5e1e81e43d685f7ba6c2c0dc7aba8d41fb09e754feca0a8b",
+        "study": "6f5d53ce05bcdaee6623a9d4f4c40ba6190ee8d61129a67c5141d220aaadc48f",
+        "previous_kernel": "d91d925bee78f0bef60cd0fe2fa63d0d207f002824441276b8f3549908724bdb",
+        "previous_data": "7e4a2df6d0de4fa33cffd4e6619c6c3dd36c856123c1676d53cf16f5cb5f2fcc",
+        "construction": "11e29cd3b1d526ef4a2cb4f0f78651586e1986f3bd3afdab6c9517fcfdefb063",
+        "targets": "a799cf90fd49a0f0e0de855a2ace993bc5fd1ac85d06ca9cd191fae115609d9b",
+        "original_targets": "b28504e1d5e94cab8e321689658626271b8f755e0985437a55792d91a4ad0983",
+        "checkpoint_io": "b2d2e414ac84845097178410c35abc557745efb056598e5e0ed8b885c8b61cf3",
+        "runner": "69571f7e13c391f9bdd37b2a4671f60d0bb455d98962410573f25bb9ef3a8126"
+      },
+      "checkpoint_dictionaries": 64,
+      "test_role": "Final evaluation after declared campaign completion; reproduction uses midpoint sampling"
+    },
+    "main_W512_r1_k2_s1_oracle": {
+      "train_input_sha256": "136cc758ae5092f3a697dceb1995c4fe54c089cb604c68e0cf3b882cf5b59ed0",
+      "validation_input_sha256": "7e3ecbdfe5a0818a86ada56780b7716d8d35fd5f1f6a10a9f53e8bef1a283abf",
+      "test_input_sha256": "91c95ef775d31fe4a133ee6a2deef5e5f88ebaffc1d36d86f7c70d44fad8ee11",
+      "target_frame_sha256": "67d8d20bfbd5951b149acb71af1d7f576016141ad9863d3c60d5e6f4465a8d26",
+      "source_sha256": {
+        "data": "c77ba9dbfa2695376976e4f833c051836cf06912dda9b8f4a566149ea1940b3e",
+        "kernel": "33cd7cd787084f5e5e1e81e43d685f7ba6c2c0dc7aba8d41fb09e754feca0a8b",
+        "study": "6f5d53ce05bcdaee6623a9d4f4c40ba6190ee8d61129a67c5141d220aaadc48f",
+        "previous_kernel": "d91d925bee78f0bef60cd0fe2fa63d0d207f002824441276b8f3549908724bdb",
+        "previous_data": "7e4a2df6d0de4fa33cffd4e6619c6c3dd36c856123c1676d53cf16f5cb5f2fcc",
+        "construction": "11e29cd3b1d526ef4a2cb4f0f78651586e1986f3bd3afdab6c9517fcfdefb063",
+        "targets": "a799cf90fd49a0f0e0de855a2ace993bc5fd1ac85d06ca9cd191fae115609d9b",
+        "original_targets": "b28504e1d5e94cab8e321689658626271b8f755e0985437a55792d91a4ad0983",
+        "checkpoint_io": "b2d2e414ac84845097178410c35abc557745efb056598e5e0ed8b885c8b61cf3",
+        "runner": "69571f7e13c391f9bdd37b2a4671f60d0bb455d98962410573f25bb9ef3a8126"
+      },
+      "checkpoint_dictionaries": 64,
+      "test_role": "Final evaluation after declared campaign completion; reproduction uses midpoint sampling"
+    },
+    "main_W512_r2_k0p5_s0_learned": {
+      "train_input_sha256": "b9383a0b012e30697a4da4363bee4be771a264accc8c51efcc260b9888dc82a2",
+      "validation_input_sha256": "57a98c502b25c1f888762099a4e0968bc2cef5bdaafb734348ce4f96f91fa5f2",
+      "test_input_sha256": "067637a73a3cfc3d6c658962deea08525d87f2f4d35e8eef0bc18ecb417b2ac5",
+      "target_frame_sha256": "8c28732d8e2befb4dd4c60cfceecc5280ea3a358ca4cb1d2fb297421d01398aa",
+      "source_sha256": {
+        "data": "c77ba9dbfa2695376976e4f833c051836cf06912dda9b8f4a566149ea1940b3e",
+        "kernel": "33cd7cd787084f5e5e1e81e43d685f7ba6c2c0dc7aba8d41fb09e754feca0a8b",
+        "study": "6f5d53ce05bcdaee6623a9d4f4c40ba6190ee8d61129a67c5141d220aaadc48f",
+        "previous_kernel": "d91d925bee78f0bef60cd0fe2fa63d0d207f002824441276b8f3549908724bdb",
+        "previous_data": "7e4a2df6d0de4fa33cffd4e6619c6c3dd36c856123c1676d53cf16f5cb5f2fcc",
+        "construction": "11e29cd3b1d526ef4a2cb4f0f78651586e1986f3bd3afdab6c9517fcfdefb063",
+        "targets": "a799cf90fd49a0f0e0de855a2ace993bc5fd1ac85d06ca9cd191fae115609d9b",
+        "original_targets": "b28504e1d5e94cab8e321689658626271b8f755e0985437a55792d91a4ad0983",
+        "checkpoint_io": "b2d2e414ac84845097178410c35abc557745efb056598e5e0ed8b885c8b61cf3",
+        "runner": "69571f7e13c391f9bdd37b2a4671f60d0bb455d98962410573f25bb9ef3a8126"
+      },
+      "checkpoint_dictionaries": 64,
+      "test_role": "Final evaluation after declared campaign completion; reproduction uses midpoint sampling"
+    },
+    "main_W512_r2_k0p5_s1_learned": {
+      "train_input_sha256": "136cc758ae5092f3a697dceb1995c4fe54c089cb604c68e0cf3b882cf5b59ed0",
+      "validation_input_sha256": "7e3ecbdfe5a0818a86ada56780b7716d8d35fd5f1f6a10a9f53e8bef1a283abf",
+      "test_input_sha256": "91c95ef775d31fe4a133ee6a2deef5e5f88ebaffc1d36d86f7c70d44fad8ee11",
+      "target_frame_sha256": "015a221f40cda689126f062f75a606ef246086e9aa759fb272c7c0edb4235df8",
+      "source_sha256": {
+        "data": "c77ba9dbfa2695376976e4f833c051836cf06912dda9b8f4a566149ea1940b3e",
+        "kernel": "33cd7cd787084f5e5e1e81e43d685f7ba6c2c0dc7aba8d41fb09e754feca0a8b",
+        "study": "6f5d53ce05bcdaee6623a9d4f4c40ba6190ee8d61129a67c5141d220aaadc48f",
+        "previous_kernel": "d91d925bee78f0bef60cd0fe2fa63d0d207f002824441276b8f3549908724bdb",
+        "previous_data": "7e4a2df6d0de4fa33cffd4e6619c6c3dd36c856123c1676d53cf16f5cb5f2fcc",
+        "construction": "11e29cd3b1d526ef4a2cb4f0f78651586e1986f3bd3afdab6c9517fcfdefb063",
+        "targets": "a799cf90fd49a0f0e0de855a2ace993bc5fd1ac85d06ca9cd191fae115609d9b",
+        "original_targets": "b28504e1d5e94cab8e321689658626271b8f755e0985437a55792d91a4ad0983",
+        "checkpoint_io": "b2d2e414ac84845097178410c35abc557745efb056598e5e0ed8b885c8b61cf3",
+        "runner": "69571f7e13c391f9bdd37b2a4671f60d0bb455d98962410573f25bb9ef3a8126"
+      },
+      "checkpoint_dictionaries": 64,
+      "test_role": "Final evaluation after declared campaign completion; reproduction uses midpoint sampling"
+    },
+    "main_W512_r2_k0p5_s0_oracle": {
+      "train_input_sha256": "b9383a0b012e30697a4da4363bee4be771a264accc8c51efcc260b9888dc82a2",
+      "validation_input_sha256": "57a98c502b25c1f888762099a4e0968bc2cef5bdaafb734348ce4f96f91fa5f2",
+      "test_input_sha256": "067637a73a3cfc3d6c658962deea08525d87f2f4d35e8eef0bc18ecb417b2ac5",
+      "target_frame_sha256": "8c28732d8e2befb4dd4c60cfceecc5280ea3a358ca4cb1d2fb297421d01398aa",
+      "source_sha256": {
+        "data": "c77ba9dbfa2695376976e4f833c051836cf06912dda9b8f4a566149ea1940b3e",
+        "kernel": "33cd7cd787084f5e5e1e81e43d685f7ba6c2c0dc7aba8d41fb09e754feca0a8b",
+        "study": "6f5d53ce05bcdaee6623a9d4f4c40ba6190ee8d61129a67c5141d220aaadc48f",
+        "previous_kernel": "d91d925bee78f0bef60cd0fe2fa63d0d207f002824441276b8f3549908724bdb",
+        "previous_data": "7e4a2df6d0de4fa33cffd4e6619c6c3dd36c856123c1676d53cf16f5cb5f2fcc",
+        "construction": "11e29cd3b1d526ef4a2cb4f0f78651586e1986f3bd3afdab6c9517fcfdefb063",
+        "targets": "a799cf90fd49a0f0e0de855a2ace993bc5fd1ac85d06ca9cd191fae115609d9b",
+        "original_targets": "b28504e1d5e94cab8e321689658626271b8f755e0985437a55792d91a4ad0983",
+        "checkpoint_io": "b2d2e414ac84845097178410c35abc557745efb056598e5e0ed8b885c8b61cf3",
+        "runner": "69571f7e13c391f9bdd37b2a4671f60d0bb455d98962410573f25bb9ef3a8126"
+      },
+      "checkpoint_dictionaries": 64,
+      "test_role": "Final evaluation after declared campaign completion; reproduction uses midpoint sampling"
+    },
+    "main_W512_r2_k0p5_s1_oracle": {
+      "train_input_sha256": "136cc758ae5092f3a697dceb1995c4fe54c089cb604c68e0cf3b882cf5b59ed0",
+      "validation_input_sha256": "7e3ecbdfe5a0818a86ada56780b7716d8d35fd5f1f6a10a9f53e8bef1a283abf",
+      "test_input_sha256": "91c95ef775d31fe4a133ee6a2deef5e5f88ebaffc1d36d86f7c70d44fad8ee11",
+      "target_frame_sha256": "67d8d20bfbd5951b149acb71af1d7f576016141ad9863d3c60d5e6f4465a8d26",
+      "source_sha256": {
+        "data": "c77ba9dbfa2695376976e4f833c051836cf06912dda9b8f4a566149ea1940b3e",
+        "kernel": "33cd7cd787084f5e5e1e81e43d685f7ba6c2c0dc7aba8d41fb09e754feca0a8b",
+        "study": "6f5d53ce05bcdaee6623a9d4f4c40ba6190ee8d61129a67c5141d220aaadc48f",
+        "previous_kernel": "d91d925bee78f0bef60cd0fe2fa63d0d207f002824441276b8f3549908724bdb",
+        "previous_data": "7e4a2df6d0de4fa33cffd4e6619c6c3dd36c856123c1676d53cf16f5cb5f2fcc",
+        "construction": "11e29cd3b1d526ef4a2cb4f0f78651586e1986f3bd3afdab6c9517fcfdefb063",
+        "targets": "a799cf90fd49a0f0e0de855a2ace993bc5fd1ac85d06ca9cd191fae115609d9b",
+        "original_targets": "b28504e1d5e94cab8e321689658626271b8f755e0985437a55792d91a4ad0983",
+        "checkpoint_io": "b2d2e414ac84845097178410c35abc557745efb056598e5e0ed8b885c8b61cf3",
+        "runner": "69571f7e13c391f9bdd37b2a4671f60d0bb455d98962410573f25bb9ef3a8126"
+      },
+      "checkpoint_dictionaries": 64,
+      "test_role": "Final evaluation after declared campaign completion; reproduction uses midpoint sampling"
+    },
+    "main_W512_r2_k1_s0_learned": {
+      "train_input_sha256": "b9383a0b012e30697a4da4363bee4be771a264accc8c51efcc260b9888dc82a2",
+      "validation_input_sha256": "57a98c502b25c1f888762099a4e0968bc2cef5bdaafb734348ce4f96f91fa5f2",
+      "test_input_sha256": "067637a73a3cfc3d6c658962deea08525d87f2f4d35e8eef0bc18ecb417b2ac5",
+      "target_frame_sha256": "33926bb7638c226583c66991024e0e5d3d74d7ab07873cee0afa152b52e8dfca",
+      "source_sha256": {
+        "data": "c77ba9dbfa2695376976e4f833c051836cf06912dda9b8f4a566149ea1940b3e",
+        "kernel": "33cd7cd787084f5e5e1e81e43d685f7ba6c2c0dc7aba8d41fb09e754feca0a8b",
+        "study": "6f5d53ce05bcdaee6623a9d4f4c40ba6190ee8d61129a67c5141d220aaadc48f",
+        "previous_kernel": "d91d925bee78f0bef60cd0fe2fa63d0d207f002824441276b8f3549908724bdb",
+        "previous_data": "7e4a2df6d0de4fa33cffd4e6619c6c3dd36c856123c1676d53cf16f5cb5f2fcc",
+        "construction": "11e29cd3b1d526ef4a2cb4f0f78651586e1986f3bd3afdab6c9517fcfdefb063",
+        "targets": "a799cf90fd49a0f0e0de855a2ace993bc5fd1ac85d06ca9cd191fae115609d9b",
+        "original_targets": "b28504e1d5e94cab8e321689658626271b8f755e0985437a55792d91a4ad0983",
+        "checkpoint_io": "b2d2e414ac84845097178410c35abc557745efb056598e5e0ed8b885c8b61cf3",
+        "runner": "69571f7e13c391f9bdd37b2a4671f60d0bb455d98962410573f25bb9ef3a8126"
+      },
+      "checkpoint_dictionaries": 64,
+      "test_role": "Final evaluation after declared campaign completion; reproduction uses midpoint sampling"
+    },
+    "main_W512_r2_k1_s1_learned": {
+      "train_input_sha256": "136cc758ae5092f3a697dceb1995c4fe54c089cb604c68e0cf3b882cf5b59ed0",
+      "validation_input_sha256": "7e3ecbdfe5a0818a86ada56780b7716d8d35fd5f1f6a10a9f53e8bef1a283abf",
+      "test_input_sha256": "91c95ef775d31fe4a133ee6a2deef5e5f88ebaffc1d36d86f7c70d44fad8ee11",
+      "target_frame_sha256": "67d8d20bfbd5951b149acb71af1d7f576016141ad9863d3c60d5e6f4465a8d26",
+      "source_sha256": {
+        "data": "c77ba9dbfa2695376976e4f833c051836cf06912dda9b8f4a566149ea1940b3e",
+        "kernel": "33cd7cd787084f5e5e1e81e43d685f7ba6c2c0dc7aba8d41fb09e754feca0a8b",
+        "study": "6f5d53ce05bcdaee6623a9d4f4c40ba6190ee8d61129a67c5141d220aaadc48f",
+        "previous_kernel": "d91d925bee78f0bef60cd0fe2fa63d0d207f002824441276b8f3549908724bdb",
+        "previous_data": "7e4a2df6d0de4fa33cffd4e6619c6c3dd36c856123c1676d53cf16f5cb5f2fcc",
+        "construction": "11e29cd3b1d526ef4a2cb4f0f78651586e1986f3bd3afdab6c9517fcfdefb063",
+        "targets": "a799cf90fd49a0f0e0de855a2ace993bc5fd1ac85d06ca9cd191fae115609d9b",
+        "original_targets": "b28504e1d5e94cab8e321689658626271b8f755e0985437a55792d91a4ad0983",
+        "checkpoint_io": "b2d2e414ac84845097178410c35abc557745efb056598e5e0ed8b885c8b61cf3",
+        "runner": "69571f7e13c391f9bdd37b2a4671f60d0bb455d98962410573f25bb9ef3a8126"
+      },
+      "checkpoint_dictionaries": 64,
+      "test_role": "Final evaluation after declared campaign completion; reproduction uses midpoint sampling"
+    },
+    "main_W512_r2_k1_s0_oracle": {
+      "train_input_sha256": "b9383a0b012e30697a4da4363bee4be771a264accc8c51efcc260b9888dc82a2",
+      "validation_input_sha256": "57a98c502b25c1f888762099a4e0968bc2cef5bdaafb734348ce4f96f91fa5f2",
+      "test_input_sha256": "067637a73a3cfc3d6c658962deea08525d87f2f4d35e8eef0bc18ecb417b2ac5",
+      "target_frame_sha256": "8c28732d8e2befb4dd4c60cfceecc5280ea3a358ca4cb1d2fb297421d01398aa",
+      "source_sha256": {
+        "data": "c77ba9dbfa2695376976e4f833c051836cf06912dda9b8f4a566149ea1940b3e",
+        "kernel": "33cd7cd787084f5e5e1e81e43d685f7ba6c2c0dc7aba8d41fb09e754feca0a8b",
+        "study": "6f5d53ce05bcdaee6623a9d4f4c40ba6190ee8d61129a67c5141d220aaadc48f",
+        "previous_kernel": "d91d925bee78f0bef60cd0fe2fa63d0d207f002824441276b8f3549908724bdb",
+        "previous_data": "7e4a2df6d0de4fa33cffd4e6619c6c3dd36c856123c1676d53cf16f5cb5f2fcc",
+        "construction": "11e29cd3b1d526ef4a2cb4f0f78651586e1986f3bd3afdab6c9517fcfdefb063",
+        "targets": "a799cf90fd49a0f0e0de855a2ace993bc5fd1ac85d06ca9cd191fae115609d9b",
+        "original_targets": "b28504e1d5e94cab8e321689658626271b8f755e0985437a55792d91a4ad0983",
+        "checkpoint_io": "b2d2e414ac84845097178410c35abc557745efb056598e5e0ed8b885c8b61cf3",
+        "runner": "69571f7e13c391f9bdd37b2a4671f60d0bb455d98962410573f25bb9ef3a8126"
+      },
+      "checkpoint_dictionaries": 64,
+      "test_role": "Final evaluation after declared campaign completion; reproduction uses midpoint sampling"
+    },
+    "main_W512_r2_k1_s1_oracle": {
+      "train_input_sha256": "136cc758ae5092f3a697dceb1995c4fe54c089cb604c68e0cf3b882cf5b59ed0",
+      "validation_input_sha256": "7e3ecbdfe5a0818a86ada56780b7716d8d35fd5f1f6a10a9f53e8bef1a283abf",
+      "test_input_sha256": "91c95ef775d31fe4a133ee6a2deef5e5f88ebaffc1d36d86f7c70d44fad8ee11",
+      "target_frame_sha256": "015a221f40cda689126f062f75a606ef246086e9aa759fb272c7c0edb4235df8",
+      "source_sha256": {
+        "data": "c77ba9dbfa2695376976e4f833c051836cf06912dda9b8f4a566149ea1940b3e",
+        "kernel": "33cd7cd787084f5e5e1e81e43d685f7ba6c2c0dc7aba8d41fb09e754feca0a8b",
+        "study": "6f5d53ce05bcdaee6623a9d4f4c40ba6190ee8d61129a67c5141d220aaadc48f",
+        "previous_kernel": "d91d925bee78f0bef60cd0fe2fa63d0d207f002824441276b8f3549908724bdb",
+        "previous_data": "7e4a2df6d0de4fa33cffd4e6619c6c3dd36c856123c1676d53cf16f5cb5f2fcc",
+        "construction": "11e29cd3b1d526ef4a2cb4f0f78651586e1986f3bd3afdab6c9517fcfdefb063",
+        "targets": "a799cf90fd49a0f0e0de855a2ace993bc5fd1ac85d06ca9cd191fae115609d9b",
+        "original_targets": "b28504e1d5e94cab8e321689658626271b8f755e0985437a55792d91a4ad0983",
+        "checkpoint_io": "b2d2e414ac84845097178410c35abc557745efb056598e5e0ed8b885c8b61cf3",
+        "runner": "69571f7e13c391f9bdd37b2a4671f60d0bb455d98962410573f25bb9ef3a8126"
+      },
+      "checkpoint_dictionaries": 64,
+      "test_role": "Final evaluation after declared campaign completion; reproduction uses midpoint sampling"
+    },
+    "main_W512_r2_k2_s0_learned": {
+      "train_input_sha256": "b9383a0b012e30697a4da4363bee4be771a264accc8c51efcc260b9888dc82a2",
+      "validation_input_sha256": "57a98c502b25c1f888762099a4e0968bc2cef5bdaafb734348ce4f96f91fa5f2",
+      "test_input_sha256": "067637a73a3cfc3d6c658962deea08525d87f2f4d35e8eef0bc18ecb417b2ac5",
+      "target_frame_sha256": "8c28732d8e2befb4dd4c60cfceecc5280ea3a358ca4cb1d2fb297421d01398aa",
+      "source_sha256": {
+        "data": "c77ba9dbfa2695376976e4f833c051836cf06912dda9b8f4a566149ea1940b3e",
+        "kernel": "33cd7cd787084f5e5e1e81e43d685f7ba6c2c0dc7aba8d41fb09e754feca0a8b",
+        "study": "6f5d53ce05bcdaee6623a9d4f4c40ba6190ee8d61129a67c5141d220aaadc48f",
+        "previous_kernel": "d91d925bee78f0bef60cd0fe2fa63d0d207f002824441276b8f3549908724bdb",
+        "previous_data": "7e4a2df6d0de4fa33cffd4e6619c6c3dd36c856123c1676d53cf16f5cb5f2fcc",
+        "construction": "11e29cd3b1d526ef4a2cb4f0f78651586e1986f3bd3afdab6c9517fcfdefb063",
+        "targets": "a799cf90fd49a0f0e0de855a2ace993bc5fd1ac85d06ca9cd191fae115609d9b",
+        "original_targets": "b28504e1d5e94cab8e321689658626271b8f755e0985437a55792d91a4ad0983",
+        "checkpoint_io": "b2d2e414ac84845097178410c35abc557745efb056598e5e0ed8b885c8b61cf3",
+        "runner": "69571f7e13c391f9bdd37b2a4671f60d0bb455d98962410573f25bb9ef3a8126"
+      },
+      "checkpoint_dictionaries": 64,
+      "test_role": "Final evaluation after declared campaign completion; reproduction uses midpoint sampling"
+    },
+    "main_W512_r2_k2_s1_learned": {
+      "train_input_sha256": "136cc758ae5092f3a697dceb1995c4fe54c089cb604c68e0cf3b882cf5b59ed0",
+      "validation_input_sha256": "7e3ecbdfe5a0818a86ada56780b7716d8d35fd5f1f6a10a9f53e8bef1a283abf",
+      "test_input_sha256": "91c95ef775d31fe4a133ee6a2deef5e5f88ebaffc1d36d86f7c70d44fad8ee11",
+      "target_frame_sha256": "67d8d20bfbd5951b149acb71af1d7f576016141ad9863d3c60d5e6f4465a8d26",
+      "source_sha256": {
+        "data": "c77ba9dbfa2695376976e4f833c051836cf06912dda9b8f4a566149ea1940b3e",
+        "kernel": "33cd7cd787084f5e5e1e81e43d685f7ba6c2c0dc7aba8d41fb09e754feca0a8b",
+        "study": "6f5d53ce05bcdaee6623a9d4f4c40ba6190ee8d61129a67c5141d220aaadc48f",
+        "previous_kernel": "d91d925bee78f0bef60cd0fe2fa63d0d207f002824441276b8f3549908724bdb",
+        "previous_data": "7e4a2df6d0de4fa33cffd4e6619c6c3dd36c856123c1676d53cf16f5cb5f2fcc",
+        "construction": "11e29cd3b1d526ef4a2cb4f0f78651586e1986f3bd3afdab6c9517fcfdefb063",
+        "targets": "a799cf90fd49a0f0e0de855a2ace993bc5fd1ac85d06ca9cd191fae115609d9b",
+        "original_targets": "b28504e1d5e94cab8e321689658626271b8f755e0985437a55792d91a4ad0983",
+        "checkpoint_io": "b2d2e414ac84845097178410c35abc557745efb056598e5e0ed8b885c8b61cf3",
+        "runner": "69571f7e13c391f9bdd37b2a4671f60d0bb455d98962410573f25bb9ef3a8126"
+      },
+      "checkpoint_dictionaries": 64,
+      "test_role": "Final evaluation after declared campaign completion; reproduction uses midpoint sampling"
+    },
+    "main_W512_r2_k2_s0_oracle": {
+      "train_input_sha256": "b9383a0b012e30697a4da4363bee4be771a264accc8c51efcc260b9888dc82a2",
+      "validation_input_sha256": "57a98c502b25c1f888762099a4e0968bc2cef5bdaafb734348ce4f96f91fa5f2",
+      "test_input_sha256": "067637a73a3cfc3d6c658962deea08525d87f2f4d35e8eef0bc18ecb417b2ac5",
+      "target_frame_sha256": "33926bb7638c226583c66991024e0e5d3d74d7ab07873cee0afa152b52e8dfca",
+      "source_sha256": {
+        "data": "c77ba9dbfa2695376976e4f833c051836cf06912dda9b8f4a566149ea1940b3e",
+        "kernel": "33cd7cd787084f5e5e1e81e43d685f7ba6c2c0dc7aba8d41fb09e754feca0a8b",
+        "study": "6f5d53ce05bcdaee6623a9d4f4c40ba6190ee8d61129a67c5141d220aaadc48f",
+        "previous_kernel": "d91d925bee78f0bef60cd0fe2fa63d0d207f002824441276b8f3549908724bdb",
+        "previous_data": "7e4a2df6d0de4fa33cffd4e6619c6c3dd36c856123c1676d53cf16f5cb5f2fcc",
+        "construction": "11e29cd3b1d526ef4a2cb4f0f78651586e1986f3bd3afdab6c9517fcfdefb063",
+        "targets": "a799cf90fd49a0f0e0de855a2ace993bc5fd1ac85d06ca9cd191fae115609d9b",
+        "original_targets": "b28504e1d5e94cab8e321689658626271b8f755e0985437a55792d91a4ad0983",
+        "checkpoint_io": "b2d2e414ac84845097178410c35abc557745efb056598e5e0ed8b885c8b61cf3",
+        "runner": "69571f7e13c391f9bdd37b2a4671f60d0bb455d98962410573f25bb9ef3a8126"
+      },
+      "checkpoint_dictionaries": 64,
+      "test_role": "Final evaluation after declared campaign completion; reproduction uses midpoint sampling"
+    },
+    "main_W512_r2_k2_s1_oracle": {
+      "train_input_sha256": "136cc758ae5092f3a697dceb1995c4fe54c089cb604c68e0cf3b882cf5b59ed0",
+      "validation_input_sha256": "7e3ecbdfe5a0818a86ada56780b7716d8d35fd5f1f6a10a9f53e8bef1a283abf",
+      "test_input_sha256": "91c95ef775d31fe4a133ee6a2deef5e5f88ebaffc1d36d86f7c70d44fad8ee11",
+      "target_frame_sha256": "67d8d20bfbd5951b149acb71af1d7f576016141ad9863d3c60d5e6f4465a8d26",
+      "source_sha256": {
+        "data": "c77ba9dbfa2695376976e4f833c051836cf06912dda9b8f4a566149ea1940b3e",
+        "kernel": "33cd7cd787084f5e5e1e81e43d685f7ba6c2c0dc7aba8d41fb09e754feca0a8b",
+        "study": "6f5d53ce05bcdaee6623a9d4f4c40ba6190ee8d61129a67c5141d220aaadc48f",
+        "previous_kernel": "d91d925bee78f0bef60cd0fe2fa63d0d207f002824441276b8f3549908724bdb",
+        "previous_data": "7e4a2df6d0de4fa33cffd4e6619c6c3dd36c856123c1676d53cf16f5cb5f2fcc",
+        "construction": "11e29cd3b1d526ef4a2cb4f0f78651586e1986f3bd3afdab6c9517fcfdefb063",
+        "targets": "a799cf90fd49a0f0e0de855a2ace993bc5fd1ac85d06ca9cd191fae115609d9b",
+        "original_targets": "b28504e1d5e94cab8e321689658626271b8f755e0985437a55792d91a4ad0983",
+        "checkpoint_io": "b2d2e414ac84845097178410c35abc557745efb056598e5e0ed8b885c8b61cf3",
+        "runner": "69571f7e13c391f9bdd37b2a4671f60d0bb455d98962410573f25bb9ef3a8126"
+      },
+      "checkpoint_dictionaries": 64,
+      "test_role": "Final evaluation after declared campaign completion; reproduction uses midpoint sampling"
+    },
+    "main_W512_r4_k0p5_s0_learned": {
+      "train_input_sha256": "b9383a0b012e30697a4da4363bee4be771a264accc8c51efcc260b9888dc82a2",
+      "validation_input_sha256": "57a98c502b25c1f888762099a4e0968bc2cef5bdaafb734348ce4f96f91fa5f2",
+      "test_input_sha256": "067637a73a3cfc3d6c658962deea08525d87f2f4d35e8eef0bc18ecb417b2ac5",
+      "target_frame_sha256": "8c28732d8e2befb4dd4c60cfceecc5280ea3a358ca4cb1d2fb297421d01398aa",
+      "source_sha256": {
+        "data": "c77ba9dbfa2695376976e4f833c051836cf06912dda9b8f4a566149ea1940b3e",
+        "kernel": "33cd7cd787084f5e5e1e81e43d685f7ba6c2c0dc7aba8d41fb09e754feca0a8b",
+        "study": "6f5d53ce05bcdaee6623a9d4f4c40ba6190ee8d61129a67c5141d220aaadc48f",
+        "previous_kernel": "d91d925bee78f0bef60cd0fe2fa63d0d207f002824441276b8f3549908724bdb",
+        "previous_data": "7e4a2df6d0de4fa33cffd4e6619c6c3dd36c856123c1676d53cf16f5cb5f2fcc",
+        "construction": "11e29cd3b1d526ef4a2cb4f0f78651586e1986f3bd3afdab6c9517fcfdefb063",
+        "targets": "a799cf90fd49a0f0e0de855a2ace993bc5fd1ac85d06ca9cd191fae115609d9b",
+        "original_targets": "b28504e1d5e94cab8e321689658626271b8f755e0985437a55792d91a4ad0983",
+        "checkpoint_io": "b2d2e414ac84845097178410c35abc557745efb056598e5e0ed8b885c8b61cf3",
+        "runner": "69571f7e13c391f9bdd37b2a4671f60d0bb455d98962410573f25bb9ef3a8126"
+      },
+      "checkpoint_dictionaries": 64,
+      "test_role": "Final evaluation after declared campaign completion; reproduction uses midpoint sampling"
+    },
+    "main_W512_r4_k0p5_s1_learned": {
+      "train_input_sha256": "136cc758ae5092f3a697dceb1995c4fe54c089cb604c68e0cf3b882cf5b59ed0",
+      "validation_input_sha256": "7e3ecbdfe5a0818a86ada56780b7716d8d35fd5f1f6a10a9f53e8bef1a283abf",
+      "test_input_sha256": "91c95ef775d31fe4a133ee6a2deef5e5f88ebaffc1d36d86f7c70d44fad8ee11",
+      "target_frame_sha256": "015a221f40cda689126f062f75a606ef246086e9aa759fb272c7c0edb4235df8",
+      "source_sha256": {
+        "data": "c77ba9dbfa2695376976e4f833c051836cf06912dda9b8f4a566149ea1940b3e",
+        "kernel": "33cd7cd787084f5e5e1e81e43d685f7ba6c2c0dc7aba8d41fb09e754feca0a8b",
+        "study": "6f5d53ce05bcdaee6623a9d4f4c40ba6190ee8d61129a67c5141d220aaadc48f",
+        "previous_kernel": "d91d925bee78f0bef60cd0fe2fa63d0d207f002824441276b8f3549908724bdb",
+        "previous_data": "7e4a2df6d0de4fa33cffd4e6619c6c3dd36c856123c1676d53cf16f5cb5f2fcc",
+        "construction": "11e29cd3b1d526ef4a2cb4f0f78651586e1986f3bd3afdab6c9517fcfdefb063",
+        "targets": "a799cf90fd49a0f0e0de855a2ace993bc5fd1ac85d06ca9cd191fae115609d9b",
+        "original_targets": "b28504e1d5e94cab8e321689658626271b8f755e0985437a55792d91a4ad0983",
+        "checkpoint_io": "b2d2e414ac84845097178410c35abc557745efb056598e5e0ed8b885c8b61cf3",
+        "runner": "69571f7e13c391f9bdd37b2a4671f60d0bb455d98962410573f25bb9ef3a8126"
+      },
+      "checkpoint_dictionaries": 64,
+      "test_role": "Final evaluation after declared campaign completion; reproduction uses midpoint sampling"
+    },
+    "main_W512_r4_k0p5_s0_oracle": {
+      "train_input_sha256": "b9383a0b012e30697a4da4363bee4be771a264accc8c51efcc260b9888dc82a2",
+      "validation_input_sha256": "57a98c502b25c1f888762099a4e0968bc2cef5bdaafb734348ce4f96f91fa5f2",
+      "test_input_sha256": "067637a73a3cfc3d6c658962deea08525d87f2f4d35e8eef0bc18ecb417b2ac5",
+      "target_frame_sha256": "8c28732d8e2befb4dd4c60cfceecc5280ea3a358ca4cb1d2fb297421d01398aa",
+      "source_sha256": {
+        "data": "c77ba9dbfa2695376976e4f833c051836cf06912dda9b8f4a566149ea1940b3e",
+        "kernel": "33cd7cd787084f5e5e1e81e43d685f7ba6c2c0dc7aba8d41fb09e754feca0a8b",
+        "study": "6f5d53ce05bcdaee6623a9d4f4c40ba6190ee8d61129a67c5141d220aaadc48f",
+        "previous_kernel": "d91d925bee78f0bef60cd0fe2fa63d0d207f002824441276b8f3549908724bdb",
+        "previous_data": "7e4a2df6d0de4fa33cffd4e6619c6c3dd36c856123c1676d53cf16f5cb5f2fcc",
+        "construction": "11e29cd3b1d526ef4a2cb4f0f78651586e1986f3bd3afdab6c9517fcfdefb063",
+        "targets": "a799cf90fd49a0f0e0de855a2ace993bc5fd1ac85d06ca9cd191fae115609d9b",
+        "original_targets": "b28504e1d5e94cab8e321689658626271b8f755e0985437a55792d91a4ad0983",
+        "checkpoint_io": "b2d2e414ac84845097178410c35abc557745efb056598e5e0ed8b885c8b61cf3",
+        "runner": "69571f7e13c391f9bdd37b2a4671f60d0bb455d98962410573f25bb9ef3a8126"
+      },
+      "checkpoint_dictionaries": 64,
+      "test_role": "Final evaluation after declared campaign completion; reproduction uses midpoint sampling"
+    },
+    "main_W512_r4_k0p5_s1_oracle": {
+      "train_input_sha256": "136cc758ae5092f3a697dceb1995c4fe54c089cb604c68e0cf3b882cf5b59ed0",
+      "validation_input_sha256": "7e3ecbdfe5a0818a86ada56780b7716d8d35fd5f1f6a10a9f53e8bef1a283abf",
+      "test_input_sha256": "91c95ef775d31fe4a133ee6a2deef5e5f88ebaffc1d36d86f7c70d44fad8ee11",
+      "target_frame_sha256": "67d8d20bfbd5951b149acb71af1d7f576016141ad9863d3c60d5e6f4465a8d26",
+      "source_sha256": {
+        "data": "c77ba9dbfa2695376976e4f833c051836cf06912dda9b8f4a566149ea1940b3e",
+        "kernel": "33cd7cd787084f5e5e1e81e43d685f7ba6c2c0dc7aba8d41fb09e754feca0a8b",
+        "study": "6f5d53ce05bcdaee6623a9d4f4c40ba6190ee8d61129a67c5141d220aaadc48f",
+        "previous_kernel": "d91d925bee78f0bef60cd0fe2fa63d0d207f002824441276b8f3549908724bdb",
+        "previous_data": "7e4a2df6d0de4fa33cffd4e6619c6c3dd36c856123c1676d53cf16f5cb5f2fcc",
+        "construction": "11e29cd3b1d526ef4a2cb4f0f78651586e1986f3bd3afdab6c9517fcfdefb063",
+        "targets": "a799cf90fd49a0f0e0de855a2ace993bc5fd1ac85d06ca9cd191fae115609d9b",
+        "original_targets": "b28504e1d5e94cab8e321689658626271b8f755e0985437a55792d91a4ad0983",
+        "checkpoint_io": "b2d2e414ac84845097178410c35abc557745efb056598e5e0ed8b885c8b61cf3",
+        "runner": "69571f7e13c391f9bdd37b2a4671f60d0bb455d98962410573f25bb9ef3a8126"
+      },
+      "checkpoint_dictionaries": 64,
+      "test_role": "Final evaluation after declared campaign completion; reproduction uses midpoint sampling"
+    },
+    "main_W512_r4_k1_s0_learned": {
+      "train_input_sha256": "b9383a0b012e30697a4da4363bee4be771a264accc8c51efcc260b9888dc82a2",
+      "validation_input_sha256": "57a98c502b25c1f888762099a4e0968bc2cef5bdaafb734348ce4f96f91fa5f2",
+      "test_input_sha256": "067637a73a3cfc3d6c658962deea08525d87f2f4d35e8eef0bc18ecb417b2ac5",
+      "target_frame_sha256": "33926bb7638c226583c66991024e0e5d3d74d7ab07873cee0afa152b52e8dfca",
+      "source_sha256": {
+        "data": "c77ba9dbfa2695376976e4f833c051836cf06912dda9b8f4a566149ea1940b3e",
+        "kernel": "33cd7cd787084f5e5e1e81e43d685f7ba6c2c0dc7aba8d41fb09e754feca0a8b",
+        "study": "6f5d53ce05bcdaee6623a9d4f4c40ba6190ee8d61129a67c5141d220aaadc48f",
+        "previous_kernel": "d91d925bee78f0bef60cd0fe2fa63d0d207f002824441276b8f3549908724bdb",
+        "previous_data": "7e4a2df6d0de4fa33cffd4e6619c6c3dd36c856123c1676d53cf16f5cb5f2fcc",
+        "construction": "11e29cd3b1d526ef4a2cb4f0f78651586e1986f3bd3afdab6c9517fcfdefb063",
+        "targets": "a799cf90fd49a0f0e0de855a2ace993bc5fd1ac85d06ca9cd191fae115609d9b",
+        "original_targets": "b28504e1d5e94cab8e321689658626271b8f755e0985437a55792d91a4ad0983",
+        "checkpoint_io": "b2d2e414ac84845097178410c35abc557745efb056598e5e0ed8b885c8b61cf3",
+        "runner": "69571f7e13c391f9bdd37b2a4671f60d0bb455d98962410573f25bb9ef3a8126"
+      },
+      "checkpoint_dictionaries": 64,
+      "test_role": "Final evaluation after declared campaign completion; reproduction uses midpoint sampling"
+    },
+    "main_W512_r4_k1_s1_learned": {
+      "train_input_sha256": "136cc758ae5092f3a697dceb1995c4fe54c089cb604c68e0cf3b882cf5b59ed0",
+      "validation_input_sha256": "7e3ecbdfe5a0818a86ada56780b7716d8d35fd5f1f6a10a9f53e8bef1a283abf",
+      "test_input_sha256": "91c95ef775d31fe4a133ee6a2deef5e5f88ebaffc1d36d86f7c70d44fad8ee11",
+      "target_frame_sha256": "67d8d20bfbd5951b149acb71af1d7f576016141ad9863d3c60d5e6f4465a8d26",
+      "source_sha256": {
+        "data": "c77ba9dbfa2695376976e4f833c051836cf06912dda9b8f4a566149ea1940b3e",
+        "kernel": "33cd7cd787084f5e5e1e81e43d685f7ba6c2c0dc7aba8d41fb09e754feca0a8b",
+        "study": "6f5d53ce05bcdaee6623a9d4f4c40ba6190ee8d61129a67c5141d220aaadc48f",
+        "previous_kernel": "d91d925bee78f0bef60cd0fe2fa63d0d207f002824441276b8f3549908724bdb",
+        "previous_data": "7e4a2df6d0de4fa33cffd4e6619c6c3dd36c856123c1676d53cf16f5cb5f2fcc",
+        "construction": "11e29cd3b1d526ef4a2cb4f0f78651586e1986f3bd3afdab6c9517fcfdefb063",
+        "targets": "a799cf90fd49a0f0e0de855a2ace993bc5fd1ac85d06ca9cd191fae115609d9b",
+        "original_targets": "b28504e1d5e94cab8e321689658626271b8f755e0985437a55792d91a4ad0983",
+        "checkpoint_io": "b2d2e414ac84845097178410c35abc557745efb056598e5e0ed8b885c8b61cf3",
+        "runner": "69571f7e13c391f9bdd37b2a4671f60d0bb455d98962410573f25bb9ef3a8126"
+      },
+      "checkpoint_dictionaries": 64,
+      "test_role": "Final evaluation after declared campaign completion; reproduction uses midpoint sampling"
+    },
+    "main_W512_r4_k1_s0_oracle": {
+      "train_input_sha256": "b9383a0b012e30697a4da4363bee4be771a264accc8c51efcc260b9888dc82a2",
+      "validation_input_sha256": "57a98c502b25c1f888762099a4e0968bc2cef5bdaafb734348ce4f96f91fa5f2",
+      "test_input_sha256": "067637a73a3cfc3d6c658962deea08525d87f2f4d35e8eef0bc18ecb417b2ac5",
+      "target_frame_sha256": "8c28732d8e2befb4dd4c60cfceecc5280ea3a358ca4cb1d2fb297421d01398aa",
+      "source_sha256": {
+        "data": "c77ba9dbfa2695376976e4f833c051836cf06912dda9b8f4a566149ea1940b3e",
+        "kernel": "33cd7cd787084f5e5e1e81e43d685f7ba6c2c0dc7aba8d41fb09e754feca0a8b",
+        "study": "6f5d53ce05bcdaee6623a9d4f4c40ba6190ee8d61129a67c5141d220aaadc48f",
+        "previous_kernel": "d91d925bee78f0bef60cd0fe2fa63d0d207f002824441276b8f3549908724bdb",
+        "previous_data": "7e4a2df6d0de4fa33cffd4e6619c6c3dd36c856123c1676d53cf16f5cb5f2fcc",
+        "construction": "11e29cd3b1d526ef4a2cb4f0f78651586e1986f3bd3afdab6c9517fcfdefb063",
+        "targets": "a799cf90fd49a0f0e0de855a2ace993bc5fd1ac85d06ca9cd191fae115609d9b",
+        "original_targets": "b28504e1d5e94cab8e321689658626271b8f755e0985437a55792d91a4ad0983",
+        "checkpoint_io": "b2d2e414ac84845097178410c35abc557745efb056598e5e0ed8b885c8b61cf3",
+        "runner": "69571f7e13c391f9bdd37b2a4671f60d0bb455d98962410573f25bb9ef3a8126"
+      },
+      "checkpoint_dictionaries": 64,
+      "test_role": "Final evaluation after declared campaign completion; reproduction uses midpoint sampling"
+    },
+    "main_W512_r4_k1_s1_oracle": {
+      "train_input_sha256": "136cc758ae5092f3a697dceb1995c4fe54c089cb604c68e0cf3b882cf5b59ed0",
+      "validation_input_sha256": "7e3ecbdfe5a0818a86ada56780b7716d8d35fd5f1f6a10a9f53e8bef1a283abf",
+      "test_input_sha256": "91c95ef775d31fe4a133ee6a2deef5e5f88ebaffc1d36d86f7c70d44fad8ee11",
+      "target_frame_sha256": "015a221f40cda689126f062f75a606ef246086e9aa759fb272c7c0edb4235df8",
+      "source_sha256": {
+        "data": "c77ba9dbfa2695376976e4f833c051836cf06912dda9b8f4a566149ea1940b3e",
+        "kernel": "33cd7cd787084f5e5e1e81e43d685f7ba6c2c0dc7aba8d41fb09e754feca0a8b",
+        "study": "6f5d53ce05bcdaee6623a9d4f4c40ba6190ee8d61129a67c5141d220aaadc48f",
+        "previous_kernel": "d91d925bee78f0bef60cd0fe2fa63d0d207f002824441276b8f3549908724bdb",
+        "previous_data": "7e4a2df6d0de4fa33cffd4e6619c6c3dd36c856123c1676d53cf16f5cb5f2fcc",
+        "construction": "11e29cd3b1d526ef4a2cb4f0f78651586e1986f3bd3afdab6c9517fcfdefb063",
+        "targets": "a799cf90fd49a0f0e0de855a2ace993bc5fd1ac85d06ca9cd191fae115609d9b",
+        "original_targets": "b28504e1d5e94cab8e321689658626271b8f755e0985437a55792d91a4ad0983",
+        "checkpoint_io": "b2d2e414ac84845097178410c35abc557745efb056598e5e0ed8b885c8b61cf3",
+        "runner": "69571f7e13c391f9bdd37b2a4671f60d0bb455d98962410573f25bb9ef3a8126"
+      },
+      "checkpoint_dictionaries": 64,
+      "test_role": "Final evaluation after declared campaign completion; reproduction uses midpoint sampling"
+    },
+    "main_W512_r4_k2_s0_learned": {
+      "train_input_sha256": "b9383a0b012e30697a4da4363bee4be771a264accc8c51efcc260b9888dc82a2",
+      "validation_input_sha256": "57a98c502b25c1f888762099a4e0968bc2cef5bdaafb734348ce4f96f91fa5f2",
+      "test_input_sha256": "067637a73a3cfc3d6c658962deea08525d87f2f4d35e8eef0bc18ecb417b2ac5",
+      "target_frame_sha256": "8c28732d8e2befb4dd4c60cfceecc5280ea3a358ca4cb1d2fb297421d01398aa",
+      "source_sha256": {
+        "data": "c77ba9dbfa2695376976e4f833c051836cf06912dda9b8f4a566149ea1940b3e",
+        "kernel": "33cd7cd787084f5e5e1e81e43d685f7ba6c2c0dc7aba8d41fb09e754feca0a8b",
+        "study": "6f5d53ce05bcdaee6623a9d4f4c40ba6190ee8d61129a67c5141d220aaadc48f",
+        "previous_kernel": "d91d925bee78f0bef60cd0fe2fa63d0d207f002824441276b8f3549908724bdb",
+        "previous_data": "7e4a2df6d0de4fa33cffd4e6619c6c3dd36c856123c1676d53cf16f5cb5f2fcc",
+        "construction": "11e29cd3b1d526ef4a2cb4f0f78651586e1986f3bd3afdab6c9517fcfdefb063",
+        "targets": "a799cf90fd49a0f0e0de855a2ace993bc5fd1ac85d06ca9cd191fae115609d9b",
+        "original_targets": "b28504e1d5e94cab8e321689658626271b8f755e0985437a55792d91a4ad0983",
+        "checkpoint_io": "b2d2e414ac84845097178410c35abc557745efb056598e5e0ed8b885c8b61cf3",
+        "runner": "69571f7e13c391f9bdd37b2a4671f60d0bb455d98962410573f25bb9ef3a8126"
+      },
+      "checkpoint_dictionaries": 64,
+      "test_role": "Final evaluation after declared campaign completion; reproduction uses midpoint sampling"
+    },
+    "main_W512_r4_k2_s1_learned": {
+      "train_input_sha256": "136cc758ae5092f3a697dceb1995c4fe54c089cb604c68e0cf3b882cf5b59ed0",
+      "validation_input_sha256": "7e3ecbdfe5a0818a86ada56780b7716d8d35fd5f1f6a10a9f53e8bef1a283abf",
+      "test_input_sha256": "91c95ef775d31fe4a133ee6a2deef5e5f88ebaffc1d36d86f7c70d44fad8ee11",
+      "target_frame_sha256": "67d8d20bfbd5951b149acb71af1d7f576016141ad9863d3c60d5e6f4465a8d26",
+      "source_sha256": {
+        "data": "c77ba9dbfa2695376976e4f833c051836cf06912dda9b8f4a566149ea1940b3e",
+        "kernel": "33cd7cd787084f5e5e1e81e43d685f7ba6c2c0dc7aba8d41fb09e754feca0a8b",
+        "study": "6f5d53ce05bcdaee6623a9d4f4c40ba6190ee8d61129a67c5141d220aaadc48f",
+        "previous_kernel": "d91d925bee78f0bef60cd0fe2fa63d0d207f002824441276b8f3549908724bdb",
+        "previous_data": "7e4a2df6d0de4fa33cffd4e6619c6c3dd36c856123c1676d53cf16f5cb5f2fcc",
+        "construction": "11e29cd3b1d526ef4a2cb4f0f78651586e1986f3bd3afdab6c9517fcfdefb063",
+        "targets": "a799cf90fd49a0f0e0de855a2ace993bc5fd1ac85d06ca9cd191fae115609d9b",
+        "original_targets": "b28504e1d5e94cab8e321689658626271b8f755e0985437a55792d91a4ad0983",
+        "checkpoint_io": "b2d2e414ac84845097178410c35abc557745efb056598e5e0ed8b885c8b61cf3",
+        "runner": "69571f7e13c391f9bdd37b2a4671f60d0bb455d98962410573f25bb9ef3a8126"
+      },
+      "checkpoint_dictionaries": 64,
+      "test_role": "Final evaluation after declared campaign completion; reproduction uses midpoint sampling"
+    },
+    "main_W512_r4_k2_s0_oracle": {
+      "train_input_sha256": "b9383a0b012e30697a4da4363bee4be771a264accc8c51efcc260b9888dc82a2",
+      "validation_input_sha256": "57a98c502b25c1f888762099a4e0968bc2cef5bdaafb734348ce4f96f91fa5f2",
+      "test_input_sha256": "067637a73a3cfc3d6c658962deea08525d87f2f4d35e8eef0bc18ecb417b2ac5",
+      "target_frame_sha256": "8c28732d8e2befb4dd4c60cfceecc5280ea3a358ca4cb1d2fb297421d01398aa",
+      "source_sha256": {
+        "data": "c77ba9dbfa2695376976e4f833c051836cf06912dda9b8f4a566149ea1940b3e",
+        "kernel": "33cd7cd787084f5e5e1e81e43d685f7ba6c2c0dc7aba8d41fb09e754feca0a8b",
+        "study": "6f5d53ce05bcdaee6623a9d4f4c40ba6190ee8d61129a67c5141d220aaadc48f",
+        "previous_kernel": "d91d925bee78f0bef60cd0fe2fa63d0d207f002824441276b8f3549908724bdb",
+        "previous_data": "7e4a2df6d0de4fa33cffd4e6619c6c3dd36c856123c1676d53cf16f5cb5f2fcc",
+        "construction": "11e29cd3b1d526ef4a2cb4f0f78651586e1986f3bd3afdab6c9517fcfdefb063",
+        "targets": "a799cf90fd49a0f0e0de855a2ace993bc5fd1ac85d06ca9cd191fae115609d9b",
+        "original_targets": "b28504e1d5e94cab8e321689658626271b8f755e0985437a55792d91a4ad0983",
+        "checkpoint_io": "b2d2e414ac84845097178410c35abc557745efb056598e5e0ed8b885c8b61cf3",
+        "runner": "69571f7e13c391f9bdd37b2a4671f60d0bb455d98962410573f25bb9ef3a8126"
+      },
+      "checkpoint_dictionaries": 64,
+      "test_role": "Final evaluation after declared campaign completion; reproduction uses midpoint sampling"
+    },
+    "main_W512_r4_k2_s1_oracle": {
+      "train_input_sha256": "136cc758ae5092f3a697dceb1995c4fe54c089cb604c68e0cf3b882cf5b59ed0",
+      "validation_input_sha256": "7e3ecbdfe5a0818a86ada56780b7716d8d35fd5f1f6a10a9f53e8bef1a283abf",
+      "test_input_sha256": "91c95ef775d31fe4a133ee6a2deef5e5f88ebaffc1d36d86f7c70d44fad8ee11",
+      "target_frame_sha256": "015a221f40cda689126f062f75a606ef246086e9aa759fb272c7c0edb4235df8",
+      "source_sha256": {
+        "data": "c77ba9dbfa2695376976e4f833c051836cf06912dda9b8f4a566149ea1940b3e",
+        "kernel": "33cd7cd787084f5e5e1e81e43d685f7ba6c2c0dc7aba8d41fb09e754feca0a8b",
+        "study": "6f5d53ce05bcdaee6623a9d4f4c40ba6190ee8d61129a67c5141d220aaadc48f",
+        "previous_kernel": "d91d925bee78f0bef60cd0fe2fa63d0d207f002824441276b8f3549908724bdb",
+        "previous_data": "7e4a2df6d0de4fa33cffd4e6619c6c3dd36c856123c1676d53cf16f5cb5f2fcc",
+        "construction": "11e29cd3b1d526ef4a2cb4f0f78651586e1986f3bd3afdab6c9517fcfdefb063",
+        "targets": "a799cf90fd49a0f0e0de855a2ace993bc5fd1ac85d06ca9cd191fae115609d9b",
+        "original_targets": "b28504e1d5e94cab8e321689658626271b8f755e0985437a55792d91a4ad0983",
+        "checkpoint_io": "b2d2e414ac84845097178410c35abc557745efb056598e5e0ed8b885c8b61cf3",
+        "runner": "69571f7e13c391f9bdd37b2a4671f60d0bb455d98962410573f25bb9ef3a8126"
+      },
+      "checkpoint_dictionaries": 64,
+      "test_role": "Final evaluation after declared campaign completion; reproduction uses midpoint sampling"
+    },
+    "width_W1024_r1_k2_s0_learned": {
+      "train_input_sha256": "b9383a0b012e30697a4da4363bee4be771a264accc8c51efcc260b9888dc82a2",
+      "validation_input_sha256": "57a98c502b25c1f888762099a4e0968bc2cef5bdaafb734348ce4f96f91fa5f2",
+      "test_input_sha256": "067637a73a3cfc3d6c658962deea08525d87f2f4d35e8eef0bc18ecb417b2ac5",
+      "target_frame_sha256": "8c28732d8e2befb4dd4c60cfceecc5280ea3a358ca4cb1d2fb297421d01398aa",
+      "source_sha256": {
+        "data": "c77ba9dbfa2695376976e4f833c051836cf06912dda9b8f4a566149ea1940b3e",
+        "kernel": "33cd7cd787084f5e5e1e81e43d685f7ba6c2c0dc7aba8d41fb09e754feca0a8b",
+        "study": "6f5d53ce05bcdaee6623a9d4f4c40ba6190ee8d61129a67c5141d220aaadc48f",
+        "previous_kernel": "d91d925bee78f0bef60cd0fe2fa63d0d207f002824441276b8f3549908724bdb",
+        "previous_data": "7e4a2df6d0de4fa33cffd4e6619c6c3dd36c856123c1676d53cf16f5cb5f2fcc",
+        "construction": "11e29cd3b1d526ef4a2cb4f0f78651586e1986f3bd3afdab6c9517fcfdefb063",
+        "targets": "a799cf90fd49a0f0e0de855a2ace993bc5fd1ac85d06ca9cd191fae115609d9b",
+        "original_targets": "b28504e1d5e94cab8e321689658626271b8f755e0985437a55792d91a4ad0983",
+        "checkpoint_io": "b2d2e414ac84845097178410c35abc557745efb056598e5e0ed8b885c8b61cf3",
+        "runner": "69571f7e13c391f9bdd37b2a4671f60d0bb455d98962410573f25bb9ef3a8126"
+      },
+      "checkpoint_dictionaries": 32,
+      "test_role": "Final evaluation after declared campaign completion; reproduction uses midpoint sampling"
+    },
+    "width_W1024_r1_k2_s1_learned": {
+      "train_input_sha256": "136cc758ae5092f3a697dceb1995c4fe54c089cb604c68e0cf3b882cf5b59ed0",
+      "validation_input_sha256": "7e3ecbdfe5a0818a86ada56780b7716d8d35fd5f1f6a10a9f53e8bef1a283abf",
+      "test_input_sha256": "91c95ef775d31fe4a133ee6a2deef5e5f88ebaffc1d36d86f7c70d44fad8ee11",
+      "target_frame_sha256": "67d8d20bfbd5951b149acb71af1d7f576016141ad9863d3c60d5e6f4465a8d26",
+      "source_sha256": {
+        "data": "c77ba9dbfa2695376976e4f833c051836cf06912dda9b8f4a566149ea1940b3e",
+        "kernel": "33cd7cd787084f5e5e1e81e43d685f7ba6c2c0dc7aba8d41fb09e754feca0a8b",
+        "study": "6f5d53ce05bcdaee6623a9d4f4c40ba6190ee8d61129a67c5141d220aaadc48f",
+        "previous_kernel": "d91d925bee78f0bef60cd0fe2fa63d0d207f002824441276b8f3549908724bdb",
+        "previous_data": "7e4a2df6d0de4fa33cffd4e6619c6c3dd36c856123c1676d53cf16f5cb5f2fcc",
+        "construction": "11e29cd3b1d526ef4a2cb4f0f78651586e1986f3bd3afdab6c9517fcfdefb063",
+        "targets": "a799cf90fd49a0f0e0de855a2ace993bc5fd1ac85d06ca9cd191fae115609d9b",
+        "original_targets": "b28504e1d5e94cab8e321689658626271b8f755e0985437a55792d91a4ad0983",
+        "checkpoint_io": "b2d2e414ac84845097178410c35abc557745efb056598e5e0ed8b885c8b61cf3",
+        "runner": "69571f7e13c391f9bdd37b2a4671f60d0bb455d98962410573f25bb9ef3a8126"
+      },
+      "checkpoint_dictionaries": 32,
+      "test_role": "Final evaluation after declared campaign completion; reproduction uses midpoint sampling"
+    },
+    "width_W1024_r1_k2_s0_oracle": {
+      "train_input_sha256": "b9383a0b012e30697a4da4363bee4be771a264accc8c51efcc260b9888dc82a2",
+      "validation_input_sha256": "57a98c502b25c1f888762099a4e0968bc2cef5bdaafb734348ce4f96f91fa5f2",
+      "test_input_sha256": "067637a73a3cfc3d6c658962deea08525d87f2f4d35e8eef0bc18ecb417b2ac5",
+      "target_frame_sha256": "33926bb7638c226583c66991024e0e5d3d74d7ab07873cee0afa152b52e8dfca",
+      "source_sha256": {
+        "data": "c77ba9dbfa2695376976e4f833c051836cf06912dda9b8f4a566149ea1940b3e",
+        "kernel": "33cd7cd787084f5e5e1e81e43d685f7ba6c2c0dc7aba8d41fb09e754feca0a8b",
+        "study": "6f5d53ce05bcdaee6623a9d4f4c40ba6190ee8d61129a67c5141d220aaadc48f",
+        "previous_kernel": "d91d925bee78f0bef60cd0fe2fa63d0d207f002824441276b8f3549908724bdb",
+        "previous_data": "7e4a2df6d0de4fa33cffd4e6619c6c3dd36c856123c1676d53cf16f5cb5f2fcc",
+        "construction": "11e29cd3b1d526ef4a2cb4f0f78651586e1986f3bd3afdab6c9517fcfdefb063",
+        "targets": "a799cf90fd49a0f0e0de855a2ace993bc5fd1ac85d06ca9cd191fae115609d9b",
+        "original_targets": "b28504e1d5e94cab8e321689658626271b8f755e0985437a55792d91a4ad0983",
+        "checkpoint_io": "b2d2e414ac84845097178410c35abc557745efb056598e5e0ed8b885c8b61cf3",
+        "runner": "69571f7e13c391f9bdd37b2a4671f60d0bb455d98962410573f25bb9ef3a8126"
+      },
+      "checkpoint_dictionaries": 32,
+      "test_role": "Final evaluation after declared campaign completion; reproduction uses midpoint sampling"
+    },
+    "width_W1024_r1_k2_s1_oracle": {
+      "train_input_sha256": "136cc758ae5092f3a697dceb1995c4fe54c089cb604c68e0cf3b882cf5b59ed0",
+      "validation_input_sha256": "7e3ecbdfe5a0818a86ada56780b7716d8d35fd5f1f6a10a9f53e8bef1a283abf",
+      "test_input_sha256": "91c95ef775d31fe4a133ee6a2deef5e5f88ebaffc1d36d86f7c70d44fad8ee11",
+      "target_frame_sha256": "67d8d20bfbd5951b149acb71af1d7f576016141ad9863d3c60d5e6f4465a8d26",
+      "source_sha256": {
+        "data": "c77ba9dbfa2695376976e4f833c051836cf06912dda9b8f4a566149ea1940b3e",
+        "kernel": "33cd7cd787084f5e5e1e81e43d685f7ba6c2c0dc7aba8d41fb09e754feca0a8b",
+        "study": "6f5d53ce05bcdaee6623a9d4f4c40ba6190ee8d61129a67c5141d220aaadc48f",
+        "previous_kernel": "d91d925bee78f0bef60cd0fe2fa63d0d207f002824441276b8f3549908724bdb",
+        "previous_data": "7e4a2df6d0de4fa33cffd4e6619c6c3dd36c856123c1676d53cf16f5cb5f2fcc",
+        "construction": "11e29cd3b1d526ef4a2cb4f0f78651586e1986f3bd3afdab6c9517fcfdefb063",
+        "targets": "a799cf90fd49a0f0e0de855a2ace993bc5fd1ac85d06ca9cd191fae115609d9b",
+        "original_targets": "b28504e1d5e94cab8e321689658626271b8f755e0985437a55792d91a4ad0983",
+        "checkpoint_io": "b2d2e414ac84845097178410c35abc557745efb056598e5e0ed8b885c8b61cf3",
+        "runner": "69571f7e13c391f9bdd37b2a4671f60d0bb455d98962410573f25bb9ef3a8126"
+      },
+      "checkpoint_dictionaries": 32,
+      "test_role": "Final evaluation after declared campaign completion; reproduction uses midpoint sampling"
+    },
+    "width_W1024_r2_k1_s0_learned": {
+      "train_input_sha256": "b9383a0b012e30697a4da4363bee4be771a264accc8c51efcc260b9888dc82a2",
+      "validation_input_sha256": "57a98c502b25c1f888762099a4e0968bc2cef5bdaafb734348ce4f96f91fa5f2",
+      "test_input_sha256": "067637a73a3cfc3d6c658962deea08525d87f2f4d35e8eef0bc18ecb417b2ac5",
+      "target_frame_sha256": "33926bb7638c226583c66991024e0e5d3d74d7ab07873cee0afa152b52e8dfca",
+      "source_sha256": {
+        "data": "c77ba9dbfa2695376976e4f833c051836cf06912dda9b8f4a566149ea1940b3e",
+        "kernel": "33cd7cd787084f5e5e1e81e43d685f7ba6c2c0dc7aba8d41fb09e754feca0a8b",
+        "study": "6f5d53ce05bcdaee6623a9d4f4c40ba6190ee8d61129a67c5141d220aaadc48f",
+        "previous_kernel": "d91d925bee78f0bef60cd0fe2fa63d0d207f002824441276b8f3549908724bdb",
+        "previous_data": "7e4a2df6d0de4fa33cffd4e6619c6c3dd36c856123c1676d53cf16f5cb5f2fcc",
+        "construction": "11e29cd3b1d526ef4a2cb4f0f78651586e1986f3bd3afdab6c9517fcfdefb063",
+        "targets": "a799cf90fd49a0f0e0de855a2ace993bc5fd1ac85d06ca9cd191fae115609d9b",
+        "original_targets": "b28504e1d5e94cab8e321689658626271b8f755e0985437a55792d91a4ad0983",
+        "checkpoint_io": "b2d2e414ac84845097178410c35abc557745efb056598e5e0ed8b885c8b61cf3",
+        "runner": "69571f7e13c391f9bdd37b2a4671f60d0bb455d98962410573f25bb9ef3a8126"
+      },
+      "checkpoint_dictionaries": 32,
+      "test_role": "Final evaluation after declared campaign completion; reproduction uses midpoint sampling"
+    },
+    "width_W1024_r2_k1_s1_learned": {
+      "train_input_sha256": "136cc758ae5092f3a697dceb1995c4fe54c089cb604c68e0cf3b882cf5b59ed0",
+      "validation_input_sha256": "7e3ecbdfe5a0818a86ada56780b7716d8d35fd5f1f6a10a9f53e8bef1a283abf",
+      "test_input_sha256": "91c95ef775d31fe4a133ee6a2deef5e5f88ebaffc1d36d86f7c70d44fad8ee11",
+      "target_frame_sha256": "015a221f40cda689126f062f75a606ef246086e9aa759fb272c7c0edb4235df8",
+      "source_sha256": {
+        "data": "c77ba9dbfa2695376976e4f833c051836cf06912dda9b8f4a566149ea1940b3e",
+        "kernel": "33cd7cd787084f5e5e1e81e43d685f7ba6c2c0dc7aba8d41fb09e754feca0a8b",
+        "study": "6f5d53ce05bcdaee6623a9d4f4c40ba6190ee8d61129a67c5141d220aaadc48f",
+        "previous_kernel": "d91d925bee78f0bef60cd0fe2fa63d0d207f002824441276b8f3549908724bdb",
+        "previous_data": "7e4a2df6d0de4fa33cffd4e6619c6c3dd36c856123c1676d53cf16f5cb5f2fcc",
+        "construction": "11e29cd3b1d526ef4a2cb4f0f78651586e1986f3bd3afdab6c9517fcfdefb063",
+        "targets": "a799cf90fd49a0f0e0de855a2ace993bc5fd1ac85d06ca9cd191fae115609d9b",
+        "original_targets": "b28504e1d5e94cab8e321689658626271b8f755e0985437a55792d91a4ad0983",
+        "checkpoint_io": "b2d2e414ac84845097178410c35abc557745efb056598e5e0ed8b885c8b61cf3",
+        "runner": "69571f7e13c391f9bdd37b2a4671f60d0bb455d98962410573f25bb9ef3a8126"
+      },
+      "checkpoint_dictionaries": 32,
+      "test_role": "Final evaluation after declared campaign completion; reproduction uses midpoint sampling"
+    },
+    "width_W1024_r2_k1_s0_oracle": {
+      "train_input_sha256": "b9383a0b012e30697a4da4363bee4be771a264accc8c51efcc260b9888dc82a2",
+      "validation_input_sha256": "57a98c502b25c1f888762099a4e0968bc2cef5bdaafb734348ce4f96f91fa5f2",
+      "test_input_sha256": "067637a73a3cfc3d6c658962deea08525d87f2f4d35e8eef0bc18ecb417b2ac5",
+      "target_frame_sha256": "8c28732d8e2befb4dd4c60cfceecc5280ea3a358ca4cb1d2fb297421d01398aa",
+      "source_sha256": {
+        "data": "c77ba9dbfa2695376976e4f833c051836cf06912dda9b8f4a566149ea1940b3e",
+        "kernel": "33cd7cd787084f5e5e1e81e43d685f7ba6c2c0dc7aba8d41fb09e754feca0a8b",
+        "study": "6f5d53ce05bcdaee6623a9d4f4c40ba6190ee8d61129a67c5141d220aaadc48f",
+        "previous_kernel": "d91d925bee78f0bef60cd0fe2fa63d0d207f002824441276b8f3549908724bdb",
+        "previous_data": "7e4a2df6d0de4fa33cffd4e6619c6c3dd36c856123c1676d53cf16f5cb5f2fcc",
+        "construction": "11e29cd3b1d526ef4a2cb4f0f78651586e1986f3bd3afdab6c9517fcfdefb063",
+        "targets": "a799cf90fd49a0f0e0de855a2ace993bc5fd1ac85d06ca9cd191fae115609d9b",
+        "original_targets": "b28504e1d5e94cab8e321689658626271b8f755e0985437a55792d91a4ad0983",
+        "checkpoint_io": "b2d2e414ac84845097178410c35abc557745efb056598e5e0ed8b885c8b61cf3",
+        "runner": "69571f7e13c391f9bdd37b2a4671f60d0bb455d98962410573f25bb9ef3a8126"
+      },
+      "checkpoint_dictionaries": 32,
+      "test_role": "Final evaluation after declared campaign completion; reproduction uses midpoint sampling"
+    },
+    "width_W1024_r2_k1_s1_oracle": {
+      "train_input_sha256": "136cc758ae5092f3a697dceb1995c4fe54c089cb604c68e0cf3b882cf5b59ed0",
+      "validation_input_sha256": "7e3ecbdfe5a0818a86ada56780b7716d8d35fd5f1f6a10a9f53e8bef1a283abf",
+      "test_input_sha256": "91c95ef775d31fe4a133ee6a2deef5e5f88ebaffc1d36d86f7c70d44fad8ee11",
+      "target_frame_sha256": "67d8d20bfbd5951b149acb71af1d7f576016141ad9863d3c60d5e6f4465a8d26",
+      "source_sha256": {
+        "data": "c77ba9dbfa2695376976e4f833c051836cf06912dda9b8f4a566149ea1940b3e",
+        "kernel": "33cd7cd787084f5e5e1e81e43d685f7ba6c2c0dc7aba8d41fb09e754feca0a8b",
+        "study": "6f5d53ce05bcdaee6623a9d4f4c40ba6190ee8d61129a67c5141d220aaadc48f",
+        "previous_kernel": "d91d925bee78f0bef60cd0fe2fa63d0d207f002824441276b8f3549908724bdb",
+        "previous_data": "7e4a2df6d0de4fa33cffd4e6619c6c3dd36c856123c1676d53cf16f5cb5f2fcc",
+        "construction": "11e29cd3b1d526ef4a2cb4f0f78651586e1986f3bd3afdab6c9517fcfdefb063",
+        "targets": "a799cf90fd49a0f0e0de855a2ace993bc5fd1ac85d06ca9cd191fae115609d9b",
+        "original_targets": "b28504e1d5e94cab8e321689658626271b8f755e0985437a55792d91a4ad0983",
+        "checkpoint_io": "b2d2e414ac84845097178410c35abc557745efb056598e5e0ed8b885c8b61cf3",
+        "runner": "69571f7e13c391f9bdd37b2a4671f60d0bb455d98962410573f25bb9ef3a8126"
+      },
+      "checkpoint_dictionaries": 32,
+      "test_role": "Final evaluation after declared campaign completion; reproduction uses midpoint sampling"
+    },
+    "width_W1024_r4_k1_s0_learned": {
+      "train_input_sha256": "b9383a0b012e30697a4da4363bee4be771a264accc8c51efcc260b9888dc82a2",
+      "validation_input_sha256": "57a98c502b25c1f888762099a4e0968bc2cef5bdaafb734348ce4f96f91fa5f2",
+      "test_input_sha256": "067637a73a3cfc3d6c658962deea08525d87f2f4d35e8eef0bc18ecb417b2ac5",
+      "target_frame_sha256": "33926bb7638c226583c66991024e0e5d3d74d7ab07873cee0afa152b52e8dfca",
+      "source_sha256": {
+        "data": "c77ba9dbfa2695376976e4f833c051836cf06912dda9b8f4a566149ea1940b3e",
+        "kernel": "33cd7cd787084f5e5e1e81e43d685f7ba6c2c0dc7aba8d41fb09e754feca0a8b",
+        "study": "6f5d53ce05bcdaee6623a9d4f4c40ba6190ee8d61129a67c5141d220aaadc48f",
+        "previous_kernel": "d91d925bee78f0bef60cd0fe2fa63d0d207f002824441276b8f3549908724bdb",
+        "previous_data": "7e4a2df6d0de4fa33cffd4e6619c6c3dd36c856123c1676d53cf16f5cb5f2fcc",
+        "construction": "11e29cd3b1d526ef4a2cb4f0f78651586e1986f3bd3afdab6c9517fcfdefb063",
+        "targets": "a799cf90fd49a0f0e0de855a2ace993bc5fd1ac85d06ca9cd191fae115609d9b",
+        "original_targets": "b28504e1d5e94cab8e321689658626271b8f755e0985437a55792d91a4ad0983",
+        "checkpoint_io": "b2d2e414ac84845097178410c35abc557745efb056598e5e0ed8b885c8b61cf3",
+        "runner": "69571f7e13c391f9bdd37b2a4671f60d0bb455d98962410573f25bb9ef3a8126"
+      },
+      "checkpoint_dictionaries": 32,
+      "test_role": "Final evaluation after declared campaign completion; reproduction uses midpoint sampling"
+    },
+    "width_W1024_r4_k1_s1_learned": {
+      "train_input_sha256": "136cc758ae5092f3a697dceb1995c4fe54c089cb604c68e0cf3b882cf5b59ed0",
+      "validation_input_sha256": "7e3ecbdfe5a0818a86ada56780b7716d8d35fd5f1f6a10a9f53e8bef1a283abf",
+      "test_input_sha256": "91c95ef775d31fe4a133ee6a2deef5e5f88ebaffc1d36d86f7c70d44fad8ee11",
+      "target_frame_sha256": "67d8d20bfbd5951b149acb71af1d7f576016141ad9863d3c60d5e6f4465a8d26",
+      "source_sha256": {
+        "data": "c77ba9dbfa2695376976e4f833c051836cf06912dda9b8f4a566149ea1940b3e",
+        "kernel": "33cd7cd787084f5e5e1e81e43d685f7ba6c2c0dc7aba8d41fb09e754feca0a8b",
+        "study": "6f5d53ce05bcdaee6623a9d4f4c40ba6190ee8d61129a67c5141d220aaadc48f",
+        "previous_kernel": "d91d925bee78f0bef60cd0fe2fa63d0d207f002824441276b8f3549908724bdb",
+        "previous_data": "7e4a2df6d0de4fa33cffd4e6619c6c3dd36c856123c1676d53cf16f5cb5f2fcc",
+        "construction": "11e29cd3b1d526ef4a2cb4f0f78651586e1986f3bd3afdab6c9517fcfdefb063",
+        "targets": "a799cf90fd49a0f0e0de855a2ace993bc5fd1ac85d06ca9cd191fae115609d9b",
+        "original_targets": "b28504e1d5e94cab8e321689658626271b8f755e0985437a55792d91a4ad0983",
+        "checkpoint_io": "b2d2e414ac84845097178410c35abc557745efb056598e5e0ed8b885c8b61cf3",
+        "runner": "69571f7e13c391f9bdd37b2a4671f60d0bb455d98962410573f25bb9ef3a8126"
+      },
+      "checkpoint_dictionaries": 32,
+      "test_role": "Final evaluation after declared campaign completion; reproduction uses midpoint sampling"
+    },
+    "width_W1024_r4_k1_s0_oracle": {
+      "train_input_sha256": "b9383a0b012e30697a4da4363bee4be771a264accc8c51efcc260b9888dc82a2",
+      "validation_input_sha256": "57a98c502b25c1f888762099a4e0968bc2cef5bdaafb734348ce4f96f91fa5f2",
+      "test_input_sha256": "067637a73a3cfc3d6c658962deea08525d87f2f4d35e8eef0bc18ecb417b2ac5",
+      "target_frame_sha256": "8c28732d8e2befb4dd4c60cfceecc5280ea3a358ca4cb1d2fb297421d01398aa",
+      "source_sha256": {
+        "data": "c77ba9dbfa2695376976e4f833c051836cf06912dda9b8f4a566149ea1940b3e",
+        "kernel": "33cd7cd787084f5e5e1e81e43d685f7ba6c2c0dc7aba8d41fb09e754feca0a8b",
+        "study": "6f5d53ce05bcdaee6623a9d4f4c40ba6190ee8d61129a67c5141d220aaadc48f",
+        "previous_kernel": "d91d925bee78f0bef60cd0fe2fa63d0d207f002824441276b8f3549908724bdb",
+        "previous_data": "7e4a2df6d0de4fa33cffd4e6619c6c3dd36c856123c1676d53cf16f5cb5f2fcc",
+        "construction": "11e29cd3b1d526ef4a2cb4f0f78651586e1986f3bd3afdab6c9517fcfdefb063",
+        "targets": "a799cf90fd49a0f0e0de855a2ace993bc5fd1ac85d06ca9cd191fae115609d9b",
+        "original_targets": "b28504e1d5e94cab8e321689658626271b8f755e0985437a55792d91a4ad0983",
+        "checkpoint_io": "b2d2e414ac84845097178410c35abc557745efb056598e5e0ed8b885c8b61cf3",
+        "runner": "69571f7e13c391f9bdd37b2a4671f60d0bb455d98962410573f25bb9ef3a8126"
+      },
+      "checkpoint_dictionaries": 32,
+      "test_role": "Final evaluation after declared campaign completion; reproduction uses midpoint sampling"
+    },
+    "width_W1024_r4_k1_s1_oracle": {
+      "train_input_sha256": "136cc758ae5092f3a697dceb1995c4fe54c089cb604c68e0cf3b882cf5b59ed0",
+      "validation_input_sha256": "7e3ecbdfe5a0818a86ada56780b7716d8d35fd5f1f6a10a9f53e8bef1a283abf",
+      "test_input_sha256": "91c95ef775d31fe4a133ee6a2deef5e5f88ebaffc1d36d86f7c70d44fad8ee11",
+      "target_frame_sha256": "015a221f40cda689126f062f75a606ef246086e9aa759fb272c7c0edb4235df8",
+      "source_sha256": {
+        "data": "c77ba9dbfa2695376976e4f833c051836cf06912dda9b8f4a566149ea1940b3e",
+        "kernel": "33cd7cd787084f5e5e1e81e43d685f7ba6c2c0dc7aba8d41fb09e754feca0a8b",
+        "study": "6f5d53ce05bcdaee6623a9d4f4c40ba6190ee8d61129a67c5141d220aaadc48f",
+        "previous_kernel": "d91d925bee78f0bef60cd0fe2fa63d0d207f002824441276b8f3549908724bdb",
+        "previous_data": "7e4a2df6d0de4fa33cffd4e6619c6c3dd36c856123c1676d53cf16f5cb5f2fcc",
+        "construction": "11e29cd3b1d526ef4a2cb4f0f78651586e1986f3bd3afdab6c9517fcfdefb063",
+        "targets": "a799cf90fd49a0f0e0de855a2ace993bc5fd1ac85d06ca9cd191fae115609d9b",
+        "original_targets": "b28504e1d5e94cab8e321689658626271b8f755e0985437a55792d91a4ad0983",
+        "checkpoint_io": "b2d2e414ac84845097178410c35abc557745efb056598e5e0ed8b885c8b61cf3",
+        "runner": "69571f7e13c391f9bdd37b2a4671f60d0bb455d98962410573f25bb9ef3a8126"
+      },
+      "checkpoint_dictionaries": 32,
+      "test_role": "Final evaluation after declared campaign completion; reproduction uses midpoint sampling"
+    },
+    "local_W512_r1_k2_s0_learned": {
+      "train_input_sha256": "b9383a0b012e30697a4da4363bee4be771a264accc8c51efcc260b9888dc82a2",
+      "validation_input_sha256": "57a98c502b25c1f888762099a4e0968bc2cef5bdaafb734348ce4f96f91fa5f2",
+      "test_input_sha256": "067637a73a3cfc3d6c658962deea08525d87f2f4d35e8eef0bc18ecb417b2ac5",
+      "target_frame_sha256": "8c28732d8e2befb4dd4c60cfceecc5280ea3a358ca4cb1d2fb297421d01398aa",
+      "source_sha256": {
+        "data": "c77ba9dbfa2695376976e4f833c051836cf06912dda9b8f4a566149ea1940b3e",
+        "kernel": "33cd7cd787084f5e5e1e81e43d685f7ba6c2c0dc7aba8d41fb09e754feca0a8b",
+        "study": "6f5d53ce05bcdaee6623a9d4f4c40ba6190ee8d61129a67c5141d220aaadc48f",
+        "previous_kernel": "d91d925bee78f0bef60cd0fe2fa63d0d207f002824441276b8f3549908724bdb",
+        "previous_data": "7e4a2df6d0de4fa33cffd4e6619c6c3dd36c856123c1676d53cf16f5cb5f2fcc",
+        "construction": "11e29cd3b1d526ef4a2cb4f0f78651586e1986f3bd3afdab6c9517fcfdefb063",
+        "targets": "a799cf90fd49a0f0e0de855a2ace993bc5fd1ac85d06ca9cd191fae115609d9b",
+        "original_targets": "b28504e1d5e94cab8e321689658626271b8f755e0985437a55792d91a4ad0983",
+        "checkpoint_io": "b2d2e414ac84845097178410c35abc557745efb056598e5e0ed8b885c8b61cf3",
+        "runner": "69571f7e13c391f9bdd37b2a4671f60d0bb455d98962410573f25bb9ef3a8126"
+      },
+      "checkpoint_dictionaries": 64,
+      "test_role": "Final evaluation after declared campaign completion; reproduction uses midpoint sampling"
+    },
+    "local_W512_r1_k2_s1_learned": {
+      "train_input_sha256": "136cc758ae5092f3a697dceb1995c4fe54c089cb604c68e0cf3b882cf5b59ed0",
+      "validation_input_sha256": "7e3ecbdfe5a0818a86ada56780b7716d8d35fd5f1f6a10a9f53e8bef1a283abf",
+      "test_input_sha256": "91c95ef775d31fe4a133ee6a2deef5e5f88ebaffc1d36d86f7c70d44fad8ee11",
+      "target_frame_sha256": "67d8d20bfbd5951b149acb71af1d7f576016141ad9863d3c60d5e6f4465a8d26",
+      "source_sha256": {
+        "data": "c77ba9dbfa2695376976e4f833c051836cf06912dda9b8f4a566149ea1940b3e",
+        "kernel": "33cd7cd787084f5e5e1e81e43d685f7ba6c2c0dc7aba8d41fb09e754feca0a8b",
+        "study": "6f5d53ce05bcdaee6623a9d4f4c40ba6190ee8d61129a67c5141d220aaadc48f",
+        "previous_kernel": "d91d925bee78f0bef60cd0fe2fa63d0d207f002824441276b8f3549908724bdb",
+        "previous_data": "7e4a2df6d0de4fa33cffd4e6619c6c3dd36c856123c1676d53cf16f5cb5f2fcc",
+        "construction": "11e29cd3b1d526ef4a2cb4f0f78651586e1986f3bd3afdab6c9517fcfdefb063",
+        "targets": "a799cf90fd49a0f0e0de855a2ace993bc5fd1ac85d06ca9cd191fae115609d9b",
+        "original_targets": "b28504e1d5e94cab8e321689658626271b8f755e0985437a55792d91a4ad0983",
+        "checkpoint_io": "b2d2e414ac84845097178410c35abc557745efb056598e5e0ed8b885c8b61cf3",
+        "runner": "69571f7e13c391f9bdd37b2a4671f60d0bb455d98962410573f25bb9ef3a8126"
+      },
+      "checkpoint_dictionaries": 64,
+      "test_role": "Final evaluation after declared campaign completion; reproduction uses midpoint sampling"
+    },
+    "local_W512_r2_k1_s0_learned": {
+      "train_input_sha256": "b9383a0b012e30697a4da4363bee4be771a264accc8c51efcc260b9888dc82a2",
+      "validation_input_sha256": "57a98c502b25c1f888762099a4e0968bc2cef5bdaafb734348ce4f96f91fa5f2",
+      "test_input_sha256": "067637a73a3cfc3d6c658962deea08525d87f2f4d35e8eef0bc18ecb417b2ac5",
+      "target_frame_sha256": "33926bb7638c226583c66991024e0e5d3d74d7ab07873cee0afa152b52e8dfca",
+      "source_sha256": {
+        "data": "c77ba9dbfa2695376976e4f833c051836cf06912dda9b8f4a566149ea1940b3e",
+        "kernel": "33cd7cd787084f5e5e1e81e43d685f7ba6c2c0dc7aba8d41fb09e754feca0a8b",
+        "study": "6f5d53ce05bcdaee6623a9d4f4c40ba6190ee8d61129a67c5141d220aaadc48f",
+        "previous_kernel": "d91d925bee78f0bef60cd0fe2fa63d0d207f002824441276b8f3549908724bdb",
+        "previous_data": "7e4a2df6d0de4fa33cffd4e6619c6c3dd36c856123c1676d53cf16f5cb5f2fcc",
+        "construction": "11e29cd3b1d526ef4a2cb4f0f78651586e1986f3bd3afdab6c9517fcfdefb063",
+        "targets": "a799cf90fd49a0f0e0de855a2ace993bc5fd1ac85d06ca9cd191fae115609d9b",
+        "original_targets": "b28504e1d5e94cab8e321689658626271b8f755e0985437a55792d91a4ad0983",
+        "checkpoint_io": "b2d2e414ac84845097178410c35abc557745efb056598e5e0ed8b885c8b61cf3",
+        "runner": "69571f7e13c391f9bdd37b2a4671f60d0bb455d98962410573f25bb9ef3a8126"
+      },
+      "checkpoint_dictionaries": 64,
+      "test_role": "Final evaluation after declared campaign completion; reproduction uses midpoint sampling"
+    },
+    "local_W512_r2_k1_s1_learned": {
+      "train_input_sha256": "136cc758ae5092f3a697dceb1995c4fe54c089cb604c68e0cf3b882cf5b59ed0",
+      "validation_input_sha256": "7e3ecbdfe5a0818a86ada56780b7716d8d35fd5f1f6a10a9f53e8bef1a283abf",
+      "test_input_sha256": "91c95ef775d31fe4a133ee6a2deef5e5f88ebaffc1d36d86f7c70d44fad8ee11",
+      "target_frame_sha256": "67d8d20bfbd5951b149acb71af1d7f576016141ad9863d3c60d5e6f4465a8d26",
+      "source_sha256": {
+        "data": "c77ba9dbfa2695376976e4f833c051836cf06912dda9b8f4a566149ea1940b3e",
+        "kernel": "33cd7cd787084f5e5e1e81e43d685f7ba6c2c0dc7aba8d41fb09e754feca0a8b",
+        "study": "6f5d53ce05bcdaee6623a9d4f4c40ba6190ee8d61129a67c5141d220aaadc48f",
+        "previous_kernel": "d91d925bee78f0bef60cd0fe2fa63d0d207f002824441276b8f3549908724bdb",
+        "previous_data": "7e4a2df6d0de4fa33cffd4e6619c6c3dd36c856123c1676d53cf16f5cb5f2fcc",
+        "construction": "11e29cd3b1d526ef4a2cb4f0f78651586e1986f3bd3afdab6c9517fcfdefb063",
+        "targets": "a799cf90fd49a0f0e0de855a2ace993bc5fd1ac85d06ca9cd191fae115609d9b",
+        "original_targets": "b28504e1d5e94cab8e321689658626271b8f755e0985437a55792d91a4ad0983",
+        "checkpoint_io": "b2d2e414ac84845097178410c35abc557745efb056598e5e0ed8b885c8b61cf3",
+        "runner": "69571f7e13c391f9bdd37b2a4671f60d0bb455d98962410573f25bb9ef3a8126"
+      },
+      "checkpoint_dictionaries": 64,
+      "test_role": "Final evaluation after declared campaign completion; reproduction uses midpoint sampling"
+    },
+    "local_W512_r4_k1_s0_learned": {
+      "train_input_sha256": "b9383a0b012e30697a4da4363bee4be771a264accc8c51efcc260b9888dc82a2",
+      "validation_input_sha256": "57a98c502b25c1f888762099a4e0968bc2cef5bdaafb734348ce4f96f91fa5f2",
+      "test_input_sha256": "067637a73a3cfc3d6c658962deea08525d87f2f4d35e8eef0bc18ecb417b2ac5",
+      "target_frame_sha256": "8c28732d8e2befb4dd4c60cfceecc5280ea3a358ca4cb1d2fb297421d01398aa",
+      "source_sha256": {
+        "data": "c77ba9dbfa2695376976e4f833c051836cf06912dda9b8f4a566149ea1940b3e",
+        "kernel": "33cd7cd787084f5e5e1e81e43d685f7ba6c2c0dc7aba8d41fb09e754feca0a8b",
+        "study": "6f5d53ce05bcdaee6623a9d4f4c40ba6190ee8d61129a67c5141d220aaadc48f",
+        "previous_kernel": "d91d925bee78f0bef60cd0fe2fa63d0d207f002824441276b8f3549908724bdb",
+        "previous_data": "7e4a2df6d0de4fa33cffd4e6619c6c3dd36c856123c1676d53cf16f5cb5f2fcc",
+        "construction": "11e29cd3b1d526ef4a2cb4f0f78651586e1986f3bd3afdab6c9517fcfdefb063",
+        "targets": "a799cf90fd49a0f0e0de855a2ace993bc5fd1ac85d06ca9cd191fae115609d9b",
+        "original_targets": "b28504e1d5e94cab8e321689658626271b8f755e0985437a55792d91a4ad0983",
+        "checkpoint_io": "b2d2e414ac84845097178410c35abc557745efb056598e5e0ed8b885c8b61cf3",
+        "runner": "69571f7e13c391f9bdd37b2a4671f60d0bb455d98962410573f25bb9ef3a8126"
+      },
+      "checkpoint_dictionaries": 64,
+      "test_role": "Final evaluation after declared campaign completion; reproduction uses midpoint sampling"
+    },
+    "local_W512_r4_k1_s1_learned": {
+      "train_input_sha256": "136cc758ae5092f3a697dceb1995c4fe54c089cb604c68e0cf3b882cf5b59ed0",
+      "validation_input_sha256": "7e3ecbdfe5a0818a86ada56780b7716d8d35fd5f1f6a10a9f53e8bef1a283abf",
+      "test_input_sha256": "91c95ef775d31fe4a133ee6a2deef5e5f88ebaffc1d36d86f7c70d44fad8ee11",
+      "target_frame_sha256": "015a221f40cda689126f062f75a606ef246086e9aa759fb272c7c0edb4235df8",
+      "source_sha256": {
+        "data": "c77ba9dbfa2695376976e4f833c051836cf06912dda9b8f4a566149ea1940b3e",
+        "kernel": "33cd7cd787084f5e5e1e81e43d685f7ba6c2c0dc7aba8d41fb09e754feca0a8b",
+        "study": "6f5d53ce05bcdaee6623a9d4f4c40ba6190ee8d61129a67c5141d220aaadc48f",
+        "previous_kernel": "d91d925bee78f0bef60cd0fe2fa63d0d207f002824441276b8f3549908724bdb",
+        "previous_data": "7e4a2df6d0de4fa33cffd4e6619c6c3dd36c856123c1676d53cf16f5cb5f2fcc",
+        "construction": "11e29cd3b1d526ef4a2cb4f0f78651586e1986f3bd3afdab6c9517fcfdefb063",
+        "targets": "a799cf90fd49a0f0e0de855a2ace993bc5fd1ac85d06ca9cd191fae115609d9b",
+        "original_targets": "b28504e1d5e94cab8e321689658626271b8f755e0985437a55792d91a4ad0983",
+        "checkpoint_io": "b2d2e414ac84845097178410c35abc557745efb056598e5e0ed8b885c8b61cf3",
+        "runner": "69571f7e13c391f9bdd37b2a4671f60d0bb455d98962410573f25bb9ef3a8126"
+      },
+      "checkpoint_dictionaries": 64,
+      "test_role": "Final evaluation after declared campaign completion; reproduction uses midpoint sampling"
+    }
+  }
+}
