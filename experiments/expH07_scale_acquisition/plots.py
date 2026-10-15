@@ -183,20 +183,24 @@ def build(root):
         fig.legend(handles=handles+direction_handles,loc="outside upper center",ncol=5)
         save(fig,f"phase_r{r}.png")
 
-        fig,axs=plt.subplots(3,3,figsize=(14,10),layout="constrained")
+        fig,axs=plt.subplots(4,3,figsize=(14,12),layout="constrained")
         for j,kappa in enumerate(data.KAPPAS):
             for row in selected_rows(r,kappa,"learned"):
                 history=histories[row["run_id"]];ages=[a["step"] for a in history]
                 color=COLORS[row["plot_treatment"]];style="-" if row["seed"] == 0 else "--"
                 axs[0,j].plot(ages,[a["scale_quantiles"][3] for a in history],color=color,ls=style)
                 axs[0,j].fill_between(ages,[a["scale_quantiles"][1] for a in history],[a["scale_quantiles"][5] for a in history],color=color,alpha=.055)
-                axs[1,j].plot(ages,[a["activity_subspace_mass"] for a in history],color=color,ls=style)
-                axs[2,j].plot(ages,[a["basis_remainder_mse"] for a in history],color=color,ls=style)
-            axs[0,j].set(yscale="log",title=f"Learned directions · r={r}, κ={kappa:g}",ylabel="Scale median; 10–90% band")
-            axs[1,j].set(ylim=(-.02,1.02),ylabel="Activity-weighted subspace mass")
-            axs[1,j].axhline(r/data.D,color="black",ls=":",lw=.8,alpha=.5)
-            axs[2,j].set(yscale="log",ylabel="MSE outside target sine/cosine basis")
-            for i in range(3):axs[i,j].set(xscale="symlog",xlim=(0,data.STEPS),xlabel="Update")
+                axs[1,j].plot(ages,[a["activity_scale_quantiles"][3] for a in history],color=color,ls=style)
+                axs[1,j].fill_between(ages,[a["activity_scale_quantiles"][1] for a in history],
+                                      [a["activity_scale_quantiles"][5] for a in history],color=color,alpha=.055)
+                axs[2,j].plot(ages,[a["activity_subspace_mass"] for a in history],color=color,ls=style)
+                axs[3,j].plot(ages,[a["basis_remainder_mse"] for a in history],color=color,ls=style)
+            axs[0,j].set(yscale="log",title=f"Learned directions · r={r}, κ={kappa:g}",ylabel="Count scale median; 10–90%")
+            axs[1,j].set(yscale="log",ylabel="Activity-weighted scale; 10–90%")
+            axs[2,j].set(ylim=(-.02,1.02),ylabel="Activity-weighted subspace mass")
+            axs[2,j].axhline(r/data.D,color="black",ls=":",lw=.8,alpha=.5)
+            axs[3,j].set(yscale="log",ylabel="MSE outside target sine/cosine basis")
+            for i in range(4):axs[i,j].set(xscale="symlog",xlim=(0,data.STEPS),xlabel="Update")
         fig.legend(handles=handles+seed_handles,loc="outside upper center",ncol=5)
         save(fig,f"geometry_r{r}.png")
 
