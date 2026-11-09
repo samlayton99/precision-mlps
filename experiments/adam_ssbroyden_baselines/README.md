@@ -2,7 +2,7 @@
 
 Establish the SSBroyden recipe first, then tune Adam and its handoff, investigate EMA, and rebuild relative-$L_2$-error-versus-width comparisons against the explicit QI construction. Optimize until near-complete plateau or numerical failure, keeping the lowest finite **training MSE** parameters throughout. Iteration and scheduler limits are resumable interruptions, not precision ceilings.
 
-The approved execution destination is Together via `ssh slurm`; W&B is `hazy/precision-mlps-baselines`. The previous D35 Runpod endpoint is retired/unreachable. Select Together resources from live Slurm state rather than copying D35 partition/account settings. This branch starts at main `e4881d0e10e94a3d28f31f904b39c88183201117`.
+The approved execution destination is Together via `ssh slurm`; W&B is `hazy-research/precision-mlps-baselines`. The authenticated account `junmiao-hu` belongs to `hazy-research`; the initially proposed slug `hazy` was incorrect. The previous D35 Runpod endpoint is retired/unreachable. Select Together resources from live Slurm state rather than copying D35 partition/account settings. This branch starts at main `e4881d0e10e94a3d28f31f904b39c88183201117`.
 
 ## Numerical contract
 
@@ -65,6 +65,8 @@ python -m experiments.adam_ssbroyden_baselines.inspect_model \
 ```
 
 Reinvoke the same command/output directory to resume. `--max-updates` and `--seconds` bound one invocation and produce `resource_interrupted`; they never label a run saturated. `--handoff-from <run>` reuses archived Adam parameters. `--reset-from <run>` creates a separately identified child with the parent's last valid parameters and fresh curvature. Changed configurations or source/environment hashes cannot silently resume an existing run. Use `--wandb-mode disabled` for local tests or explicitly `offline` when online logging is unavailable.
+
+The launch script accepts `BASELINE_CODE` for an immutable exported code directory; it defaults to `$BASELINE_ROOT/code`. Preserve the code used by an active run. Submit `sync.sbatch` as a CPU-only job with `afterany:<training-job>` to upload completed offline streams to `hazy-research`, overriding the original incorrect `hazy` destination. An upload does not change the selected model or optimizer state.
 
 The study driver runs the six implementation/curvature controls first. Subsequent `scaling`, `search`, `sampling`, and `confirmation` stages require `--recipe <json>` containing the selected runner flags, for example `["--implementation", "library", "--curvature", "1e-50"]`. This avoids automatically promoting provisional outcomes. Development is seeds 0–1; confirmation defaults to 2–6. Sampling compares 2,048/4,096/8,192. `--dry-run` prints the exact matrix without writing data. Shared handoffs match target, width, seed, sample count, and initialization hash.
 

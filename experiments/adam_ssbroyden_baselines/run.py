@@ -225,7 +225,7 @@ def run(args):
         id_path = root/"wandb-id.txt"
         run_id = id_path.read_text().strip() if id_path.exists() else uuid4().hex[:12]
         id_path.write_text(run_id+"\n")
-        wandb_run = wandb.init(entity="hazy", project="precision-mlps-baselines", id=run_id,
+        wandb_run = wandb.init(entity="hazy-research", project="precision-mlps-baselines", id=run_id,
             resume="allow" if args.wandb_mode == "online" else None,
             mode=args.wandb_mode, config=config, dir=str(root), name=root.name)
     started = time.monotonic()
