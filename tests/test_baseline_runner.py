@@ -121,3 +121,26 @@ def test_runner_interrupt_resume_and_portable_model(tmp_path):
     args.samples = 64
     with pytest.raises(ValueError, match="Configuration changed"):
         run(args)
+
+
+def test_update_cap_is_exact_cumulative_and_requires_explicit_extension(tmp_path):
+    args = parser().parse_args(["--output", str(tmp_path), "--width", "4", "--samples", "32",
+                               "--validation-samples", "64", "--adam-updates", "20",
+                               "--max-updates", "3", "--wandb-mode", "disabled"])
+    assert args.update_cap == 20000
+    args.update_cap = 5
+    first = run(args)
+    assert first["accepted_updates"] == 3 and first["status"] == "resource_interrupted"
+    second = run(args)
+    assert second["accepted_updates"] == 5 and second["status"] == "update_cap_reached"
+    assert second["reevaluation_required"] and second["update_cap"] == 5
+    before = (tmp_path/"history.jsonl").read_text()
+    third = run(args)
+    assert third["accepted_updates"] == 5 and third["reevaluation_required"]
+    assert (tmp_path/"history.jsonl").read_text() == before
+    assert third["best_validation_mse"] == second["best_validation_mse"]
+    args.update_cap = 7  # Explicit extension after reevaluating the capped trajectory.
+    fourth = run(args)
+    assert fourth["accepted_updates"] == 7 and fourth["status"] == "update_cap_reached"
+    rows = [json.loads(line) for line in (tmp_path/"history.jsonl").read_text().splitlines()]
+    assert [r["accepted_updates"] for r in rows] == list(range(8))

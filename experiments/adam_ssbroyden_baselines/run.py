@@ -1,4 +1,4 @@
-"""Single-case Adam→SSBroyden study; horizons are resumable interruptions."""
+"""Single-case Adam→SSBroyden study; capped trajectories require reevaluation."""
 from dataclasses import asdict
 import argparse
 import hashlib
@@ -208,6 +208,8 @@ def run(args):
         raise ValueError("Invalid model, grid, or update dimensions")
     if min(args.plateau_windows) < 1 or args.plateau_tolerance <= 0:
         raise ValueError("Plateau windows and tolerance must be positive")
+    if args.update_cap < 1:
+        raise ValueError("Update cap must be positive")
     if not 0 < args.c1 < args.c2 < 1 or args.min_step <= 0 or args.scalar_guard <= 0:
         raise ValueError("Invalid search or scalar guards")
     if args.max_search < 1 or not args.min_step <= args.initial_step <= args.max_step or args.curvature < 0:
@@ -332,8 +334,9 @@ def run(args):
         used = int(st["steps"])-start_step
         resource_stop = interrupted[0] or time.monotonic()-started >= args.seconds
         resource_stop |= args.max_updates is not None and used >= args.max_updates
-        if not resource_stop and int(st["status"]) == 0:
-            length = args.chunk
+        cap_reached = int(st["steps"]) >= args.update_cap
+        if not resource_stop and not cap_reached and int(st["status"]) == 0:
+            length = min(args.chunk, args.update_cap-int(st["steps"]))
             if args.max_updates is not None:
                 length = min(length, args.max_updates-used)
             bundle, trace = advance(bundle, length)
@@ -342,7 +345,8 @@ def run(args):
             for i in np.flatnonzero(trace["accepted"]):
                 points.append(curve_row(trace["accepted_updates"][i], trace["train_mse"][i],
                     trace["validation_mse"][i], trace["best_validation_mse"][i], train_norm, validation_norm))
-        stop = resource_stop or int(st["status"]) != 0
+        cap_reached = int(st["steps"]) >= args.update_cap
+        stop = resource_stop or cap_reached or int(st["status"]) != 0
         save_tree(root/"state.npz", bundle)
         val = bundle[2]
         selected_train_mse = float(selected_loss(val["best_x"]))
@@ -356,11 +360,14 @@ def run(args):
             outcome = "zero_train_loss"
         if int(st["status"]) == 0 and resource_stop:
             outcome = "resource_interrupted"
+        if int(st["status"]) == 0 and cap_reached:
+            outcome = "update_cap_reached"
         row = dict(accepted_updates=int(st["steps"]), objective_evaluations=int(st["calls"]),
                    train_mse=float(st["f"]), best_train_mse=float(st["best_f"]),
                    best_origin={0:"handoff",1:"accepted",2:"trial"}[int(st["best_kind"])],
                    guards=int(st["guards"]), status=outcome,
                    elapsed_seconds=time.monotonic()-started,
+                   update_cap=args.update_cap, reevaluation_required=outcome == "update_cap_reached",
                    plateau_stage=int(bundle[1]["stage"]), plateau_age=int(bundle[1]["age"]))
         row.update(best_validation_mse=float(val["best_f"]),
                    best_validation_l2re=float(jnp.sqrt(val["best_f"]/jnp.mean(validation_labels**2))),
@@ -416,6 +423,8 @@ def parser():
     p.add_argument("--plateau-tolerance", type=float, default=1e-6)
     p.add_argument("--chunk", type=int, default=128)
     p.add_argument("--max-updates", type=int, help="Per-invocation interruption, never convergence")
+    p.add_argument("--update-cap", type=int, default=20000,
+                   help="Total accepted SSBroyden updates across resumes; raise only after reevaluation")
     p.add_argument("--seconds", type=float, default=21600)
     p.add_argument("--artifact-seconds", type=float, default=300, help="Upload model/state snapshots while online")
     origin = p.add_mutually_exclusive_group()

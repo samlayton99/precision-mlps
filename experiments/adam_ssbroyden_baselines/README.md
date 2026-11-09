@@ -1,6 +1,6 @@
 # Adam → SSBroyden accuracy baselines
 
-Establish the SSBroyden recipe first, then tune Adam and its handoff, investigate EMA, and rebuild relative-$L_2$-error-versus-width comparisons against the explicit QI construction. Optimize until near-complete plateau or numerical failure, exporting the lowest finite **validation MSE** model. Training-best state remains internal to the optimizer's plateau and line-search bookkeeping. Iteration and scheduler limits are resumable interruptions, not precision ceilings.
+Establish the SSBroyden recipe first, then tune Adam and its handoff, investigate EMA, and rebuild relative-$L_2$-error-versus-width comparisons against the explicit QI construction. Optimize until near-complete plateau, numerical failure, or **20,000 accepted SSBroyden updates**, exporting the lowest finite **validation MSE** model. A still-active trajectory at the update cap requires reevaluation before extension; it is not classified as converged. Training-best state remains internal to the optimizer's plateau and line-search bookkeeping. Scheduler limits are resumable interruptions.
 
 The approved execution destination is Together via `ssh slurm`; W&B is `hazy-research/precision-mlps-baselines`. The authenticated account `junmiao-hu` belongs to `hazy-research`; the initially proposed slug `hazy` was incorrect. The previous D35 Runpod endpoint is retired/unreachable. Select Together resources from live Slurm state rather than copying D35 partition/account settings. This branch starts at main `e4881d0e10e94a3d28f31f904b39c88183201117`.
 
@@ -28,6 +28,8 @@ Archive shared Adam handoffs generated with 2,000 steps, rate `1e-3`, moments `(
 Tune safeguards first, then identity versus gradient-scaled initial metric, Wolfe/search settings, and explicit repair forks. Start with `(c1,c2)=(1e-4,0.9)`, step 1, 80 search trials, and small step guards; retain the historical alternatives `(1e-3,0.3)`, step 0.5, search limits 40/160, and maximum-step 1 as named controls. Rank terminal validation-selected models, record training error at those same parameters, and report failures; still-improving runs have provisional endpoints.
 
 The initial plateau policy requires less than `1e-6` fractional improvement in best training MSE over successive windows of 10,000, 20,000, and 40,000 accepted updates. A larger improvement resets the assessment. Calibrate this policy against late-improving development runs before declaring a final recipe saturated. Exact zero loss is a distinct terminal condition. Search failure, nonfinite arithmetic, non-descent direction, and no representable movement remain separate outcomes, not convergence claims.
+
+The user subsequently imposed a 20,000-update reevaluation cap. It counts accepted SSBroyden updates cumulatively across invocations, excluding the Adam warmup and rejected search trials. The final compiled chunk is shortened to stop exactly at the cap. Because the full plateau policy needs at least 70,000 updates, a default capped run cannot establish that plateau criterion: its outcome is `update_cap_reached`, with `reevaluation_required=true`. Inspect its late improvement, curvature guards, and failures before deciding whether to change the recipe or explicitly extend it. Preserve both the validation winner and resumable optimizer state.
 
 ## Sampling and selection
 
@@ -70,7 +72,7 @@ python -m experiments.adam_ssbroyden_baselines.inspect_model \
   /path/to/runs/sine128-custom --mp-points 256
 ```
 
-Reinvoke the same command/output directory to resume. `--max-updates` and `--seconds` bound one invocation and produce `resource_interrupted`; they never label a run saturated. `--handoff-from <run>` reuses archived Adam parameters. `--reset-from <run>` creates a separately identified child with the parent's last valid parameters and fresh curvature. Changed configurations or source/environment hashes cannot silently resume an existing run. Use `--wandb-mode disabled` for local tests or explicitly `offline` when online logging is unavailable.
+Reinvoke the same command/output directory to resume below the cumulative cap. `--max-updates` and `--seconds` bound one invocation and produce `resource_interrupted`; they never label a run saturated. `--update-cap` defaults to 20,000 in both runner and study commands. Reinvoking a capped run does not advance it; after reevaluation, an explicit larger `--update-cap` on the single-run command can extend its saved state. The study skips capped trajectories and proceeds to other cases. `--handoff-from <run>` reuses archived Adam parameters. `--reset-from <run>` creates a separately identified child with the parent's last valid parameters and fresh curvature. Changed numerical configurations or source/environment hashes cannot silently resume an existing run. Use `--wandb-mode disabled` for local tests or explicitly `offline` when online logging is unavailable.
 
 The launch script accepts `BASELINE_CODE` for an immutable exported code directory; it defaults to `$BASELINE_ROOT/code`. Preserve the code used by an active run. Submit `sync.sbatch` as a CPU-only job with `afterany:<training-job>` to upload completed offline streams to `hazy-research`, overriding the original incorrect `hazy` destination. An upload does not change the selected model or optimizer state.
 
@@ -84,7 +86,7 @@ The independent evaluator may differ at roundoff from training's fused residual 
 
 ## Subsequent stages
 
-Once SSBroyden is established, tune Adam epsilon/rate and handoff age, then parameter EMA. Evaluate raw and averaged handoffs with fresh curvature states. Keep gradient filtering out of SSBroyden's secant oracle. Run all competitive continuations to the declared termination policy rather than a short fixed budget.
+Once SSBroyden is established, tune Adam epsilon/rate and handoff age, then parameter EMA. Evaluate raw and averaged handoffs with fresh curvature states. Keep gradient filtering out of SSBroyden's secant oracle. Apply the same 20,000-update reevaluation cap to competitive continuations; extend only after reviewing their evidence.
 
 Expand to `sine_8pi`, `tanh_steep`, `exp`, `poly5`, and nonanalytic control `abs_cubed`, and widths 4–2048 by powers of two. Add widths equal to actual emitted construction neuron counts for grid resolutions 32–1024. Count every halo neuron: construction resolution $N$ is not width $W$.
 

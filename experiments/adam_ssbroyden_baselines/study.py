@@ -1,4 +1,4 @@
-"""Sequential, resumable recipe/sampling matrix. No scientific horizon cap."""
+"""Sequential recipe/sampling matrix with a per-trajectory reevaluation cap."""
 import argparse
 from itertools import product
 import json
@@ -40,6 +40,7 @@ def main():
     p.add_argument("--widths", nargs="+", type=int, default=[32, 128, 512])
     p.add_argument("--seeds", nargs="+", type=int)
     p.add_argument("--seconds", type=float, default=21600)
+    p.add_argument("--update-cap", type=int, default=20000)
     p.add_argument("--wandb-mode", choices=["online", "offline", "disabled"], default="online")
     p.add_argument("--require-gpu", action="store_true")
     p.add_argument("--dry-run", action="store_true")
@@ -62,7 +63,8 @@ def main():
             command = [sys.executable, "-m", "experiments.adam_ssbroyden_baselines.run",
                 "--output", str(output), "--source", str(args.source), "--target", name,
                 "--width", str(width), "--seed", str(seed), "--samples", str(count),
-                "--wandb-mode", args.wandb_mode, *flags, *extra]
+                "--wandb-mode", args.wandb_mode, *flags, *extra,
+                "--update-cap", str(args.update_cap)]
             if shared:
                 command += ["--handoff-from", str(shared)]
             else:
