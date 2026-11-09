@@ -304,6 +304,8 @@ def run(args):
         wandb_run = wandb.init(entity="hazy-research", project="precision-mlps-baselines", id=run_id,
             resume="allow" if args.wandb_mode == "online" else None,
             mode=args.wandb_mode, config=config, dir=str(root),
+            # Preserve every local history row; rate-limit batched network uploads.
+            settings=wandb.Settings(x_file_stream_transmit_interval=30.0),
             name=f"{args.target}-w{args.width}-s{args.seed}-{root.name}")
         wandb_run.define_metric("accepted_updates")
         for metric in ("train_l2re", "validation_l2re", "train_mse", "validation_mse",

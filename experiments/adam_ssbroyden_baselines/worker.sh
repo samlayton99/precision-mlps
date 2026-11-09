@@ -11,7 +11,7 @@ fi
 if [[ "${BASELINE_ENV_READY:-0}" != 1 ]]; then
   "${HOME}/.local/bin/uv" pip install --python "${BASELINE_ROOT}/venv/bin/python" \
     'jax[cuda12]==0.8.2' 'optax==0.2.6' 'equinox==0.13.8' 'lineax==0.1.0' \
-    pytest mpmath wandb -e "${SSBROYDEN_SOURCE}/optimistix"
+    pytest mpmath 'wandb==0.31.0' -e "${SSBROYDEN_SOURCE}/optimistix"
 fi
 "${BASELINE_ROOT}/venv/bin/python" - <<'PY'
 import jax
