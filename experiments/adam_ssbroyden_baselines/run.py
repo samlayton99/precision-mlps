@@ -41,6 +41,22 @@ def problem(name, width, seed, samples):
     return p, loss, grid, labels
 
 
+def validation_problem(name, count=8192):
+    """Fixed uniform midpoints, separate from the endpoint-inclusive train grid."""
+    grid = -1+(jnp.arange(count, dtype=jnp.float64)+.5)*2/count
+    labels = target(name, grid)
+    return lambda p: jnp.mean((predict(p, grid)-labels)**2), grid, labels
+
+
+def validation_initial(p, loss):
+    return dict(best_x=p, best_f=loss(p), best_kind=jnp.array(0), best_step=jnp.array(0))
+
+
+def retain_validation(state, x, loss, kind, step):
+    updated = retain_best(state, x, loss(x), kind)
+    return dict(updated, best_step=jnp.where(updated["best_f"] < state["best_f"], step, state["best_step"]))
+
+
 def digest_arrays(*arrays):
     h = hashlib.sha256()
     for a in arrays:
@@ -91,31 +107,45 @@ def plateau_step(p, best, accepted, windows=(10000, 20000, 40000), tolerance=1e-
     return out, (stage >= 3) | (best == 0)
 
 
-def make_chunk(step, windows, tolerance):
+def make_chunk(step, windows, tolerance, validation_loss=None):
     @eqx.filter_jit
     def advance(bundle, length):
         def one(bundle):
-            old, plateau = bundle
+            old, plateau = bundle[:2]
             st = step(old)
             plateau, done = plateau_step(plateau, st["best_f"], st["steps"]-old["steps"], windows, tolerance)
             st = dict(st, status=jnp.where((st["status"] == 0) & done, 5, st["status"]))
-            return st, plateau
+            if validation_loss is None:
+                return st, plateau
+            validation = jax.lax.cond(st["steps"] > old["steps"],
+                lambda v: retain_validation(v, st["x"], validation_loss, 1, st["steps"]),
+                lambda v: v, bundle[2])
+            # Also inspect new training winners from rejected line-search trials.
+            trial_winner = (st["best_f"] < old["best_f"]) & jnp.any(st["best_x"] != st["x"])
+            validation = jax.lax.cond(trial_winner,
+                lambda v: retain_validation(v, st["best_x"], validation_loss, 2, st["steps"]),
+                lambda v: v, validation)
+            return st, plateau, validation
         return jax.lax.fori_loop(0, length, lambda _, b: jax.lax.cond(b[0]["status"] == 0, one, lambda x: x, b), bundle)
     return advance
 
 
-def warmup(loss, p, updates):
+def warmup(loss, p, updates, validation_loss=None):
     """Archive best-train handoff and live Adam state independently."""
     tx = optax.adam(1e-3, b1=.9, b2=.999, eps=1e-8, eps_root=0.)
     fg = jax.value_and_grad(loss)
     initial = dict(x=p, opt=tx.init(p), best_x=p, best_f=loss(p), best_kind=jnp.array(0))
+    if validation_loss is not None:
+        initial["validation"] = validation_initial(p, validation_loss)
     @jax.jit
     def train(state):
-        def one(_, st):
+        def one(i, st):
             _, g = fg(st["x"])
             delta, opt = tx.update(g, st["opt"], st["x"])
             x = optax.apply_updates(st["x"], delta)
             st = retain_best(st, x, loss(x), 1)
+            if validation_loss is not None:
+                st = dict(st, validation=retain_validation(st["validation"], x, validation_loss, 3, i+1))
             return dict(st, x=x, opt=opt)
         return jax.lax.fori_loop(0, updates, one, state)
     return train(initial)
@@ -150,7 +180,7 @@ def source_record():
 
 def run(args):
     jax.config.update("jax_enable_x64", True)
-    if args.width < 1 or args.samples < 2 or args.chunk < 1 or args.adam_updates < 0:
+    if args.width < 1 or args.samples < 2 or args.validation_samples < 2 or args.chunk < 1 or args.adam_updates < 0:
         raise ValueError("Invalid model, grid, or update dimensions")
     if min(args.plateau_windows) < 1 or args.plateau_tolerance <= 0:
         raise ValueError("Plateau windows and tolerance must be positive")
@@ -162,9 +192,12 @@ def run(args):
         raise RuntimeError("Expected exactly one allocated GPU; refusing CPU fallback")
     recipe = Recipe(**{k: getattr(args, k) for k in Recipe.__dataclass_fields__})
     p, loss, grid, labels = problem(args.target, args.width, args.seed, args.samples)
+    validation_loss, validation_grid, validation_labels = validation_problem(args.target, args.validation_samples)
     root = args.output; root.mkdir(parents=True, exist_ok=True)
     config = dict(target=args.target, width=args.width, seed=args.seed, samples=args.samples,
                   adam_updates=args.adam_updates, recipe=asdict(recipe),
+                  validation_samples=args.validation_samples, validation_grid="uniform_midpoints",
+                  validation_grid_hash=digest_arrays(validation_grid, validation_labels),
                   plateau_windows=args.plateau_windows, plateau_tolerance=args.plateau_tolerance,
                   grid_hash=digest_arrays(grid, labels), initialization_hash=digest_arrays(p),
                   parent=str(args.reset_from.resolve()) if args.reset_from else None,
@@ -203,19 +236,32 @@ def run(args):
         np.savez(root/"handoff.npz", parameters=np.asarray(handoff))
         write_json(root/"parent.json", dict(path=str(args.reset_from.resolve()), checkpoint_hash=hashlib.sha256((args.reset_from/"last-model.npz").read_bytes()).hexdigest()))
     else:
-        adam = warmup(loss, p, args.adam_updates)
+        adam = warmup(loss, p, args.adam_updates, validation_loss)
         handoff = adam["best_x"]
         save_tree(root/"adam-state.npz", adam)
+        save_tree(root/"adam-validation.npz", adam["validation"])
         np.savez(root/"initial.npz", parameters=np.asarray(p))
         np.savez(root/"handoff.npz", parameters=np.asarray(handoff))
     if not np.all(np.isfinite(handoff)) or not np.isfinite(float(loss(handoff))):
         raise ValueError("Nonfinite Adam handoff")
     write_json(root/"handoff-hash.json", dict(sha256=digest_arrays(handoff)))
     state, step = make_solver(loss, handoff, recipe, args.source)
-    bundle = (state, plateau_initial(state["best_f"]))
+    validation = validation_initial(handoff, validation_loss)
+    adam_validation = root/"adam-validation.npz"
+    if args.handoff_from and not adam_validation.exists():
+        parent_validation = args.handoff_from/"adam-validation.npz"
+        if parent_validation.exists():
+            parent_config = json.loads((args.handoff_from/"config.json").read_text())
+            if parent_config.get("validation_grid_hash") != config["validation_grid_hash"]:
+                raise ValueError("Shared Adam validation grid differs")
+            adam_validation.write_bytes(parent_validation.read_bytes())
+    if adam_validation.exists():
+        validation = load_tree(adam_validation, validation)
+        validation = retain_validation(validation, handoff, validation_loss, 0, 0)
+    bundle = (state, plateau_initial(state["best_f"]), validation)
     if (root/"state.npz").exists():
         bundle = load_tree(root/"state.npz", bundle)
-    advance = make_chunk(step, tuple(args.plateau_windows), args.plateau_tolerance)
+    advance = make_chunk(step, tuple(args.plateau_windows), args.plateau_tolerance, validation_loss)
     interrupted = [False]
     for sig in (signal.SIGTERM, signal.SIGINT, signal.SIGUSR1):
         signal.signal(sig, lambda *_: interrupted.__setitem__(0, True))
@@ -227,8 +273,10 @@ def run(args):
         id_path.write_text(run_id+"\n")
         wandb_run = wandb.init(entity="hazy-research", project="precision-mlps-baselines", id=run_id,
             resume="allow" if args.wandb_mode == "online" else None,
-            mode=args.wandb_mode, config=config, dir=str(root), name=root.name)
+            mode=args.wandb_mode, config=config, dir=str(root),
+            name=f"{args.target}-w{args.width}-s{args.seed}-{root.name}")
     started = time.monotonic()
+    last_artifact = -float("inf")
     start_step = int(bundle[0]["steps"])
     first = True
     while True:
@@ -246,6 +294,10 @@ def run(args):
         stop = resource_stop or int(st["status"]) != 0
         save_tree(root/"state.npz", bundle)
         np.savez(root/"best-train.npz", parameters=np.asarray(st["best_x"]), train_mse=np.asarray(st["best_f"]), origin=np.asarray(st["best_kind"]))
+        val = bundle[2]
+        np.savez(root/"best-validation.npz", parameters=np.asarray(val["best_x"]),
+                 validation_mse=np.asarray(val["best_f"]), origin=np.asarray(val["best_kind"]),
+                 origin_step=np.asarray(val["best_step"]))
         np.savez(root/"last-model.npz", parameters=np.asarray(st["x"]))
         outcome = STATUS[int(st["status"])]
         if int(st["status"]) == 5 and float(st["best_f"]) == 0:
@@ -258,6 +310,11 @@ def run(args):
                    guards=int(st["guards"]), status=outcome,
                    elapsed_seconds=time.monotonic()-started,
                    plateau_stage=int(bundle[1]["stage"]), plateau_age=int(bundle[1]["age"]))
+        row.update(best_validation_mse=float(val["best_f"]),
+                   best_validation_l2re=float(jnp.sqrt(val["best_f"]/jnp.mean(validation_labels**2))),
+                   validation_samples=args.validation_samples,
+                   best_validation_origin={0:"handoff",1:"accepted",2:"train-winning-trial",3:"adam"}[int(val["best_kind"])],
+                   best_validation_origin_step=int(val["best_step"]))
         # Logging never selects a checkpoint or alters the stopping decision.
         if first or stop or int(st["steps"]) % 1024 == 0:
             row.update(evaluate(st["best_x"], args.target))
@@ -271,11 +328,11 @@ def run(args):
         print(json.dumps(row), flush=True)
         if wandb_run:
             wandb_run.log(row)
-            if stop:
+            if stop or (args.wandb_mode == "online" and time.monotonic()-last_artifact >= args.artifact_seconds):
                 artifact = wandb.Artifact("model-"+wandb_run.id, type="model", metadata=row)
-                for file in ("best-train.npz", "config.json", "source.json", "summary.json"):
+                for file in ("best-train.npz", "best-validation.npz", "config.json", "source.json", "summary.json"):
                     artifact.add_file(str(root/file))
-                model_artifact = wandb_run.log_artifact(artifact, aliases=["best-train"])
+                model_artifact = wandb_run.log_artifact(artifact, aliases=["best-train", "best-validation"])
                 checkpoint = wandb.Artifact("state-"+wandb_run.id, type="checkpoint")
                 for file in ("state.npz", "handoff.npz", "config.json", "source.json", "history.jsonl"):
                     checkpoint.add_file(str(root/file))
@@ -287,6 +344,7 @@ def run(args):
                     write_json(root/"artifacts.json", dict(
                         model=model_artifact.qualified_name, model_digest=model_artifact.digest,
                         state=state_artifact.qualified_name, state_digest=state_artifact.digest))
+                last_artifact = time.monotonic()
         first = False
         if stop:
             break
@@ -303,12 +361,14 @@ def parser():
     p.add_argument("--width", type=int, default=128)
     p.add_argument("--seed", type=int, default=0)
     p.add_argument("--samples", type=int, default=4096)
+    p.add_argument("--validation-samples", type=int, default=8192)
     p.add_argument("--adam-updates", type=int, default=2000)
     p.add_argument("--plateau-windows", nargs=3, type=int, default=[10000, 20000, 40000])
     p.add_argument("--plateau-tolerance", type=float, default=1e-6)
     p.add_argument("--chunk", type=int, default=128)
     p.add_argument("--max-updates", type=int, help="Per-invocation interruption, never convergence")
     p.add_argument("--seconds", type=float, default=21600)
+    p.add_argument("--artifact-seconds", type=float, default=300, help="Upload model/state snapshots while online")
     origin = p.add_mutually_exclusive_group()
     origin.add_argument("--reset-from", type=Path, help="Child run from parent's last valid parameters with fresh metric")
     origin.add_argument("--handoff-from", type=Path, help="Reuse this run's archived Adam handoff")

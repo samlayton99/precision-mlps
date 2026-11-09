@@ -7,7 +7,8 @@ import pytest
 
 from experiments.adam_ssbroyden_baselines.optimizers import Recipe, make_solver
 from experiments.adam_ssbroyden_baselines.run import (load_tree, save_tree, plateau_initial,
-    plateau_step, make_chunk, problem, warmup, predict, parser, run)
+    plateau_step, make_chunk, problem, warmup, predict, parser, run,
+    validation_initial, validation_problem)
 
 jax.config.update("jax_enable_x64", True)
 
@@ -31,8 +32,9 @@ def test_exact_resume_including_plateau_and_best(tmp_path, implementation):
     p, loss, _, _ = problem("sine", 4, 0, 32)
     adam = warmup(loss, p, 20)
     st, step = make_solver(loss, adam["best_x"], Recipe(implementation=implementation), source)
-    bundle = st, plateau_initial(st["best_f"])
-    advance = make_chunk(step, (10, 20, 40), 1e-6)
+    validation_loss, _, _ = validation_problem("sine", 64)
+    bundle = st, plateau_initial(st["best_f"]), validation_initial(st["x"], validation_loss)
+    advance = make_chunk(step, (10, 20, 40), 1e-6, validation_loss)
     first = advance(bundle, 3)
     save_tree(tmp_path/"state.npz", first)
     restored = load_tree(tmp_path/"state.npz", bundle)
@@ -40,6 +42,29 @@ def test_exact_resume_including_plateau_and_best(tmp_path, implementation):
     for x, y in zip(jax.tree.leaves(a), jax.tree.leaves(b)):
         np.testing.assert_array_equal(x, y)
     np.testing.assert_allclose(loss(a[0]["best_x"]), a[0]["best_f"], rtol=1e-12)
+    np.testing.assert_allclose(validation_loss(a[2]["best_x"]), a[2]["best_f"], rtol=1e-12)
+
+
+def test_validation_selects_an_intermediate_iterate_independently_of_training():
+    p = jnp.zeros(1, dtype=jnp.float64)
+    val_loss = lambda x: jnp.sum((x-2)**2)
+    st = dict(x=p, best_x=p, best_f=jnp.array(16.), steps=jnp.array(0), status=jnp.array(0))
+    def step(st):
+        x = st["x"]+1
+        return dict(st, x=x, best_x=x, best_f=jnp.sum((x-4)**2), steps=st["steps"]+1)
+    bundle = st, plateau_initial(st["best_f"]), validation_initial(p, val_loss)
+    out = make_chunk(step, (10, 20, 40), 1e-6, val_loss)(bundle, 4)
+    np.testing.assert_array_equal(out[0]["best_x"], [4.])
+    np.testing.assert_array_equal(out[2]["best_x"], [2.])
+    assert out[2]["best_f"] == 0 and out[2]["best_step"] == 2
+
+
+def test_validation_grid_is_uniform_and_disjoint_from_default_training():
+    _, grid, _ = validation_problem("sine")
+    _, _, train_grid, _ = problem("sine", 4, 0, 4096)
+    assert grid.size == 8192
+    np.testing.assert_allclose(np.diff(grid), 2/8192, rtol=0, atol=0)
+    assert np.intersect1d(grid, train_grid).size == 0
 
 
 def test_grid_and_full_affine_parameter_map():
@@ -61,6 +86,10 @@ def test_runner_interrupt_resume_and_portable_model(tmp_path):
     with np.load(tmp_path/"best-train.npz") as saved:
         _, loss, _, _ = problem("sine", 4, 0, 32)
         np.testing.assert_allclose(loss(jnp.asarray(saved["parameters"])), saved["train_mse"], rtol=1e-12)
+    with np.load(tmp_path/"best-validation.npz") as saved:
+        val_loss, _, _ = validation_problem("sine")
+        np.testing.assert_allclose(val_loss(jnp.asarray(saved["parameters"])), saved["validation_mse"], rtol=1e-12)
+        assert float(saved["validation_mse"]) <= first["best_validation_mse"]
     args.samples = 64
     with pytest.raises(ValueError, match="Configuration changed"):
         run(args)

@@ -10,7 +10,7 @@ import numpy as np
 import wandb
 
 from .optimizers import Recipe, make_solver
-from .run import load_tree, plateau_initial, problem
+from .run import load_tree, plateau_initial, problem, validation_initial, validation_problem, make_chunk
 
 
 def main():
@@ -24,7 +24,7 @@ def main():
     with tempfile.TemporaryDirectory() as tmp:
         model = Path(api.artifact(ids["model"]).download(root=str(Path(tmp)/"model")))
         state_dir = Path(api.artifact(ids["state"]).download(root=str(Path(tmp)/"state")))
-        for file in ("best-train.npz", "config.json", "source.json"):
+        for file in ("best-train.npz", "best-validation.npz", "config.json", "source.json"):
             if (model/file).read_bytes() != (args.run/file).read_bytes():
                 raise ValueError("Downloaded model differs: "+file)
         cfg = json.loads((model/"config.json").read_text())
@@ -35,18 +35,25 @@ def main():
         # Fused residual arithmetic has an O(eps * residual) loss uncertainty.
         bound = 128*np.finfo(float).eps*np.sqrt(recorded)+128*np.finfo(float).eps**2
         np.testing.assert_allclose(f, recorded, rtol=1e-8, atol=bound)
+        validation_loss, _, _ = validation_problem(cfg["target"], cfg["validation_samples"])
+        with np.load(model/"best-validation.npz") as saved:
+            vf = float(jax.jit(validation_loss)(jnp.asarray(saved["parameters"])))
+            recorded = float(saved["validation_mse"])
+        bound = 128*np.finfo(float).eps*np.sqrt(recorded)+128*np.finfo(float).eps**2
+        np.testing.assert_allclose(vf, recorded, rtol=1e-8, atol=bound)
         with np.load(state_dir/"handoff.npz") as saved:
             handoff = jnp.asarray(saved["parameters"])
         st, step = make_solver(loss, handoff, Recipe(**cfg["recipe"]), args.source)
-        template = (st, plateau_initial(st["best_f"]))
+        template = (st, plateau_initial(st["best_f"]), validation_initial(handoff, validation_loss))
         downloaded = load_tree(state_dir/"state.npz", template)
         local = load_tree(args.run/"state.npz", template)
         for a, b in zip(jax.tree.leaves(downloaded), jax.tree.leaves(local)):
             np.testing.assert_array_equal(a, b)
         # Compare one continuation from the valid state; failure flags are evidence.
-        for a, b in zip(jax.tree.leaves(step(downloaded[0])), jax.tree.leaves(step(local[0]))):
+        advance = make_chunk(step, tuple(cfg["plateau_windows"]), cfg["plateau_tolerance"], validation_loss)
+        for a, b in zip(jax.tree.leaves(advance(downloaded, 1)), jax.tree.leaves(advance(local, 1))):
             np.testing.assert_array_equal(a, b)
-        print(json.dumps(dict(verified=True, model=ids["model"], state=ids["state"], train_mse=f)))
+        print(json.dumps(dict(verified=True, model=ids["model"], state=ids["state"], train_mse=f, validation_mse=vf)))
 
 
 if __name__ == "__main__":
