@@ -8,6 +8,7 @@ from pathlib import Path
 import signal
 import subprocess
 import time
+from uuid import uuid4
 
 import equinox as eqx
 import jax
@@ -222,7 +223,7 @@ def run(args):
     if args.wandb_mode != "disabled":
         import wandb
         id_path = root/"wandb-id.txt"
-        run_id = id_path.read_text().strip() if id_path.exists() else wandb.util.generate_id()
+        run_id = id_path.read_text().strip() if id_path.exists() else uuid4().hex[:12]
         id_path.write_text(run_id+"\n")
         wandb_run = wandb.init(entity="hazy", project="precision-mlps-baselines", id=run_id,
             resume="allow" if args.wandb_mode == "online" else None,
