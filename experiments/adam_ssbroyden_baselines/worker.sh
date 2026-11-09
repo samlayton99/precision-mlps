@@ -8,9 +8,11 @@ scontrol show step "${SLURM_JOB_ID}.${SLURM_STEP_ID}"
 if [[ ! -x "${BASELINE_ROOT}/venv/bin/python" ]]; then
   "${HOME}/.local/bin/uv" venv --python 3.12 "${BASELINE_ROOT}/venv"
 fi
-"${HOME}/.local/bin/uv" pip install --python "${BASELINE_ROOT}/venv/bin/python" \
-  'jax[cuda12]==0.8.2' 'optax==0.2.6' 'equinox==0.13.8' 'lineax==0.1.0' \
-  pytest mpmath wandb -e "${SSBROYDEN_SOURCE}/optimistix"
+if [[ "${BASELINE_ENV_READY:-0}" != 1 ]]; then
+  "${HOME}/.local/bin/uv" pip install --python "${BASELINE_ROOT}/venv/bin/python" \
+    'jax[cuda12]==0.8.2' 'optax==0.2.6' 'equinox==0.13.8' 'lineax==0.1.0' \
+    pytest mpmath wandb -e "${SSBROYDEN_SOURCE}/optimistix"
+fi
 "${BASELINE_ROOT}/venv/bin/python" - <<'PY'
 import jax
 import jax.numpy as jnp

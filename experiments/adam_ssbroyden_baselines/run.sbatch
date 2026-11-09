@@ -6,4 +6,9 @@ cd "${BASELINE_CODE:-${BASELINE_ROOT}/code}"
 export JAX_ENABLE_X64=true JAX_PLATFORMS=cuda
 export XLA_PYTHON_CLIENT_PREALLOCATE=false OPENBLAS_NUM_THREADS=2 OMP_NUM_THREADS=2
 export SSBROYDEN_SOURCE="${BASELINE_ROOT}/dependencies/ssbroyden"
+if [[ -n "${SLURM_ARRAY_TASK_ID:-}" ]]; then
+  recipes=(custom-curv1e-32 library-curv1e-32 custom-curv1e-50 library-curv1e-50 \
+    custom-curv2.220446049250313e-16 library-curv2.220446049250313e-16)
+  set -- "$@" --only-recipe "${recipes[${SLURM_ARRAY_TASK_ID}]}"
+fi
 srun --ntasks=1 bash experiments/adam_ssbroyden_baselines/worker.sh "$@"

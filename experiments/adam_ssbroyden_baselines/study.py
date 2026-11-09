@@ -33,6 +33,7 @@ def main():
     p.add_argument("--root", type=Path, required=True)
     p.add_argument("--source", type=Path, required=True)
     p.add_argument("--stage", choices=["guards", "scaling", "search", "sampling", "confirmation"], default="guards")
+    p.add_argument("--only-recipe", help="Run this recipe independently so another trajectory cannot block it")
     p.add_argument("--recipe", type=Path, help="JSON list of locked runner flags from the preceding study")
     p.add_argument("--targets", nargs="+", default=["sine", "sine_mixture", "runge"])
     p.add_argument("--widths", nargs="+", type=int, default=[32, 128, 512])
@@ -44,13 +45,18 @@ def main():
     args = p.parse_args()
     if args.stage != "guards" and args.recipe is None:
         p.error("Later stages require an explicitly selected --recipe; no automatic promotion of provisional runs")
+    selected = list(recipes(args.stage))
+    if args.only_recipe:
+        selected = [(label, flags) for label, flags in selected if label == args.only_recipe]
+        if not selected:
+            p.error("Unknown recipe for this stage: "+args.only_recipe)
     flags = json.loads(args.recipe.read_text()) if args.recipe else []
     seeds = args.seeds if args.seeds is not None else (list(range(2, 7)) if args.stage == "confirmation" else [0, 1])
     samples = [2048, 4096, 8192] if args.stage == "sampling" else [4096]
     start = time.monotonic()
     for name, width, seed, count in product(args.targets, args.widths, seeds, samples):
         shared = None
-        for label, extra in recipes(args.stage):
+        for label, extra in selected:
             output = args.root/args.stage/f"{name}-w{width}-s{seed}-n{count}"/label
             command = [sys.executable, "-m", "experiments.adam_ssbroyden_baselines.run",
                 "--output", str(output), "--source", str(args.source), "--target", name,
