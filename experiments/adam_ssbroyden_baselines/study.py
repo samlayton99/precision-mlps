@@ -34,6 +34,7 @@ def main():
     p.add_argument("--source", type=Path, required=True)
     p.add_argument("--stage", choices=["guards", "scaling", "search", "sampling", "confirmation"], default="guards")
     p.add_argument("--only-recipe", help="Run this recipe independently so another trajectory cannot block it")
+    p.add_argument("--handoff-from", type=Path, help="Use this archived handoff across independent jobs")
     p.add_argument("--recipe", type=Path, help="JSON list of locked runner flags from the preceding study")
     p.add_argument("--targets", nargs="+", default=["sine", "sine_mixture", "runge"])
     p.add_argument("--widths", nargs="+", type=int, default=[32, 128, 512])
@@ -55,7 +56,7 @@ def main():
     samples = [2048, 4096, 8192] if args.stage == "sampling" else [4096]
     start = time.monotonic()
     for name, width, seed, count in product(args.targets, args.widths, seeds, samples):
-        shared = None
+        shared = args.handoff_from
         for label, extra in selected:
             output = args.root/args.stage/f"{name}-w{width}-s{seed}-n{count}"/label
             command = [sys.executable, "-m", "experiments.adam_ssbroyden_baselines.run",
