@@ -11,6 +11,17 @@ fi
 "${HOME}/.local/bin/uv" pip install --python "${BASELINE_ROOT}/venv/bin/python" \
   'jax[cuda12]==0.8.2' 'optax==0.2.6' 'equinox==0.13.8' 'lineax==0.1.0' \
   pytest mpmath wandb -e "${SSBROYDEN_SOURCE}/optimistix"
+"${BASELINE_ROOT}/venv/bin/python" - <<'PY'
+import jax
+import jax.numpy as jnp
+devices = jax.devices()
+if len(devices) != 1 or devices[0].platform != "gpu":
+    raise RuntimeError(f"Expected exactly one allocated GPU, got {devices}")
+x = jnp.ones(2, dtype=jnp.float64)
+if x.dtype != jnp.float64:
+    raise RuntimeError("FP64 is disabled")
+print("Allocated FP64 runtime:", devices, flush=True)
+PY
 "${BASELINE_ROOT}/venv/bin/python" -m pytest -q \
   tests/test_baseline_ssbroyden.py tests/test_baseline_runner.py
 "${BASELINE_ROOT}/venv/bin/python" -m experiments.adam_ssbroyden_baselines.study \
