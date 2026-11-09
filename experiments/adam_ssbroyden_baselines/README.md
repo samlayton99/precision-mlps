@@ -43,6 +43,35 @@ Keep the best finite parameters from every evaluated training point, including r
 
 Store portable FP64 model arrays, immutable configuration/source hashes, initialization/handoff hashes, full optimizer and plateau state, accepted-update and evaluation counters, traces, and failure information. Checkpoint downloads must reproduce the model; restored optimizer state must match uninterrupted continuation. W&B uses `best-train` model artifacts, with immutable versions in subsequent figures. A filesystem archive remains independently usable.
 
+## Running and verifying
+
+Install JAX/Optax, Equinox, Lineax, NumPy, pytest, mpmath, W&B, and the pinned Optimistix checkout. The tested local environment uses Python 3.12, JAX 0.8.2, Optax 0.2.6, Equinox 0.13.8, and Lineax 0.1.0. GPU launches use the corresponding JAX CUDA 12 extra. Capture the actual installed environment in every run. Clone the external source at the revision above and update its submodule before installation; a standard PyPI Optimistix installation does not supply this Zoom implementation.
+
+```bash
+JAX_ENABLE_X64=true SSBROYDEN_SOURCE=/path/to/ssbroyden \
+  python -m pytest -q tests/test_baseline_ssbroyden.py tests/test_baseline_runner.py
+
+python -m experiments.adam_ssbroyden_baselines.run \
+  --output /path/to/runs/sine128-custom --source /path/to/ssbroyden \
+  --target sine --width 128 --samples 4096 --implementation custom \
+  --wandb-mode online --require-gpu
+
+python -m experiments.adam_ssbroyden_baselines.study \
+  --root /path/to/runs --source /path/to/ssbroyden --stage guards \
+  --wandb-mode online --require-gpu
+
+python -m experiments.adam_ssbroyden_baselines.inspect_model \
+  /path/to/runs/sine128-custom --mp-points 256
+```
+
+Reinvoke the same command/output directory to resume. `--max-updates` and `--seconds` bound one invocation and produce `resource_interrupted`; they never label a run saturated. `--handoff-from <run>` reuses archived Adam parameters. `--reset-from <run>` creates a separately identified child with the parent's last valid parameters and fresh curvature. Changed configurations or source/environment hashes cannot silently resume an existing run. Use `--wandb-mode disabled` for local tests or explicitly `offline` when online logging is unavailable.
+
+The study driver runs the six implementation/curvature controls first. Subsequent `scaling`, `search`, `sampling`, and `confirmation` stages require `--recipe <json>` containing the selected runner flags, for example `["--implementation", "library", "--curvature", "1e-50"]`. This avoids automatically promoting provisional outcomes. Development is seeds 0–1; confirmation defaults to 2–6. Sampling compares 2,048/4,096/8,192. `--dry-run` prints the exact matrix without writing data. Shared handoffs match target, width, seed, sample count, and initialization hash.
+
+`state.npz` contains array leaves reconstructed against the matching optimizer template; it is the live resumable state. `best-train.npz` is a portable inference model, with origin codes 0=handoff, 1=accepted iterate, 2=line-search trial. `last-model.npz` is the valid physical endpoint; `failure.npz` retains the failed trial and curvature/step diagnostics. `summary.json` and `history.jsonl` expose terminal reasons and counters. Library objective counts include the extra loss-only audit evaluation. A compact trace is saved per chunk; the best-model and plateau updates occur inside the compiled loop at every step, not only at logging events.
+
+The independent evaluator may differ at roundoff from training's fused residual arithmetic. Inspect that difference rather than requiring identical floating-point reductions across evaluation contexts. Exact-resume tests compare the same backend and compiled computation.
+
 ## Subsequent stages
 
 Once SSBroyden is established, tune Adam epsilon/rate and handoff age, then parameter EMA. Evaluate raw and averaged handoffs with fresh curvature states. Keep gradient filtering out of SSBroyden's secant oracle. Run all competitive continuations to the declared termination policy rather than a short fixed budget.
