@@ -1,4 +1,5 @@
 import os
+import json
 
 import jax
 import jax.numpy as jnp
@@ -34,7 +35,8 @@ def test_exact_resume_including_plateau_and_best(tmp_path, implementation):
     st, step = make_solver(loss, adam["best_x"], Recipe(implementation=implementation), source)
     validation_loss, _, _ = validation_problem("sine", 64)
     bundle = st, plateau_initial(st["best_f"]), validation_initial(st["x"], validation_loss)
-    advance = make_chunk(step, (10, 20, 40), 1e-6, validation_loss)
+    traced_advance = make_chunk(step, (10, 20, 40), 1e-6, validation_loss, record_history=True)
+    advance = lambda b, n: traced_advance(b, n)[0]
     first = advance(bundle, 3)
     save_tree(tmp_path/"state.npz", first)
     restored = load_tree(tmp_path/"state.npz", bundle)
@@ -57,6 +59,26 @@ def test_validation_selects_an_intermediate_iterate_independently_of_training():
     np.testing.assert_array_equal(out[0]["best_x"], [4.])
     np.testing.assert_array_equal(out[2]["best_x"], [2.])
     assert out[2]["best_f"] == 0 and out[2]["best_step"] == 2
+
+
+def test_trace_contains_current_errors_at_each_accepted_update_without_padding():
+    x = jnp.zeros(1, dtype=jnp.float64)
+    val_loss = lambda x: jnp.sum((x-2)**2)
+    st = dict(x=x, f=jnp.array(16.), best_x=x, best_f=jnp.array(16.),
+              steps=jnp.array(0), status=jnp.array(0))
+    def step(st):
+        x = st["x"]+1
+        f = jnp.sum((x-4)**2)
+        return dict(st, x=x, f=f, best_x=x, best_f=f, steps=st["steps"]+1,
+                    status=jnp.where(st["steps"] == 2, 4, 0))
+    bundle = st, plateau_initial(st["best_f"]), validation_initial(x, val_loss)
+    out, trace = make_chunk(step, (10, 20, 40), 1e-6, val_loss, record_history=True)(bundle, 5)
+    np.testing.assert_array_equal(trace["accepted"], [True, True, True, False, False])
+    np.testing.assert_array_equal(trace["accepted_updates"][:3], [1, 2, 3])
+    np.testing.assert_array_equal(trace["train_mse"][:3], [9., 4., 1.])
+    np.testing.assert_array_equal(trace["validation_mse"][:3], [1., 0., 1.])
+    np.testing.assert_array_equal(trace["best_validation_mse"][:3], [1., 0., 0.])
+    assert out[2]["current_f"] == 1 and out[2]["best_f"] == 0
 
 
 def test_validation_grid_is_uniform_and_disjoint_from_default_training():
@@ -83,13 +105,19 @@ def test_runner_interrupt_resume_and_portable_model(tmp_path):
     assert first["status"] == "resource_interrupted" and first["accepted_updates"] == 3
     second = run(args)
     assert second["accepted_updates"] == 6
-    with np.load(tmp_path/"best-train.npz") as saved:
+    assert not (tmp_path/"best-train.npz").exists()
+    with np.load(tmp_path/"best-validation.npz") as saved:
         _, loss, _, _ = problem("sine", 4, 0, 32)
         np.testing.assert_allclose(loss(jnp.asarray(saved["parameters"])), saved["train_mse"], rtol=1e-12)
-    with np.load(tmp_path/"best-validation.npz") as saved:
         val_loss, _, _ = validation_problem("sine")
         np.testing.assert_allclose(val_loss(jnp.asarray(saved["parameters"])), saved["validation_mse"], rtol=1e-12)
         assert float(saved["validation_mse"]) <= first["best_validation_mse"]
+    rows = [json.loads(line) for line in (tmp_path/"history.jsonl").read_text().splitlines()]
+    assert [r["accepted_updates"] for r in rows] == list(range(7))
+    for r in rows:
+        assert {"train_l2re", "validation_l2re", "train_mse", "validation_mse"} <= r.keys()
+        assert "eval_l2re" not in r
+    assert rows[0]["validation_mse"] > rows[-1]["validation_mse"]
     args.samples = 64
     with pytest.raises(ValueError, match="Configuration changed"):
         run(args)

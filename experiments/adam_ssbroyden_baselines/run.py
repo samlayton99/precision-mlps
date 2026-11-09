@@ -49,12 +49,15 @@ def validation_problem(name, count=8192):
 
 
 def validation_initial(p, loss):
-    return dict(best_x=p, best_f=loss(p), best_kind=jnp.array(0), best_step=jnp.array(0))
+    f = loss(p)
+    return dict(best_x=p, best_f=f, current_f=f, best_kind=jnp.array(0), best_step=jnp.array(0))
 
 
 def retain_validation(state, x, loss, kind, step):
-    updated = retain_best(state, x, loss(x), kind)
-    return dict(updated, best_step=jnp.where(updated["best_f"] < state["best_f"], step, state["best_step"]))
+    f = loss(x)
+    updated = retain_best(state, x, f, kind)
+    return dict(updated, current_f=f,
+                best_step=jnp.where(updated["best_f"] < state["best_f"], step, state["best_step"]))
 
 
 def digest_arrays(*arrays):
@@ -107,7 +110,7 @@ def plateau_step(p, best, accepted, windows=(10000, 20000, 40000), tolerance=1e-
     return out, (stage >= 3) | (best == 0)
 
 
-def make_chunk(step, windows, tolerance, validation_loss=None):
+def make_chunk(step, windows, tolerance, validation_loss=None, record_history=False):
     @eqx.filter_jit
     def advance(bundle, length):
         def one(bundle):
@@ -120,12 +123,23 @@ def make_chunk(step, windows, tolerance, validation_loss=None):
             validation = jax.lax.cond(st["steps"] > old["steps"],
                 lambda v: retain_validation(v, st["x"], validation_loss, 1, st["steps"]),
                 lambda v: v, bundle[2])
+            current_f = validation["current_f"]
             # Also inspect new training winners from rejected line-search trials.
             trial_winner = (st["best_f"] < old["best_f"]) & jnp.any(st["best_x"] != st["x"])
             validation = jax.lax.cond(trial_winner,
                 lambda v: retain_validation(v, st["best_x"], validation_loss, 2, st["steps"]),
                 lambda v: v, validation)
-            return st, plateau, validation
+            return st, plateau, dict(validation, current_f=current_f)
+        if record_history:
+            def scan_one(bundle, _):
+                old_steps = bundle[0]["steps"]
+                out = jax.lax.cond(bundle[0]["status"] == 0, one, lambda b: b, bundle)
+                st, _, val = out
+                trace = dict(accepted_updates=st["steps"], train_mse=st["f"],
+                             validation_mse=val["current_f"], best_validation_mse=val["best_f"],
+                             accepted=st["steps"] > old_steps)
+                return out, trace
+            return jax.lax.scan(scan_one, bundle, None, length=length)
         return jax.lax.fori_loop(0, length, lambda _, b: jax.lax.cond(b[0]["status"] == 0, one, lambda x: x, b), bundle)
     return advance
 
@@ -151,8 +165,8 @@ def warmup(loss, p, updates, validation_loss=None):
     return train(initial)
 
 
-def evaluate(p, name, count=65536):
-    # Chunked evaluation avoids a dense 65k × width allocation.
+def evaluate(p, name, count=8192):
+    # Optional post-run grid check; not part of routine training telemetry.
     grid = -1+(jnp.arange(count, dtype=jnp.float64)+.5)*2/count
     errors, targets = [], []
     forward = jax.jit(predict)
@@ -164,6 +178,16 @@ def evaluate(p, name, count=65536):
     return dict(eval_l2re=float(np.linalg.norm(residual)/np.linalg.norm(labels)),
                 eval_mse=float(np.mean(residual**2)), eval_max_abs=float(np.max(np.abs(residual))),
                 boundary_max_abs=float(np.max(np.abs(boundary))))
+
+
+def curve_row(updates, train_mse, validation_mse, best_validation_mse, train_norm, validation_norm):
+    """Current train/validation errors use the same parameters and update count."""
+    return dict(accepted_updates=int(updates), train_mse=float(train_mse),
+                validation_mse=float(validation_mse),
+                train_l2re=float(np.sqrt(train_mse/train_norm)),
+                validation_l2re=float(np.sqrt(validation_mse/validation_norm)),
+                best_validation_mse=float(best_validation_mse),
+                best_validation_l2re=float(np.sqrt(best_validation_mse/validation_norm)))
 
 
 def source_record():
@@ -198,6 +222,8 @@ def run(args):
                   adam_updates=args.adam_updates, recipe=asdict(recipe),
                   validation_samples=args.validation_samples, validation_grid="uniform_midpoints",
                   validation_grid_hash=digest_arrays(validation_grid, validation_labels),
+                  curve_schema="current_iterate_per_accepted_update_v1",
+                  model_selection="validation_mse",
                   plateau_windows=args.plateau_windows, plateau_tolerance=args.plateau_tolerance,
                   grid_hash=digest_arrays(grid, labels), initialization_hash=digest_arrays(p),
                   parent=str(args.reset_from.resolve()) if args.reset_from else None,
@@ -256,12 +282,16 @@ def run(args):
                 raise ValueError("Shared Adam validation grid differs")
             adam_validation.write_bytes(parent_validation.read_bytes())
     if adam_validation.exists():
-        validation = load_tree(adam_validation, validation)
+        # Handoffs archived before per-update logging have no current_f leaf.
+        with np.load(adam_validation) as saved:
+            old_schema = len(saved.files) == len(jax.tree.leaves(validation))-1
+        template = {k:v for k,v in validation.items() if k != "current_f"} if old_schema else validation
+        validation = load_tree(adam_validation, template)
         validation = retain_validation(validation, handoff, validation_loss, 0, 0)
     bundle = (state, plateau_initial(state["best_f"]), validation)
     if (root/"state.npz").exists():
         bundle = load_tree(root/"state.npz", bundle)
-    advance = make_chunk(step, tuple(args.plateau_windows), args.plateau_tolerance, validation_loss)
+    advance = make_chunk(step, tuple(args.plateau_windows), args.plateau_tolerance, validation_loss, record_history=True)
     interrupted = [False]
     for sig in (signal.SIGTERM, signal.SIGINT, signal.SIGUSR1):
         signal.signal(sig, lambda *_: interrupted.__setitem__(0, True))
@@ -275,12 +305,28 @@ def run(args):
             resume="allow" if args.wandb_mode == "online" else None,
             mode=args.wandb_mode, config=config, dir=str(root),
             name=f"{args.target}-w{args.width}-s{args.seed}-{root.name}")
+        wandb_run.define_metric("accepted_updates")
+        for metric in ("train_l2re", "validation_l2re", "train_mse", "validation_mse",
+                       "best_validation_l2re", "best_validation_mse"):
+            wandb_run.define_metric(metric, step_metric="accepted_updates", step_sync=False)
     started = time.monotonic()
     last_artifact = -float("inf")
     start_step = int(bundle[0]["steps"])
-    first = True
+    train_norm, validation_norm = float(jnp.mean(labels**2)), float(jnp.mean(validation_labels**2))
+    selected_loss = jax.jit(loss)
+    history_path = root/"history.jsonl"
+    def log_points(rows):
+        with history_path.open("a") as stream:
+            for point in rows:
+                stream.write(json.dumps(point)+"\n")
+                if wandb_run:
+                    wandb_run.log(point)
+    if not history_path.exists():
+        log_points([curve_row(bundle[0]["steps"], bundle[0]["f"], bundle[2]["current_f"],
+                              bundle[2]["best_f"], train_norm, validation_norm)])
     while True:
         st = bundle[0]
+        points = []
         used = int(st["steps"])-start_step
         resource_stop = interrupted[0] or time.monotonic()-started >= args.seconds
         resource_stop |= args.max_updates is not None and used >= args.max_updates
@@ -288,15 +334,19 @@ def run(args):
             length = args.chunk
             if args.max_updates is not None:
                 length = min(length, args.max_updates-used)
-            bundle = advance(bundle, length)
-            jax.block_until_ready(bundle)
+            bundle, trace = advance(bundle, length)
+            trace = jax.device_get(trace)
             st = bundle[0]
+            for i in np.flatnonzero(trace["accepted"]):
+                points.append(curve_row(trace["accepted_updates"][i], trace["train_mse"][i],
+                    trace["validation_mse"][i], trace["best_validation_mse"][i], train_norm, validation_norm))
         stop = resource_stop or int(st["status"]) != 0
         save_tree(root/"state.npz", bundle)
-        np.savez(root/"best-train.npz", parameters=np.asarray(st["best_x"]), train_mse=np.asarray(st["best_f"]), origin=np.asarray(st["best_kind"]))
         val = bundle[2]
+        selected_train_mse = float(selected_loss(val["best_x"]))
         np.savez(root/"best-validation.npz", parameters=np.asarray(val["best_x"]),
-                 validation_mse=np.asarray(val["best_f"]), origin=np.asarray(val["best_kind"]),
+                 validation_mse=np.asarray(val["best_f"]), train_mse=selected_train_mse,
+                 origin=np.asarray(val["best_kind"]),
                  origin_step=np.asarray(val["best_step"]))
         np.savez(root/"last-model.npz", parameters=np.asarray(st["x"]))
         outcome = STATUS[int(st["status"])]
@@ -315,24 +365,22 @@ def run(args):
                    validation_samples=args.validation_samples,
                    best_validation_origin={0:"handoff",1:"accepted",2:"train-winning-trial",3:"adam"}[int(val["best_kind"])],
                    best_validation_origin_step=int(val["best_step"]))
-        # Logging never selects a checkpoint or alters the stopping decision.
-        if first or stop or int(st["steps"]) % 1024 == 0:
-            row.update(evaluate(st["best_x"], args.target))
+        row.update(curve_row(st["steps"], st["f"], val["current_f"], val["best_f"], train_norm, validation_norm))
+        row["train_l2re_at_best_validation"] = float(np.sqrt(selected_train_mse/train_norm))
         if int(st["status"]) not in (0, 5):
             np.savez(root/"failure.npz", trial_parameters=np.asarray(st["trial_x"]),
                      trial_mse=np.asarray(st["trial_f"]), curvature=np.asarray(st["curvature"]),
                      alpha=np.asarray(st["alpha"]))
         write_json(root/"summary.json", row)
-        with (root/"history.jsonl").open("a") as stream:
-            stream.write(json.dumps(row)+"\n")
+        log_points(points)
         print(json.dumps(row), flush=True)
         if wandb_run:
-            wandb_run.log(row)
+            wandb_run.summary.update(row)
             if stop or (args.wandb_mode == "online" and time.monotonic()-last_artifact >= args.artifact_seconds):
                 artifact = wandb.Artifact("model-"+wandb_run.id, type="model", metadata=row)
-                for file in ("best-train.npz", "best-validation.npz", "config.json", "source.json", "summary.json"):
+                for file in ("best-validation.npz", "config.json", "source.json", "summary.json"):
                     artifact.add_file(str(root/file))
-                model_artifact = wandb_run.log_artifact(artifact, aliases=["best-train", "best-validation"])
+                model_artifact = wandb_run.log_artifact(artifact, aliases=["best-validation"])
                 checkpoint = wandb.Artifact("state-"+wandb_run.id, type="checkpoint")
                 for file in ("state.npz", "handoff.npz", "config.json", "source.json", "history.jsonl"):
                     checkpoint.add_file(str(root/file))
@@ -345,7 +393,6 @@ def run(args):
                         model=model_artifact.qualified_name, model_digest=model_artifact.digest,
                         state=state_artifact.qualified_name, state_digest=state_artifact.digest))
                 last_artifact = time.monotonic()
-        first = False
         if stop:
             break
     if wandb_run:

@@ -24,12 +24,12 @@ def main():
     with tempfile.TemporaryDirectory() as tmp:
         model = Path(api.artifact(ids["model"]).download(root=str(Path(tmp)/"model")))
         state_dir = Path(api.artifact(ids["state"]).download(root=str(Path(tmp)/"state")))
-        for file in ("best-train.npz", "best-validation.npz", "config.json", "source.json"):
+        for file in ("best-validation.npz", "config.json", "source.json"):
             if (model/file).read_bytes() != (args.run/file).read_bytes():
                 raise ValueError("Downloaded model differs: "+file)
         cfg = json.loads((model/"config.json").read_text())
         _, loss, _, _ = problem(cfg["target"], cfg["width"], cfg["seed"], cfg["samples"])
-        with np.load(model/"best-train.npz") as saved:
+        with np.load(model/"best-validation.npz") as saved:
             f = float(jax.jit(loss)(jnp.asarray(saved["parameters"])))
             recorded = float(saved["train_mse"])
         # Fused residual arithmetic has an O(eps * residual) loss uncertainty.
