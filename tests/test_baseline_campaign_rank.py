@@ -8,7 +8,7 @@ from experiments.adam_ssbroyden_baselines.run import write_json
 
 def test_rank_requires_verified_matched_cases_and_preserves_late_improver(tmp_path):
     specs=[dict(method="adam",label=label,target=target,width=128) for label in ("a","b","c") for target in ("sine","runge")]
-    path=manifest(specs,tmp_path,"test")
+    path=manifest(specs,tmp_path,"test",rung=10)
     tasks=json.loads(path.read_text())["tasks"]
     for i,task in enumerate(tasks):
         from pathlib import Path
@@ -23,6 +23,11 @@ def test_rank_requires_verified_matched_cases_and_preserves_late_improver(tmp_pa
     result=rank(tmp_path,path)["rankings"]["adam"]
     assert result["all_candidates_complete"] and result["promote"] == ["a","b","c"]
     assert result["candidates"][-1]["late_improvement"] == .25
+    tasks[0]["rung"]=20;write_json(path,dict(tasks=tasks))
+    result=rank(tmp_path,path)
+    assert not result["rankings"]["adam"]["all_candidates_complete"]
+    assert result["waiting"][0]["label"] == "a"
+    tasks[0]["rung"]=10;write_json(path,dict(tasks=tasks))
     write_json(output/"artifacts.json",dict(model="new-version"))
     result=rank(tmp_path,path)
     assert not result["rankings"]["adam"]["all_candidates_complete"]

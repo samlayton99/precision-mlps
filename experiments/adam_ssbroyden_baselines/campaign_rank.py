@@ -37,7 +37,9 @@ def rank(root,manifest):
             verified=json.loads((path/"verification.json").read_text())
             artifact=json.loads((path/"artifacts.json").read_text())
             terminal=summary["status"] not in ("active","resource_interrupted")
-            entry["pending"]=not(terminal and verified.get("verified") and verified.get("model") == artifact.get("model"))
+            budget_met=summary["optimizer_updates"] >= min(task["rung"],cfg["cap"])
+            stopped=summary["status"] in ("plateau","zero_train_loss","nonfinite","search_failed","non_descent","no_representable_step")
+            entry["pending"]=not(terminal and (budget_met or stopped) and verified.get("verified") and verified.get("model") == artifact.get("model"))
             if not entry["pending"]:
                 entry.update(error=summary["best_validation_l2re"],status=summary["status"],
                     seconds=summary["optimizer_seconds"]+summary["warmup_seconds"],
