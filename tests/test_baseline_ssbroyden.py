@@ -12,11 +12,12 @@ from experiments.adam_ssbroyden_baselines.optimizers import Recipe, custom_updat
 jax.config.update("jax_enable_x64", True)
 
 
-@pytest.fixture(params=["custom", "library"])
+@pytest.fixture(params=["custom", "custom:zoom", "custom:approx-wolfe", "library"])
 def recipe(request):
     if request.param == "library" and not os.environ.get("SSBROYDEN_SOURCE"):
         pytest.skip("Set SSBROYDEN_SOURCE to the pinned source directory")
-    return Recipe(implementation=request.param)
+    impl, _, search = request.param.partition(":")
+    return Recipe(implementation=impl, line_search=search or "legacy")
 
 
 def build(loss, x, recipe):
@@ -65,6 +66,29 @@ def test_tiny_positive_curvature_updates_but_negative_does_not():
     negative, _, guard = custom_update(H, s, -y, g, 1., .5, Recipe())
     assert guard
     np.testing.assert_array_equal(negative, H)
+
+
+@pytest.mark.parametrize("search", ["zoom", "approx-wolfe"])
+def test_zoom_expands_to_large_steps_and_checks_wolfe(search):
+    cfg = Recipe(line_search=search)
+    loss = lambda x: 1e-6*jnp.sum((x-1)**2)
+    st, step = build(loss, [3., 4.], cfg)
+    out = step(st)
+    assert int(out["status"]) == 0 and out["alpha"] > 1000
+    direction = -st["g"]
+    slope = st["g"] @ direction
+    assert abs(out["g"] @ direction) <= cfg.c2*abs(slope)
+    assert out["f"] <= st["f"]+cfg.c1*out["alpha"]*slope
+    np.testing.assert_allclose(out["x"], st["x"]+out["alpha"]*direction, rtol=0, atol=0)
+
+
+@pytest.mark.parametrize("search", ["zoom", "approx-wolfe"])
+def test_zoom_does_not_accept_an_unrepresentable_displacement(search):
+    st, step = build(lambda x: 1e-40*jnp.sum(x*x), [1., 2.], Recipe(line_search=search))
+    out = step(st)
+    assert int(out["status"]) == 3 and int(out["steps"]) == 0
+    np.testing.assert_array_equal(out["x"], st["x"])
+    np.testing.assert_array_equal(out["opt"]["H"], st["opt"]["H"])
 
 
 def test_update_against_80_digit_calculation():

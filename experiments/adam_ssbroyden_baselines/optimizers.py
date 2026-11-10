@@ -28,6 +28,7 @@ class Recipe:
     max_search: int = 80
     init_scale: bool = False
     integration: str = "accepted_step"
+    line_search: str = "legacy"
 
 
 STATUS = {0: "active", 1: "nonfinite", 2: "search_failed", 3: "no_representable_step",
@@ -82,6 +83,8 @@ def custom_update(H, s, y, g, alpha, last_sqrt, cfg):
 
 
 def custom_solver(loss, x, cfg):
+    if cfg.line_search != "legacy":
+        return zoom_solver(loss, x, cfg)
     fg = jax.value_and_grad(loss)
     H = jnp.eye(x.size, dtype=x.dtype)
     if cfg.init_scale:
@@ -130,6 +133,72 @@ def custom_solver(loss, x, cfg):
         # If the winning trial was accepted, mark its provenance accordingly.
         return dict(out, best_kind=jnp.where(ok & jnp.all(out["best_x"] == xn), 1,
                                              out["best_kind"]))
+    return state, eqx.filter_jit(step)
+
+
+def zoom_solver(loss, x, cfg):
+    """Pinned Zoom bracketing with SSB-II; never accept its safe-step fallback."""
+    from optimistix import FunctionInfo
+    from optimistix._solver.zoom import PointEvalGrad, Zoom
+    if cfg.line_search not in ("zoom", "approx-wolfe"):
+        raise ValueError(cfg.line_search)
+    search = Zoom(c1=cfg.c1, c2=cfg.c2,
+                  c3=1e-6 if cfg.line_search == "approx-wolfe" else None,
+                  min_stepsize=cfg.min_step, max_stepsize=cfg.max_step,
+                  min_interval_length=cfg.min_step, line_search_max_steps=cfg.max_search)
+    fg = jax.value_and_grad(loss)
+    H = jnp.eye(x.size, dtype=x.dtype)
+    if cfg.init_scale:
+        H /= jnp.maximum(jnp.linalg.norm(fg(x)[1]), cfg.scalar_guard)
+    state = initial_state(x, fg, dict(H=H, root=jnp.array(.5)))
+
+    def step(st):
+        direction = -st["opt"]["H"] @ st["g"]
+        slope = direction @ st["g"]
+        descent = jnp.isfinite(slope) & (slope < 0)
+        info = FunctionInfo.EvalGrad(st["f"], st["g"])
+        first = jnp.asarray(cfg.initial_step, dtype=x.dtype)
+        zs = search._actual_init(PointEvalGrad(st["x"], info), first, st["x"] + first*direction)
+        # The library reconstructs p from rounded x_trial-x. Retain the actual
+        # direction used by SSB-II, including when the first displacement rounds away.
+        zs = eqx.tree_at(lambda z: (z.descent_direction, z.slope_init, z.slope_lo,
+                                   z.current_slope), zs, (direction, slope, slope, slope))
+        carry = (st, zs, first, st["x"], st["f"], st["g"], jnp.array(False), jnp.array(0))
+
+        def body(c):
+            out, zs, alpha, _, _, _, _, n = c
+            xn = st["x"] + alpha*direction
+            fn, gn = fg(xn)
+            out = retain_best(out, xn, fn, 2)
+            out = dict(out, trial_x=xn, trial_f=fn, calls=out["calls"]+1, alpha=alpha)
+            zs = eqx.tree_at(lambda z: z.y_eval_stepsize, zs, alpha)
+            _, zs = search._regular_step(st["x"], xn, info, FunctionInfo.EvalGrad(fn, gn), zs)
+            finite = jnp.isfinite(fn) & jnp.all(jnp.isfinite(gn))
+            accepted = finite & search.decrease_condition_with_approx(alpha, fn, gn @ direction,
+                                                                      st["f"], slope)
+            accepted &= search.curvature_condition(gn @ direction, slope)
+            proposed = jnp.clip(search.propose_stepsize(zs), cfg.min_step, cfg.max_step)
+            zs = eqx.tree_at(lambda z: z.failed, zs, zs.failed | (~accepted & (proposed == alpha)))
+            return out, zs, proposed, xn, fn, gn, accepted, n+1
+
+        out, zs, _, xn, fn, gn, accepted, _ = jax.lax.while_loop(
+            lambda c: descent & ~c[6] & ~c[1].failed & (c[7] < cfg.max_search), body, carry)
+        alpha = out["alpha"]
+        s, y = xn-st["x"], gn-st["g"]
+        H, root, guard = jax.lax.cond(accepted,
+            lambda _: custom_update(st["opt"]["H"], s, y, st["g"], alpha, st["opt"]["root"], cfg),
+            lambda _: (st["opt"]["H"], st["opt"]["root"], jnp.array(False)), None)
+        finite = jnp.all(jnp.isfinite(H)) & jnp.isfinite(fn) & jnp.all(jnp.isfinite(gn))
+        status = jnp.where(~descent, 4, jnp.where(~finite, 1,
+                 jnp.where(jnp.all(s == 0), 3, jnp.where(~accepted, 2, 0))))
+        ok = status == 0
+        return dict(out, x=jnp.where(ok, xn, st["x"]), f=jnp.where(ok, fn, st["f"]),
+                    g=jnp.where(ok, gn, st["g"]),
+                    opt=dict(H=jnp.where(ok, H, st["opt"]["H"]),
+                             root=jnp.where(ok, root, st["opt"]["root"])),
+                    steps=st["steps"]+ok, status=status, curvature=s@y,
+                    guards=st["guards"]+(guard & ok),
+                    best_kind=jnp.where(ok & jnp.all(out["best_x"] == xn), 1, out["best_kind"]))
     return state, eqx.filter_jit(step)
 
 
@@ -210,5 +279,7 @@ def make_solver(loss, x, cfg, source=None):
     if cfg.implementation == "custom":
         return custom_solver(loss, x, cfg)
     if cfg.implementation == "library":
+        if cfg.line_search != "legacy":
+            raise ValueError("Line-search add-ons apply to the custom SSB-II update")
         return library_solver(loss, x, cfg, source)
     raise ValueError(cfg.implementation)
