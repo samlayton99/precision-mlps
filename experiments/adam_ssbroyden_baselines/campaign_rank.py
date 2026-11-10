@@ -25,7 +25,7 @@ def late_improvement(path,updates):
 def rank(root,manifest):
     groups=defaultdict(list);waiting=[]
     for task in json.loads(manifest.read_text())["tasks"]:
-        config=root/"configs"/Path(task["config"]).name
+        config=root/Path(task["config"]).parent.name/Path(task["config"]).name
         cfg=json.loads(config.read_text())
         path=root/cfg["stage"]/Path(task["output"]).name
         key=(cfg["method"],cfg["label"])
@@ -39,7 +39,8 @@ def rank(root,manifest):
             terminal=summary["status"] not in ("active","resource_interrupted")
             budget_met=summary["optimizer_updates"] >= min(task["rung"],cfg["cap"])
             stopped=summary["status"] in ("plateau","zero_train_loss","nonfinite","search_failed","non_descent","no_representable_step")
-            entry["pending"]=not(terminal and (budget_met or stopped) and verified.get("verified") and verified.get("model") == artifact.get("model"))
+            artifacts_match=all(verified.get(key)==artifact.get(key) and artifact.get(key) for key in ("model","state"))
+            entry["pending"]=not(terminal and (budget_met or stopped) and verified.get("verified") and artifacts_match)
             if not entry["pending"]:
                 entry.update(error=summary["best_validation_l2re"],status=summary["status"],
                     seconds=summary["optimizer_seconds"]+summary["warmup_seconds"],
