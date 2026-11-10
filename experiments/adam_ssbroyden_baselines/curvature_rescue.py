@@ -67,14 +67,16 @@ def make_rescue_solver(loss, parameters, method, cutoff=1e-6, relative=True):
             keep, projected = jnp.ones(g.size, dtype=bool), g
         norm = jnp.linalg.norm(projected)
         direction = -projected/jnp.where(norm > 0, norm, 1.)
-        descent = jnp.all(jnp.isfinite(direction)) & jnp.isfinite(st["f"]) & (direction @ g < 0)
+        finite_direction = jnp.all(jnp.isfinite(direction)) & jnp.all(jnp.isfinite(g))
+        finite_direction &= jnp.all(jnp.isfinite(values)) & jnp.isfinite(asymmetry) & jnp.isfinite(st["f"])
+        descent = finite_direction & (direction @ g < 0)
         xn, _, alpha, representable = jax.lax.cond(descent,
             lambda _: logarithmic_search(loss, st["x"], st["f"], direction),
             lambda _: (st["x"], st["f"], jnp.array(0.), jnp.array(False)), None)
         fn, gn = fg(xn)
         finite = jnp.isfinite(fn) & jnp.all(jnp.isfinite(gn))
         accepted = descent & finite & (fn < st["f"]) & jnp.any(xn != st["x"])
-        status = jnp.where(~descent, 4, jnp.where(~finite, 1,
+        status = jnp.where(~finite_direction | ~finite, 1, jnp.where(~descent, 4,
             jnp.where(~representable, 3, jnp.where(accepted, 0, 2))))
         x, f, gradient = (jnp.where(accepted, new, old) for new, old in
                           ((xn, st["x"]), (fn, st["f"]), (gn, st["g"])))

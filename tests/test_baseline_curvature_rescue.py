@@ -61,6 +61,13 @@ def test_nonfinite_trials_and_unrepresentable_steps_are_not_accepted():
     assert out["steps"] == 0 and out["status"] == 3
 
 
+def test_nonfinite_derivatives_preserve_the_last_finite_model():
+    state, step = make_rescue_solver(lambda p: 1+jnp.sqrt(p[0]), jnp.zeros(1), "low-curvature")
+    out = step(state)
+    assert out["status"] == 1 and out["steps"] == 0 and out["best_f"] == 1
+    np.testing.assert_array_equal(out["x"], state["x"])
+
+
 @pytest.mark.parametrize("method", ["gradient", "low-curvature"])
 def test_exact_rescue_state_resume(tmp_path, method):
     loss = lambda p: jnp.sum((p*p-1.)**2)
