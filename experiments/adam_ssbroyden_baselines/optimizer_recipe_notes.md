@@ -153,8 +153,9 @@ Only the first five continuations trained; the remaining tasks hit the
 predeclared start or tuning deadline. Their Slurm `COMPLETED`/`FAILED` states
 must not be counted as completed experiments. In particular, the proposed
 epsilon, transformed-objective, cosine, EMA, SOAP-moment, and additional Muon
-trials are untested. Seed-1 transfer and 4096-versus-8192 sample checks were
-also not completed, so confirmation retains 4096 training points.
+trials had not been evaluated before the confirmation recipes were frozen.
+Seed-1 transfer and 4096-versus-8192 sample checks were also not completed
+before freezing, so confirmation retains 4096 training points.
 
 The 225 confirmation cases were frozen from the original matched screen
 without consulting confirmation seeds. Their source snapshot is `5a510702`,
@@ -183,3 +184,56 @@ tests precede the remaining numerical candidates. All follow-ups retain the
 20:34:14 UTC training cutoff, so unfinished cases remain explicitly unfinished.
 These are post-freeze development results. They cannot retroactively establish
 that the confirmation recipes were fully tuned, or change those recipes.
+
+## Completed provisional core sweep
+
+All 225 confirmation tasks completed with exit code zero, including downloaded
+model and resume-state verification. Slurm records the first start at
+16:47:29 and the last finish at 19:27:54 on 2026-11-10: 2 hours 40 minutes
+elapsed and 7.679 allocated GPU-hours, including uploads and verification.
+Peak concurrency was three GPUs. Every saved model has finite FP64 physical
+parameters, and all 45 target/width/seed anchors share exactly the same
+initialization and data across the five optimizers. All 225 raw histories
+passed the update-counter, phase-transition, and cumulative-budget audits.
+
+The immutable result bundle is
+`hazy-research/precision-mlps-baselines/fp64-campaign-20261110-results:v8`.
+It contains the complete width/time figures, individual results, seed
+statistics, stopping-progress audit, and scheduler accounting. Training uses
+source `5a510702`; the analysis code is `6ff4fbdf`. Both ordinary and stable
+evaluation are retained. The table below uses ordinary FP64 evaluation on the
+8192-point report grid at **512 actual hidden neurons**. Trained rows are
+medians across seeds 2, 3, and 4; the construction rows are deterministic.
+
+| Method or separate reference | Sine | Sine mixture | Runge |
+| --- | ---: | ---: | ---: |
+| Adam to SSBroyden | $8.33\times10^{-10}$ | $8.63\times10^{-9}$ | $5.75\times10^{-10}$ |
+| Adam to L-BFGS | $6.36\times10^{-6}$ | $7.79\times10^{-4}$ | $2.93\times10^{-6}$ |
+| Adam | $6.29\times10^{-3}$ | $1.34\times10^{-1}$ | $1.16\times10^{-3}$ |
+| Muon with auxiliary Adam | $6.34\times10^{-3}$ | $2.74\times10^{-2}$ | $2.85\times10^{-3}$ |
+| SOAP | $5.91\times10^{-3}$ | $2.61\times10^{-1}$ | $2.25\times10^{-3}$ |
+| Explicit QI, FP64 | $1.91\times10^{-12}$ | $1.57\times10^{-12}$ | $5.11\times10^{-13}$ |
+| QUILLS, separate FP64 LS reference | $3.75\times10^{-15}$ | $1.15\times10^{-14}$ | $1.24\times10^{-14}$ |
+
+The best SSBroyden report errors across all tested widths and seeds are
+$5.0150\times10^{-11}$ for sine (width 128, seed 4),
+$6.2392\times10^{-9}$ for the mixture (width 512, seed 3), and
+$1.3207\times10^{-10}$ for Runge (width 128, seed 4). The sine winner is
+`model-cb0c6aa00c92:v0`; it stopped after 28,893 SSB updates and 52 metric
+resets, following 10,000 Adam updates. These are different trajectories from
+the earlier width-512 seed-1 rescue. Width and initialization materially
+affect the result; the sweep does not establish a universal error floor.
+
+There were 179 update-cap stops, 32 plateau stops, and 14 SSBroyden search
+failures after recovery. All 31 capped SSBroyden trajectories improved their
+running best validation L2RE by more than 10% over their final 5000 updates;
+33 of the 45 capped L-BFGS trajectories did so. Capped trajectories therefore
+remain explicitly budget-limited. The other methods are also provisional
+initial-screen recipes, and the development trials must be read separately
+before drawing conclusions about tuning.
+
+Across the 225 selected trained models, report/validation L2RE ratios range
+from 0.99714 to 1.00294 using each recipe's evaluation method; validation/train
+ratios range from 0.98432 to 1.00000. This checks agreement on the specified
+finite grids. It does not establish a continuous-domain error bound or
+replace the separate 4096-versus-8192 training-sample experiment.
