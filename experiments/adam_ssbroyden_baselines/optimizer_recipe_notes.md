@@ -170,3 +170,16 @@ The 27 admissible FP64 reference models were downloaded and verified in
 `fp64-campaign-construction-references:v0`; explicit QI is inadmissible at
 width 64 under its default halo rule. These references remain separate from
 all trained-model initialization and optimization.
+
+After the core was frozen, a separate development follow-up array was queued
+at 17:20 UTC. Slurm array 1366 depends on successful completion of all 225
+confirmation tasks in array 1316; it cannot compete with them for GPUs. Its
+117 tasks comprise 15 full-budget continuations of the frozen development
+controls, 15 seed-1 transfer checks at width 512, six SSBroyden sample checks
+using 8192 training points on seeds 0 and 1, and the 81 previously unstarted
+numerical candidates. New candidates use their full method-specific caps;
+continuations retain their accumulated update counts. Cosine and epsilon
+tests precede the remaining numerical candidates. All follow-ups retain the
+20:34:14 UTC training cutoff, so unfinished cases remain explicitly unfinished.
+These are post-freeze development results. They cannot retroactively establish
+that the confirmation recipes were fully tuned, or change those recipes.
