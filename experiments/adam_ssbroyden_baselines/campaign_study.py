@@ -66,11 +66,21 @@ def execute(path,index,deadline):
     command=[sys.executable,"-m","experiments.adam_ssbroyden_baselines.campaign_run",
         "--config",task["config"],"--output",str(output),"--rung",str(task["rung"]),
         "--warmup-cache",str(root/"warmups"),"--deadline",str(deadline),"--require-gpu"]
+    started=time.time();tick=time.monotonic()
     result=subprocess.run(command)
-    if result.returncode:
-        raise SystemExit(result.returncode)
-    subprocess.run([sys.executable,"-m","experiments.adam_ssbroyden_baselines.campaign_run",
-                    "--verify",str(output)],check=True)
+    run_seconds=time.monotonic()-tick
+    verification=None
+    if result.returncode == 0:
+        verification=subprocess.run([sys.executable,"-m","experiments.adam_ssbroyden_baselines.campaign_run",
+                                     "--verify",str(output)])
+    output.mkdir(parents=True,exist_ok=True)
+    record=output/"execution.json"
+    previous=json.loads(record.read_text()) if record.exists() else []
+    write_json(record,previous+[dict(started_unix=started,rung=task["rung"],run_seconds=run_seconds,
+        total_seconds=time.monotonic()-tick,run_exit_code=result.returncode,
+        verification_exit_code=None if verification is None else verification.returncode)])
+    if result.returncode:raise SystemExit(result.returncode)
+    if verification.returncode:raise SystemExit(verification.returncode)
 
 
 if __name__ == "__main__":

@@ -45,6 +45,8 @@ def collect(root):
         row=dict(key,status=status,optimizer_updates=summary["optimizer_updates"],warmup_updates=summary["warmup_updates"],
             seconds=summary["optimizer_seconds"]+summary["warmup_seconds"],objective_evaluations=summary["objective_evaluations"],
             model_artifact=artifacts["model"],run_directory=str(path),**verification["selected"])
+        if (path/"execution.json").exists():
+            row["wall_seconds_including_artifacts_and_verification"]=sum(e["total_seconds"] for e in json.loads((path/"execution.json").read_text()))
         rows.append(row)
     return rows,coverage
 
