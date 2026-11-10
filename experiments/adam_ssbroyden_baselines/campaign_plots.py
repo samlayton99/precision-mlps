@@ -64,6 +64,7 @@ def draw(root,output):
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
+    from matplotlib.ticker import FuncFormatter,LogLocator,NullFormatter
     rows,coverage=collect(root)
     frozen=root/"frozen-recipes.json"
     provisional=frozen.exists() and json.loads(frozen.read_text()).get("status") == "provisional"
@@ -107,8 +108,8 @@ def draw(root,output):
             handles,labels=axes[0].get_legend_handles_labels()
             fig.legend(handles,labels,loc="lower center",bbox_to_anchor=(.5,0),ncol=4,frameon=False,fontsize=9)
             title=("Median and range" if selection == "median" else "Best of three")+f" · {evaluation} evaluation · {len(rows)}/225 verified models"
-            fig.suptitle(("Provisional recipes · " if provisional else "")+title)
-            fig.text(.5,.13,"Lines require all three seeds; dots show individual verified models. Report grid: 8192 quarter-cell points.",ha="center",fontsize=8)
+            fig.suptitle("FP64 · "+("Provisional recipes · " if provisional else "")+title)
+            fig.text(.5,.13,"Domain [-1, 1]. Lines require three seeds; dots are individual models. Report grid: 8192 quarter-cell points.",ha="center",fontsize=8)
             fig.tight_layout(rect=(0,.16,1,.93))
             stem=f"accuracy-vs-width-{evaluation}-{selection}"
             for ext in ("png","pdf"):fig.savefig(output/(stem+"."+ext),dpi=180,bbox_inches="tight")
@@ -122,12 +123,16 @@ def draw(root,output):
                 ax.scatter([r["seconds"] for r in cells],[r[evaluation+"/report_l2re"] for r in cells],color=COLORS[method],s=24,alpha=.7,label=LABELS[method])
             ax.set(xscale="log",yscale="log",xlabel="Training seconds (including warmup)",title=TITLES[name]);ax.grid(alpha=.2)
             ax.set_xlim(*limits)
+            ax.xaxis.set_major_locator(LogLocator(base=10,subs=(1.,2.,5.)))
+            ax.xaxis.set_major_formatter(FuncFormatter(lambda value,_:f"{value:g}"))
+            ax.xaxis.set_minor_formatter(NullFormatter())
             if not any(r["target"] == name for r in rows):
                 ax.text(.5,.5,"No verified trained models yet",transform=ax.transAxes,ha="center",fontsize=9)
         axes[0].set_ylabel("Relative L² error on fixed report grid")
         handles,labels=axes[0].get_legend_handles_labels();fig.legend(handles,labels,loc="lower center",ncol=5,frameon=False)
-        fig.suptitle(("Provisional recipes · " if provisional else "")+f"Accuracy versus measured training time · {evaluation} evaluation")
-        fig.tight_layout(rect=(0,.1,1,.93))
+        fig.suptitle("FP64 · "+("Provisional recipes · " if provisional else "")+f"Accuracy versus measured training time · {evaluation} evaluation")
+        fig.text(.5,.12,f"Domain [-1, 1]. Each dot is one width/seed combination; {len(rows)}/225 verified models. Report grid: 8192 quarter-cell points.",ha="center",fontsize=8)
+        fig.tight_layout(rect=(0,.16,1,.93))
         stem=f"accuracy-vs-time-{evaluation}"
         for ext in ("png","pdf"):fig.savefig(output/(stem+"."+ext),dpi=180,bbox_inches="tight")
         plt.close(fig);figures.append(stem)
