@@ -237,3 +237,107 @@ from 0.99714 to 1.00294 using each recipe's evaluation method; validation/train
 ratios range from 0.98432 to 1.00000. This checks agreement on the specified
 finite grids. It does not establish a continuous-domain error bound or
 replace the separate 4096-versus-8192 training-sample experiment.
+
+## Post-freeze findings and bounded handoff
+
+The training cutoff was 20:34:14 UTC on 2026-11-10. The original 117-case
+follow-up matrix finished 83 experiments, interrupted three at the deadline,
+and left 31 unstarted. All 86 started experiments have downloaded, verified
+best-validation models and continuation states; their complete raw histories
+passed the counter and budget audit. The three interrupted cases are the
+Runge L-BFGS gradient-metric trial at 5120 updates and the no-warmup L-BFGS
+sine/mixture trials at 5120/4608 updates. They are not ranked as completed
+experiments. Remaining pending tasks were cancelled, and the campaign queue
+was empty by 20:34:47 UTC.
+
+Six additional width-512 seed-1 checks completed: three for Muon cosine decay
+in job 1639 and three for the SSBroyden log objective in job 1652. Each job
+temporarily used one of the three available GPU slots while the original
+array continued with two; the original concurrency was restored on exit.
+These checks used development data only and did not change the frozen core.
+Including these checks, the follow-up evidence contains 89 completed and
+three interrupted experiments. Stopping reasons are 71 update caps, nine
+plateaus, nine search failures, and three deadline interruptions. All 92
+started cases have verified artifacts and audited histories.
+
+The strongest first-order improvement is Muon cosine decay from the selected
+initial LR 0.1 to $10^{-4}$ times that rate over its 200k-update horizon.
+Its width-512 validation L2RE improves on all three targets in both seeds:
+
+| Target | Cosine, seed 0 | Error ratio to constant LR | Cosine, seed 1 | Error ratio to constant LR |
+| --- | ---: | ---: | ---: | ---: |
+| Sine | $2.277\times10^{-4}$ | 0.0405 | $2.496\times10^{-4}$ | 0.0387 |
+| Sine mixture | $9.463\times10^{-3}$ | 0.3424 | $1.527\times10^{-2}$ | 0.5921 |
+| Runge | $2.939\times10^{-4}$ | 0.0869 | $2.299\times10^{-4}$ | 0.0905 |
+
+The seed-1 comparison verifies identical source, initial parameters, and
+training/validation grids against the constant-LR controls. This is a
+supported candidate for the next Muon sweep; the current 45 core Muon runs
+still use the original constant rate. Cosine decay did not consistently
+help Adam and worsened all three SOAP seed-0 results. Epsilons of $10^{-16}$
+and $10^{-32}$ produced mixed results rather than a general improvement.
+Adam with epsilon $10^{-32}$ is a candidate for further checking: its seed-0
+error ratios are 0.656, 0.570, and 1.100 across the three targets, without a
+matching seed-1 confirmation in this campaign.
+
+There is a numerical comparability limitation in the seed-0 quasi-Newton
+ablations. Full-budget controls resumed source `ddbd76c8`; fresh candidates
+used `5a510702`, which includes the separate adaptive-moment age counter.
+The warmup cache includes source hashes and was regenerated. Although the
+warmup settings match, SSBroyden's sine and mixture handoffs differ in
+relative parameter norm by 8.28% and 1.84%, respectively; Runge matches
+exactly. L-BFGS's sine handoff differs by 0.256%, while its other two targets
+match. The first recorded metric differences are at rounding scale, but the
+longer warmup trajectories and selected parameters diverge. Therefore those
+seed-0 comparisons do not isolate a finisher change. The archived
+`warmup-handoff-audit.json` identifies the exact matches for every started
+candidate with the same warmup settings.
+
+The additional SSBroyden seed-1 checks remove that ambiguity: the source,
+initialization, grids, and cached Adam handoff all match the MSE controls
+exactly, and the only numerical recipe change is the log objective.
+
+| Target | MSE control, validation L2RE | Log objective, validation L2RE | Error ratio |
+| --- | ---: | ---: | ---: |
+| Sine | $4.100\times10^{-10}$ | $3.824\times10^{-10}$ | 0.933 |
+| Sine mixture | $4.944\times10^{-9}$ | $1.701\times10^{-9}$ | 0.344 |
+| Runge | $5.328\times10^{-10}$ | $5.118\times10^{-10}$ | 0.961 |
+
+Sine and mixture stop after search/recovery failure at 17,698 and 26,960
+SSB updates; Runge reaches 30k. The log objective is a promising SSB recipe
+change, particularly for the mixture, but it still needs checking at other
+widths before an updated core sweep. Smaller curvature guards, square-root
+loss, and approximate Wolfe search did not show a consistent advantage in
+the completed seed-0 comparisons.
+
+L-BFGS with a gradient-scaled initial metric reaches
+$3.455\times10^{-7}$ on sine and $6.551\times10^{-5}$ on the mixture,
+7.4 and 11.7 times lower than their full-budget controls. The mixture has
+an identical handoff; sine has the source-related handoff difference above.
+Runge is interrupted at 5120 updates, so this three-target candidate remains
+incomplete. Smaller curvature tolerance worsened all three L-BFGS seed-0
+results, while the log objective gave mixed results.
+
+All six SSB training-sample checks completed. The 8192/4096 validation-error
+ratios for seeds 0/1 are 2.043/1.793 on sine, 0.940/2.939 on the mixture,
+and 1.037/0.867 on Runge. No target improved in both seeds, so the predeclared
+rule retains 4096 training points. Seed-0 checks also span the two source
+snapshots above; seed-1 checks use the same source. Validation and report
+grids remain 8192 points each, and only validation selects the saved model.
+
+Unfinished tuning is explicit: the L-BFGS warmup alternatives are incomplete;
+Adam EMA and the extra LR trials, Muon auxiliary-rate/polar refinements and
+extra LR trials, and SOAP moment/refresh/extra LR trials did not start.
+The next useful work is to validate the improved Muon and SSB recipes at
+width 128, finish the L-BFGS gradient-metric comparison with exact handoffs,
+and complete those outstanding candidates before freezing another sweep.
+This handoff supplies the complete provisional width/time comparison and
+verified positive and negative development evidence. It does not claim
+fully optimized baselines or convergence of capped trajectories.
+
+The final downloaded and byte-verified analysis bundle is
+`hazy-research/precision-mlps-baselines/fp64-campaign-20261110-results:v10`.
+It contains the unchanged complete core figures, both additional seed-1
+comparisons, the warmup audit, and `campaign-closeout.json` with every
+completed, interrupted, and unstarted case. The campaign summary is
+[available in W&B](https://forge.coreweave.com/wandb/hazy-research/precision-mlps-baselines/runs/09d3ddb680fb).
