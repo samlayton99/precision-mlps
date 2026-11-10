@@ -212,6 +212,7 @@ def reduce_rate(bundle,cfg):
         else:
             opt=jax.tree.map(jnp.zeros_like,opt)
     st=dict(st,opt=opt,status=jnp.array(0),rate_multiplier=st["rate_multiplier"]*.1,lr_reductions=st["lr_reductions"]+1)
+    if cfg["reset_moments_at_decay"]:st=dict(st,moment_steps=jnp.array(0))
     return (st,plateau_initial(st["best_f"]),val),True
 
 

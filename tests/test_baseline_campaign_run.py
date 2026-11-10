@@ -85,3 +85,19 @@ def test_confirmation_report_grid_and_fixed_budget():
         configuration(dict(method="adam",stage="confirmation",seed=0))
     with pytest.raises(ValueError,match="budgets"):
         configuration(dict(method="soap",cap=200000))
+
+
+def test_moment_reset_restarts_bias_correction_without_replenishing_budget():
+    cfg=configuration(dict(method="adam",width=4,samples=16,validation_samples=19,
+        adaptive=dict(schedule="plateau"),reset_moments_at_decay=True))
+    p,_,grid,_=problem("sine",4,0,16)
+    bundle,advance,*_=components(p,cfg,make_pairing(p,grid))
+    bundle,_=advance(bundle,3)
+    bundle=(dict(bundle[0],status=jnp.array(5)),*bundle[1:])
+    reset,reduced=reduce_rate(bundle,cfg)
+    assert reduced and reset[0]["steps"] == 3 and reset[0]["moment_steps"] == 0
+    out,_=advance(reset,1)
+    assert out[0]["steps"] == 4 and out[0]["moment_steps"] == 1
+    st=reset[0]
+    expected=st["x"]-cfg["adaptive"]["learning_rate"]*.1*st["g"]/(jnp.abs(st["g"])+cfg["adaptive"]["eps"])
+    np.testing.assert_allclose(out[0]["x"],expected,rtol=1e-14,atol=1e-16)

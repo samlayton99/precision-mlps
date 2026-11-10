@@ -141,11 +141,11 @@ def make_adaptive_solver(loss, parameters, cfg):
         opt = tuple(soap_initial(g, cfg) for g in unpack(state["g"]))
     else:
         opt = dict(m=jnp.zeros_like(parameters), v=jnp.zeros_like(parameters))
-    state = dict(state, opt=opt, rate_multiplier=jnp.array(1.), lr_reductions=jnp.array(0))
+    state = dict(state, opt=opt, rate_multiplier=jnp.array(1.), lr_reductions=jnp.array(0), moment_steps=jnp.array(0))
 
     @jax.jit
     def step(st):
-        count = st["steps"]+1
+        count = st["moment_steps"]+1
         rate = learning_rate(st["steps"], st["rate_multiplier"], cfg)
         if cfg.method == "soap":
             blocks = [soap_direction(g, s, count, cfg) for g, s in zip(unpack(st["g"]), st["opt"])]
@@ -168,6 +168,6 @@ def make_adaptive_solver(loss, parameters, cfg):
         return dict(out, x=jnp.where(accepted, xn, st["x"]), f=jnp.where(accepted, fn, st["f"]),
             g=jnp.where(accepted, gn, st["g"]),
             opt=jax.tree.map(lambda a,b:jnp.where(accepted, a,b), opt, st["opt"]),
-            steps=st["steps"]+accepted, calls=st["calls"]+1,
+            steps=st["steps"]+accepted, moment_steps=st["moment_steps"]+accepted, calls=st["calls"]+1,
             status=jnp.where(~finite, 1, jnp.where(~moved, 3, 0)), alpha=rate, trial_x=xn, trial_f=fn)
     return state, step
