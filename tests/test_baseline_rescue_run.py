@@ -49,3 +49,18 @@ def test_rescue_runner_preserves_parent_budget_resume_and_both_evaluations(tmp_p
         np.testing.assert_array_equal(a,b)
     history = [json.loads(s) for s in (root/"history.jsonl").read_text().splitlines()]
     assert [r["accepted_updates"] for r in history] == list(range(17, result["accepted_updates"]+1))
+    args.root = tmp_path/"child"
+    args.resume_from = root
+    args.updates = 6
+    child_result = run(args)
+    child = args.root/case_name(cases()[index])
+    child_history = [json.loads(s) for s in (child/"history.jsonl").read_text().splitlines()]
+    assert child_history[0]["accepted_updates"] == result["accepted_updates"]
+    assert child_result["update_cap"] == 23
+    args.root = tmp_path/"long-direct"
+    args.resume_from = None
+    run(args)
+    long_direct = args.root/case_name(cases()[index])
+    for a,b in zip(jax.tree.leaves(load_tree(child/"state.npz", template)),
+                   jax.tree.leaves(load_tree(long_direct/"state.npz", template))):
+        np.testing.assert_array_equal(a,b)

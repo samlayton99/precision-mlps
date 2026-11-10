@@ -99,16 +99,31 @@ def run(args):
         objective="mse", recipe=asdict(Recipe()), recovery="gradient-scaled" if case["method"] == "ssbroyden" else "none",
         hessian_batch_size=16, line_search_step_norm=[1e-16, 1e2], line_search_points=15, line_search_refinements=3,
         validation_grid="uniform_midpoints")
+    source = source_record()
+    if args.resume_from:
+        previous = json.loads((args.resume_from/"config.json").read_text())
+        for key, value in config.items():
+            if key != "additional_update_cap" and previous[key] != value:
+                raise ValueError("Continuation changes numerical configuration: "+key)
+        old_source = json.loads((args.resume_from/"source.json").read_text())
+        numerical = ("addons.py", "optimizers.py", "run.py", "stable_pairs.py", "curvature_rescue.py")
+        if any(old_source["files"][k] != source["files"][k] for k in numerical):
+            raise ValueError("Continuation changes numerical kernels")
+        if any(old_source[k] != source[k] for k in ("packages", "zoom_sha256")):
+            raise ValueError("Continuation changes numerical environment")
+        config["resume_from"] = str(args.resume_from.resolve())
+        config["resume_state_sha256"] = hashlib.sha256((args.resume_from/"state.npz").read_bytes()).hexdigest()
     if (root/"config.json").exists() and json.loads((root/"config.json").read_text()) != config:
         raise ValueError("Changed rescue configuration; use a new output directory")
     write_json(root/"config.json", config)
-    source = source_record()
     if (root/"source.json").exists() and json.loads((root/"source.json").read_text()) != source:
         raise ValueError("Changed source/environment; do not silently resume")
     write_json(root/"source.json", source)
     _, _, grid, labels = problem(config["target"], config["width"], config["seed"], config["samples"])
     if "grid_hash" in parent_config and digest_arrays(grid, labels) != parent_config["grid_hash"]:
         raise ValueError("Training grid differs from parent")
+    if args.resume_from and not (root/"pairing.npz").exists():
+        (root/"pairing.npz").write_bytes((args.resume_from/"pairing.npz").read_bytes())
     if (root/"pairing.npz").exists():
         with np.load(root/"pairing.npz") as saved:
             pairing = dict(saved)
@@ -120,6 +135,10 @@ def run(args):
     bundle, advance, evaluate, norm, val_norm = components(parameters, config, pairing)
     if (root/"state.npz").exists():
         bundle = load_tree(root/"state.npz", bundle)
+    elif args.resume_from:
+        bundle = load_tree(args.resume_from/"state.npz", bundle)
+        if int(bundle[0]["steps"]) > args.updates:
+            raise ValueError("Continuation already exceeds its cumulative update cap")
     initial = {k:float(v) for k,v in evaluate(parameters).items()}
     write_json(root/"initial.json", dict(initial, pair_count=len(pairing["pairs"]), parent_update=offset))
     stopped = [False]
@@ -135,7 +154,7 @@ def run(args):
         id_path.write_text(run_id+"\n")
         wb = wandb.init(entity="hazy-research", project="precision-mlps-baselines", id=run_id,
             resume="allow", mode=args.wandb_mode, config=config, dir=str(root),
-            name="sine-w512-s1-rescue-"+case_name(case), group="fp64-stable-hessian-screen",
+            name="sine-w512-s1-rescue-"+case_name(case), group=args.group,
             job_type="optimizer-rescue", tags=["fp64-rescue"],
             settings=wandb.Settings(x_file_stream_transmit_interval=30.0))
         wb.define_metric("accepted_updates")
@@ -156,8 +175,9 @@ def run(args):
                     wb.log(point)
 
     if not history.exists():
-        log([dict(curve_row(offset, bundle[0]["f"], bundle[2]["current_f"], bundle[2]["best_f"], norm, val_norm),
-                  **{"selected/"+k:v for k,v in initial.items()})])
+        selected_initial = {k:float(v) for k,v in evaluate(bundle[2]["best_x"]).items()}
+        log([dict(curve_row(offset+bundle[0]["steps"], bundle[0]["f"], bundle[2]["current_f"], bundle[2]["best_f"], norm, val_norm),
+                  **{"selected/"+k:v for k,v in selected_initial.items()})])
     while True:
         st = bundle[0]
         resource_stop = stopped[0] or time.monotonic()-started >= args.seconds
@@ -297,6 +317,8 @@ def parser():
     p.add_argument("--seconds", type=float, default=3000.)
     p.add_argument("--max-updates", type=int)
     p.add_argument("--parent-path", type=Path)
+    p.add_argument("--resume-from", type=Path, help="New child retaining an identical recipe's complete optimizer state")
+    p.add_argument("--group", default="fp64-stable-hessian-screen")
     p.add_argument("--wandb-mode", choices=["online", "disabled"], default="online")
     p.add_argument("--require-gpu", action="store_true")
     p.add_argument("--verify", type=Path)
