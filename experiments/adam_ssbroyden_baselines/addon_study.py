@@ -1,4 +1,4 @@
-"""Two-GPU staged FP64 add-on study; selection uses matched validation errors."""
+"""Staged FP64 study with at most two independent single-GPU jobs."""
 import argparse
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from itertools import product
@@ -6,6 +6,7 @@ import json
 import math
 import os
 from pathlib import Path
+import shlex
 import subprocess
 import sys
 import time
@@ -48,6 +49,13 @@ def write_json(path, value):
     temporary.replace(path)
 
 
+def batch_command(commands, log, minutes=360):
+    body = "set -eu\n"+"\n".join(shlex.join(command) for command in commands)
+    return ["sbatch", "--wait", "--parsable", "--partition=priority", "--qos=normal",
+            "--nodes=1", "--ntasks=1", "--cpus-per-task=2", "--gres=gpu:1", "--mem=16G",
+            "--time="+str(minutes), "--open-mode=append", "--output="+str(log), "--wrap", body]
+
+
 def cases(baseline):
     guards = baseline/"runs/capped-guards/guards"
     original = guards/"sine-w512-s1-n4096/custom-curv1e-32"
@@ -74,7 +82,7 @@ def main():
     parser.add_argument("--screen-only", action="store_true")
     args = parser.parse_args()
     if "SLURM_JOB_ID" not in os.environ:
-        parser.error("Run this controller inside a two-GPU Slurm allocation")
+        parser.error("Run this controller inside a Slurm allocation")
     root = args.root
     root.mkdir(parents=True, exist_ok=True)
     (root/"logs").mkdir(exist_ok=True)
@@ -82,8 +90,13 @@ def main():
     anchors, confirmation = cases(args.baseline_root)
     results = {}
     started = time.monotonic()
-    launch = ["srun", "--exclusive", "--exact", "--nodes=1", "--ntasks=1",
-              "--cpus-per-task=2", "--gres=gpu:1", "--mem=16G", sys.executable]
+    # A small CPU controller avoids requiring two GPUs to become free together.
+    # Submitting at most two blocking jobs also bounds running and queued work.
+    launch = ["srun", "--ntasks=1", "--cpus-per-task=2", "--gres=gpu:1", sys.executable]
+    gate = launch+["-m", "pytest", "-q", "tests/test_baseline_ssbroyden.py",
+            "tests/test_baseline_runner.py", "tests/test_baseline_addons.py",
+            "tests/test_baseline_addon_study.py", "-k", "not 80_digit"]
+    subprocess.run(batch_command([gate], root/"logs/gpu-tests.log", 20), check=True)
 
     def execute(case, recipe):
         label = recipe_name(recipe)
@@ -106,27 +119,30 @@ def main():
         summary = output/"summary.json"
         verified = output/"verification.json"
         elapsed = time.monotonic()
-        with (root/"logs"/f"{case['name']}-{label}.log").open("a") as log:
-            terminal = summary.exists() and json.loads(summary.read_text())["status"] not in (
-                "active", "resource_interrupted")
-            if not terminal:
-                write_json(output/"campaign-entry.json", dict(case=case, recipe=recipe, command=command))
-                subprocess.run(command, env=env, stdout=log, stderr=subprocess.STDOUT, check=True)
-            row = json.loads(summary.read_text())
-            if row["status"] in ("active", "resource_interrupted"):
-                raise RuntimeError(f"Incomplete trajectory needs resume: {output}")
-            if row["accepted_updates"] > 20000:
-                raise RuntimeError(f"Cumulative cap exceeded: {output}")
-            if not verified.exists():
-                check = subprocess.run(launch+["-m", "experiments.adam_ssbroyden_baselines.verify_artifact",
-                    str(output), "--source", str(source)], env=env, stdout=subprocess.PIPE,
-                    stderr=subprocess.STDOUT, text=True)
-                log.write(check.stdout); log.flush()
-                check.check_returncode()
-                records = [json.loads(s) for s in check.stdout.splitlines() if s.startswith('{"verified":')]
-                if not records or not records[-1]["verified"]:
-                    raise RuntimeError(f"Artifact verification missing: {output}")
-                write_json(verified, records[-1])
+        log = root/"logs"/f"{case['name']}-{label}.log"
+        terminal = summary.exists() and json.loads(summary.read_text())["status"] not in (
+            "active", "resource_interrupted")
+        commands = [] if terminal else [command]
+        if not verified.exists():
+            commands.append(launch+["-m", "experiments.adam_ssbroyden_baselines.verify_artifact",
+                                   str(output), "--source", str(source)])
+        if commands:
+            submission = batch_command(commands, log)
+            write_json(output/"campaign-entry.json", dict(case=case, recipe=recipe, command=submission))
+            check = subprocess.run(submission, env=env, capture_output=True, text=True)
+            write_json(output/"job.json", dict(submission=check.stdout.strip(), exit_code=check.returncode))
+            if check.returncode:
+                raise RuntimeError(f"Job failed; inspect {log}: {check.stderr[-1000:]}")
+        row = json.loads(summary.read_text())
+        if row["status"] in ("active", "resource_interrupted"):
+            raise RuntimeError(f"Incomplete trajectory needs resume: {output}")
+        if row["accepted_updates"] > 20000:
+            raise RuntimeError(f"Cumulative cap exceeded: {output}")
+        if not verified.exists():
+            records = [json.loads(s) for s in log.read_text().splitlines() if s.startswith('{"verified":')]
+            if not records or not records[-1]["verified"]:
+                raise RuntimeError(f"Artifact verification missing: {output}")
+            write_json(verified, records[-1])
         return dict(row, case=case["name"], recipe=recipe, path=str(output),
                     run_id=(output/"wandb-id.txt").read_text().strip(),
                     verified=True, wall_seconds=time.monotonic()-elapsed)
@@ -175,8 +191,7 @@ def main():
         for label, row in (("control", control), ("selected", winner)):
             command = launch+["-m", "experiments.adam_ssbroyden_baselines.geometry_diagnostic",
                 "--run", row["path"], "--output", str(root/"geometry-diagnostics"/label)]
-            with (root/"logs"/f"geometry-{label}.log").open("a") as log:
-                subprocess.run(command, stdout=log, stderr=subprocess.STDOUT, check=True)
+            subprocess.run(batch_command([command], root/"logs"/f"geometry-{label}.log", 20), check=True)
     write_json(root/"status.json", dict(stage="complete", completed=len(results),
         elapsed_seconds=time.monotonic()-started, selected=chosen))
 

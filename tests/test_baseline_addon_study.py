@@ -1,7 +1,8 @@
 import numpy as np
+import shlex
 
 from experiments.adam_ssbroyden_baselines.addon_study import (
-    CONTROL, combinations, recipe_name, select, single_additions, unique)
+    CONTROL, batch_command, combinations, recipe_name, select, single_additions, unique)
 from experiments.adam_ssbroyden_baselines.geometry_diagnostic import fit_readout
 
 
@@ -13,6 +14,14 @@ def test_screen_matrix_is_bounded_and_deduplicates_controls():
     assert len(combinations(CONTROL)) == 1
     assert len(unique([CONTROL, dict(CONTROL)])) == 1
     assert 2*(3+len(singles)+len(combinations(combined)))+3*2*2*4 == 80
+
+
+def test_independent_gpu_submission_preserves_arguments_and_command_order():
+    commands = [["python", "-m", "runner", "--output", "/tmp/a path/$literal"],
+                ["python", "-m", "verify", "/tmp/a path/$literal"]]
+    submitted = batch_command(commands, "/tmp/test log")
+    assert "--gres=gpu:1" in submitted and "--wait" in submitted
+    assert [shlex.split(line) for line in submitted[-1].splitlines()[1:]] == commands
 
 
 def test_selection_uses_both_anchors_and_breaks_ties_with_evaluations():
