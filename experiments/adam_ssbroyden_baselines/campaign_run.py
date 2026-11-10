@@ -29,12 +29,12 @@ from .stable_pairs import make_pairing, paired_predict
 
 def configuration(spec):
     method = spec["method"]
-    if method not in ("adam", "muon", "soap", "lbfgs", "ssbroyden"):
+    if method not in ("adam", "muon", "soap", "lbfgs", "ssbroyden", "bfgs"):
         raise ValueError(method)
     cap = 200000 if method in ("adam", "muon") else 30000
     cfg = dict(target="sine", width=128, seed=0, samples=4096, validation_samples=8192,
         report_samples=8192, method=method, evaluation="standard", objective="mse",
-        coordinates="physical", recovery="gradient-scaled", warmup_updates=2000 if method in ("ssbroyden","lbfgs") else 0,
+        coordinates="physical", recovery="gradient-scaled", warmup_updates=2000 if method in ("ssbroyden","lbfgs","bfgs") else 0,
         plateau_windows=[10000,20000,40000] if cap == 200000 else [2000,5000,10000],
         plateau_tolerance=1e-6, ema_decay=None, reset_moments_at_decay=False,
         stage="development", label=method, cap=cap)
@@ -60,8 +60,11 @@ def configuration(spec):
         raise ValueError("Adaptive method disagrees with trajectory")
     if cfg["adaptive"]["horizon"] != cap or cfg["warmup"]["method"] != "adam":
         raise ValueError("Schedules must retain their full campaign horizon")
-    cfg["search"] = asdict(Recipe(**dict(dict(line_search="approx-wolfe" if method == "lbfgs" else "legacy"),
+    update_rule="bfgs" if method == "bfgs" else "ssbroyden"
+    cfg["search"] = asdict(Recipe(**dict(dict(line_search="approx-wolfe" if method == "lbfgs" else "legacy",update_rule=update_rule),
                                          **spec.get("search",{}))))
+    if cfg["search"]["update_rule"] != update_rule:
+        raise ValueError("Dense update rule disagrees with method")
     cfg["lbfgs"] = dict(dict(history_size=100, initial_metric="secant", reset_on_failure=True), **spec.get("lbfgs",{}))
     return cfg
 
@@ -108,7 +111,7 @@ def components(handoff,cfg,pairing,setup=None):
     raw=lambda p:jnp.mean((forward(p,grid)-labels)**2)
     validation=lambda p:jnp.mean((forward(p,vg)-vy)**2)
     decode=lambda p:p
-    if cfg["method"] == "ssbroyden":
+    if cfg["method"] in ("ssbroyden","bfgs"):
         st,step,raw,validation,decode,setup=build_training(handoff,grid,raw,validation,Recipe(**cfg["search"]),
             cfg["objective"],cfg["coordinates"],cfg["recovery"],setup)
     else:

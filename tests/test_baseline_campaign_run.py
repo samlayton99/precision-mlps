@@ -16,7 +16,7 @@ from experiments.adam_ssbroyden_baselines.stable_pairs import make_pairing
 jax.config.update("jax_enable_x64",True)
 
 
-@pytest.mark.parametrize("method",["adam","muon","soap","lbfgs","ssbroyden"])
+@pytest.mark.parametrize("method",["adam","muon","soap","lbfgs","ssbroyden","bfgs"])
 def test_campaign_rung_resume_is_full_trajectory(tmp_path,method):
     spec=dict(method=method,width=4,samples=16,validation_samples=19,warmup_updates=0,
         evaluation="stable",adaptive=dict(eps=1e-32),lbfgs=dict(history_size=3),ema_decay=.9)

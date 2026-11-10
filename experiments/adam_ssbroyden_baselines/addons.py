@@ -93,7 +93,7 @@ def repair_metric(H, gradient, method, guard=1e-50):
 def build_training(handoff, grid, physical_loss, physical_validation, recipe,
                    objective="mse", coordinates="physical", recovery="none", setup=None):
     if recipe.implementation != "custom":
-        raise ValueError("Conditioning add-ons require the custom SSB-II update")
+        raise ValueError("Conditioning add-ons require the custom dense solver")
     if setup is None:
         setup = make_setup(handoff, grid, physical_loss, coordinates)
     native, decode = coordinate_functions(setup, coordinates)

@@ -1,4 +1,4 @@
-"""FP64 SSB-II comparison: corrected custom search and pinned Optimistix Zoom.
+"""FP64 dense quasi-Newton updates with checked custom and Optimistix searches.
 
 Custom algebra/search adapted from HazyResearch/continuous-mlps 0ed1aeb,
 Copyright 2025 HazyResearch, Apache-2.0. Changes: consistent search endpoints,
@@ -29,6 +29,7 @@ class Recipe:
     init_scale: bool = False
     integration: str = "accepted_step"
     line_search: str = "legacy"
+    update_rule: str = "ssbroyden"
 
 
 STATUS = {0: "active", 1: "nonfinite", 2: "search_failed", 3: "no_representable_step",
@@ -51,8 +52,24 @@ def initial_state(x, fg, opt):
                 trial_x=x, trial_f=f, alpha=jnp.array(0.))
 
 
+def bfgs_update(H, s, y, cfg):
+    """Ordinary inverse BFGS in quadratic work/storage, without self scaling."""
+    sy = s @ y
+    def update(_):
+        Hy = H @ y
+        scaled_s = s / sy
+        candidate = H - jnp.outer(Hy, scaled_s) - jnp.outer(scaled_s, Hy)
+        candidate += (1 + (y @ Hy) / sy) * jnp.outer(s, scaled_s)
+        return (candidate + candidate.T) * .5, jnp.array(False)
+    return jax.lax.cond(jnp.isfinite(sy) & (sy > cfg.curvature), update,
+                        lambda _: (H, jnp.array(True)), None)
+
+
 def custom_update(H, s, y, g, alpha, last_sqrt, cfg):
-    """SSB-II inverse update, with scalar guards separate from curvature units."""
+    """Dense inverse update, with scalar guards separate from curvature units."""
+    if cfg.update_rule == "bfgs":
+        candidate, guarded = bfgs_update(H, s, y, cfg)
+        return candidate, last_sqrt, guarded
     sy = s @ y
     def update(_):
         Hy = H @ y
@@ -137,7 +154,7 @@ def custom_solver(loss, x, cfg):
 
 
 def zoom_solver(loss, x, cfg):
-    """Pinned Zoom bracketing with SSB-II; never accept its safe-step fallback."""
+    """Pinned Zoom with a dense update; never accept its safe-step fallback."""
     from optimistix import FunctionInfo
     from optimistix._solver.zoom import PointEvalGrad, Zoom
     if cfg.line_search not in ("zoom", "approx-wolfe"):
@@ -276,6 +293,10 @@ def library_solver(loss, x, cfg, source):
 def make_solver(loss, x, cfg, source=None):
     if not jax.config.x64_enabled or x.dtype != jnp.float64:
         raise ValueError("This experiment requires JAX_ENABLE_X64=true and FP64 parameters")
+    if cfg.update_rule not in ("ssbroyden", "bfgs"):
+        raise ValueError(cfg.update_rule)
+    if cfg.update_rule == "bfgs" and cfg.implementation != "custom":
+        raise ValueError("Full BFGS requires the custom dense solver")
     if cfg.implementation == "custom":
         return custom_solver(loss, x, cfg)
     if cfg.implementation == "library":
