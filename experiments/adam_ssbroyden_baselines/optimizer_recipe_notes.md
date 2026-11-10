@@ -121,3 +121,52 @@ verify selected models and continuation state. Show median and range across
 three seeds, individual points, and a separately labelled best-of-three curve.
 Report time, objective calls, failures, caps, and unfinished coverage alongside
 accuracy. Negative or inconclusive results remain valid evidence.
+
+## Evaluated selection and execution gap
+
+The initial matrix completed all 144 cases, including downloaded model and
+resume-state verification. It used six anchors per recipe: all three targets
+at widths 128 and 512, seed 0. Adam/Muon were screened at 10k updates and the
+other methods at 3k. The comparison ranked geometric-mean validation-error
+ratios across those matched anchors. The frozen recipes below are provisional
+winners of that screen, not fully tuned or seed-1-confirmed recipes.
+
+| Method | Selected initial-screen settings |
+| --- | --- |
+| SSBroyden | Stable physical tanh evaluation; 10k Adam warmup at $10^{-3}$; custom update; curvature guard $10^{-32}$; scalar guard $10^{-50}$; legacy search; gradient-scaled metric recovery |
+| L-BFGS | 2k Adam warmup at $10^{-3}$; history 300; secant initial metric; approximate Wolfe search; bounded history resets |
+| SOAP | LR $10^{-2}$; moments $(0.9,0.999)$; epsilon $10^{-8}$; covariance decay 0.95; refresh every 10 updates; constant LR |
+| Muon | Hidden-matrix LR $10^{-1}$; auxiliary Adam ratio 0.1; momentum 0.95 with Nesterov; five FP64 Newton–Schulz steps; epsilon $10^{-8}$; constant LR |
+| Adam | LR $10^{-2}$; moments $(0.9,0.999)$; epsilon $10^{-8}$; constant LR |
+
+Five SSBroyden continuations reached 10k updates before the second-stage
+interruption. On sine at width 128, stable evaluation with 10k warmup reached
+validation L2RE $5.363839240229263\times10^{-10}$. The earlier rescued
+width-512 seed-1 trajectory reached $2.33041894492205\times10^{-10}$ and
+stopped at 22,439 cumulative SSB updates after repeated search/recovery
+failures. Neither observation establishes an optimizer-independent floor.
+
+The second-stage array requested 90 continuations and 81 new trials. During
+queue reordering, its pending tasks were held after 13:24 UTC and were not
+released until 16:43 UTC. This execution gap consumed the tuning window.
+Only the first five continuations trained; the remaining tasks hit the
+predeclared start or tuning deadline. Their Slurm `COMPLETED`/`FAILED` states
+must not be counted as completed experiments. In particular, the proposed
+epsilon, transformed-objective, cosine, EMA, SOAP-moment, and additional Muon
+trials are untested. Seed-1 transfer and 4096-versus-8192 sample checks were
+also not completed, so confirmation retains 4096 training points.
+
+The 225 confirmation cases were frozen from the original matched screen
+without consulting confirmation seeds. Their source snapshot is `5a510702`,
+and their status is explicitly `provisional` in `frozen-recipes.json`.
+`selection-01.json` preserves the matched initial selection; later incomplete
+continuations do not retroactively change that selection.
+
+The current Together node actually reports **NVIDIA H100 80GB HBM3**, rather
+than the H200 hardware assumed in the initial plan. Its normal QOS caps this
+user at three GPUs; available concurrency also varies with other jobs.
+Reference provenance records JAX/JAXlib 0.8.2, NumPy 2.5.4, and SciPy 1.18.1.
+The 27 admissible FP64 reference models were downloaded and verified in
+`fp64-campaign-construction-references:v0`; explicit QI is inadmissible at
+width 64 under its default halo rule. These references remain separate from
+all trained-model initialization and optimization.
