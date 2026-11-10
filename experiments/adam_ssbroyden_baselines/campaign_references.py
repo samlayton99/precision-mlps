@@ -2,6 +2,7 @@
 import argparse
 import hashlib
 import importlib.util
+from importlib.metadata import version
 import json
 from pathlib import Path
 import sys
@@ -20,6 +21,13 @@ from .stable_pairs import make_pairing,paired_predict
 ROOT=Path(__file__).resolve().parents[2]
 QI=ROOT/"src/construction/qi_mpmath.py"
 SELECTOR=ROOT/"docs/lambda_theorem_compatibility/choosing_optimal_lambda/choose_lambda.py"
+
+
+def provenance():
+    return dict(files={str(path.relative_to(ROOT)):hashlib.sha256(path.read_bytes()).hexdigest()
+        for path in (QI,SELECTOR,Path(__file__),Path(__file__).with_name("run.py"),Path(__file__).with_name("stable_pairs.py"))},
+        packages={name:version(name) for name in ("numpy","scipy","jax","jaxlib")},
+        device=jax.devices()[0].device_kind)
 
 
 def load_module(path,name):
@@ -120,8 +128,7 @@ def run(root,samples,online):
                 rows.append(row);print(json.dumps(row),flush=True)
                 write_json(root/"results.json",rows)
                 jax.clear_caches()
-    write_json(root/"source.json",{str(path.relative_to(ROOT)):hashlib.sha256(path.read_bytes()).hexdigest()
-        for path in (QI,SELECTOR,Path(__file__),Path(__file__).with_name("run.py"),Path(__file__).with_name("stable_pairs.py"))})
+    write_json(root/"source.json",provenance())
     if online:
         import wandb
         wb=wandb.init(entity="hazy-research",project="precision-mlps-baselines",group="fp64-campaign-20261110-references",
@@ -145,8 +152,7 @@ def verify(root):
         downloaded=Path(wandb.Api().artifact(artifact).download(root=tmp))
         for filename in ("results.json","source.json"):
             if (downloaded/filename).read_bytes() != (root/filename).read_bytes():raise ValueError("Reference metadata differs")
-        for name,digest in json.loads((downloaded/"source.json").read_text()).items():
-            if hashlib.sha256((ROOT/name).read_bytes()).hexdigest() != digest:raise ValueError("Reference source differs: "+name)
+        if json.loads((downloaded/"source.json").read_text()) != provenance():raise ValueError("Reference source/environment differs")
         rows=json.loads((downloaded/"results.json").read_text())
         for row in rows:
             if row["status"] != "complete":continue
