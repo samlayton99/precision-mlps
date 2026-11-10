@@ -341,3 +341,71 @@ It contains the unchanged complete core figures, both additional seed-1
 comparisons, the warmup audit, and `campaign-closeout.json` with every
 completed, interrupted, and unstarted case. The campaign summary is
 [available in W&B](https://forge.coreweave.com/wandb/hazy-research/precision-mlps-baselines/runs/09d3ddb680fb).
+
+## Full BFGS development pilot
+
+All 84 additional trajectories completed on 2026-11-10: 48 BFGS screening
+runs, 12 BFGS seed-transfer runs, and 24 matched controls. Ordinary inverse
+BFGS uses quadratic work and storage without SSBroyden self scaling. Training
+source is frozen at `ec09461a4bb5185aabe95e676ddc2d06fcf78b2d`. The pilot uses
+sine, sine mixture, and Runge; widths 128 and 512; development seeds 0 and 1;
+4096 training points; and 8192 uniform validation midpoints. All physical
+parameters train in FP64, without least-squares solves or higher-precision
+training. Each finisher has a cumulative 30k-update cap, separate from Adam.
+
+The eight screened recipes vary the objective, identity versus gradient-scaled
+metric, line search, curvature guard, Adam warmup length, or evaluation formula.
+Log loss lowers geometric-mean validation error by 98 times relative to MSE
+on the six matched seed-0 cases. Approximate Wolfe with stable evaluation and
+legacy Wolfe with ordinary evaluation advance to seed 1. The former wins the
+pooled 12-case selection by 12.1%, although seed 1 alone favors the latter.
+Thus the finalist comparison does not isolate a line-search effect. Smaller
+curvature guards and shorter or absent warmups show no consistent advantage.
+
+The selected recipe is Adam for 10k updates (LR $10^{-3}$, epsilon $10^{-8}$),
+then full BFGS on log loss with stable evaluation, approximate Wolfe search,
+and gradient-scaled identity initialization and recovery. The curvature guard
+is $10^{-32}$ in the shared reference-scaled convention; scalar and minimum
+step guards are $10^{-50}$. Three consecutive resets without accepted progress
+end recovery. Resets do not replenish the update budget. SSBroyden and L-BFGS
+with memory 300 use the same numerical settings and byte-identical Adam
+handoffs. They are matched controls, not separately retuned optima.
+
+The following validation L2RE values are geometric means over seeds 0 and 1:
+
+| Target | Width | Full BFGS | SSBroyden | L-BFGS, memory 300 |
+| --- | ---: | ---: | ---: | ---: |
+| Sine | 128 | $2.85\times10^{-10}$ | $8.22\times10^{-11}$ | $1.00\times10^{-7}$ |
+| Sine | 512 | $2.11\times10^{-9}$ | $1.16\times10^{-10}$ | $6.92\times10^{-8}$ |
+| Sine mixture | 128 | $5.55\times10^{-7}$ | $3.77\times10^{-8}$ | $8.83\times10^{-5}$ |
+| Sine mixture | 512 | $3.13\times10^{-8}$ | $3.08\times10^{-9}$ | $1.52\times10^{-4}$ |
+| Runge | 128 | $1.49\times10^{-10}$ | $1.55\times10^{-10}$ | $3.62\times10^{-8}$ |
+| Runge | 512 | $6.50\times10^{-10}$ | $1.96\times10^{-10}$ | $2.90\times10^{-8}$ |
+
+SSBroyden wins 11 of 12 matched cases and has 5.57 times lower geometric-mean
+error than BFGS. BFGS wins all 12 cases against L-BFGS, with 214 times lower
+geometric-mean error. Its SSBroyden exception is Runge, width 128, seed 1:
+$9.82\times10^{-11}$ versus $1.89\times10^{-10}$. Full BFGS is therefore worth
+including as an additional baseline in a future width sweep, while SSBroyden
+remains stronger overall in this pilot. These are development results only;
+they do not add BFGS to the frozen confirmation sweep or establish fully
+tuned L-BFGS performance.
+
+Across all 84 trajectories, 50 stop after search recovery fails and 34 reach
+the update cap; there are no Slurm failures or interrupted trajectories. The
+selected BFGS recipe has nine search stops and three capped cases. All 22
+capped cases in the matched 36-run comparison improve by more than 10% over
+their final fifth of updates, so these endpoints do not establish convergence
+or a universal accuracy floor. Selected-model validation/train error ratios
+across the complete pilot range from 0.98695 to 0.99997 on the specified grids.
+
+Every trajectory has a downloaded, replay-verified best-validation model and
+continuation state; all 84 raw per-update histories pass the counter and budget
+audit. Initialization, grids, and matching warmup handoffs agree exactly under
+one source snapshot. The baseline test suite passes 118 tests with six skips;
+the GPU gate passes 45 with five skips. The 84 training allocations take 90.0
+minutes wall time and 4.02 H100 GPU-hours, including startup and artifact work,
+with peak concurrency three. The source, launch inputs, environment, scheduler
+accounting, individual results, and comparison figures are retained in the
+`bfgs-pilot-20261110-manifest` and `bfgs-pilot-20261110-results` artifact collections,
+linked from the [BFGS pilot summary](https://forge.coreweave.com/wandb/hazy-research/precision-mlps-baselines/runs/a725005e16e7).
