@@ -10,6 +10,17 @@ import numpy as np
 from .run import write_json
 
 
+def verified_artifacts(path,verification,artifacts):
+    if not (verification.get("verified") and all(verification.get(key)==artifacts.get(key)
+            and artifacts.get(key) for key in ("model","state"))):return False
+    # A resumed run keeps its old artifact IDs until its next upload finishes.
+    # Evidence mirrors preserve source mtimes with rsync -a. Require verification
+    # after the last checkpoint/history write, including when the IDs still match.
+    verified_at=(path/"verification.json").stat().st_mtime_ns
+    return all((not (path/name).exists()) or (path/name).stat().st_mtime_ns <= verified_at
+               for name in ("summary.json","state.npz","best-validation.npz","history.jsonl.gz"))
+
+
 def late_improvement(path,updates):
     earlier=last=None
     if not (path/"history.jsonl.gz").exists():return 0.
@@ -39,8 +50,7 @@ def rank(root,manifest):
             terminal=summary["status"] not in ("active","resource_interrupted")
             budget_met=summary["optimizer_updates"] >= min(task["rung"],cfg["cap"])
             stopped=summary["status"] in ("plateau","zero_train_loss","nonfinite","search_failed","non_descent","no_representable_step")
-            artifacts_match=all(verified.get(key)==artifact.get(key) and artifact.get(key) for key in ("model","state"))
-            entry["pending"]=not(terminal and (budget_met or stopped) and verified.get("verified") and artifacts_match)
+            entry["pending"]=not(terminal and (budget_met or stopped) and verified_artifacts(path,verified,artifact))
             if not entry["pending"]:
                 entry.update(error=summary["best_validation_l2re"],status=summary["status"],
                     seconds=summary["optimizer_seconds"]+summary["warmup_seconds"],

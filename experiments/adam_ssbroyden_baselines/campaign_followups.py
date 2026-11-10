@@ -4,7 +4,7 @@ from collections import Counter
 import json
 from pathlib import Path
 
-from .campaign_rank import rank
+from .campaign_rank import rank,verified_artifacts
 from .run import write_json
 
 
@@ -20,8 +20,7 @@ def completed_case(root,task):
     budget_met=summary["optimizer_updates"] >= min(task["rung"],cfg["cap"])
     stopped=summary["status"] in ("plateau","zero_train_loss","nonfinite","search_failed","non_descent","no_representable_step")
     complete=(summary["status"] not in ("active","resource_interrupted") and (budget_met or stopped)
-              and verified.get("verified") and all(verified.get(key)==artifact.get(key) and artifact.get(key)
-                  for key in ("model","state")))
+              and verified_artifacts(path,verified,artifact))
     result.update(status=summary["status"],complete=bool(complete),optimizer_updates=summary["optimizer_updates"])
     if complete:
         evaluation=cfg["evaluation"]

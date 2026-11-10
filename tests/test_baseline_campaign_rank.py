@@ -16,10 +16,10 @@ def test_rank_requires_verified_matched_cases_and_preserves_late_improver(tmp_pa
         write_json(output/"summary.json",dict(status="rung_complete",best_validation_l2re=1+i//2,
             optimizer_seconds=1.,warmup_seconds=0.,optimizer_updates=10))
         write_json(output/"artifacts.json",dict(model=str(i),state="state-"+str(i)))
-        write_json(output/"verification.json",dict(verified=True,model=str(i),state="state-"+str(i)))
         with gzip.open(output/"history.jsonl.gz","wt") as stream:
             for step,error in ((8,4.),(10,3. if i >=4 else 4.)):
                 stream.write(json.dumps(dict(phase="optimizer",optimizer_updates=step,best_validation_l2re=error))+"\n")
+        write_json(output/"verification.json",dict(verified=True,model=str(i),state="state-"+str(i)))
     result=rank(tmp_path,path)["rankings"]["adam"]
     assert result["all_candidates_complete"] and result["promote"] == ["a","b","c"]
     assert result["candidates"][-1]["late_improvement"] == .25
