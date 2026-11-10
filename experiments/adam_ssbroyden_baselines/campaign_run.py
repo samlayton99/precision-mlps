@@ -1,6 +1,6 @@
 """One bounded FP64 campaign trajectory, with shared warmups and exact resumes."""
 import argparse
-from dataclasses import asdict
+from dataclasses import asdict, replace
 import fcntl
 import gzip
 import hashlib
@@ -115,9 +115,10 @@ def components(handoff,cfg,pairing,setup=None):
         st,step,raw,validation,decode,setup=build_training(handoff,grid,raw,validation,Recipe(**cfg["search"]),
             cfg["objective"],cfg["coordinates"],cfg["recovery"],setup)
     else:
-        objective,_=transformed_loss(raw,float(jax.jit(raw)(handoff)),cfg["objective"])
+        objective,multiplier=transformed_loss(raw,float(jax.jit(raw)(handoff)),cfg["objective"])
         if cfg["method"] == "lbfgs":
-            st,inner=make_lbfgs_solver(objective,handoff,LBFGSRecipe(**cfg["lbfgs"],search=Recipe(**cfg["search"])))
+            search=replace(Recipe(**cfg["search"]),curvature=cfg["search"]["curvature"]*multiplier)
+            st,inner=make_lbfgs_solver(objective,handoff,LBFGSRecipe(**cfg["lbfgs"],search=search))
         else:
             st,inner=make_adaptive_solver(objective,handoff,AdaptiveRecipe(**cfg["adaptive"]))
         if cfg["objective"] == "mse":
@@ -278,7 +279,8 @@ def run(args):
         runid=idpath.read_text().strip() if idpath.exists() else uuid4().hex[:12]
         idpath.write_text(runid+"\n")
         wb=wandb.init(entity="hazy-research",project="precision-mlps-baselines",id=runid,resume="allow",
-            mode=args.wandb_mode,config=cfg,dir=str(root),group="fp64-campaign-20261110-"+cfg["stage"],
+            mode=args.wandb_mode,config=cfg,dir=str(root),
+            group=cfg.get("campaign","fp64-campaign-20261110")+"-"+cfg.get("pilot_phase",cfg["stage"]),
             name=f"{cfg['target']}-w{cfg['width']}-s{cfg['seed']}-{cfg['label']}",job_type=cfg["stage"],
             settings=wandb.Settings(x_file_stream_transmit_interval=30.))
         wb.define_metric("total_updates")

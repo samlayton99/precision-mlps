@@ -101,3 +101,24 @@ def test_moment_reset_restarts_bias_correction_without_replenishing_budget():
     st=reset[0]
     expected=st["x"]-cfg["adaptive"]["learning_rate"]*.1*st["g"]/(jnp.abs(st["g"])+cfg["adaptive"]["eps"])
     np.testing.assert_allclose(out[0]["x"],expected,rtol=1e-14,atol=1e-16)
+
+
+def test_lbfgs_curvature_guard_is_invariant_to_reference_normalization():
+    cfg=configuration(dict(method="lbfgs",width=4,samples=16,validation_samples=19,
+        warmup_updates=0,search=dict(line_search="legacy",curvature=0.)))
+    p,loss,grid,_=problem("sine",4,0,16)
+    pairing=make_pairing(p,grid)
+    initial,advance,*_=components(p,cfg,pairing)
+    probe,_=advance(initial,1)
+    assert int(probe[0]["steps"])==1
+    scale=1/float(loss(p))
+    threshold=float(probe[0]["curvature"])*(1+scale)/2
+    results=[]
+    for objective in ("mse","normalized"):
+        other=configuration(dict(cfg,objective=objective,search=dict(cfg["search"],curvature=threshold)))
+        start,step,*_=components(p,other,pairing)
+        out,_=step(start,1)
+        results.append(out[0])
+    assert int(results[0]["steps"])==int(results[1]["steps"])==1
+    assert int(results[0]["guards"])==int(results[1]["guards"])
+    assert int(results[0]["opt"]["filled"])==int(results[1]["opt"]["filled"])
