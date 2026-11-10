@@ -9,7 +9,7 @@ import pytest
 from experiments.adam_ssbroyden_baselines.optimizers import Recipe, make_solver
 from experiments.adam_ssbroyden_baselines.run import (load_tree, save_tree, plateau_initial,
     plateau_step, make_chunk, problem, warmup, predict, parser, run,
-    validation_initial, validation_problem)
+    validation_initial, validation_problem, checkpoint_offset)
 
 jax.config.update("jax_enable_x64", True)
 
@@ -144,3 +144,56 @@ def test_update_cap_is_exact_cumulative_and_requires_explicit_extension(tmp_path
     assert fourth["accepted_updates"] == 7 and fourth["status"] == "update_cap_reached"
     rows = [json.loads(line) for line in (tmp_path/"history.jsonl").read_text().splitlines()]
     assert [r["accepted_updates"] for r in rows] == list(range(8))
+
+
+@pytest.mark.parametrize("search,objective,coordinates,recovery", [
+    ("zoom", "mse", "physical", "identity"),
+    ("approx-wolfe", "log", "neighbor-normalized", "diagonal"),
+    ("legacy", "sqrt", "neighbor", "eigen"),
+])
+def test_addon_resume_matches_uninterrupted_and_exports_physical_model(
+        tmp_path, search, objective, coordinates, recovery):
+    flags = ["--width", "4", "--samples", "32", "--validation-samples", "64",
+             "--adam-updates", "20", "--update-cap", "6", "--wandb-mode", "disabled",
+             "--line-search", search, "--objective", objective, "--coordinates", coordinates,
+             "--recovery", recovery]
+    root = tmp_path/"resumed"
+    args = parser().parse_args(["--output", str(root), "--max-updates", "2", *flags])
+    first = run(args)
+    assert first["accepted_updates"] == 2
+    args.max_updates = None
+    resumed = run(args)
+    assert resumed["accepted_updates"] == 6 and resumed["status"] == "update_cap_reached"
+    direct = tmp_path/"direct"
+    run(parser().parse_args(["--output", str(direct), *flags]))
+    with np.load(root/"state.npz") as a, np.load(direct/"state.npz") as b:
+        for name in a.files:
+            np.testing.assert_array_equal(a[name], b[name])
+    _, loss, _, _ = problem("sine", 4, 0, 32)
+    val_loss, _, _ = validation_problem("sine", 64)
+    with np.load(root/"best-validation.npz") as model:
+        p = jnp.asarray(model["parameters"])
+        np.testing.assert_allclose(model["train_mse"], loss(p), rtol=1e-12, atol=1e-15)
+        np.testing.assert_allclose(model["validation_mse"], val_loss(p), rtol=1e-12, atol=1e-15)
+    points = [json.loads(line) for line in (root/"history.jsonl").read_text().splitlines()]
+    assert [p["accepted_updates"] for p in points] == list(range(7))
+    assert all(p["train_mse"] >= 0 for p in points)
+
+    child = parser().parse_args(["--output", str(tmp_path/"child"), *flags,
+        "--reset-from", str(root), "--checkpoint-choice", "best-validation",
+        "--update-cap", str(checkpoint_offset(root, "best-validation")+2)])
+    result = run(child)
+    assert result["segment_accepted_updates"] == 2
+    assert result["accepted_updates"] == child.update_cap
+    child.update_offset = 0
+    with pytest.raises(ValueError, match="ancestry"):
+        run(child)
+
+
+def test_historical_reset_checkpoint_budget_is_reconstructed(tmp_path):
+    (tmp_path/"config.json").write_text("{}")
+    (tmp_path/"summary.json").write_text(json.dumps(dict(accepted_updates=54)))
+    (tmp_path/"recovery-metadata.json").write_text(json.dumps(dict(parent_accepted_updates=11927)))
+    np.savez(tmp_path/"best-validation.npz", origin=1, origin_step=52)
+    assert checkpoint_offset(tmp_path, "best-validation") == 11979
+    assert checkpoint_offset(tmp_path, "last") == 11981

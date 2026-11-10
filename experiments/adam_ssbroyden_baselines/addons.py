@@ -44,6 +44,15 @@ def coordinate_functions(setup, coordinates):
     return initial, decode
 
 
+def encode_parameters(parameters, setup, coordinates):
+    if coordinates == "physical":
+        return parameters
+    width = (parameters.size-1)//3
+    order, signs, scales = (jnp.asarray(setup[k]) for k in ("order", "signs", "scales"))
+    delta = (parameters[2*width:3*width]-jnp.asarray(setup["anchor"])[2*width:3*width])[order]*signs
+    return parameters.at[2*width:3*width].set(jnp.cumsum(delta)/scales)
+
+
 def transformed_loss(raw_loss, reference, objective):
     if objective == "mse":
         return raw_loss, 1.

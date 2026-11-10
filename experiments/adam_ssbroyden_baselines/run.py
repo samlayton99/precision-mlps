@@ -133,11 +133,17 @@ def make_chunk(step, windows, tolerance, validation_loss=None, record_history=Fa
         if record_history:
             def scan_one(bundle, _):
                 old_steps = bundle[0]["steps"]
+                attempted = bundle[0]["status"] == 0
                 out = jax.lax.cond(bundle[0]["status"] == 0, one, lambda b: b, bundle)
                 st, _, val = out
                 trace = dict(accepted_updates=st["steps"], train_mse=st["f"],
                              validation_mse=val["current_f"], best_validation_mse=val["best_f"],
                              accepted=st["steps"] > old_steps)
+                if "resets" in st:
+                    trace.update(attempted=attempted, resets=st["resets"],
+                                 failure_code=st["last_failure"],
+                                 search_evaluations=st["search_evaluations"],
+                                 objective_evaluations=st["calls"], alpha=st["alpha"])
                 return out, trace
             return jax.lax.scan(scan_one, bundle, None, length=length)
         return jax.lax.fori_loop(0, length, lambda _, b: jax.lax.cond(b[0]["status"] == 0, one, lambda x: x, b), bundle)
@@ -196,10 +202,36 @@ def source_record():
         return subprocess.check_output(["git", "-C", str(root), *args], text=True).strip()
     files = sorted(Path(__file__).parent.glob("*.py"))
     exported = root/"SOURCE_REVISION"
+    from optimistix._solver import zoom
     return dict(commit=exported.read_text().strip() if exported.exists() else git("rev-parse", "HEAD"),
+                zoom_sha256=hashlib.sha256(Path(zoom.__file__).read_bytes()).hexdigest(),
                 diff="" if exported.exists() else git("diff", "HEAD", "--", str(Path(__file__).parent)),
                 files={p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in files},
                 packages={k: importlib.metadata.version(k) for k in ["jax", "jaxlib", "optax", "equinox", "optimistix", "numpy"]})
+
+
+def checkpoint_offset(parent, choice):
+    """Recover ancestry from both the historical reset probes and new runs."""
+    cfg = json.loads((parent/"config.json").read_text())
+    metadata = parent/"recovery-metadata.json"
+    prior = json.loads(metadata.read_text())["parent_accepted_updates"] if metadata.exists() else 0
+    if choice == "best-validation":
+        with np.load(parent/"best-validation.npz") as saved:
+            if int(saved["origin"]) == 3:
+                return 0  # Adam-selected weights have no SSB updates in their ancestry.
+            step = int(saved["origin_step"])
+    else:
+        step = int(json.loads((parent/"summary.json").read_text())["accepted_updates"])
+    return step if "update_offset" in cfg else prior+step
+
+
+def training_components(handoff, grid, loss, validation_loss, recipe, config, setup=None):
+    if config.get("addon_mode", False):
+        from .addons import build_training
+        return build_training(handoff, grid, loss, validation_loss, recipe,
+                              config["objective"], config["coordinates"], config["recovery"], setup)
+    state, step = make_solver(loss, handoff, recipe, config.get("source"))
+    return state, step, loss, validation_loss, lambda p: p, None
 
 
 def run(args):
@@ -217,6 +249,12 @@ def run(args):
     if args.require_gpu and (len(jax.devices()) != 1 or jax.devices()[0].platform != "gpu"):
         raise RuntimeError("Expected exactly one allocated GPU; refusing CPU fallback")
     recipe = Recipe(**{k: getattr(args, k) for k in Recipe.__dataclass_fields__})
+    offset = checkpoint_offset(args.reset_from, args.checkpoint_choice) if args.reset_from else 0
+    if args.update_offset is not None and args.update_offset != offset:
+        raise ValueError(f"Update offset must match checkpoint ancestry ({offset})")
+    if offset > args.update_cap:
+        raise ValueError("Starting checkpoint already exceeds the update cap")
+    addon_mode = args.recovery != "none" or args.coordinates != "physical" or args.objective != "mse"
     p, loss, grid, labels = problem(args.target, args.width, args.seed, args.samples)
     validation_loss, validation_grid, validation_labels = validation_problem(args.target, args.validation_samples)
     root = args.output; root.mkdir(parents=True, exist_ok=True)
@@ -229,7 +267,9 @@ def run(args):
                   plateau_windows=args.plateau_windows, plateau_tolerance=args.plateau_tolerance,
                   grid_hash=digest_arrays(grid, labels), initialization_hash=digest_arrays(p),
                   parent=str(args.reset_from.resolve()) if args.reset_from else None,
-                  handoff_from=str(args.handoff_from.resolve()) if args.handoff_from else None)
+                  handoff_from=str(args.handoff_from.resolve()) if args.handoff_from else None,
+                  addon_mode=addon_mode, objective=args.objective, coordinates=args.coordinates,
+                  recovery=args.recovery, update_offset=offset, checkpoint_choice=args.checkpoint_choice)
     if (root/"config.json").exists():
         if json.loads((root/"config.json").read_text()) != config:
             raise ValueError("Configuration changed: use a new output directory for a child recipe")
@@ -238,7 +278,8 @@ def run(args):
     provenance = source_record()
     if (root/"source.json").exists():
         previous = json.loads((root/"source.json").read_text())
-        if previous["files"] != provenance["files"] or previous["packages"] != provenance["packages"]:
+        if (previous["files"] != provenance["files"] or previous["packages"] != provenance["packages"]
+                or previous.get("zoom_sha256") != provenance["zoom_sha256"]):
             raise ValueError("Source/environment changed: create a child run, do not silently resume")
     else:
         write_json(root/"source.json", dict(provenance, device=str(jax.devices()[0])))
@@ -255,14 +296,17 @@ def run(args):
             handoff = jnp.asarray(data["parameters"])
         np.savez(root/"handoff.npz", parameters=np.asarray(handoff))
     elif args.reset_from:
-        with np.load(args.reset_from/"last-model.npz") as data:
+        checkpoint = args.reset_from/("best-validation.npz" if args.checkpoint_choice == "best-validation" else "last-model.npz")
+        with np.load(checkpoint) as data:
             handoff = jnp.asarray(data["parameters"])
         parent = json.loads((args.reset_from/"config.json").read_text())
-        for field in ("target", "width", "samples", "grid_hash"):
+        for field in ("target", "width", "samples", "seed", "grid_hash", "validation_grid_hash"):
             if parent[field] != config[field]:
                 raise ValueError("A metric-reset fork must retain the parent's physical problem")
         np.savez(root/"handoff.npz", parameters=np.asarray(handoff))
-        write_json(root/"parent.json", dict(path=str(args.reset_from.resolve()), checkpoint_hash=hashlib.sha256((args.reset_from/"last-model.npz").read_bytes()).hexdigest()))
+        write_json(root/"parent.json", dict(path=str(args.reset_from.resolve()),
+            checkpoint=checkpoint.name, update_offset=offset,
+            checkpoint_hash=hashlib.sha256(checkpoint.read_bytes()).hexdigest()))
     else:
         adam = warmup(loss, p, args.adam_updates, validation_loss)
         handoff = adam["best_x"]
@@ -273,8 +317,16 @@ def run(args):
     if not np.all(np.isfinite(handoff)) or not np.isfinite(float(loss(handoff))):
         raise ValueError("Nonfinite Adam handoff")
     write_json(root/"handoff-hash.json", dict(sha256=digest_arrays(handoff)))
-    state, step = make_solver(loss, handoff, recipe, args.source)
-    validation = validation_initial(handoff, validation_loss)
+    setup_path = root/"addon-setup.npz"
+    setup = None
+    if setup_path.exists():
+        with np.load(setup_path) as saved:
+            setup = dict(saved)
+    state, step, loss, validation_loss, decode, setup = training_components(
+        handoff, grid, loss, validation_loss, recipe, dict(config, source=args.source), setup)
+    if setup is not None and not setup_path.exists():
+        np.savez(setup_path, **setup)
+    validation = validation_initial(state["x"], validation_loss)
     adam_validation = root/"adam-validation.npz"
     if args.handoff_from and not adam_validation.exists():
         parent_validation = args.handoff_from/"adam-validation.npz"
@@ -289,7 +341,11 @@ def run(args):
             old_schema = len(saved.files) == len(jax.tree.leaves(validation))-1
         template = {k:v for k,v in validation.items() if k != "current_f"} if old_schema else validation
         validation = load_tree(adam_validation, template)
-        validation = retain_validation(validation, handoff, validation_loss, 0, 0)
+        if addon_mode:
+            from .addons import encode_parameters
+            validation["best_x"] = encode_parameters(validation["best_x"], setup, args.coordinates)
+            validation["best_f"] = validation_loss(validation["best_x"])
+        validation = retain_validation(validation, state["x"], validation_loss, 0, 0)
     bundle = (state, plateau_initial(state["best_f"]), validation)
     if (root/"state.npz").exists():
         bundle = load_tree(root/"state.npz", bundle)
@@ -308,10 +364,13 @@ def run(args):
             mode=args.wandb_mode, config=config, dir=str(root),
             # Preserve every local history row; rate-limit batched network uploads.
             settings=wandb.Settings(x_file_stream_transmit_interval=30.0),
+            job_type="optimizer-addon" if addon_mode else "baseline",
+            tags=["fp64-addons"] if addon_mode else [],
             name=f"{args.target}-w{args.width}-s{args.seed}-{root.name}")
         wandb_run.define_metric("accepted_updates")
         for metric in ("train_l2re", "validation_l2re", "train_mse", "validation_mse",
-                       "best_validation_l2re", "best_validation_mse"):
+                       "best_validation_l2re", "best_validation_mse", "resets", "objective_evaluations",
+                       "search_evaluations", "alpha"):
             wandb_run.define_metric(metric, step_metric="accepted_updates", step_sync=False)
     started = time.monotonic()
     last_artifact = -float("inf")
@@ -326,7 +385,7 @@ def run(args):
                 if wandb_run:
                     wandb_run.log(point)
     if not history_path.exists():
-        log_points([curve_row(bundle[0]["steps"], bundle[0]["f"], bundle[2]["current_f"],
+        log_points([curve_row(offset+bundle[0]["steps"], bundle[0]["f"], bundle[2]["current_f"],
                               bundle[2]["best_f"], train_norm, validation_norm)])
     while True:
         st = bundle[0]
@@ -334,27 +393,36 @@ def run(args):
         used = int(st["steps"])-start_step
         resource_stop = interrupted[0] or time.monotonic()-started >= args.seconds
         resource_stop |= args.max_updates is not None and used >= args.max_updates
-        cap_reached = int(st["steps"]) >= args.update_cap
+        cap_reached = offset+int(st["steps"]) >= args.update_cap
         if not resource_stop and not cap_reached and int(st["status"]) == 0:
-            length = min(args.chunk, args.update_cap-int(st["steps"]))
+            length = min(args.chunk, args.update_cap-offset-int(st["steps"]))
             if args.max_updates is not None:
                 length = min(length, args.max_updates-used)
             bundle, trace = advance(bundle, length)
             trace = jax.device_get(trace)
             st = bundle[0]
             for i in np.flatnonzero(trace["accepted"]):
-                points.append(curve_row(trace["accepted_updates"][i], trace["train_mse"][i],
-                    trace["validation_mse"][i], trace["best_validation_mse"][i], train_norm, validation_norm))
-        cap_reached = int(st["steps"]) >= args.update_cap
+                point = curve_row(offset+trace["accepted_updates"][i], trace["train_mse"][i],
+                    trace["validation_mse"][i], trace["best_validation_mse"][i], train_norm, validation_norm)
+                if addon_mode:
+                    point.update({k:float(trace[k][i]) for k in ("resets", "objective_evaluations", "search_evaluations", "alpha")})
+                points.append(point)
+            if addon_mode:
+                with (root/"recovery-events.jsonl").open("a") as events:
+                    for i in np.flatnonzero(trace["attempted"] & (trace["failure_code"] != 0)):
+                        events.write(json.dumps(dict(accepted_updates=offset+int(trace["accepted_updates"][i]),
+                            reason=STATUS[int(trace["failure_code"][i])], resets=int(trace["resets"][i]),
+                            search_evaluations=int(trace["search_evaluations"][i]), alpha=float(trace["alpha"][i])))+"\n")
+        cap_reached = offset+int(st["steps"]) >= args.update_cap
         stop = resource_stop or cap_reached or int(st["status"]) != 0
         save_tree(root/"state.npz", bundle)
         val = bundle[2]
         selected_train_mse = float(selected_loss(val["best_x"]))
-        np.savez(root/"best-validation.npz", parameters=np.asarray(val["best_x"]),
+        np.savez(root/"best-validation.npz", parameters=np.asarray(decode(val["best_x"])),
                  validation_mse=np.asarray(val["best_f"]), train_mse=selected_train_mse,
                  origin=np.asarray(val["best_kind"]),
-                 origin_step=np.asarray(val["best_step"]))
-        np.savez(root/"last-model.npz", parameters=np.asarray(st["x"]))
+                 origin_step=np.asarray(offset+val["best_step"]))
+        np.savez(root/"last-model.npz", parameters=np.asarray(decode(st["x"])))
         outcome = STATUS[int(st["status"])]
         if int(st["status"]) == 5 and float(st["best_f"]) == 0:
             outcome = "zero_train_loss"
@@ -362,7 +430,8 @@ def run(args):
             outcome = "resource_interrupted"
         if int(st["status"]) == 0 and cap_reached:
             outcome = "update_cap_reached"
-        row = dict(accepted_updates=int(st["steps"]), objective_evaluations=int(st["calls"]),
+        row = dict(accepted_updates=offset+int(st["steps"]), segment_accepted_updates=int(st["steps"]),
+                   objective_evaluations=int(st["calls"]),
                    train_mse=float(st["f"]), best_train_mse=float(st["best_f"]),
                    best_origin={0:"handoff",1:"accepted",2:"trial"}[int(st["best_kind"])],
                    guards=int(st["guards"]), status=outcome,
@@ -373,11 +442,14 @@ def run(args):
                    best_validation_l2re=float(jnp.sqrt(val["best_f"]/jnp.mean(validation_labels**2))),
                    validation_samples=args.validation_samples,
                    best_validation_origin={0:"handoff",1:"accepted",2:"train-winning-trial",3:"adam"}[int(val["best_kind"])],
-                   best_validation_origin_step=int(val["best_step"]))
-        row.update(curve_row(st["steps"], st["f"], val["current_f"], val["best_f"], train_norm, validation_norm))
+                   best_validation_origin_step=offset+int(val["best_step"]))
+        row.update(curve_row(offset+st["steps"], st["f"], val["current_f"], val["best_f"], train_norm, validation_norm))
+        if addon_mode:
+            row.update(resets=int(st["resets"]), zero_progress_resets=int(st["zero_progress_resets"]),
+                       last_failure=STATUS[int(st["last_failure"])], optimization_objective=float(st["objective_f"]))
         row["train_l2re_at_best_validation"] = float(np.sqrt(selected_train_mse/train_norm))
         if int(st["status"]) not in (0, 5):
-            np.savez(root/"failure.npz", trial_parameters=np.asarray(st["trial_x"]),
+            np.savez(root/"failure.npz", trial_parameters=np.asarray(decode(st["trial_x"])),
                      trial_mse=np.asarray(st["trial_f"]), curvature=np.asarray(st["curvature"]),
                      alpha=np.asarray(st["alpha"]))
         write_json(root/"summary.json", row)
@@ -395,6 +467,9 @@ def run(args):
                     checkpoint.add_file(str(root/file))
                 if (root/"failure.npz").exists():
                     checkpoint.add_file(str(root/"failure.npz"))
+                for optional in ("addon-setup.npz", "recovery-events.jsonl"):
+                    if (root/optional).exists():
+                        checkpoint.add_file(str(root/optional))
                 state_artifact = wandb_run.log_artifact(checkpoint, aliases=["last-valid"])
                 if args.wandb_mode == "online":
                     model_artifact.wait(); state_artifact.wait()
@@ -430,6 +505,11 @@ def parser():
     origin = p.add_mutually_exclusive_group()
     origin.add_argument("--reset-from", type=Path, help="Child run from parent's last valid parameters with fresh metric")
     origin.add_argument("--handoff-from", type=Path, help="Reuse this run's archived Adam handoff")
+    p.add_argument("--checkpoint-choice", choices=["last", "best-validation"], default="last")
+    p.add_argument("--update-offset", type=int, help="Assert the cumulative SSB ancestry of the selected checkpoint")
+    p.add_argument("--objective", choices=["mse", "normalized", "sqrt", "log"], default="mse")
+    p.add_argument("--coordinates", choices=["physical", "neighbor", "neighbor-normalized"], default="physical")
+    p.add_argument("--recovery", choices=["none", "identity", "gradient-scaled", "diagonal", "eigen"], default="none")
     p.add_argument("--wandb-mode", choices=["online", "offline", "disabled"], default="online")
     p.add_argument("--require-gpu", action="store_true")
     for field, default in asdict(Recipe()).items():
@@ -440,6 +520,8 @@ def parser():
             kw["choices"] = ["custom", "library"]
         if field == "integration":
             kw["choices"] = ["accepted_step", "pinned"]
+        if field == "line_search":
+            kw["choices"] = ["legacy", "zoom", "approx-wolfe"]
         p.add_argument("--"+field.replace("_", "-"), **kw)
     return p
 

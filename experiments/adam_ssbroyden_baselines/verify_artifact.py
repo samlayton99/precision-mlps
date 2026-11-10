@@ -9,8 +9,9 @@ import jax.numpy as jnp
 import numpy as np
 import wandb
 
-from .optimizers import Recipe, make_solver
-from .run import load_tree, plateau_initial, problem, validation_initial, validation_problem, make_chunk
+from .optimizers import Recipe
+from .run import (load_tree, plateau_initial, problem, validation_initial, validation_problem,
+                  make_chunk, training_components)
 
 
 def main():
@@ -28,7 +29,7 @@ def main():
             if (model/file).read_bytes() != (args.run/file).read_bytes():
                 raise ValueError("Downloaded model differs: "+file)
         cfg = json.loads((model/"config.json").read_text())
-        _, loss, _, _ = problem(cfg["target"], cfg["width"], cfg["seed"], cfg["samples"])
+        _, loss, grid, _ = problem(cfg["target"], cfg["width"], cfg["seed"], cfg["samples"])
         with np.load(model/"best-validation.npz") as saved:
             f = float(jax.jit(loss)(jnp.asarray(saved["parameters"])))
             recorded = float(saved["train_mse"])
@@ -43,8 +44,15 @@ def main():
         np.testing.assert_allclose(vf, recorded, rtol=1e-8, atol=bound)
         with np.load(state_dir/"handoff.npz") as saved:
             handoff = jnp.asarray(saved["parameters"])
-        st, step = make_solver(loss, handoff, Recipe(**cfg["recipe"]), args.source)
-        template = (st, plateau_initial(st["best_f"]), validation_initial(handoff, validation_loss))
+        setup = None
+        if cfg.get("addon_mode", False):
+            if (state_dir/"addon-setup.npz").read_bytes() != (args.run/"addon-setup.npz").read_bytes():
+                raise ValueError("Downloaded conditioning map differs")
+            with np.load(state_dir/"addon-setup.npz") as saved:
+                setup = dict(saved)
+        st, step, _, validation_loss, _, _ = training_components(
+            handoff, grid, loss, validation_loss, Recipe(**cfg["recipe"]), dict(cfg, source=args.source), setup)
+        template = (st, plateau_initial(st["best_f"]), validation_initial(st["x"], validation_loss))
         downloaded = load_tree(state_dir/"state.npz", template)
         local = load_tree(args.run/"state.npz", template)
         for a, b in zip(jax.tree.leaves(downloaded), jax.tree.leaves(local)):
