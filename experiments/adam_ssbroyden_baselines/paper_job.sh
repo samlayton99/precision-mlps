@@ -9,6 +9,8 @@ cd "${PAPER_CODE:?}"
 export JAX_ENABLE_X64=1 XLA_PYTHON_CLIENT_PREALLOCATE=false
 export OMP_NUM_THREADS=2 OPENBLAS_NUM_THREADS=2 MKL_NUM_THREADS=2
 export WANDB_BASE_URL=https://api.forge.coreweave.com
+# SDK service sockets belong to the submitting process/node, not the next job.
+unset WANDB_SERVICE _WANDB_SERVICE
 export MPLCONFIGDIR="$root/matplotlib-cache"
 export PYTHONPATH="$PWD:$base/dependencies/ssbroyden:$base/report-deps"
 if [[ "$mode" == advance ]]; then export JAX_PLATFORMS=cpu; else unset JAX_PLATFORMS; fi
