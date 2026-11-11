@@ -43,10 +43,18 @@ def configuration(spec):
         raise ValueError("Campaign update budgets are fixed")
     if method in ("adam","muon","soap") and cfg["warmup_updates"]:
         raise ValueError("Only quasi-Newton finishers use an Adam warmup")
-    if cfg["stage"] == "confirmation" and cfg["seed"] not in (2,3,4):
-        raise ValueError("Confirmation requires fresh seeds 2,3,4")
-    if cfg["stage"] == "development" and cfg["seed"] not in (0,1):
-        raise ValueError("Development uses seeds 0,1 only")
+    seeds = cfg.get("seed_sets", dict(development=(0,1), confirmation=(2,3,4)))
+    if "seed_sets" in cfg:
+        if (set(seeds) != {"development", "confirmation"}
+                or any(len(values) != 3 or len(set(values)) != 3
+                       or any(not isinstance(s, int) or s < 0 for s in values) for values in seeds.values())
+                or set(seeds["development"]) & set(seeds["confirmation"])):
+            raise ValueError("Specify disjoint three-seed development and confirmation sets")
+    if (("seed_sets" in cfg and cfg["stage"] not in seeds)
+            or (cfg["stage"] in seeds and cfg["seed"] not in seeds[cfg["stage"]])):
+        raise ValueError("Use the declared development seeds or fresh seeds for confirmation")
+    if cfg.get("initialization", "glorot") not in ("glorot", "lecun_normal"):
+        raise ValueError("Unknown initialization")
     if cfg["evaluation"] not in ("standard","stable") or cfg["samples"] < 2 or cfg["validation_samples"] < 2:
         raise ValueError("Invalid evaluation or grids")
     if cfg["ema_decay"] is not None and not 0 < cfg["ema_decay"] < 1:
@@ -104,7 +112,7 @@ def make_advance(step, validation, cfg):
 
 
 def components(handoff,cfg,pairing,setup=None):
-    _,_,grid,labels=problem(cfg["target"],cfg["width"],cfg["seed"],cfg["samples"])
+    _,_,grid,labels=problem(cfg["target"],cfg["width"],cfg["seed"],cfg["samples"],cfg.get("initialization","glorot"))
     _,vg,vy=validation_problem(cfg["target"],cfg["validation_samples"])
     forwards=dict(standard=predict,stable=lambda p,x:paired_predict(p,x,pairing))
     forward=forwards[cfg["evaluation"]]
@@ -173,13 +181,14 @@ def warmup_cache(cfg,cache,provenance,stopped,deadline):
              validation_samples=cfg["validation_samples"],updates=cfg["warmup_updates"],recipe=cfg["warmup"],
              source={k:provenance["files"][k] for k in ("run.py","adaptive.py","optimizers.py","campaign_run.py")},
              packages=provenance["packages"])
+    if "initialization" in cfg:key["initialization"] = cfg["initialization"]
     digest=hashlib.sha256(json.dumps(key,sort_keys=True).encode()).hexdigest()[:24]
     root=cache/digest;root.mkdir(parents=True,exist_ok=True)
     with (root/"lock").open("w") as lock:
         fcntl.flock(lock,fcntl.LOCK_EX)
         if (root/"complete.json").exists():
             return root
-        p,loss,grid,ys=problem(cfg["target"],cfg["width"],cfg["seed"],cfg["samples"])
+        p,loss,grid,ys=problem(cfg["target"],cfg["width"],cfg["seed"],cfg["samples"],cfg.get("initialization","glorot"))
         val,vg,vy=validation_problem(cfg["target"],cfg["validation_samples"])
         st,step=make_adaptive_solver(loss,p,AdaptiveRecipe(**cfg["warmup"]))
         bundle=(st,plateau_initial(st["f"]),validation_initial(p,val))
@@ -234,7 +243,7 @@ def run(args):
     stopped=[False]
     for sig in (signal.SIGTERM,signal.SIGINT,signal.SIGUSR1):
         signal.signal(sig,lambda *_:stopped.__setitem__(0,True))
-    p,_,grid,labels=problem(cfg["target"],cfg["width"],cfg["seed"],cfg["samples"])
+    p,_,grid,labels=problem(cfg["target"],cfg["width"],cfg["seed"],cfg["samples"],cfg.get("initialization","glorot"))
     _,vg,vy=validation_problem(cfg["target"],cfg["validation_samples"])
     warm=None
     if cfg["warmup_updates"]:

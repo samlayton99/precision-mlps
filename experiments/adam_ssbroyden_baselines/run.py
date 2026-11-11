@@ -30,13 +30,25 @@ def predict(p, x):
     return jnp.tanh(x[:, None]*p[:w]+p[w:2*w]) @ p[2*w:3*w]+p[-1]
 
 
-def problem(name, width, seed, samples):
+def problem(name, width, seed, samples, initialization="glorot"):
     grid = jnp.linspace(-1., 1., samples, dtype=jnp.float64)
     labels = target(name, grid)
-    rng = np.random.default_rng(seed)
-    bound = np.sqrt(6/(width+1))
-    p = jnp.asarray(np.r_[rng.uniform(-bound, bound, width), np.zeros(width),
-                          rng.uniform(-bound, bound, width), 0.], dtype=jnp.float64)
+    if initialization == "glorot":
+        # Preserve the historical RNG and physical parameter ordering exactly.
+        rng = np.random.default_rng(seed)
+        bound = np.sqrt(6/(width+1))
+        p = jnp.asarray(np.r_[rng.uniform(-bound, bound, width), np.zeros(width),
+                              rng.uniform(-bound, bound, width), 0.], dtype=jnp.float64)
+    elif initialization == "lecun_normal":
+        # continuous-mlps uses nnx.Linear's LeCun-normal default for both layers.
+        hidden_key, readout_key = jax.random.split(jax.random.PRNGKey(seed))
+        initialize = jax.nn.initializers.lecun_normal()
+        p = jnp.concatenate((initialize(hidden_key, (1, width), jnp.float64).ravel(),
+                             jnp.zeros(width, dtype=jnp.float64),
+                             initialize(readout_key, (width, 1), jnp.float64).ravel(),
+                             jnp.zeros(1, dtype=jnp.float64)))
+    else:
+        raise ValueError("Unknown initialization: "+initialization)
     loss = lambda p: jnp.mean((predict(p, grid)-labels)**2)
     return p, loss, grid, labels
 
