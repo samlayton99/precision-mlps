@@ -1,4 +1,7 @@
 import json
+from pathlib import Path
+
+import pytest
 
 from experiments.adam_ssbroyden_baselines import paper_pipeline as pipeline
 from experiments.adam_ssbroyden_baselines.run import write_json
@@ -47,3 +50,56 @@ def test_successful_handoff_skips_empty_lr_expansions(tmp_path,monkeypatch):
     monkeypatch.setattr(pipeline,"submit",submit)
     pipeline.advance(tmp_path,"lr0",0)
     assert prepared==submitted==["lr1","lr2","confirmation"]
+
+
+def test_final_only_launch_and_handoff_reuse_preflight_without_tuning(tmp_path,monkeypatch):
+    from experiments.adam_ssbroyden_baselines import paper_results
+    from experiments.adam_ssbroyden_baselines.paper_study import prepare
+    code=tmp_path/"code";code.mkdir();(code/"SOURCE_REVISION").write_text("frozen")
+    root=tmp_path/"runs"/"final"
+    commands=[]
+    def sbatch(command,text):
+        commands.append(command);return str(9000+len(commands))
+    monkeypatch.setattr(pipeline,"CODE",code)
+    monkeypatch.setattr(pipeline,"source_record",lambda:dict(commit="frozen"))
+    monkeypatch.setattr(pipeline.subprocess,"check_output",sbatch)
+    monkeypatch.setattr(paper_results,"publish",lambda *a,**k:None)
+    pipeline.advance(root,final_only=True)
+    assert pipeline.phases(root)==("preflight","confirmation")
+    jobs=json.loads((root/"jobs.json").read_text())
+    assert jobs["submitted"]["preflight:0"]["cases"]==18
+    assert "--array=0-4%3" in commands[0]
+    with pytest.raises(ValueError,match="verified final-sweep"):pipeline.verify_preflight(root)
+    with pytest.raises(ValueError,match="cannot submit"):pipeline.submit(root,jobs,"recipes")
+    with pytest.raises(ValueError,match="cannot prepare"):prepare(root,"lr0")
+    # Completed preflight cases include a legitimate numerical stop. Accuracy or
+    # reaching the cap is not required once a finite checkpoint is verified.
+    completed={}
+    for task in pipeline.tasks(root,"preflight"):
+        cfg=json.loads(Path(task["config"]).read_text());out=Path(task["output"]);out.mkdir(parents=True)
+        write_json(out/"source.json",dict(commit="frozen"))
+        write_json(out/"hashes.json",dict(initialization=str(cfg["width"]),training_grid="train",validation_grid="val"))
+        write_json(out/"execution.json",[dict(total_seconds=120.)])
+        completed[task["output"]]=(cfg,dict(complete=True,case=out.name,status="search_failed",model_artifact="test/model:v0"))
+    original=pipeline.read_task
+    monkeypatch.setattr(pipeline,"read_task",lambda r,t:completed.get(t["output"]) or original(r,t))
+    pipeline.advance(root,"preflight",0)
+    jobs=json.loads((root/"jobs.json").read_text())
+    assert jobs["submitted"]["confirmation:0"]["cases"]==576
+    assert "--array=0-143%3" in commands[2]
+    assert json.loads((root/"gate.json").read_text())["verified"]
+    assert pipeline.status(root)["confirmation"]["verified"]==18
+    assert not any((root/(p+".json")).exists() for p in ("recipes","lr0","lr1","lr2"))
+
+
+def test_final_mode_persists_across_a_restart_without_cli_flag(tmp_path,monkeypatch):
+    from experiments.adam_ssbroyden_baselines import paper_results
+    from experiments.adam_ssbroyden_baselines.paper_study import prepare_final
+    code=tmp_path/"code";code.mkdir();(code/"SOURCE_REVISION").write_text("frozen")
+    root=tmp_path/"campaign";prepare_final(root)
+    monkeypatch.setattr(pipeline,"CODE",code)
+    monkeypatch.setattr(paper_results,"publish",lambda *a,**k:None)
+    submitted=[]
+    monkeypatch.setattr(pipeline,"submit",lambda r,j,p:submitted.append(p))
+    pipeline.advance(root)
+    assert submitted==["preflight"] and not (root/"recipes.json").exists()

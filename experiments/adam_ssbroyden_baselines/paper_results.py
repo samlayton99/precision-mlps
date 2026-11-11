@@ -34,9 +34,10 @@ def collect(root):
     frozen, rates = read(root/"frozen-recipes.json"), read(root/"frozen-rates.json")
     if frozen["status"] != "frozen" or rates["status"] != "frozen":
         raise ValueError("The paper figure cannot use provisional recipes")
+    campaign=read(root/"protocol.json")["campaign"] if (root/"protocol.json").exists() else CAMPAIGN
     expected = {tuple(s[k] for k in ("method","target","width","seed")):configuration(s)
         for s in final_specs(frozen["recipes"],
-            {(r["method"],r["target"],r["width"]):r["learning_rate"] for r in rates["selections"]})}
+            {(r["method"],r["target"],r["width"]):r["learning_rate"] for r in rates["selections"]},campaign)}
     rows=[];initial={};handoffs={};grids={}
     source = read(root/"gate.json")["source"]
     for task in read(root/"confirmation.json")["tasks"]:
@@ -168,12 +169,13 @@ def analyze(root):
     construction=read(root/"construction/selected.json")
     draw(rows,construction,output)
     table(output/"per-seed-results",rows)
-    anchors=[read_task(root,t) for t in read(root/"recipes.json")["tasks"]]
-    matched={(c["target"],c["width"],c["seed"]):r for c,r in anchors if c["label"]=="ssb-stable-a10000-log-approx-wolfe"}
-    audit=[dict(target=c["target"],width=c["width"],seed=c["seed"],glorot_l2re=r["validation_l2re"],
-                lecun_l2re=matched[c["target"],c["width"],c["seed"]]["validation_l2re"])
-           for c,r in anchors if c.get("initialization_audit")]
-    table(output/"initialization-audit",audit)
+    if read(root/"protocol.json").get("mode") != "final-only":
+        anchors=[read_task(root,t) for t in read(root/"recipes.json")["tasks"]]
+        matched={(c["target"],c["width"],c["seed"]):r for c,r in anchors if c["label"]=="ssb-stable-a10000-log-approx-wolfe"}
+        audit=[dict(target=c["target"],width=c["width"],seed=c["seed"],glorot_l2re=r["validation_l2re"],
+                    lecun_l2re=matched[c["target"],c["width"],c["seed"]]["validation_l2re"])
+               for c,r in anchors if c.get("initialization_audit")]
+        table(output/"initialization-audit",audit)
     write_json(output/"verification.json",dict(verified=True,cases=len(rows),seeds=SEEDS["confirmation"],
         stop_reasons=dict(Counter(r["status"] for r in rows)),
         capped_and_improving=sum(r["capped_and_improving"] for r in rows),
@@ -181,6 +183,7 @@ def analyze(root):
         primary_evaluation="standard/report_l2re",report_grid="8192 quarter-cell points, separate from checkpoint selection",
         construction="Measured FP64 theorem dictionary and D=sqrt(alpha) scaled SVD, relative cutoff 2^-53; no error certificate",
         source=read(root/"gate.json")["source"],
+        protocol=read(root/"protocol.json"),
         input_sha256={str(p.relative_to(root)):hashlib.sha256(p.read_bytes()).hexdigest() for p in
             (root/"confirmation.json",root/"frozen-recipes.json",root/"frozen-rates.json",root/"construction/selected.json")}))
 
@@ -191,8 +194,9 @@ def publish(root,final=False):
     report=root/"report.json"
     runid=read(report)["id"] if report.exists() else uuid4().hex[:12]
     protocol=read(root/"protocol.json");counts=status(root)
+    campaign=protocol["campaign"]
     wb=wandb.init(entity="hazy-research",project="precision-mlps-baselines",id=runid,resume="allow",
-        name=CAMPAIGN,group=CAMPAIGN+"-analysis",job_type="analysis",dir=str(root),config=protocol)
+        name=campaign,group=campaign+"-analysis",job_type="analysis",dir=str(root),config=protocol)
     receipt=dict(id=runid,url=wb.url)
     write_json(report,receipt)
     wb.summary.update(dict(status="complete" if final else "in_progress",phase_counts=counts,
@@ -203,7 +207,7 @@ def publish(root,final=False):
             for path in sorted(root.glob("*.json")):
                 if path.name != "report.json":tar.add(path,arcname=path.name)
             tar.add(root/"configs",arcname="configs")
-        artifact=wandb.Artifact(CAMPAIGN,type="paper-evidence",metadata=dict(final=final,counts=counts))
+        artifact=wandb.Artifact(campaign,type="paper-evidence",metadata=dict(final=final,counts=counts))
         files=[archive,root/"source.tar.gz"]
         if final:
             files += sorted((root/"figures").glob("*"))+sorted((root/"construction").glob("*.json"))

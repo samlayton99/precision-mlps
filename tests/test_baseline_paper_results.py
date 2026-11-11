@@ -60,3 +60,34 @@ def test_one_row_figure_exports_both_evaluations_and_preserves_missing_construct
     assert all(r["construction_l2re"] is None for r in stats if r["width"]<32)
     invalid=deepcopy(refs);invalid[-1]=invalid[0]
     with pytest.raises(ValueError,match="construction coverage"):draw(rows,invalid,tmp_path)
+
+
+def test_final_only_collection_uses_its_frozen_campaign_id(tmp_path,monkeypatch):
+    import json
+    from pathlib import Path
+    from experiments.adam_ssbroyden_baselines import paper_results as results
+    from experiments.adam_ssbroyden_baselines.paper_study import prepare_final
+    path=prepare_final(tmp_path)
+    first=json.loads(path.read_text())["tasks"][0]
+    cfg=json.loads(Path(first["config"]).read_text())
+    write_json(tmp_path/"gate.json",dict(source={}))
+    monkeypatch.setattr(results,"read_task",lambda *a:(cfg,dict(complete=False)))
+    with pytest.raises(ValueError,match="verified terminal"):results.collect(tmp_path)
+
+
+def test_final_only_analysis_does_not_require_tuning_or_initialization_audit(tmp_path,monkeypatch):
+    import json
+    from experiments.adam_ssbroyden_baselines import paper_results as results
+    from experiments.adam_ssbroyden_baselines.paper_study import prepare_final
+    prepare_final(tmp_path)
+    write_json(tmp_path/"gate.json",dict(source={}))
+    (tmp_path/"construction").mkdir()
+    write_json(tmp_path/"construction/verification.json",dict(verified=True))
+    write_json(tmp_path/"construction/selected.json",[])
+    rows=[dict(r,status="update_cap_reached",capped_and_improving=False) for r in synthetic_rows()]
+    monkeypatch.setattr(results,"collect",lambda _:rows)
+    monkeypatch.setattr(results,"draw",lambda rows,refs,out:out.mkdir())
+    results.analyze(tmp_path)
+    assert (tmp_path/"figures/per-seed-results.csv").exists()
+    assert not (tmp_path/"figures/initialization-audit.json").exists()
+    assert json.loads((tmp_path/"figures/verification.json").read_text())["cases"]==594

@@ -215,6 +215,9 @@ def prepare_final(root):
 
 def prepare(root,phase):
     root.mkdir(parents=True,exist_ok=True)
+    protocol=root/"protocol.json"
+    if protocol.exists() and json.loads(protocol.read_text()).get("mode")=="final-only":
+        raise ValueError("Final-only campaigns cannot prepare tuning phases")
     path = root/(phase+".json")
     if path.exists():return path
     if phase == "recipes":

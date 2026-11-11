@@ -10,12 +10,19 @@ import subprocess
 import time
 
 from .campaign_study import execute
-from .paper_study import prepare, read_task
-from .run import write_json
+from .paper_study import prepare, prepare_final, read_task
+from .run import source_record, write_json
 
 PHASES = ("recipes","lr0","lr1","lr2","confirmation")
 PACK = 4
 CODE = Path(__file__).resolve().parents[2]
+
+
+def phases(root):
+    protocol=root/"protocol.json"
+    if protocol.exists() and json.loads(protocol.read_text()).get("mode")=="final-only":
+        return ("preflight","confirmation")
+    return PHASES
 
 
 def tasks(root,phase):
@@ -28,12 +35,39 @@ def pending(root,phase):
 
 def status(root):
     result = {}
-    for phase in PHASES:
+    for phase in phases(root):
         if not (root/(phase+".json")).exists():continue
         rows = [read_task(root,t)[1] for t in tasks(root,phase)]
         result[phase] = dict(expected=len(rows),verified=sum(r["complete"] for r in rows),
             states=dict(Counter(r["status"] for r in rows)))
     return result
+
+
+def verify_preflight(root):
+    """Accept the first 18 final cases using their GPU artifact replays."""
+    source=source_record();initial={};checks=[]
+    expected={task["output"]:task for task in tasks(root,"confirmation")}
+    for task in tasks(root,"preflight"):
+        cfg,row=read_task(root,task)
+        if not row["complete"] or task["output"] not in expected:
+            raise ValueError("Preflight must contain verified final-sweep cases")
+        if task["config"] != expected[task["output"]]["config"]:
+            raise ValueError("Preflight configuration differs from confirmation")
+        path=Path(task["output"])
+        if json.loads((path/"source.json").read_text()) != source:
+            raise ValueError("Preflight source differs from the frozen sweep")
+        hashes=json.loads((path/"hashes.json").read_text())
+        key=(cfg["target"],cfg["width"],cfg["seed"])
+        matched=tuple(hashes[k] for k in ("initialization","training_grid","validation_grid"))
+        if initial.setdefault(key,matched) != matched:raise ValueError("Unmatched preflight initialization/data")
+        execution=json.loads((path/"execution.json").read_text())
+        checks.append(dict(case=row["case"],method=cfg["method"],width=cfg["width"],
+            status=row["status"],model=row["model_artifact"],
+            wall_seconds=sum(r["total_seconds"] for r in execution)))
+    if len(checks)!=18 or len({r["case"] for r in checks})!=18:
+        raise ValueError("Preflight requires the 18 distinct planned final cases")
+    write_json(root/"gate.json",dict(verified=True,source=source,checks=checks,
+        scope="First 18 final-sweep trajectories, including GPU checkpoint replay; no accuracy threshold"))
 
 
 def worker(root,phase,attempt,index):
@@ -64,6 +98,8 @@ def worker(root,phase,attempt,index):
 
 
 def submit(root,jobs,phase,attempt=0):
+    if phases(root) != PHASES and phase not in (*phases(root),"reference"):
+        raise ValueError("Final-only mode cannot submit tuning or additional training phases")
     key = f"{phase}:{attempt}"
     if key in jobs["submitted"]:raise ValueError("Phase attempt is already submitted")
     mode = phase if phase in ("gate","reference") else "worker"
@@ -99,7 +135,7 @@ def submit(root,jobs,phase,attempt=0):
     return True
 
 
-def advance(root,after=None,attempt=0):
+def advance(root,after=None,attempt=0,final_only=False):
     from .paper_results import publish
     root.mkdir(parents=True,exist_ok=True);(root/"logs").mkdir(exist_ok=True)
     with (root/"pipeline.lock").open("w") as lock:
@@ -109,9 +145,11 @@ def advance(root,after=None,attempt=0):
             source=(CODE/"SOURCE_REVISION").read_text().strip(),submitted={},status="preflight")
         if after is None:
             if jobs["submitted"]:raise ValueError("Campaign is already running")
-            prepare(root,"recipes")
+            final_only = final_only or phases(root) != PHASES
+            if final_only:prepare_final(root)
+            else:prepare(root,"recipes")
             publish(root,final=False)
-            submit(root,jobs,"gate")
+            submit(root,jobs,"preflight" if final_only else "gate")
             return
         key = f"{after}:{attempt}"
         if jobs["submitted"][key].get("handled"):return
@@ -138,13 +176,15 @@ def advance(root,after=None,attempt=0):
             jobs["submitted"][key]["handled"] = True
             write_json(jobs_path,jobs)
             return
+        if after == "preflight":verify_preflight(root)
         write_json(root/"status.json",status(root))
         publish(root,final=False)
-        next_index = 0 if after == "gate" else PHASES.index(after)+1
+        order=phases(root)
+        next_index = 0 if after == "gate" else order.index(after)+1
         jobs["submitted"][key]["handled"] = True
-        while next_index < len(PHASES):
-            phase = PHASES[next_index]
-            prepare(root,phase)
+        while next_index < len(order):
+            phase = order[next_index]
+            if order == PHASES:prepare(root,phase)
             if submit(root,jobs,phase):return
             next_index += 1
         submit(root,jobs,"reference")
@@ -154,9 +194,10 @@ if __name__ == "__main__":
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root",type=Path,required=True)
     parser.add_argument("--worker",action="store_true");parser.add_argument("--status",action="store_true")
+    parser.add_argument("--final-only",action="store_true",help="Run only the fixed 594-case comparison")
     parser.add_argument("--phase");parser.add_argument("--attempt",type=int,default=0)
     parser.add_argument("--index",type=int,default=0)
     args=parser.parse_args()
     if args.status:print(json.dumps(status(args.root)),flush=True)
     elif args.worker:worker(args.root,args.phase,args.attempt,args.index)
-    else:advance(args.root,args.phase,args.attempt)
+    else:advance(args.root,args.phase,args.attempt,args.final_only)
