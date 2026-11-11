@@ -165,9 +165,9 @@ def main(precision_choice="rule", precision_width=1024, *, comparison_data=None,
             errors = [r["relative_l2"][j] for r in refinement]
         axes[0].plot(widths, errors, color=color, marker=marker, ms=2.5, lw=1.8,
                      label=display_labels[name])
-    axes[0].set_xscale("log", base=2)
-    axes[0].set_xlim(cc["width_min"], 1024)
-    axes[0].xaxis.set_major_locator(FixedLocator([64, 128, 256, 512, 1024]))
+    axes[0].set_xscale("linear")
+    axes[0].set_xlim(0, 1024)
+    axes[0].xaxis.set_major_locator(FixedLocator([0, 256, 512, 768, 1024]))
     axes[0].xaxis.set_major_formatter(FuncFormatter(lambda x, _: f"{x:g}"))
     axes[0].xaxis.set_minor_locator(NullLocator())
     axes[0].set_xlabel(r"Total width $W$")
@@ -273,8 +273,7 @@ def main(precision_choice="rule", precision_width=1024, *, comparison_data=None,
             for tick, value in zip(ax.yaxis.get_major_ticks(), ax.yaxis.get_majorticklocs()):
                 tick.gridline.set_visible(int(round(np.log10(value))) % 2 == 0)
             ax.set_axisbelow(True)
-        axes[0].xaxis.set_minor_locator(FixedLocator(
-            [w * m for w in (64, 128, 256, 512) for m in (1.25, 1.5, 1.75)]))
+        axes[0].xaxis.set_minor_locator(NullLocator())
         axes[1].set_xscale("linear")
         axes[1].set_xlim(.05, .65)
         axes[1].xaxis.set_major_locator(FixedLocator([.05, .25, .45, .65]))
@@ -345,7 +344,7 @@ def main(precision_choice="rule", precision_width=1024, *, comparison_data=None,
     plt.close(fig)
     provenance = {"sources": {str(p.relative_to(ROOT)): hashlib.sha256(p.read_bytes()).hexdigest()
                               for p in sources},
-                  "panels": {"a": "Eight targets, saved width sweep displayed from 64 to 1024, lambda=0.25, FP64",
+                  "panels": {"a": "Eight targets, widths 64 to 1024 on a linear axis, logarithmic error, lambda=0.25, FP64",
                              "b": "Chirp, widths " + "/".join(map(str, bandwidth_widths)) + ", FP64",
                              "c": f"Chirp, W={precision_config['width']}, integer p=8..53, {precision_choice} lambda"},
                   "precision_model": {"a_b": "Native FP64 features and readout evaluation",
