@@ -80,3 +80,38 @@ def test_phase_handoffs_reuse_exact_anchors_and_finish_with_fresh_seeds(tmp_path
         if (cfg["method"],cfg["target"],cfg["width"])==("adam","sine",8):
             assert cfg["adaptive"]["learning_rate"]==pytest.approx(.01*27)
     assert study.prepare(tmp_path,"confirmation")==tmp_path/"confirmation.json"
+
+
+def test_final_only_has_594_cases_and_preflight_is_not_extra_training(tmp_path):
+    import json
+    from pathlib import Path
+    from experiments.adam_ssbroyden_baselines.paper_study import prepare_final, FINAL_LABELS, FINAL_CAMPAIGN
+    path=prepare_final(tmp_path)
+    tasks=json.loads(path.read_text())["tasks"]
+    configs=[json.loads(Path(t["config"]).read_text()) for t in tasks]
+    preflight=json.loads((tmp_path/"preflight.json").read_text())["tasks"]
+    assert len(tasks)==len({t["output"] for t in tasks})==594
+    assert len(preflight)==18 and {t["output"] for t in preflight}<={t["output"] for t in tasks}
+    assert len(set(t["output"] for t in tasks)-set(t["output"] for t in preflight))==576
+    assert Counter(c["method"] for c in configs)==dict.fromkeys(METHODS,99)
+    for c in configs:
+        assert c["recipe_label"]==FINAL_LABELS[c["method"]]
+        assert c["campaign"]==FINAL_CAMPAIGN and c["seed"] in (20,21,22)
+        assert c["initialization"]=="lecun_normal" and c["stage"]=="confirmation"
+        assert c["cap"]==(200000 if c["method"] in ("adam","muon") else 30000)
+        assert c["warmup_updates"]==(10000 if c["method"] in ("bfgs","ssbroyden","lbfgs") else 0)
+        if c["method"] in ADAPTIVE:
+            assert c["adaptive"]["learning_rate"]==(.1 if c["method"]=="muon" else .01)
+    initial=[json.loads(Path(t["config"]).read_text()) for t in preflight]
+    assert {c["seed"] for c in initial}=={20}
+    assert {(c["target"],c["width"]) for c in initial}=={("sine",8),("sine_mixture",128),("runge",1024)}
+    assert Counter(c["method"] for c in initial)==dict.fromkeys(METHODS,3)
+    assert not any((tmp_path/(p+".json")).exists() for p in ("recipes","lr0","lr1","lr2"))
+    assert prepare_final(tmp_path)==path
+
+
+def test_final_only_refuses_to_repurpose_a_tuning_campaign(tmp_path):
+    from experiments.adam_ssbroyden_baselines.paper_study import prepare_final
+    from experiments.adam_ssbroyden_baselines.run import write_json
+    write_json(tmp_path/"protocol.json",dict(campaign="existing-tuning"))
+    with pytest.raises(ValueError,match="new output directory"):prepare_final(tmp_path)

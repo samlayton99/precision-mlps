@@ -14,6 +14,7 @@ from .campaign_study import TARGETS, manifest
 from .run import write_json
 
 CAMPAIGN = "paper-width-fp64-20261111"
+FINAL_CAMPAIGN = "paper-width-fp64-final-20261111"
 METHODS = ("ssbroyden", "bfgs", "lbfgs", "adam", "muon", "soap")
 ADAPTIVE = ("adam", "muon", "soap")
 WIDTHS = (8,12,16,24,32,48,64,128,256,512,1024)
@@ -21,6 +22,9 @@ ANCHORS = (16,128,512)
 SEEDS = dict(development=[10,11,12], confirmation=[20,21,22])
 COUNTS = dict(ssbroyden=6,bfgs=8,lbfgs=7,adam=5,muon=6,soap=7)
 FAILURES = {"nonfinite", "search_failed", "non_descent", "no_representable_step"}
+FINAL_LABELS = dict(ssbroyden="ssb-stable-a10000-log-approx-wolfe", bfgs="bfgs-approx-wolfe",
+    lbfgs="lbfgs-m300-log-gradient-a10000", adam="adam-lr0.01-eps1e-32",
+    muon="muon-lr0.1-cosine", soap="soap-lr0.01-eps1e-16")
 
 
 def changed(base, suffix, **changes):
@@ -157,17 +161,56 @@ def extension_exponent(candidates):
     return None
 
 
-def final_specs(frozen,rates):
+def final_specs(frozen,rates,campaign=CAMPAIGN):
     result = []
     for seed,target,width,method in product(SEEDS["confirmation"],TARGETS,WIDTHS,METHODS):
         recipe = deepcopy(frozen[method])
         if method in ADAPTIVE:
             recipe["adaptive"]["learning_rate"] = rates[method,target,width]
         cfg = spec(recipe,target,width,seed,"confirmation")
-        cfg.update(recipe_label=recipe["label"],label=method+"-final")
+        cfg.update(recipe_label=recipe["label"],label=method+"-final",campaign=campaign)
         result.append(cfg)
     assert len(result) == 594
     return result
+
+
+def prepare_final(root):
+    """Freeze the six agreed historical recipes; preflight reuses 18 final cases."""
+    root.mkdir(parents=True,exist_ok=True)
+    protocol = root/"protocol.json"
+    if protocol.exists():
+        if json.loads(protocol.read_text()).get("mode") != "final-only":
+            raise ValueError("Use a new output directory for the final-only sweep")
+        if (root/"confirmation.json").exists() and (root/"preflight.json").exists():
+            return root/"confirmation.json"
+    frozen = {r["method"]:r for r in recipes() if r["label"]==FINAL_LABELS[r["method"]]}
+    assert set(frozen) == set(METHODS)
+    rates = {(m,t,w):frozen[m]["adaptive"]["learning_rate"] for m,t,w in product(ADAPTIVE,TARGETS,WIDTHS)}
+    write_json(protocol,dict(campaign=FINAL_CAMPAIGN,mode="final-only",methods=METHODS,
+        targets=TARGETS,widths=WIDTHS,seed_sets=SEEDS,initialization="lecun_normal",
+        training_samples=4096,validation_samples=8192,report_samples=8192,
+        confirmation_cases=594,preflight_cases=18,preflight_is_confirmation_subset=True,
+        tuning_enabled=False,max_concurrent_gpus=3,global_deadline=None,
+        update_caps=dict(adam=200000,muon=200000,soap=30000,lbfgs=30000,bfgs=30000,ssbroyden=30000)))
+    write_json(root/"frozen-recipes.json",dict(status="frozen",recipes=frozen,
+        basis="Transferred from completed historical development experiments; no new recipe selection",
+        limitation="Fixed for this comparison; not retuned for LeCun initialization"))
+    write_json(root/"frozen-rates.json",dict(status="frozen",basis="Fixed historical rates, no per-cell tuning",
+        selections=[dict(method=m,target=t,width=w,learning_rate=rate) for (m,t,w),rate in rates.items()]))
+    path = root/"confirmation.json"
+    if not path.exists():manifest(final_specs(frozen,rates,FINAL_CAMPAIGN),root,"confirmation",rung=200000)
+    data = json.loads(path.read_text())
+    preflight = []
+    anchors = {("sine",8),("sine_mixture",128),("runge",1024)}
+    for task in data["tasks"]:
+        task["purpose"] = "confirmation"
+        cfg = json.loads(Path(task["config"]).read_text())
+        if cfg["seed"] == 20 and (cfg["target"],cfg["width"]) in anchors:
+            preflight.append(dict(task,purpose="preflight"))
+    assert len(preflight)==18
+    write_json(path,data)
+    write_json(root/"preflight.json",dict(name="preflight",subset_of="confirmation",tasks=preflight))
+    return path
 
 
 def prepare(root,phase):
