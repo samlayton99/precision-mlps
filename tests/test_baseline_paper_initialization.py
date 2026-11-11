@@ -11,6 +11,18 @@ jax.config.update("jax_enable_x64", True)
 SEEDS = dict(development=[10,11,12], confirmation=[20,21,22])
 
 
+def test_lecun_matches_continuous_mlps_flax_reference_parameters():
+    # Independently exported from continuous-mlps's installed Flax 0.12.2/JAX
+    # 0.8.2: two FP64 nnx.Linear layers, shared nnx.Rngs(10), widths [1,8,1].
+    reference = np.array([
+        .6733822155003468, .75178448665644, 1.2404765000326834, -1.1949280829662805,
+        .6240435517582853, -.9732872297344689, -.966758365275463, -1.9428414025231335,
+        -.6684726788996949, -.49908154521096676, .014864508651801138, -.009622439733543054,
+        -.49136837780633197, -.40169208788522504, -.33219313775759457, -.07906822099551068])
+    p = np.asarray(problem("sine",8,10,16,"lecun_normal")[0])
+    np.testing.assert_allclose(np.r_[p[:8],p[16:-1]],reference,rtol=3e-15,atol=2e-16)
+
+
 def test_lecun_has_width_independent_hidden_scale_and_fan_in_readout():
     for width in (1024,4096):
         p,_,_,_=problem("sine",width,10,16,"lecun_normal")

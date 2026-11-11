@@ -41,7 +41,9 @@ def problem(name, width, seed, samples, initialization="glorot"):
                               rng.uniform(-bound, bound, width), 0.], dtype=jnp.float64)
     elif initialization == "lecun_normal":
         # continuous-mlps uses nnx.Linear's LeCun-normal default for both layers.
-        hidden_key, readout_key = jax.random.split(jax.random.PRNGKey(seed))
+        # NNX consumes kernel/bias keys in order: hidden kernel 0, readout 2.
+        root_key = jax.random.key(seed)
+        hidden_key, readout_key = (jax.random.fold_in(root_key, i) for i in (0,2))
         initialize = jax.nn.initializers.lecun_normal()
         p = jnp.concatenate((initialize(hidden_key, (1, width), jnp.float64).ravel(),
                              jnp.zeros(width, dtype=jnp.float64),
