@@ -43,3 +43,19 @@ def test_invalid_envelopes_are_not_silently_used():
     x = jnp.linspace(-1., 1., 128)
     saved, info = construct("runge", 64, .25, x, target("runge", x))
     assert saved is None and info["status"] == "invalid_envelope_pole_distance"
+
+
+def test_paper_small_widths_count_halo_and_record_unavailable_construction():
+    from experiments.adam_ssbroyden_baselines.paper_study import WIDTHS, TARGETS
+    from experiments.adam_ssbroyden_baselines.theorem_svd import BANDWIDTHS
+    x = jnp.linspace(-1., 1., 64)
+    for width in WIDTHS:
+        assert len(geometry(width)[2]) == width
+    for name in TARGETS:
+        for width in (8, 12, 16):
+            for bandwidth in BANDWIDTHS:
+                saved, info = construct(name, width, bandwidth, x, target(name, x))
+                assert saved is None and info["status"] == "invalid_envelope_pole_distance"
+    for bandwidth in BANDWIDTHS:
+        saved, _ = construct("runge", 24, bandwidth, x, target("runge", x))
+        assert saved is None

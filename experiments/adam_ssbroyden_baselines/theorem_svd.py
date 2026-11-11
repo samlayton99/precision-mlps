@@ -90,7 +90,7 @@ def construct(name, width, bandwidth, x, y):
         full_certificate=False, parameter_hash=digest_arrays(p))
 
 
-def run(output):
+def run(output, widths=WIDTHS):
     jax.config.update("jax_enable_x64", True)
     if len(jax.devices()) != 1 or jax.devices()[0].platform != "gpu":
         raise RuntimeError("Use one allocated GPU for the campaign's FP64 feature/evaluation arithmetic")
@@ -101,7 +101,7 @@ def run(output):
     with threadpool_limits(limits=2):
         for name in TARGETS:
             y, yv = target(name, x), target(name, xv)
-            for width in WIDTHS:
+            for width in widths:
                 best = None
                 for bandwidth in BANDWIDTHS:
                     start = time.monotonic()
@@ -119,7 +119,11 @@ def run(output):
                     candidates.append(row)
                     print(json.dumps(row), flush=True)
                     write_json(output/"candidates.json", candidates)
-                assert best is not None
+                if best is None:
+                    selected.append(dict(target=name, width=width,
+                        status="invalid_envelope_pole_distance", selected=None))
+                    write_json(output/"selected.json", selected)
+                    continue
                 # Selection is frozen before looking at the separate report grid.
                 with np.load(output/best["model"]) as saved:
                     p = saved["parameters"]
@@ -134,7 +138,7 @@ def run(output):
                  root/"docs/appendix_notes/paper_v5_replacements/construction_appendix.tex"):
         source["files"][str(path.relative_to(root))] = hashlib.sha256(path.read_bytes()).hexdigest()
     write_json(output/"source.json", source)
-    write_json(output/"protocol.json", dict(precision="float64", relative_svd_cutoff=RCOND,
+    write_json(output/"protocol.json", dict(precision="float64", relative_svd_cutoff=RCOND, widths=widths,
         solver="scipy.linalg.svd gesvd; full singular spectrum", scaling="D_jj=sqrt(alpha_j)",
         halo="ceil(sqrt(N))", bandwidths=BANDWIDTHS, delta=DELTAS,
         selection="minimum standard validation L2RE across valid bandwidths",
