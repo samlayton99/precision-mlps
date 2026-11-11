@@ -48,3 +48,35 @@ def test_lr_expands_only_a_winning_boundary_and_keeps_numerics():
     c=configuration(rate_spec(recipe,"runge",8,10,-2,"lr1"))
     assert c["adaptive"]["eps"]==1e-32
     assert c["adaptive"]["learning_rate"]==pytest.approx(.01/9)
+
+
+def test_phase_handoffs_reuse_exact_anchors_and_finish_with_fresh_seeds(tmp_path,monkeypatch):
+    import json
+    from pathlib import Path
+    from experiments.adam_ssbroyden_baselines import paper_study as study
+    def read_task(root,task):
+        cfg=json.loads((root/"configs"/Path(task["config"]).name).read_text())
+        exponent=task.get("lr_exponent",0)
+        # Only Adam/sine/8 improves to the upper boundary, through both expansions.
+        error=3.**-exponent if (cfg["method"],cfg["target"],cfg["width"])==("adam","sine",8) else 1+abs(exponent)
+        row={k:cfg[k] for k in ("method","target","width","seed")}
+        return cfg,dict(row,case=Path(task["output"]).name,complete=True,validation_l2re=error,
+                        status="update_cap_reached",seconds=1.)
+    monkeypatch.setattr(study,"read_task",read_task)
+    def tasks(phase):return json.loads(study.prepare(tmp_path,phase).read_text())["tasks"]
+    assert len(tasks("recipes"))==1080
+    initial=tasks("lr0")
+    assert len(initial)==891 and sum(t.get("reused_recipe_anchor",False) for t in initial)==81
+    for task in initial:
+        if task.get("reused_recipe_anchor"):
+            cfg,_=read_task(tmp_path,task)
+            assert cfg["pilot_phase"]=="recipes" and task["lr_exponent"]==0
+    assert len(tasks("lr1"))==3 and len(tasks("lr2"))==3
+    final=tasks("confirmation")
+    assert len(final)==594
+    for task in final:
+        cfg,_=read_task(tmp_path,task)
+        assert cfg["seed"] in (20,21,22)
+        if (cfg["method"],cfg["target"],cfg["width"])==("adam","sine",8):
+            assert cfg["adaptive"]["learning_rate"]==pytest.approx(.01*27)
+    assert study.prepare(tmp_path,"confirmation")==tmp_path/"confirmation.json"
