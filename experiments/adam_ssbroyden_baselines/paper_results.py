@@ -117,7 +117,6 @@ def draw(rows,construction,output):
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
     from matplotlib.lines import Line2D
-    from matplotlib.ticker import NullFormatter
     coverage(rows)
     reference={(r["target"],r["width"]):r for r in construction}
     if len(construction)!=33 or set(reference)!=set(product(TARGETS,WIDTHS)):
@@ -147,9 +146,9 @@ def draw(rows,construction,output):
                     ax.fill_between(WIDTHS,lower,upper,color=colors[method],alpha=.10,lw=0.)
                 ref=[reference[target,w] for w in WIDTHS if reference[target,w]["status"]=="complete"]
                 ax.plot([r["width"] for r in ref],[r["selected"][metric] for r in ref],"s--",color="#171717",ms=3,lw=1.6)
-                ax.set(xscale="log",yscale="log",xlim=(7,1180),xlabel="Hidden neurons",title=TITLES[target])
-                ax.set_xticks((8,32,128,512,1024),("8","32","128","512","1024"))
-                ax.xaxis.set_minor_formatter(NullFormatter());ax.tick_params(axis="x",labelsize=7)
+                ax.set(xscale="linear",yscale="log",xlim=(0,1050),xlabel="Hidden neurons",title=TITLES[target])
+                ax.set_xticks((0,256,512,768,1024))
+                ax.tick_params(axis="x",labelsize=7)
                 ax.grid(alpha=.18,which="major")
             axes[0].set_ylabel(r"Relative $L^2$ error")
             handles=[Line2D([],[],color=colors[m],marker="o",ms=3,lw=1.2,label=labels[m]) for m in METHODS]
