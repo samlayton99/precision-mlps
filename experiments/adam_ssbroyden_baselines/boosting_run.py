@@ -1,0 +1,383 @@
+"""Train and verify one bounded residual ensemble; retain full-model validation winners."""
+import argparse
+import gzip
+import hashlib
+import json
+from pathlib import Path
+import shutil
+import signal
+import tempfile
+import time
+from uuid import uuid4
+
+import equinox as eqx
+import jax
+import jax.numpy as jnp
+import numpy as np
+
+from .adaptive import AdaptiveRecipe, make_adaptive_solver
+from .addons import build_training
+from .boosting import (VARIANTS, correction, ensemble, initialize, merge_tanh,
+                       normalize_residual, squared_norm)
+from .campaign_run import append_history
+from .optimizers import Recipe, STATUS
+from .run import (digest_arrays, load_tree, plateau_initial, plateau_step, predict,
+                  retain_validation, save_tree, source_record, target,
+                  validation_initial, write_json)
+from .stable_pairs import make_pairing, paired_predict
+
+
+def configuration(spec):
+    cfg = dict(samples=4096, validation_samples=8192, report_samples=8192,
+               warmup_updates=10000, cap=30000, plateau_windows=[2000,5000,10000],
+               plateau_tolerance=1e-6, campaign="boosting-fp64-20261112")
+    cfg.update(spec)
+    cfg.update(VARIANTS[cfg["variant"]])
+    cfg["objective"] = "log_squared_l10" if cfg["kind"] == "spectral" else "log_mse"
+    cfg["primary_evaluation"] = "merged_standard" if cfg["kind"] == "tanh" else "staged_standard"
+    if not 0 < cfg["warmup_updates"] <= 10000 or not 0 < cfg["cap"] <= 30000:
+        raise ValueError("Correction budgets cannot exceed the approved per-stage caps")
+    return cfg
+
+
+def grids(cfg):
+    xs = dict(train=jnp.linspace(-1.,1.,cfg["samples"],dtype=jnp.float64),
+              validation=-1+(jnp.arange(cfg["validation_samples"],dtype=jnp.float64)+.5)*2/cfg["validation_samples"],
+              report=-1+(jnp.arange(cfg["report_samples"],dtype=jnp.float64)+.25)*2/cfg["report_samples"])
+    return {k:(x,target(cfg["target"],x)) for k,x in xs.items()}
+
+
+def metrics(parent, stages, cfg):
+    result = {}
+    for name,(x,y) in grids(cfg).items():
+        for label,staged in (("primary",False),("staged",True)):
+            error = jax.jit(lambda:ensemble(parent,stages,cfg["kind"],x,staged)-y)()
+            result[label+"/"+name+"_mse"] = float(jnp.mean(error**2))
+            result[label+"/"+name+"_l2re"] = float(jnp.linalg.norm(error)/jnp.linalg.norm(y))
+    if cfg["kind"] == "tanh":
+        merged = merge_tanh(parent,stages)
+        pairing = make_pairing(merged,grids(cfg)["train"][0])
+        for name,(x,y) in grids(cfg).items():
+            error = jax.jit(lambda:paired_predict(merged,x,pairing)-y)()
+            result["stable/"+name+"_l2re"] = float(jnp.linalg.norm(error)/jnp.linalg.norm(y))
+    return result
+
+
+def save_model(root, parent, stages, cfg):
+    arrays = dict(parent=np.asarray(parent))
+    for i,s in enumerate(stages):
+        arrays.update({f"parameters_{i}":np.asarray(s["parameters"]),
+                       f"scale_{i}":np.asarray(s["scale"]),
+                       f"amplitudes_{i}":np.asarray(s["fixed"]["amplitudes"])})
+    if cfg["kind"] == "tanh":
+        arrays["merged_parameters"] = np.asarray(merge_tanh(parent,stages))
+    with (root/"best-validation.tmp").open("wb") as stream:
+        np.savez(stream,**arrays)
+    (root/"best-validation.tmp").replace(root/"best-validation.npz")
+
+
+def load_model(root):
+    with np.load(root/"best-validation.npz",allow_pickle=False) as saved:
+        parent = jnp.asarray(saved["parent"])
+        stages = [dict(parameters=jnp.asarray(saved[f"parameters_{i}"]),scale=jnp.asarray(saved[f"scale_{i}"]),
+                       fixed=dict(amplitudes=jnp.asarray(saved[f"amplitudes_{i}"])))
+                  for i in range(sum(k.startswith("parameters_") for k in saved.files))]
+        if any(a.dtype != np.float64 or not np.all(np.isfinite(a)) for a in saved.values()):
+            raise ValueError("Nonfinite or non-FP64 model artifact")
+    return parent,stages
+
+
+def phase_components(parent, stages, cfg, p, fixed, scale, normalized, phase, prior_val=None, warmup_actual=None):
+    """Optimize a normalized correction; select using the deployed complete model."""
+    data = grids(cfg); x,y = data["train"]; vx,vy = data["validation"]
+    pairing = make_pairing(p,x) if cfg["kind"] == "tanh" and phase == "ssbroyden" else None
+    raw = lambda q:squared_norm(correction(cfg["kind"],q,x,fixed,pairing)-normalized,
+                                10 if cfg["kind"] == "spectral" else 2)
+    def complete(q,grid):
+        return ensemble(parent,[*stages,dict(parameters=q,scale=scale,fixed=fixed)],cfg["kind"],grid)
+    train = lambda q:jnp.mean((complete(q,x)-y)**2)
+    validation = lambda q:jnp.mean((complete(q,vx)-vy)**2)
+    if phase == "adam":
+        st,step = make_adaptive_solver(raw,p,AdaptiveRecipe(horizon=cfg["warmup_updates"]))
+        val = validation_initial(p,validation)
+        baseline = jnp.mean((ensemble(parent,stages,cfg["kind"],vx)-vy)**2)
+        val = dict(val,best_f=jnp.minimum(val["best_f"],baseline),
+                   best_kind=jnp.where(baseline <= val["best_f"],-1,0))
+    else:
+        setup = dict(anchor=p,reference_mse=jax.jit(raw)(p))
+        st,step,*_ = build_training(p,x,raw,validation,Recipe(line_search="approx-wolfe"),
+                                   objective="log",recovery="gradient-scaled",setup=setup)
+        val = dict(prior_val,current_f=validation(p))
+    bundle = (st,plateau_initial(st["best_f"]),val)
+    offset = 0 if phase == "adam" else (cfg["warmup_updates"] if warmup_actual is None else warmup_actual)
+
+    @eqx.filter_jit
+    def advance(bundle,length):
+        def one(b):
+            old,plateau,val = b
+            st = step(old)
+            accepted = st["steps"] > old["steps"]
+            if phase == "ssbroyden":
+                plateau,done = plateau_step(plateau,st["best_f"],accepted,
+                                            tuple(cfg["plateau_windows"]),cfg["plateau_tolerance"])
+                st = dict(st,status=jnp.where((st["status"] == 0)&done,5,st["status"]))
+            val = jax.lax.cond(accepted,
+                lambda v:retain_validation(v,st["x"],validation,1,offset+st["steps"]),lambda v:v,val)
+            current = val["current_f"]
+            trial = (st["best_f"] < old["best_f"]) & jnp.any(st["best_x"] != st["x"])
+            val = jax.lax.cond(trial,
+                lambda v:retain_validation(v,st["best_x"],validation,2,offset+st["steps"]),lambda v:v,val)
+            return st,plateau,dict(val,current_f=current)
+        def scan(b,_):
+            old = b[0]
+            out = jax.lax.cond(old["status"] == 0,one,lambda b:b,b)
+            st,_,val = out
+            trace = dict(accepted=st["steps"]>old["steps"],updates=st["steps"],
+                train_mse=train(st["x"]),validation_mse=val["current_f"],
+                best_validation_mse=val["best_f"],normalized_squared_norm=st["f"],
+                calls=st["calls"],resets=st.get("resets",jnp.array(0)),
+                failure=st.get("last_failure",st["status"]))
+            return out,trace
+        return jax.lax.scan(scan,bundle,None,length=length)
+    return bundle,advance
+
+
+def import_parent(root, cfg):
+    source = Path(cfg["parent"]); folder = root/"parent"; folder.mkdir(exist_ok=True)
+    names = ("best-validation.npz","pairing.npz","config.json","summary.json","source.json",
+             "verification.json","hashes.json","artifacts.json")
+    for name in names:
+        if not (folder/name).exists():shutil.copy2(source/name,folder/name)
+        if (folder/name).read_bytes() != (source/name).read_bytes():
+            raise ValueError("Frozen parent changed: "+name)
+    pcfg = json.loads((folder/"config.json").read_text())
+    for key,value in dict(target=cfg["target"],width=cfg["parent_width"],seed=cfg["seed"],
+                          samples=cfg["samples"],validation_samples=cfg["validation_samples"]).items():
+        if pcfg[key] != value:raise ValueError("Parent configuration mismatch: "+key)
+    if not json.loads((folder/"verification.json").read_text())["verified"]:
+        raise ValueError("Parent is not verified")
+    with np.load(folder/"best-validation.npz") as saved:p=jnp.asarray(saved["parameters"])
+    if p.dtype != jnp.float64 or not np.all(np.isfinite(p)):raise ValueError("Invalid parent parameters")
+    summary = json.loads((folder/"summary.json").read_text())
+    x,y = grids(cfg)["train"]
+    actual = float(jax.jit(lambda:jnp.mean((predict(p,x)-y)**2))())
+    expected = summary["selected"]["standard/train_mse"]
+    np.testing.assert_allclose(actual,expected,rtol=1e-8,
+                               atol=128*np.finfo(float).eps*np.sqrt(expected)+128*np.finfo(float).eps**2)
+    record = dict(parameters_sha256=digest_arrays(p),total_updates=summary["total_updates"],
+        training_seconds=summary["optimizer_seconds"]+summary["warmup_seconds"],
+        files={name:hashlib.sha256((folder/name).read_bytes()).hexdigest() for name in names})
+    write_json(root/"parent-provenance.json",record)
+    return p,record
+
+
+def trim_history(path, steps):
+    if not path.exists():return
+    with gzip.open(path,"rt") as stream:
+        rows = [json.loads(line) for line in stream if line.strip()]
+    with gzip.open(path,"wt") as stream:
+        for row in rows:
+            if row["phase_updates"] <= steps:stream.write(json.dumps(row,allow_nan=False)+"\n")
+
+
+def run_phase(folder, initial, advance, cap, cfg, stage, phase, offset, stopped, wb, chunk):
+    folder.mkdir(exist_ok=True)
+    bundle = load_tree(folder/"state.npz",initial) if (folder/"state.npz").exists() else initial
+    record = json.loads((folder/"progress.json").read_text()) if (folder/"progress.json").exists() else {}
+    prior_seconds = record.get("seconds",0.)
+    history = folder/"history.jsonl.gz";trim_history(history,int(bundle[0]["steps"]))
+    norms = {k:float(jnp.mean(y*y)) for k,(_,y) in grids(cfg).items()}
+    begin = time.monotonic()
+    while int(bundle[0]["steps"]) < cap and int(bundle[0]["status"]) == 0 and not stopped[0]:
+        bundle,trace = advance(bundle,min(chunk,cap-int(bundle[0]["steps"])))
+        trace = jax.device_get(trace)
+        rows=[]
+        for i in np.flatnonzero(trace["accepted"]):
+            row={k:float(v[i]) for k,v in trace.items() if k != "accepted"}
+            local=int(row.pop("updates"))
+            row.update(stage=stage,phase=phase,phase_updates=local,new_updates=offset+local,
+                       cumulative_updates=cfg["parent_updates"]+offset+local,
+                       train_l2re=np.sqrt(row["train_mse"]/norms["train"]),
+                       validation_l2re=np.sqrt(row["validation_mse"]/norms["validation"]),
+                       best_validation_l2re=np.sqrt(row["best_validation_mse"]/norms["validation"]))
+            if all(np.isfinite(v) for v in row.values() if isinstance(v,(int,float))):rows.append(row)
+        append_history(history,rows)
+        save_tree(folder/"state.npz",bundle)
+        record=dict(updates=int(bundle[0]["steps"]),calls=int(bundle[0]["calls"]),
+                    seconds=prior_seconds+time.monotonic()-begin,status=STATUS[int(bundle[0]["status"])],
+                    resets=int(bundle[0].get("resets",0)))
+        write_json(folder/"progress.json",record)
+        if wb:
+            for row in rows:
+                if row["phase_updates"] % 20 == 0:wb.log(row)
+            wb.summary.update(dict(stage=stage,phase=phase,new_updates=offset+record["updates"],
+                best_validation_l2re=float(np.sqrt(float(bundle[2]["best_f"])/norms["validation"]))))
+    if not (folder/"state.npz").exists():save_tree(folder/"state.npz",bundle)
+    if stopped[0]:raise InterruptedError("Saved exact correction state for resume")
+    record.update(updates=int(bundle[0]["steps"]),calls=int(bundle[0]["calls"]),
+                  seconds=prior_seconds+time.monotonic()-begin,
+                  status="update_cap_reached" if int(bundle[0]["steps"]) >= cap else STATUS[int(bundle[0]["status"])],
+                  resets=int(bundle[0].get("resets",0)))
+    write_json(folder/"progress.json",record)
+    return bundle,record
+
+
+def run(args):
+    jax.config.update("jax_enable_x64",True)
+    if args.require_gpu and (len(jax.devices()) != 1 or jax.devices()[0].platform != "gpu"):
+        raise RuntimeError("Expected exactly one allocated GPU")
+    cfg=configuration(json.loads(args.config.read_text()))
+    root=args.output;root.mkdir(parents=True,exist_ok=True)
+    for name,record in (("config.json",cfg),("source.json",source_record())):
+        if (root/name).exists() and json.loads((root/name).read_text()) != record:
+            raise ValueError("Changed configuration/source; use a new pilot")
+        write_json(root/name,record)
+    parent,parentmeta=import_parent(root,cfg);cfg=dict(cfg,parent_updates=parentmeta["total_updates"])
+    stopped=[False]
+    for sig in (signal.SIGTERM,signal.SIGINT,signal.SIGUSR1):
+        signal.signal(sig,lambda *_:stopped.__setitem__(0,True))
+    wb=None
+    if args.wandb_mode != "disabled":
+        import wandb
+        idpath=root/"wandb-id.txt"
+        runid=idpath.read_text().strip() if idpath.exists() else uuid4().hex[:12]
+        idpath.write_text(runid+"\n")
+        wb=wandb.init(entity="hazy-research",project="precision-mlps-baselines",id=runid,resume="allow",
+            config=cfg,group=cfg["campaign"],name=f"{cfg['target']}-s{cfg['seed']}-{cfg['variant']}",
+            dir=str(root),job_type="boosting-pilot",settings=wandb.Settings(x_file_stream_transmit_interval=30.))
+        wb.define_metric("cumulative_updates");wb.define_metric("*",step_metric="cumulative_updates",step_sync=False)
+    stages=[];records=[];updates=0
+    baseline=metrics(parent,stages,cfg)
+    write_json(root/"baseline.json",baseline)
+    try:
+        for stage in range(1,cfg["stages"]+1):
+            folder=root/f"stage-{stage}";folder.mkdir(exist_ok=True)
+            x,y=grids(cfg)["train"]
+            previous=jax.jit(lambda:ensemble(parent,stages,cfg["kind"],x))()
+            scale,normalized=normalize_residual(y-previous)
+            if scale == 0:break
+            p,fixed,initmeta=initialize(cfg["kind"],cfg["width"],normalized,x,cfg["seed"],stage)
+            scale=jnp.asarray(scale);normalized=jnp.asarray(normalized)
+            write_json(folder/"initialization.json",dict(initmeta,scale=float(scale),
+                previous_model_hash=digest_arrays(parent,*[s["parameters"] for s in stages]),
+                residual_hash=digest_arrays(normalized)))
+            if (folder/"summary.json").exists():
+                result=json.loads((folder/"summary.json").read_text())
+                with np.load(folder/"best-validation.npz") as saved:selected=jnp.asarray(saved["parameters"])
+            else:
+                initial,advance=phase_components(parent,stages,cfg,p,fixed,scale,normalized,"adam")
+                adam,adammeta=run_phase(folder/"adam",initial,advance,cfg["warmup_updates"],cfg,stage,"adam",updates,stopped,wb,args.chunk)
+                handoff=adam[0]["best_x"]
+                initial,advance=phase_components(parent,stages,cfg,handoff,fixed,scale,normalized,"ssbroyden",adam[2],adammeta["updates"])
+                ssb,ssbmeta=run_phase(folder/"ssbroyden",initial,advance,cfg["cap"],cfg,stage,"ssbroyden",
+                                    updates+adammeta["updates"],stopped,wb,args.chunk)
+                selected=ssb[2]["best_x"]
+                kept=int(ssb[2]["best_kind"]) != -1
+                candidate=[*stages,dict(parameters=selected,scale=scale,fixed=fixed)] if kept else stages
+                selected_metrics=metrics(parent,candidate,cfg)
+                prior_metrics=records[-1]["selected"] if records else baseline
+                # The exported graph is the final arbiter at the rounding floor.
+                if selected_metrics["primary/validation_mse"] >= prior_metrics["primary/validation_mse"]:
+                    kept=False;selected_metrics=prior_metrics
+                result=dict(stage=stage,kept=kept,scale=float(scale),adam=adammeta,ssbroyden=ssbmeta,
+                    updates=adammeta["updates"]+ssbmeta["updates"],
+                    selected_origin_step=int(ssb[2]["best_step"]),selected=selected_metrics)
+                np.savez(folder/"best-validation.npz",parameters=np.asarray(selected),scale=np.asarray(scale))
+                write_json(folder/"summary.json",result)
+            if result["kept"]:stages.append(dict(parameters=selected,scale=scale,fixed=fixed))
+            updates+=result["updates"];records.append(result)
+            save_model(root,parent,stages,cfg)
+            print(json.dumps(result),flush=True)
+            if wb:
+                wb.summary.update(dict(completed_stages=stage,selected=result["selected"]))
+                wb.log(dict(stage=stage,cumulative_updates=parentmeta["total_updates"]+updates,
+                            stage_best_validation_l2re=result["selected"]["primary/validation_l2re"]))
+        save_model(root,parent,stages,cfg)
+        summary=dict(status="complete",variant=cfg["variant"],target=cfg["target"],seed=cfg["seed"],
+            completed_stages=len(records),retained_stages=len(stages),new_updates=updates,
+            cumulative_updates=parentmeta["total_updates"]+updates,parent_training_seconds=parentmeta["training_seconds"],
+            new_training_seconds=sum(r[phase]["seconds"] for r in records for phase in ("adam","ssbroyden")),
+            baseline=baseline,selected=metrics(parent,stages,cfg),stages=records,
+            trained_parameters=int(parent.size+sum((3*cfg["width"]+1 if cfg["kind"]=="tanh" else 297 if cfg["kind"]=="fourier" else 321) for _ in records)),
+            deployed_parameters=int(merge_tanh(parent,stages).size if cfg["kind"]=="tanh" else parent.size+sum(s["parameters"].size for s in stages)),
+            fixed_amplitudes=sum(int(s["fixed"]["amplitudes"].size) for s in stages),fixed_residual_scales=len(stages))
+        summary["cumulative_training_seconds"]=parentmeta["training_seconds"]+summary["new_training_seconds"]
+        write_json(root/"summary.json",summary)
+        if digest_arrays(parent) != parentmeta["parameters_sha256"]:raise ValueError("Frozen parent was modified")
+        if wb:
+            wb.summary.update(summary)
+            model=wandb.Artifact("boost-model-"+wb.id,type="model",metadata=dict(variant=cfg["variant"],selection="complete-model validation"))
+            for name in ("best-validation.npz","config.json","source.json","summary.json","parent-provenance.json","baseline.json"):
+                model.add_file(str(root/name))
+            model=wb.log_artifact(model,aliases=["best-validation"])
+            state=wandb.Artifact("boost-state-"+wb.id,type="checkpoint")
+            for path in sorted(root.rglob("*")):
+                if path.is_file() and "wandb" not in path.relative_to(root).parts and path.suffix in (".npz",".json",".gz"):
+                    state.add_file(str(path),name=str(path.relative_to(root)))
+            state=wb.log_artifact(state,aliases=["last-valid"])
+            model.wait();state.wait()
+            write_json(root/"artifacts.json",dict(model=model.qualified_name,state=state.qualified_name))
+        return summary
+    finally:
+        if wb:wb.finish()
+
+
+def verify(root,download=True):
+    jax.config.update("jax_enable_x64",True)
+    if download and (len(jax.devices())!=1 or jax.devices()[0].platform!="gpu"):
+        raise RuntimeError("Artifact replay requires the allocated GPU")
+    with tempfile.TemporaryDirectory() as tmp:
+        model=state=root
+        ids={}
+        if download:
+            import wandb
+            ids=json.loads((root/"artifacts.json").read_text());api=wandb.Api()
+            model=Path(api.artifact(ids["model"]).download(root=str(Path(tmp)/"model")))
+            state=Path(api.artifact(ids["state"]).download(root=str(Path(tmp)/"state")))
+            for folder in (model,state):
+                for path in folder.rglob("*"):
+                    if path.is_file() and path.read_bytes() != (root/path.relative_to(folder)).read_bytes():
+                        raise ValueError("Artifact bytes differ: "+str(path))
+        cfg=json.loads((model/"config.json").read_text())
+        if json.loads((model/"source.json").read_text()) != source_record():raise ValueError("Changed verification source")
+        parent,stages=load_model(model)
+        provenance=json.loads((model/"parent-provenance.json").read_text())
+        if digest_arrays(parent)!=provenance["parameters_sha256"]:raise ValueError("Changed parent")
+        actual=metrics(parent,stages,cfg)
+        summary=json.loads((model/"summary.json").read_text())
+        for key,value in actual.items():
+            np.testing.assert_allclose(value,summary["selected"][key],rtol=1e-8,atol=128*np.finfo(float).eps)
+        # Reconstruct every phase and compare one resumed transition from the
+        # downloaded state with its local counterpart (including optimizer H).
+        prior=[];cfg=dict(cfg,parent_updates=provenance["total_updates"])
+        for record in summary["stages"]:
+            stage=record["stage"];folder=state/f"stage-{stage}";x,y=grids(cfg)["train"]
+            scale,normalized=normalize_residual(y-jax.jit(lambda:ensemble(parent,prior,cfg["kind"],x))())
+            p,fixed,_=initialize(cfg["kind"],cfg["width"],normalized,x,cfg["seed"],stage)
+            previous=None
+            for phase in ("adam","ssbroyden"):
+                template,advance=phase_components(parent,prior,cfg,p,fixed,jnp.asarray(scale),jnp.asarray(normalized),phase,previous,record["adam"]["updates"])
+                restored=load_tree(folder/phase/"state.npz",template)
+                local=load_tree(root/f"stage-{stage}"/phase/"state.npz",template)
+                for a,b in zip(jax.tree.leaves(advance(restored,1)),jax.tree.leaves(advance(local,1))):
+                    np.testing.assert_array_equal(a,b)
+                p=restored[0]["best_x"];previous=restored[2]
+                cap=cfg["warmup_updates"] if phase=="adam" else cfg["cap"]
+                if int(restored[0]["steps"])>cap:raise ValueError("Stage budget exceeded")
+            if record["kept"]:
+                with np.load(folder/"best-validation.npz") as saved:p=jnp.asarray(saved["parameters"])
+                prior.append(dict(parameters=p,scale=jnp.asarray(scale),fixed=fixed))
+        result=dict(verified=True,selected=actual,model_parameters_sha256=digest_arrays(parent,*[s["parameters"] for s in stages]),**ids)
+        write_json(root/"verification.json",result)
+        return result
+
+
+if __name__ == "__main__":
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--config",type=Path);parser.add_argument("--output",type=Path)
+    parser.add_argument("--chunk",type=int,default=256)
+    parser.add_argument("--wandb-mode",choices=("online","disabled"),default="online")
+    parser.add_argument("--require-gpu",action="store_true");parser.add_argument("--verify",type=Path)
+    args=parser.parse_args()
+    if args.verify:print(json.dumps(verify(args.verify)),flush=True)
+    else:run(args)
