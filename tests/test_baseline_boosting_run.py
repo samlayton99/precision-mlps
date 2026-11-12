@@ -73,6 +73,8 @@ def test_two_stage_runner_artifact_replay_and_completed_resume(tmp_path,monkeypa
     args=SimpleNamespace(config=config,output=tmp_path/"run",wandb_mode="disabled",require_gpu=False,chunk=2)
     result=run(args)
     assert result["completed_stages"] == 2 and result["new_updates"] <= 16
+    assert result["trained_hidden_units"] == 12
+    assert result["deployed_hidden_units"] == 4+4*result["retained_stages"]
     assert verify(args.output,download=False)["verified"]
     parent,stages=load_model(args.output)
     np.testing.assert_array_equal(parent,p)

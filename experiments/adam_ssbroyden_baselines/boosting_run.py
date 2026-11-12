@@ -1,5 +1,6 @@
 """Train and verify one bounded residual ensemble; retain full-model validation winners."""
 import argparse
+from dataclasses import asdict
 import gzip
 import hashlib
 import json
@@ -37,6 +38,9 @@ def configuration(spec):
     cfg["primary_evaluation"] = "merged_standard" if cfg["kind"] == "tanh" else "staged_standard"
     if not 0 < cfg["warmup_updates"] <= 10000 or not 0 < cfg["cap"] <= 30000:
         raise ValueError("Correction budgets cannot exceed the approved per-stage caps")
+    cfg["search"]=asdict(Recipe(line_search="approx-wolfe"))
+    cfg["warmup"]=asdict(AdaptiveRecipe(horizon=cfg["warmup_updates"]))
+    cfg["recovery"]="gradient-scaled"
     return cfg
 
 
@@ -98,15 +102,15 @@ def phase_components(parent, stages, cfg, p, fixed, scale, normalized, phase, pr
     train = lambda q:jnp.mean((complete(q,x)-y)**2)
     validation = lambda q:jnp.mean((complete(q,vx)-vy)**2)
     if phase == "adam":
-        st,step = make_adaptive_solver(raw,p,AdaptiveRecipe(horizon=cfg["warmup_updates"]))
+        st,step = make_adaptive_solver(raw,p,AdaptiveRecipe(**cfg["warmup"]))
         val = validation_initial(p,validation)
         baseline = jnp.mean((ensemble(parent,stages,cfg["kind"],vx)-vy)**2)
         val = dict(val,best_f=jnp.minimum(val["best_f"],baseline),
                    best_kind=jnp.where(baseline <= val["best_f"],-1,0))
     else:
         setup = dict(anchor=p,reference_mse=jax.jit(raw)(p))
-        st,step,*_ = build_training(p,x,raw,validation,Recipe(line_search="approx-wolfe"),
-                                   objective="log",recovery="gradient-scaled",setup=setup)
+        st,step,*_ = build_training(p,x,raw,validation,Recipe(**cfg["search"]),
+                                   objective="log",recovery=cfg["recovery"],setup=setup)
         val = dict(prior_val,current_f=validation(p))
     bundle = (st,plateau_initial(st["best_f"]),val)
     offset = 0 if phase == "adam" else (cfg["warmup_updates"] if warmup_actual is None else warmup_actual)
@@ -301,6 +305,10 @@ def run(args):
             trained_parameters=int(parent.size+sum((3*cfg["width"]+1 if cfg["kind"]=="tanh" else 297 if cfg["kind"]=="fourier" else 321) for _ in records)),
             deployed_parameters=int(merge_tanh(parent,stages).size if cfg["kind"]=="tanh" else parent.size+sum(s["parameters"].size for s in stages)),
             fixed_amplitudes=sum(int(s["fixed"]["amplitudes"].size) for s in stages),fixed_residual_scales=len(stages))
+        units=cfg["width"] if cfg["kind"]=="tanh" else 32
+        summary.update(trained_hidden_units=cfg["parent_width"]+len(records)*units,
+            deployed_hidden_units=cfg["parent_width"]+len(stages)*units,
+            termination="zero_train_residual" if len(records)<cfg["stages"] else "stage_schedule_complete")
         summary["cumulative_training_seconds"]=parentmeta["training_seconds"]+summary["new_training_seconds"]
         write_json(root/"summary.json",summary)
         if digest_arrays(parent) != parentmeta["parameters_sha256"]:raise ValueError("Frozen parent was modified")
