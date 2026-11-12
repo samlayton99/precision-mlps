@@ -320,6 +320,8 @@ def run(args):
             model=wb.log_artifact(model,aliases=["best-validation"])
             state=wandb.Artifact("boost-state-"+wb.id,type="checkpoint")
             for path in sorted(root.rglob("*")):
+                if path.parent==root and path.name in ("artifacts.json","verification.json","execution.json"):
+                    continue  # Publication/replay records change after each upload.
                 if path.is_file() and "wandb" not in path.relative_to(root).parts and path.suffix in (".npz",".json",".gz"):
                     state.add_file(str(path),name=str(path.relative_to(root)))
             state=wb.log_artifact(state,aliases=["last-valid"])
