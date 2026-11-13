@@ -57,6 +57,8 @@ def configuration(spec):
         raise ValueError("Unknown initialization")
     if cfg["evaluation"] not in ("standard","stable") or cfg["samples"] < 2 or cfg["validation_samples"] < 2:
         raise ValueError("Invalid evaluation or grids")
+    if cfg.get("validation_evaluation",cfg["evaluation"]) not in ("standard","stable"):
+        raise ValueError("Invalid validation evaluation")
     if cfg["ema_decay"] is not None and not 0 < cfg["ema_decay"] < 1:
         raise ValueError("EMA decay must lie in (0,1)")
     if method != "ssbroyden" and cfg["coordinates"] != "physical":
@@ -117,7 +119,7 @@ def components(handoff,cfg,pairing,setup=None):
     forwards=dict(standard=predict,stable=lambda p,x:paired_predict(p,x,pairing))
     forward=forwards[cfg["evaluation"]]
     raw=lambda p:jnp.mean((forward(p,grid)-labels)**2)
-    validation=lambda p:jnp.mean((forward(p,vg)-vy)**2)
+    validation=lambda p:jnp.mean((forwards[cfg.get("validation_evaluation",cfg["evaluation"])](p,vg)-vy)**2)
     decode=lambda p:p
     if cfg["method"] in ("ssbroyden","bfgs"):
         st,step,raw,validation,decode,setup=build_training(handoff,grid,raw,validation,Recipe(**cfg["search"]),
@@ -270,7 +272,7 @@ def run(args):
         from .addons import encode_parameters
         with np.load(warm/"best-validation.npz") as saved:
             wp=jnp.asarray(saved["parameters"]);ws=int(saved["origin_step"])
-        wv=float(evaluate(wp)[cfg["evaluation"]+"/validation_mse"])
+        wv=float(evaluate(wp)[cfg.get("validation_evaluation",cfg["evaluation"])+"/validation_mse"])
         if wv < float(bundle[2]["best_f"]):
             native=encode_parameters(wp,setup,cfg["coordinates"]) if setup is not None else wp
             bundle=(*bundle[:2],dict(bundle[2],best_x=native,best_f=jnp.asarray(wv),best_kind=jnp.array(3),best_step=jnp.asarray(ws-offset)))
@@ -289,13 +291,13 @@ def run(args):
         idpath.write_text(runid+"\n")
         wb=wandb.init(entity="hazy-research",project="precision-mlps-baselines",id=runid,resume="allow",
             mode=args.wandb_mode,config=cfg,dir=str(root),
-            group=cfg.get("campaign","fp64-campaign-20261110")+"-"+cfg.get("pilot_phase",cfg["stage"]),
-            name=f"{cfg['target']}-w{cfg['width']}-s{cfg['seed']}-{cfg['label']}",job_type=cfg["stage"],
+            group=cfg.get("wandb_group",cfg.get("campaign","fp64-campaign-20261110")+"-"+cfg.get("pilot_phase",cfg["stage"])),
+            name=f"{cfg['target']}-w{cfg['width']}-s{cfg['seed']}-{cfg['label']}",job_type=cfg.get("job_type",cfg["stage"]),
             settings=wandb.Settings(x_file_stream_transmit_interval=30.))
         wb.define_metric("total_updates")
         wb.define_metric("*",step_metric="total_updates",step_sync=False)
     history=root/"history.jsonl.gz"
-    stride=20 if cfg["method"] in ("adam","muon") else 3
+    stride=cfg.get("log_stride",20 if cfg["method"] in ("adam","muon") else 3)
     def log(rows,force=False):
         append_history(history,rows)
         if wb:
@@ -405,7 +407,13 @@ def verify(root,download=True):
             actual={k:float(v) for k,v in evaluate(p).items()}
             for metric in ("train_mse","validation_mse"):
                 recorded=float(saved[metric]);bound=128*np.finfo(float).eps*np.sqrt(recorded)+128*np.finfo(float).eps**2
-                np.testing.assert_allclose(actual[cfg["evaluation"]+"/"+metric],recorded,rtol=1e-8,atol=bound)
+                evaluation=cfg.get("validation_evaluation",cfg["evaluation"]) if metric=="validation_mse" else cfg["evaluation"]
+                np.testing.assert_allclose(actual[evaluation+"/"+metric],recorded,rtol=1e-8,atol=bound)
+            if cfg.get("strict_primary_replay"):
+                summary=json.loads((root/"summary.json").read_text())
+                for key,value in actual.items():
+                    if key.startswith("standard/"):
+                        np.testing.assert_allclose(value,summary["selected"][key],rtol=1e-8,atol=0.)
         restored,local=load_tree(state/"state.npz",template),load_tree(root/"state.npz",template)
         for a,b in zip(jax.tree.leaves(advance(restored,1)),jax.tree.leaves(advance(local,1))):np.testing.assert_array_equal(a,b)
         result=dict(verified=True,selected=actual)

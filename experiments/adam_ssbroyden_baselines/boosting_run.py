@@ -544,7 +544,8 @@ def verify(root,download=True):
                 raise ValueError("Endpoint capacity differs")
             replay=metrics(ep,es,cfg)
             for key,value in replay.items():
-                np.testing.assert_allclose(value,endpoint_summary["selected"][key],rtol=1e-8,atol=128*np.finfo(float).eps)
+                np.testing.assert_allclose(value,endpoint_summary["selected"][key],rtol=1e-8,
+                    atol=0. if key.startswith("primary/") else 128*np.finfo(float).eps)
             endpoints[str(count)]=dict(verified=True,selected=replay,
                 model=ids.get("endpoints",{}).get(str(count)),parameters_sha256=digest_arrays(merge_tanh(ep,es)))
         if endpoints:result["endpoint_verification"]=endpoints
