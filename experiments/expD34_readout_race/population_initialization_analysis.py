@@ -65,7 +65,7 @@ def extended(root):
                 jnp.asarray(y), jnp.asarray(constants), manifest['eta'], steps=100000))
             np.savez_compressed(output/(key+'.npz'), initial=initial, restart=p, **trace)
             print(json.dumps(dict(extended=key, seconds=round(time.monotonic()-started, 2))), flush=True)
-    manifest.update(steps=100000, seeds=[30], families=['xavier', 'gain_5_3'],
+    manifest.update(output=str(output), steps=100000, seeds=[30], families=['xavier', 'gain_5_3'],
                     restart_source=str(primary), warmup_reused=True)
     (output/'manifest.json').write_text(json.dumps(manifest, indent=2)+'\n')
 
