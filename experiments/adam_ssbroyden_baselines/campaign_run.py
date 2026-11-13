@@ -416,7 +416,7 @@ def verify(root,download=True):
                         np.testing.assert_allclose(value,summary["selected"][key],rtol=1e-8,atol=0.)
         restored,local=load_tree(state/"state.npz",template),load_tree(root/"state.npz",template)
         for a,b in zip(jax.tree.leaves(advance(restored,1)),jax.tree.leaves(advance(local,1))):np.testing.assert_array_equal(a,b)
-        result=dict(verified=True,selected=actual)
+        result=dict(verified=True,selected=actual,parameters_sha256=digest_arrays(p))
         if download:result.update(ids)
         write_json(root/"verification.json",result);print(json.dumps(result),flush=True)
         return result
