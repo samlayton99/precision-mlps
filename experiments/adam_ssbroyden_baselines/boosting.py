@@ -52,7 +52,32 @@ def spectrum(residual, grid, count=16):
                 frequency_std=max(1., np.pi*dominant))
 
 
-def initialize(kind, width, residual, grid, seed, stage):
+def spectral_diagnostics(residual):
+    """Training-residual coverage, including DC energy and the endpoint jump."""
+    r = np.asarray(residual, dtype=np.float64)
+    coefficients = np.fft.rfft(r[:-1])
+    energy = np.abs(coefficients)**2
+    energy[1:] *= 2
+    if (len(r)-1) % 2 == 0:energy[-1] *= .5
+    ordered = np.sort(energy[1:])[::-1]
+    total, ac = float(energy.sum()), float(energy[1:].sum())
+    result = dict(normalized_mean=float(np.mean(r[:-1])),
+                  normalized_endpoint_jump=float(r[-1]-r[0]),
+                  dc_energy_fraction=float(energy[0]/total) if total else 0.)
+    for count in (16,32):
+        captured = float(ordered[:count].sum())
+        result[f"energy_fraction_{count}"] = captured/total if total else 0.
+        result[f"nonconstant_energy_fraction_{count}"] = captured/ac if ac else 0.
+    return result
+
+
+def parameter_count(kind, width, hidden_width=None):
+    if kind == "tanh":return 3*width+1
+    hidden = width if hidden_width is None else hidden_width
+    return (width//2 if kind == "fourier" else 2*width)+width*hidden+2*hidden+1
+
+
+def initialize(kind, width, residual, grid, seed, stage, hidden_width=None):
     key = jax.random.fold_in(jax.random.key(seed), stage)
     keys = jax.random.split(key, 4)
     zero = lambda n: jnp.zeros(n, dtype=jnp.float64)
@@ -62,8 +87,9 @@ def initialize(kind, width, residual, grid, seed, stage):
         p = jnp.concatenate((init(keys[0], (1,width), jnp.float64).ravel(), zero(width),
                              init(keys[2], (width,1), jnp.float64).ravel(), zero(1)))
         return p, fixed, dict(initialization="lecun_normal", seed=seed, stage=stage)
-    if width != 16:
-        raise ValueError("The pilot Fourier/sine architectures have 16 features")
+    hidden = width if hidden_width is None else hidden_width
+    if width < 1 or hidden < 1 or (kind == "fourier" and width % 2):
+        raise ValueError("Invalid feature/hidden dimensions")
     spec = spectrum(residual, grid, width)
     if kind == "spectral":
         first = [jnp.asarray(spec["frequency"]), jnp.asarray(spec["phase"])]
@@ -77,16 +103,16 @@ def initialize(kind, width, residual, grid, seed, stage):
     else:
         raise ValueError(kind)
     init = jax.nn.initializers.glorot_normal()
-    p = jnp.concatenate((*first, init(keys[2], (width,width), jnp.float64).ravel(), zero(width),
-                         init(keys[3], (width,1), jnp.float64).ravel(), zero(1)))
+    p = jnp.concatenate((*first, init(keys[2], (width,hidden), jnp.float64).ravel(), zero(hidden),
+                         init(keys[3], (hidden,1), jnp.float64).ravel(), zero(1)))
     metadata = {k:np.asarray(v).tolist() for k,v in spec.items()}
     return p, fixed, dict(metadata, initialization=kind, seed=seed, stage=stage)
 
 
-def correction(kind, p, x, fixed, pairing=None):
+def correction(kind, p, x, fixed, pairing=None, width=16, hidden_width=None):
     if kind == "tanh":
         return predict(p,x) if pairing is None else paired_predict(p,x,pairing)
-    width = 16
+    hidden_width = width if hidden_width is None else hidden_width
     if kind == "fourier":
         angles = x[:,None]*p[:width//2]
         features = jnp.concatenate((jnp.sin(angles),jnp.cos(angles)), axis=1)
@@ -97,9 +123,9 @@ def correction(kind, p, x, fixed, pairing=None):
         offset = 2*width
     else:
         raise ValueError(kind)
-    hidden = jnp.tanh(features @ p[offset:offset+width*width].reshape(width,width)
-                      +p[offset+width*width:offset+width*width+width])
-    return hidden @ p[-width-1:-1]+p[-1]
+    hidden = jnp.tanh(features @ p[offset:offset+width*hidden_width].reshape(width,hidden_width)
+                      +p[offset+width*hidden_width:offset+width*hidden_width+hidden_width])
+    return hidden @ p[-hidden_width-1:-1]+p[-1]
 
 
 def merge_tanh(parent, stages):
@@ -114,12 +140,13 @@ def merge_tanh(parent, stages):
     return jnp.concatenate((*weights,*biases,*readouts,jnp.reshape(bias,(1,))))
 
 
-def ensemble(parent, stages, kind, x, staged=False):
+def ensemble(parent, stages, kind, x, staged=False, width=16, hidden_width=None):
     if kind == "tanh" and not staged:
         return predict(merge_tanh(parent,stages),x)
     value = predict(parent,x)
     for stage in stages:
-        value = value+stage["scale"]*correction(kind,stage["parameters"],x,stage["fixed"])
+        value = value+stage["scale"]*correction(kind,stage["parameters"],x,stage["fixed"],
+                                                width=width,hidden_width=hidden_width)
     return value
 
 

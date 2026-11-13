@@ -7,7 +7,7 @@ import jax.numpy as jnp
 import numpy as np
 import pytest
 
-from experiments.adam_ssbroyden_baselines.boosting import VARIANTS, initialize, normalize_residual
+from experiments.adam_ssbroyden_baselines.boosting import VARIANTS, correction, initialize, normalize_residual, squared_norm
 from experiments.adam_ssbroyden_baselines.boosting_run import (
     configuration, grids, load_model, phase_components, run, run_phase, verify)
 from experiments.adam_ssbroyden_baselines.run import load_tree, predict, problem, save_tree
@@ -58,8 +58,11 @@ def test_prior_model_is_fallback_when_initial_correction_is_worse(monkeypatch):
     np.testing.assert_allclose(initial[2]["best_f"],jnp.mean((predict(parent,vx)-vy)**2),rtol=1e-14)
 
 
-def test_two_stage_runner_artifact_replay_and_completed_resume(tmp_path,monkeypatch):
-    cfg=small_config(monkeypatch)
+@pytest.mark.parametrize("kind",["tanh","spectral"])
+def test_two_stage_runner_artifact_replay_and_completed_resume(tmp_path,monkeypatch,kind):
+    cfg=small_config(monkeypatch,kind)
+    cfg.update(save_training_residual=True,spectral_diagnostics=True)
+    if kind=="spectral":cfg=configuration(dict(cfg,feature_width=32,hidden_width=4,loss_power=2))
     source=tmp_path/"parent";source.mkdir()
     p,_,x,y=problem("sine",4,20,65)
     np.savez(source/"best-validation.npz",parameters=np.asarray(p))
@@ -73,8 +76,9 @@ def test_two_stage_runner_artifact_replay_and_completed_resume(tmp_path,monkeypa
     args=SimpleNamespace(config=config,output=tmp_path/"run",wandb_mode="disabled",require_gpu=False,chunk=2)
     result=run(args)
     assert result["completed_stages"] == 2 and result["new_updates"] <= 16
-    assert result["trained_hidden_units"] == 12
-    assert result["deployed_hidden_units"] == 4+4*result["retained_stages"]
+    units=4 if kind=="tanh" else 36
+    assert result["trained_hidden_units"] == 4+2*units
+    assert result["deployed_hidden_units"] == 4+units*result["retained_stages"]
     assert verify(args.output,download=False)["verified"]
     parent,stages=load_model(args.output)
     np.testing.assert_array_equal(parent,p)
@@ -84,3 +88,31 @@ def test_two_stage_runner_artifact_replay_and_completed_resume(tmp_path,monkeypa
     assert again["new_updates"] == result["new_updates"]
     np.testing.assert_array_equal(load_model(args.output)[0],parent)
     assert len(load_model(args.output)[1])==len(stages)
+    # Replay uses the exact saved training target, and detects corruption.
+    path=args.output/"stage-1/training-residual.npz"
+    with np.load(path) as saved:scale,normalized=saved["scale"],saved["normalized"]
+    np.savez(path,scale=scale,normalized=normalized+1e-3)
+    with pytest.raises(ValueError,match="Saved training residual"):
+        verify(args.output,download=False)
+
+
+@pytest.mark.parametrize("kind",["sine","spectral"])
+@pytest.mark.parametrize("power",[2,10])
+def test_loss_override_changes_both_optimizer_phases(monkeypatch,kind,power):
+    cfg=configuration(dict(small_config(monkeypatch,kind),loss_power=power))
+    assert cfg["objective"]==("log_mse" if power==2 else "log_squared_l10")
+    parent,_,_,_=problem("sine",4,20,65)
+    x,y=grids(cfg)["train"]
+    scale,r=normalize_residual(y-predict(parent,x))
+    p,fixed,_=initialize(kind,16,r,x,20,1)
+    raw=lambda q:squared_norm(correction(kind,q,x,fixed)-r,power)
+    adam,_=phase_components(parent,[],cfg,p,fixed,scale,r,"adam")
+    ssb,_=phase_components(parent,[],cfg,p,fixed,scale,r,"ssbroyden",adam[2],0)
+    np.testing.assert_allclose(adam[0]["g"],jax.grad(raw)(p),rtol=1e-12,atol=1e-14)
+    np.testing.assert_allclose(ssb[0]["g"],jax.grad(lambda q:jnp.log(raw(q)))(p),rtol=1e-12,atol=1e-14)
+    assert cfg["parent_width"]==4
+
+
+def test_correction_dimensions_do_not_change_frozen_parent_width():
+    cfg=configuration(dict(variant="repeated-tanh",correction_width=113))
+    assert cfg["width"]==113 and cfg["parent_width"]==128

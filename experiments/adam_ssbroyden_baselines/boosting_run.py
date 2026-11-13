@@ -19,7 +19,7 @@ import numpy as np
 from .adaptive import AdaptiveRecipe, make_adaptive_solver
 from .addons import build_training
 from .boosting import (VARIANTS, correction, ensemble, initialize, merge_tanh,
-                       normalize_residual, squared_norm)
+                       normalize_residual, parameter_count, spectral_diagnostics, squared_norm)
 from .campaign_run import append_history
 from .optimizers import Recipe, STATUS
 from .run import (digest_arrays, load_tree, plateau_initial, plateau_step, predict,
@@ -43,7 +43,16 @@ def configuration(spec):
         if not endpoints or len(set(endpoints))!=len(endpoints) or any(n not in (2,4) or n>cfg["stages"]+1 for n in endpoints):
             raise ValueError("Invalid two/four-stage endpoints")
         cfg["endpoint_stages"]=sorted(endpoints)
-    cfg["objective"] = "log_squared_l10" if cfg["kind"] == "spectral" else "log_mse"
+    for key,kind in (("correction_width","tanh"),("feature_width","periodic")):
+        if key in cfg:
+            if (cfg["kind"]=="tanh") != (kind=="tanh") or not isinstance(cfg[key],int) or cfg[key]<1:
+                raise ValueError("Invalid "+key)
+            cfg["width"]=cfg[key]
+    if "hidden_width" in cfg and (cfg["kind"]=="tanh" or not isinstance(cfg["hidden_width"],int) or cfg["hidden_width"]<1):
+        raise ValueError("Invalid hidden_width")
+    cfg.setdefault("loss_power",10 if cfg["kind"] == "spectral" else 2)
+    if cfg["loss_power"] not in (2,10):raise ValueError("Expected loss_power 2 or 10")
+    cfg["objective"] = "log_squared_l10" if cfg["loss_power"] == 10 else "log_mse"
     cfg["primary_evaluation"] = "merged_standard" if cfg["kind"] == "tanh" else "staged_standard"
     if not 0 < cfg["warmup_updates"] <= 10000 or not 0 < cfg["cap"] <= 30000:
         raise ValueError("Correction budgets cannot exceed the approved per-stage caps")
@@ -51,6 +60,10 @@ def configuration(spec):
     cfg["warmup"]=asdict(AdaptiveRecipe(horizon=cfg["warmup_updates"]))
     cfg["recovery"]="gradient-scaled"
     return cfg
+
+
+def model_shape(cfg):
+    return dict(width=cfg["width"],hidden_width=cfg.get("hidden_width",cfg["width"]))
 
 
 def grids(cfg):
@@ -64,7 +77,7 @@ def metrics(parent, stages, cfg):
     result = {}
     for name,(x,y) in grids(cfg).items():
         for label,staged in (("primary",False),("staged",True)):
-            error = jax.jit(lambda:ensemble(parent,stages,cfg["kind"],x,staged)-y)()
+            error = jax.jit(lambda:ensemble(parent,stages,cfg["kind"],x,staged,**model_shape(cfg))-y)()
             result[label+"/"+name+"_mse"] = float(jnp.mean(error**2))
             result[label+"/"+name+"_l2re"] = float(jnp.linalg.norm(error)/jnp.linalg.norm(y))
     if cfg["kind"] == "tanh":
@@ -104,16 +117,16 @@ def phase_components(parent, stages, cfg, p, fixed, scale, normalized, phase, pr
     """Optimize a normalized correction; select using the deployed complete model."""
     data = grids(cfg); x,y = data["train"]; vx,vy = data["validation"]
     pairing = make_pairing(p,x) if cfg["kind"] == "tanh" and phase == "ssbroyden" else None
-    raw = lambda q:squared_norm(correction(cfg["kind"],q,x,fixed,pairing)-normalized,
-                                10 if cfg["kind"] == "spectral" else 2)
+    raw = lambda q:squared_norm(correction(cfg["kind"],q,x,fixed,pairing,**model_shape(cfg))-normalized,
+                                cfg.get("loss_power",10 if cfg["kind"] == "spectral" else 2))
     def complete(q,grid):
-        return ensemble(parent,[*stages,dict(parameters=q,scale=scale,fixed=fixed)],cfg["kind"],grid)
+        return ensemble(parent,[*stages,dict(parameters=q,scale=scale,fixed=fixed)],cfg["kind"],grid,**model_shape(cfg))
     train = lambda q:jnp.mean((complete(q,x)-y)**2)
     validation = lambda q:jnp.mean((complete(q,vx)-vy)**2)
     if phase == "adam":
         st,step = make_adaptive_solver(raw,p,AdaptiveRecipe(**cfg["warmup"]))
         val = validation_initial(p,validation)
-        baseline = jnp.mean((ensemble(parent,stages,cfg["kind"],vx)-vy)**2)
+        baseline = jnp.mean((ensemble(parent,stages,cfg["kind"],vx,**model_shape(cfg))-vy)**2)
         val = dict(val,best_f=jnp.minimum(val["best_f"],baseline),
                    best_kind=jnp.where(baseline <= val["best_f"],-1,0))
     else:
@@ -328,12 +341,13 @@ def run(args):
         idpath=root/"wandb-id.txt"
         runid=idpath.read_text().strip() if idpath.exists() else uuid4().hex[:12]
         idpath.write_text(runid+"\n")
-        name=f"{cfg['target']}-s{cfg['seed']}-{cfg['variant']}"
+        name=cfg.get("run_name",f"{cfg['target']}-s{cfg['seed']}-{cfg['variant']}")
         if "component_width" in cfg:name+=f"-cw{cfg['component_width']}"
         wb=wandb.init(entity="hazy-research",project="precision-mlps-baselines",id=runid,resume="allow",
             config=cfg,group=cfg["campaign"],name=name,
-            dir=str(root),job_type="boosting-pilot",settings=wandb.Settings(x_file_stream_transmit_interval=30.))
-        wb.define_metric("cumulative_updates");wb.define_metric("*",step_metric="cumulative_updates",step_sync=False)
+            dir=str(root),job_type=cfg.get("job_type","boosting-pilot"),settings=wandb.Settings(x_file_stream_transmit_interval=30.))
+        axis=cfg.get("step_metric","cumulative_updates")
+        wb.define_metric(axis);wb.define_metric("*",step_metric=axis,step_sync=False)
     stages=[];records=[];updates=0
     baseline=metrics(parent,stages,cfg)
     write_json(root/"baseline.json",baseline)
@@ -341,15 +355,26 @@ def run(args):
         for stage in range(1,cfg["stages"]+1):
             folder=root/f"stage-{stage}";folder.mkdir(exist_ok=True)
             x,y=grids(cfg)["train"]
-            previous=jax.jit(lambda:ensemble(parent,stages,cfg["kind"],x))()
-            scale,normalized=normalize_residual(y-previous)
+            residual_path=folder/"training-residual.npz"
+            if residual_path.exists():
+                with np.load(residual_path) as saved:
+                    scale=float(saved["scale"]);normalized=saved["normalized"]
+            else:
+                previous=jax.jit(lambda:ensemble(parent,stages,cfg["kind"],x,**model_shape(cfg)))()
+                scale,normalized=normalize_residual(y-previous)
+                if cfg.get("save_training_residual"):
+                    with (folder/"training-residual.tmp").open("wb") as stream:
+                        np.savez(stream,scale=np.asarray(scale),normalized=np.asarray(normalized))
+                    (folder/"training-residual.tmp").replace(residual_path)
             if scale == 0:break
-            p,fixed,initmeta=initialize(cfg["kind"],cfg["width"],normalized,x,cfg["seed"],stage)
+            p,fixed,initmeta=initialize(cfg["kind"],cfg["width"],normalized,x,cfg["seed"],stage,
+                                      hidden_width=cfg.get("hidden_width"))
+            if cfg.get("spectral_diagnostics"):initmeta.update(spectral_diagnostics(normalized))
             scale=jnp.asarray(scale);normalized=jnp.asarray(normalized)
             initrecord=dict(initmeta,scale=float(scale),
                 previous_model_hash=digest_arrays(parent,*[s["parameters"] for s in stages]),
                 residual_hash=digest_arrays(normalized))
-            if stage in imported.get("stages",[]):
+            if stage in imported.get("stages",[]) or (residual_path.exists() and (folder/"initialization.json").exists()):
                 if json.loads((folder/"initialization.json").read_text())!=initrecord:
                     raise ValueError("Imported residual, scale, or initialization differs")
             else:write_json(folder/"initialization.json",initrecord)
@@ -384,7 +409,7 @@ def run(args):
             print(json.dumps(result),flush=True)
             if wb:
                 wb.summary.update(dict(completed_stages=stage,selected=result["selected"]))
-                wb.log(dict(stage=stage,cumulative_updates=parentmeta["total_updates"]+updates,
+                wb.log(dict(stage=stage,new_updates=updates,cumulative_updates=parentmeta["total_updates"]+updates,
                             stage_best_validation_l2re=result["selected"]["primary/validation_l2re"]))
         save_model(root,parent,stages,cfg)
         for count in cfg.get("endpoint_stages",[]):
@@ -395,10 +420,11 @@ def run(args):
             cumulative_updates=parentmeta["total_updates"]+updates,parent_training_seconds=parentmeta["training_seconds"],
             new_training_seconds=sum(r[phase]["seconds"] for r in records for phase in ("adam","ssbroyden")),
             baseline=baseline,selected=metrics(parent,stages,cfg),stages=records,
-            trained_parameters=int(parent.size+sum((3*cfg["width"]+1 if cfg["kind"]=="tanh" else 297 if cfg["kind"]=="fourier" else 321) for _ in records)),
+            trained_parameters=int(parent.size+len(records)*parameter_count(cfg["kind"],cfg["width"],cfg.get("hidden_width"))),
             deployed_parameters=int(merge_tanh(parent,stages).size if cfg["kind"]=="tanh" else parent.size+sum(s["parameters"].size for s in stages)),
             fixed_amplitudes=sum(int(s["fixed"]["amplitudes"].size) for s in stages),fixed_residual_scales=len(stages))
-        units=cfg["width"] if cfg["kind"]=="tanh" else 32
+        summary["deployed_scalars"]=summary["deployed_parameters"]+(0 if cfg["kind"]=="tanh" else summary["fixed_amplitudes"]+len(stages))
+        units=cfg["width"] if cfg["kind"]=="tanh" else cfg["width"]+cfg.get("hidden_width",cfg["width"])
         summary.update(trained_hidden_units=cfg["parent_width"]+len(records)*units,
             deployed_hidden_units=cfg["parent_width"]+len(stages)*units,
             termination="zero_train_residual" if len(records)<cfg["stages"] else "stage_schedule_complete")
@@ -462,7 +488,8 @@ def verify(root,download=True):
         actual=metrics(parent,stages,cfg)
         summary=json.loads((model/"summary.json").read_text())
         for key,value in actual.items():
-            np.testing.assert_allclose(value,summary["selected"][key],rtol=1e-8,atol=128*np.finfo(float).eps)
+            np.testing.assert_allclose(value,summary["selected"][key],rtol=1e-8,
+                                       atol=0. if key.startswith("primary/") else 128*np.finfo(float).eps)
         # Reconstruct every phase and compare one resumed transition from the
         # downloaded state with its local counterpart (including optimizer H).
         imported=state/"imported-stages.json"
@@ -473,8 +500,17 @@ def verify(root,download=True):
         prior=[];prefixes={};cfg=dict(cfg,parent_updates=provenance["total_updates"])
         for record in summary["stages"]:
             stage=record["stage"];folder=state/f"stage-{stage}";x,y=grids(cfg)["train"]
-            scale,normalized=normalize_residual(y-jax.jit(lambda:ensemble(parent,prior,cfg["kind"],x))())
-            p,fixed,_=initialize(cfg["kind"],cfg["width"],normalized,x,cfg["seed"],stage)
+            if (folder/"training-residual.npz").exists():
+                with np.load(folder/"training-residual.npz") as saved:
+                    scale=float(saved["scale"]);normalized=saved["normalized"]
+                init=json.loads((folder/"initialization.json").read_text())
+                if (digest_arrays(normalized)!=init["residual_hash"] or scale!=init["scale"]
+                        or digest_arrays(parent,*[s["parameters"] for s in prior])!=init["previous_model_hash"]):
+                    raise ValueError("Saved training residual or preceding model changed")
+            else:
+                scale,normalized=normalize_residual(y-jax.jit(lambda:ensemble(parent,prior,cfg["kind"],x,**model_shape(cfg)))())
+            p,fixed,_=initialize(cfg["kind"],cfg["width"],normalized,x,cfg["seed"],stage,
+                                 hidden_width=cfg.get("hidden_width"))
             previous=None
             for phase in ("adam","ssbroyden"):
                 template,advance=phase_components(parent,prior,cfg,p,fixed,jnp.asarray(scale),jnp.asarray(normalized),phase,previous,record["adam"]["updates"])
@@ -484,7 +520,8 @@ def verify(root,download=True):
                     np.testing.assert_array_equal(a,b)
                 p=restored[0]["best_x"];previous=restored[2]
                 cap=cfg["warmup_updates"] if phase=="adam" else cfg["cap"]
-                if int(restored[0]["steps"])>cap:raise ValueError("Stage budget exceeded")
+                if int(restored[0]["steps"])>cap or int(restored[0]["steps"])!=record[phase]["updates"]:
+                    raise ValueError("Stage budget accounting differs")
             if record["kept"]:
                 with np.load(folder/"best-validation.npz") as saved:p=jnp.asarray(saved["parameters"])
                 prior.append(dict(parameters=p,scale=jnp.asarray(scale),fixed=fixed))

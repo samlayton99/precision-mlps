@@ -5,7 +5,7 @@ import pytest
 
 from experiments.adam_ssbroyden_baselines.boosting import (
     VARIANTS, correction, ensemble, initialize, merge_tanh, normalize_residual,
-    spectrum, squared_norm)
+    parameter_count, spectral_diagnostics, spectrum, squared_norm)
 from experiments.adam_ssbroyden_baselines.run import predict, problem
 
 jax.config.update("jax_enable_x64", True)
@@ -81,3 +81,28 @@ def test_declared_width_and_parameter_budgets():
         else:
             n = 297 if v["kind"] == "fourier" else 321
             assert 3*v["parent_width"]+1+v["stages"]*n < 1537
+
+
+def test_rectangular_spectral_layer_and_legacy_default_are_consistent():
+    x=jnp.linspace(-1.,1.,129);r=jnp.sin(6*jnp.pi*x)
+    old=initialize("spectral",16,r,x,20,1)
+    explicit=initialize("spectral",16,r,x,20,1,hidden_width=16)
+    np.testing.assert_array_equal(old[0],explicit[0])
+    p,fixed,_=initialize("spectral",32,r,x,20,1,hidden_width=16)
+    assert p.size==parameter_count("spectral",32,16)==609
+    f=lambda p:jnp.mean(correction("spectral",p,x,fixed,width=32,hidden_width=16)**2)
+    value,g=jax.jit(jax.value_and_grad(f))(p)
+    assert np.isfinite(value) and np.all(np.isfinite(g)) and np.linalg.norm(g)>0
+    assert 385+3*(parameter_count("spectral",32,16)+32+1)==3*(128+3*214)+1
+    assert abs(385+3*(parameter_count("spectral",16,16)+16+1)-(3*(128+3*113)+1))==3
+
+
+def test_spectral_coverage_accounts_for_dc_and_omitted_modes():
+    x=np.linspace(-1.,1.,257)
+    r=2+sum(np.cos(k*np.pi*x) for k in range(1,33))
+    d=spectral_diagnostics(r)
+    np.testing.assert_allclose(d["energy_fraction_16"],8/20,rtol=1e-14)
+    np.testing.assert_allclose(d["energy_fraction_32"],16/20,rtol=1e-14)
+    np.testing.assert_allclose(d["nonconstant_energy_fraction_16"],.5,rtol=1e-14)
+    np.testing.assert_allclose(d["dc_energy_fraction"],4/20,rtol=1e-14)
+    assert all(np.isfinite(v) for v in spectral_diagnostics(np.zeros_like(x)).values())
