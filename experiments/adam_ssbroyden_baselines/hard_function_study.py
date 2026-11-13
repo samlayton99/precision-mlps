@@ -133,7 +133,8 @@ def reference(root,online=True):
                 name=CAMPAIGN+"-construction",job_type="hard-functions-construction",dir=str(root)) as wb:
             artifact=wandb.Artifact(CAMPAIGN+"-construction",type="model")
             for path in sorted(output.iterdir()):
-                if path.name not in ("artifacts.json","verification.json"):artifact.add_file(str(path),name=path.name)
+                if path.suffix in (".json",".npz") and path.name not in ("artifacts.json","verification.json"):
+                    artifact.add_file(str(path),name=path.name)
             uploaded=wb.log_artifact(artifact,aliases=["best-validation"]);uploaded.wait()
             write_json(output/"artifacts.json",dict(model=uploaded.qualified_name,run_url=wb.url))
     return selected
