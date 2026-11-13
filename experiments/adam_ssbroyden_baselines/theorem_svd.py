@@ -19,12 +19,13 @@ from threadpoolctl import threadpool_limits
 from experiments.expC10_scaled_readout_comparison.run import envelopes
 from .campaign_references import evaluate, provenance
 from .campaign_study import TARGETS, WIDTHS
-from .run import digest_arrays, predict, target, write_json
+from .run import HARD_TARGETS, digest_arrays, predict, target, write_json
 from .stable_pairs import make_pairing
 
 RCOND = 2.**-53
 BANDWIDTHS = (.15, .175, .2, .225, .25, .275, .3, .35, .4, .5, .75, 1.)
 DELTAS = dict(sine=.25, sine_mixture=.25, runge=.19)
+DELTAS.update(dict.fromkeys(HARD_TARGETS, .25))
 
 
 def geometry(width):
@@ -45,6 +46,13 @@ def scaled_svd(matrix, labels, scales):
     normalizer = np.sqrt(matrix.shape[0])
     f = matrix*scales/normalizer
     u, singular, vt = svd(f, full_matrices=False, lapack_driver="gesvd")
+    return apply_svd((u, singular, vt, normalizer), labels, scales)
+
+
+def apply_svd(factors, labels, scales):
+    """Apply shared FP64 factors to one target, preserving vector arithmetic."""
+    u, singular, vt, normalizer = factors
+    labels, scales = np.asarray(labels, dtype=np.float64), np.asarray(scales, dtype=np.float64)
     keep = singular > RCOND*singular[0]
     native = vt[keep].T @ ((u[:, keep].T @ (labels/normalizer))/singular[keep])
     coefficients = scales*native
@@ -61,7 +69,7 @@ def relative_error(p, x, y):
     return jnp.linalg.norm(predict(p, x)-y)/jnp.linalg.norm(y)
 
 
-def construct(name, width, bandwidth, x, y):
+def construct(name, width, bandwidth, x, y, *, factor_cache=None):
     n, radius, centers = geometry(width)
     alpha = envelopes(n, radius, bandwidth, DELTAS[name])
     info = dict(target=name, width=len(centers), requested_width=width, N=n, halo=radius,
@@ -72,9 +80,18 @@ def construct(name, width, bandwidth, x, y):
     gamma = bandwidth*n/2
     slopes = np.full(width, gamma, dtype=np.float64)
     biases = -gamma*centers
-    matrix = np.asarray(features(slopes, biases, x))
     scales = np.sqrt(alpha)
-    coefficients, native, singular, rank = scaled_svd(matrix, np.asarray(y), scales)
+    if factor_cache is None:
+        matrix = np.asarray(features(slopes, biases, x))
+        coefficients, native, singular, rank = scaled_svd(matrix, np.asarray(y), scales)
+    else:
+        key = digest_arrays(slopes, biases, scales, np.asarray(x))
+        if key not in factor_cache:
+            matrix = np.asarray(features(slopes, biases, x))
+            normalizer = np.sqrt(matrix.shape[0])
+            u, singular, vt = svd(matrix*scales/normalizer, full_matrices=False, lapack_driver="gesvd")
+            factor_cache[key] = (u, singular, vt, normalizer)
+        coefficients, native, singular, rank = apply_svd(factor_cache[key], y, scales)
     p = np.r_[slopes, biases, coefficients[1:], coefficients[0]]
     assert p.dtype == np.float64 and np.isfinite(p).all()
     saved = dict(parameters=p, centers=centers, scales=scales, alpha=alpha,

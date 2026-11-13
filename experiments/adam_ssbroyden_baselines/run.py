@@ -19,10 +19,18 @@ import optax
 from .optimizers import Recipe, STATUS, make_solver, retain_best
 
 
+HARD_TARGETS = ("chirp4", "chirp8", "chirp16", "ripple10", "ripple20", "ripple40", "chirp8_ripple20")
+
+
 def target(name, x):
-    return {"sine": lambda: jnp.sin(2*jnp.pi*x),
+    functions = {"sine": lambda: jnp.sin(2*jnp.pi*x),
             "sine_mixture": lambda: jnp.sin(2*jnp.pi*x)+.5*jnp.sin(6*jnp.pi*x)+.25*jnp.sin(14*jnp.pi*x),
-            "runge": lambda: 1/(1+25*x*x)}[name]()
+            "runge": lambda: 1/(1+25*x*x),
+            "chirp8_ripple20": lambda: jnp.sin(8*jnp.pi*(x+1)**2)+1e-3*jnp.sin(40*jnp.pi*x)}
+    functions.update({f"chirp{a}": lambda a=a: jnp.sin(a*jnp.pi*(x+1)**2) for a in (4,8,16)})
+    functions.update({f"ripple{k}": lambda k=k: jnp.sin(2*jnp.pi*x)+1e-3*jnp.sin(2*jnp.pi*k*x)
+                      for k in (10,20,40)})
+    return functions[name]()
 
 
 def predict(p, x):
