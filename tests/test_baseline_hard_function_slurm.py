@@ -1,4 +1,5 @@
 import pytest
+from types import SimpleNamespace
 
 from experiments.adam_ssbroyden_baselines import hard_function_slurm as slurm
 from experiments.adam_ssbroyden_baselines.run import write_json
@@ -52,3 +53,64 @@ def test_launch_rejects_uncommitted_source_and_repeated_campaign(tmp_path,monkey
     write_json(tmp_path/"jobs.json",{})
     with pytest.raises(ValueError,match="already submitted"):
         slurm.launch(tmp_path,"partition",None,None,tmp_path)
+
+
+def test_completed_upload_is_replayed_without_retraining(tmp_path):
+    task=dict(output=str(tmp_path),spec=dict(seed=20));source=dict(commit="frozen")
+    assert not slurm.trained(task,source)
+    for name,value in (("config.json",task["spec"]),("source.json",source),
+            ("artifacts.json",dict(model="saved")),("summary.json",dict(status="complete"))):
+        write_json(tmp_path/name,value)
+    (tmp_path/"best-validation.npz").touch()
+    assert slurm.trained(task,source)
+    assert not (tmp_path/"verification.json").exists()
+    write_json(tmp_path/"summary.json",dict(status="resource_interrupted"))
+    assert not slurm.trained(task,source)
+    with pytest.raises(ValueError,match="frozen protocol"):slurm.trained(task,dict(commit="changed"))
+
+
+def test_recovery_requires_charged_prior_attempt_and_archives_state(tmp_path,monkeypatch):
+    previous=dict(job_id="47",status="failed",elapsed_seconds=5330)
+    write_json(tmp_path/"worker-20.json",previous)
+    jobs=dict(allocations={"20":dict(job_id=60,limit_seconds=22560),
+        "21":dict(job_id=56,limit_seconds=27900),"22":dict(job_id=57,limit_seconds=27900),
+        "report":dict(job_id=58,limit_seconds=2700)})
+    monkeypatch.setenv("SLURM_JOB_ID","60")
+    write_json(tmp_path/"jobs.json",jobs)
+    with pytest.raises(ValueError,match="Charge previous"):slurm.resume_state(tmp_path,20,22560)
+    jobs["allocations"]["previous-20-47"]=dict(job_id=47,limit_seconds=5336,actual_elapsed_seconds=5336)
+    write_json(tmp_path/"jobs.json",jobs)
+    with pytest.raises(ValueError,match="recorded allocation"):slurm.resume_state(tmp_path,20,27900)
+    jobs["allocations"]["previous-20-47"]["limit_seconds"]=6000
+    write_json(tmp_path/"jobs.json",jobs)
+    with pytest.raises(ValueError,match="Charge previous"):slurm.resume_state(tmp_path,20,22560)
+    jobs["allocations"]["previous-20-47"]["limit_seconds"]=5336
+    write_json(tmp_path/"jobs.json",jobs)
+    archive=slurm.resume_state(tmp_path,20,22560)
+    assert slurm.read(archive)==previous
+    with pytest.raises(ValueError,match="already been archived"):slurm.resume_state(tmp_path,20,22560)
+
+
+def test_worker_routes_completed_sequence_to_external_replay(tmp_path,monkeypatch):
+    source=dict(commit="frozen");folder=tmp_path/"case";folder.mkdir()
+    spec=dict(target="chirp4",width=16,seed=21)
+    task=dict(name="chirp4-cw16-s21",output=str(folder),config="unused.json",spec=spec)
+    write_json(tmp_path/"protocol.json",dict(source=source,parents=[],sequences=[task]))
+    for name,value in (("source.json",source),("config.json",spec),("artifacts.json",{}),
+            ("summary.json",dict(status="complete"))):write_json(folder/name,value)
+    (folder/"best-validation.npz").touch()
+    verifier=tmp_path/"verifier.py";verifier.write_text("# independent audit\n")
+    calls=[]
+    def child(command,**kwargs):
+        calls.append(command);write_json(folder/"verification.json",dict(verified=True))
+        return SimpleNamespace(poll=lambda:0,returncode=0)
+    monkeypatch.setattr(slurm,"require_gpu",lambda:None)
+    monkeypatch.setattr(slurm.jax,"devices",lambda:[SimpleNamespace(device_kind="test")])
+    monkeypatch.setattr(slurm,"source_record",lambda:source)
+    monkeypatch.setattr(slurm,"product_order",lambda:[(16,"chirp4")])
+    monkeypatch.setattr(slurm,"complete",lambda task,source:(folder/"verification.json").exists())
+    monkeypatch.setattr(slurm.subprocess,"Popen",child)
+    state=slurm.worker(tmp_path,21,seconds=600,boosting_verifier=verifier)
+    assert state["status"]=="complete" and state["verified_sequences"]==[task["name"]]
+    assert calls==[[slurm.sys.executable,str(verifier),"--root",str(folder)]]
+    assert not (folder/"train.log").exists()
