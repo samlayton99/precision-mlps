@@ -20,9 +20,11 @@ def test_primary_metric_checks_remain_relative_at_the_fp64_floor():
         check_metrics(actual,dict(recorded,**{"primary/report_l2re":2e-15}))
 
 
-def test_replay_uses_saved_scales_and_rejects_changed_metadata(tmp_path,monkeypatch):
+@pytest.mark.parametrize("save_residual",[False,True])
+def test_replay_uses_saved_scales_and_rejects_changed_metadata(tmp_path,monkeypatch,save_residual):
     cfg=dict(variant="repeated-tanh",component_width=3,endpoint_stages=[2,4],target="sine",seed=20,
-        samples=33,validation_samples=35,report_samples=37,warmup_updates=2,cap=3,parent=str(tmp_path/"parent"))
+        samples=33,validation_samples=35,report_samples=37,warmup_updates=2,cap=3,parent=str(tmp_path/"parent"),
+        save_training_residual=save_residual)
     from experiments.adam_ssbroyden_baselines.run import problem,predict
     p=problem("sine",3,20,33)[0];x,y=runner.grids(cfg)["train"]
     parent=tmp_path/"parent";parent.mkdir()
@@ -42,6 +44,16 @@ def test_replay_uses_saved_scales_and_rejects_changed_metadata(tmp_path,monkeypa
     result=verify(root,download=False)
     assert result["verified"] and len(result["endpoint_verification"])==2
     assert any(r["saved_scale"]!=r["recomputed_scale"] for r in result["residual_replay"])
+    assert all(r["used_saved_residual"]==save_residual for r in result["residual_replay"])
+    if save_residual:
+        assert all(r["original_residual_hash_matches"] for r in result["residual_replay"])
+        residual=root/"stage-1/training-residual.npz"
+        original_bytes=residual.read_bytes()
+        with np.load(residual) as saved:arrays={k:saved[k] for k in saved.files}
+        arrays["normalized"]=arrays["normalized"]+1e-3
+        np.savez(residual,**arrays)
+        with pytest.raises(ValueError,match="Saved training residual"):verify(root,download=False)
+        residual.write_bytes(original_bytes)
     path=root/"stage-1/initialization.json";metadata=json.loads(path.read_text());metadata["scale"]*=2
     path.write_text(json.dumps(metadata))
     with pytest.raises(ValueError,match="Saved residual scale"):verify(root,download=False)

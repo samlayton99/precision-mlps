@@ -74,7 +74,16 @@ def verify(root,download=True):
             residual=y-jax.jit(lambda:runner.ensemble(parent,prior,"tanh",x))()
             replay_scale,_=runner.normalize_residual(residual)
             normalized=np.asarray(residual)/float(scale)
+            saved_residual=folder/"training-residual.npz"
+            if saved_residual.exists():
+                with np.load(saved_residual,allow_pickle=False) as saved:
+                    if float(saved["scale"])!=float(scale):
+                        raise ValueError("Saved residual scale differs from training metadata")
+                    normalized=saved["normalized"]
+                if runner.digest_arrays(normalized)!=init["residual_hash"]:
+                    raise ValueError("Saved training residual differs from its recorded hash")
             residual_replay.append(dict(stage=stage,saved_scale=float(scale),recomputed_scale=float(replay_scale),
+                used_saved_residual=saved_residual.exists(),
                 original_residual_hash_matches=runner.digest_arrays(normalized)==init["residual_hash"]))
             p,fixed,_=runner.initialize("tanh",cfg["width"],normalized,x,cfg["seed"],stage)
             previous=None
@@ -115,7 +124,9 @@ def verify(root,download=True):
             endpoint_verification=endpoints,verification_policy="saved-scales-primary-relative-1e-8-v1",
             verifier_sha256=hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
             auxiliary_metric_drift=diagnostics,residual_replay=residual_replay,
-            resume_scope="Downloaded and local states under reconstructed residuals; original residual arrays were not saved",
+            resume_scope=("Downloaded and local states under exact saved training residuals"
+                if all(r["used_saved_residual"] for r in residual_replay) else
+                "Downloaded and local states under reconstructed residuals where original arrays were not saved"),
             **ids)
         runner.write_json(root/"verification.json",result)
         return result
