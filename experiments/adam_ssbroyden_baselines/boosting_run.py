@@ -34,6 +34,15 @@ def configuration(spec):
                plateau_tolerance=1e-6, campaign="boosting-fp64-20261112")
     cfg.update(spec)
     cfg.update(VARIANTS[cfg["variant"]])
+    if "component_width" in cfg:
+        width=cfg["component_width"]
+        if cfg["kind"]!="tanh" or not isinstance(width,int) or width<1:
+            raise ValueError("Component widths apply to positive-width tanh models")
+        cfg.update(width=width,parent_width=width)
+        endpoints=cfg.get("endpoint_stages",[cfg["stages"]+1])
+        if not endpoints or len(set(endpoints))!=len(endpoints) or any(n not in (2,4) or n>cfg["stages"]+1 for n in endpoints):
+            raise ValueError("Invalid two/four-stage endpoints")
+        cfg["endpoint_stages"]=sorted(endpoints)
     cfg["objective"] = "log_squared_l10" if cfg["kind"] == "spectral" else "log_mse"
     cfg["primary_evaluation"] = "merged_standard" if cfg["kind"] == "tanh" else "staged_standard"
     if not 0 < cfg["warmup_updates"] <= 10000 or not 0 < cfg["cap"] <= 30000:
@@ -175,6 +184,77 @@ def import_parent(root, cfg):
     return p,record
 
 
+def import_stages(root,cfg,parentmeta):
+    """Import completed corrections, never resume an unfinished foreign run."""
+    if not cfg.get("import_from"):return {}
+    source=Path(cfg["import_from"])
+    old=json.loads((source/"config.json").read_text())
+    summary=json.loads((source/"summary.json").read_text())
+    verified=json.loads((source/"verification.json").read_text())
+    provenance=json.loads((source/"source.json").read_text())
+    current=source_record()
+    if summary["status"]!="complete" or not verified["verified"]:
+        raise ValueError("Only verified completed stages may be imported")
+    keys=("target","seed","samples","validation_samples","report_samples","parent_width","width",
+          "kind","objective","primary_evaluation","warmup_updates","cap","plateau_windows",
+          "plateau_tolerance","search","warmup","recovery")
+    if any(old[k]!=cfg[k] for k in keys):raise ValueError("Imported recipe differs")
+    original_parent=json.loads((source/"parent-provenance.json").read_text())
+    if original_parent!=parentmeta:raise ValueError("Imported parent differs")
+    numerical=("run.py","adaptive.py","addons.py","optimizers.py","stable_pairs.py","boosting.py")
+    if (provenance["packages"]!=current["packages"] or provenance["zoom_sha256"]!=current["zoom_sha256"]
+            or any(provenance["files"][k]!=current["files"][k] for k in numerical)):
+        raise ValueError("Imported numerical implementation differs")
+    records=summary["stages"]
+    if len(records)>cfg["stages"]:raise ValueError("Imported sequence exceeds requested stages")
+    files={}
+    for record in records:
+        folder=source/f"stage-{record['stage']}"
+        for path in sorted(folder.rglob("*")):
+            if not path.is_file():continue
+            relative=path.relative_to(source);destination=root/relative
+            destination.parent.mkdir(parents=True,exist_ok=True)
+            if not destination.exists():shutil.copy2(path,destination)
+            digest=hashlib.sha256(path.read_bytes()).hexdigest()
+            if hashlib.sha256(destination.read_bytes()).hexdigest()!=digest:
+                raise ValueError("Imported checkpoint changed: "+str(relative))
+            files[str(relative)]=digest
+    record=dict(source_path=str(source),source=provenance,verification=verified,
+                stages=[r["stage"] for r in records],files=files)
+    write_json(root/"imported-stages.json",record)
+    return record
+
+
+def export_endpoint(root,parent,stages,cfg,parentmeta,records,count,imported):
+    """Freeze the model and compute accounting at a requested stage boundary."""
+    folder=root/"endpoints"/f"stages-{count}";folder.mkdir(parents=True,exist_ok=True)
+    save_model(folder,parent,stages,cfg)
+    endpoint_cfg=configuration(dict(cfg,variant="michaud-tanh" if count==2 else "repeated-tanh",
+                                     endpoint_stages=[count]))
+    write_json(folder/"config.json",endpoint_cfg)
+    for name in ("source.json","parent-provenance.json"):
+        shutil.copy2(root/name,folder/name)
+    if imported:write_json(folder/"imported-stages.json",imported)
+    updates=sum(r["updates"] for r in records)
+    seconds=sum(r[phase]["seconds"] for r in records for phase in ("adam","ssbroyden"))
+    imported_ids=imported.get("stages",[])
+    summary=dict(status="complete",target=cfg["target"],seed=cfg["seed"],total_stages=count,
+        component_width=cfg["width"],width=count*cfg["width"],nominal_parameters=3*count*cfg["width"]+1,
+        completed_corrections=len(records),retained_corrections=len(stages),
+        deployed_width=(merge_tanh(parent,stages).size-1)//3,
+        deployed_parameters=int(merge_tanh(parent,stages).size),
+        trained_parameters=int(parent.size+len(records)*(3*cfg["width"]+1)),
+        selected=metrics(parent,stages,cfg),correction_updates=updates,
+        cumulative_updates=parentmeta["total_updates"]+updates,
+        cumulative_training_seconds=parentmeta["training_seconds"]+seconds,
+        imported_correction_updates=sum(r["updates"] for r in records if r["stage"] in imported_ids),
+        fresh_correction_updates=sum(r["updates"] for r in records if r["stage"] not in imported_ids),
+        termination="zero_train_residual" if len(records)<count-1 else "stage_schedule_complete",
+        stages=records)
+    write_json(folder/"summary.json",summary)
+    return summary
+
+
 def trim_history(path, steps):
     if not path.exists():return
     with gzip.open(path,"rt") as stream:
@@ -236,7 +316,9 @@ def run(args):
         if (root/name).exists() and json.loads((root/name).read_text()) != record:
             raise ValueError("Changed configuration/source; use a new pilot")
         write_json(root/name,record)
-    parent,parentmeta=import_parent(root,cfg);cfg=dict(cfg,parent_updates=parentmeta["total_updates"])
+    parent,parentmeta=import_parent(root,cfg)
+    imported=import_stages(root,cfg,parentmeta)
+    cfg=dict(cfg,parent_updates=parentmeta["total_updates"])
     stopped=[False]
     for sig in (signal.SIGTERM,signal.SIGINT,signal.SIGUSR1):
         signal.signal(sig,lambda *_:stopped.__setitem__(0,True))
@@ -246,8 +328,10 @@ def run(args):
         idpath=root/"wandb-id.txt"
         runid=idpath.read_text().strip() if idpath.exists() else uuid4().hex[:12]
         idpath.write_text(runid+"\n")
+        name=f"{cfg['target']}-s{cfg['seed']}-{cfg['variant']}"
+        if "component_width" in cfg:name+=f"-cw{cfg['component_width']}"
         wb=wandb.init(entity="hazy-research",project="precision-mlps-baselines",id=runid,resume="allow",
-            config=cfg,group=cfg["campaign"],name=f"{cfg['target']}-s{cfg['seed']}-{cfg['variant']}",
+            config=cfg,group=cfg["campaign"],name=name,
             dir=str(root),job_type="boosting-pilot",settings=wandb.Settings(x_file_stream_transmit_interval=30.))
         wb.define_metric("cumulative_updates");wb.define_metric("*",step_metric="cumulative_updates",step_sync=False)
     stages=[];records=[];updates=0
@@ -262,9 +346,13 @@ def run(args):
             if scale == 0:break
             p,fixed,initmeta=initialize(cfg["kind"],cfg["width"],normalized,x,cfg["seed"],stage)
             scale=jnp.asarray(scale);normalized=jnp.asarray(normalized)
-            write_json(folder/"initialization.json",dict(initmeta,scale=float(scale),
+            initrecord=dict(initmeta,scale=float(scale),
                 previous_model_hash=digest_arrays(parent,*[s["parameters"] for s in stages]),
-                residual_hash=digest_arrays(normalized)))
+                residual_hash=digest_arrays(normalized))
+            if stage in imported.get("stages",[]):
+                if json.loads((folder/"initialization.json").read_text())!=initrecord:
+                    raise ValueError("Imported residual, scale, or initialization differs")
+            else:write_json(folder/"initialization.json",initrecord)
             if (folder/"summary.json").exists():
                 result=json.loads((folder/"summary.json").read_text())
                 with np.load(folder/"best-validation.npz") as saved:selected=jnp.asarray(saved["parameters"])
@@ -291,12 +379,17 @@ def run(args):
             if result["kept"]:stages.append(dict(parameters=selected,scale=scale,fixed=fixed))
             updates+=result["updates"];records.append(result)
             save_model(root,parent,stages,cfg)
+            if stage+1 in cfg.get("endpoint_stages",[]):
+                export_endpoint(root,parent,stages,cfg,parentmeta,records,stage+1,imported)
             print(json.dumps(result),flush=True)
             if wb:
                 wb.summary.update(dict(completed_stages=stage,selected=result["selected"]))
                 wb.log(dict(stage=stage,cumulative_updates=parentmeta["total_updates"]+updates,
                             stage_best_validation_l2re=result["selected"]["primary/validation_l2re"]))
         save_model(root,parent,stages,cfg)
+        for count in cfg.get("endpoint_stages",[]):
+            if count>len(records)+1:
+                export_endpoint(root,parent,stages,cfg,parentmeta,records,count,imported)
         summary=dict(status="complete",variant=cfg["variant"],target=cfg["target"],seed=cfg["seed"],
             completed_stages=len(records),retained_stages=len(stages),new_updates=updates,
             cumulative_updates=parentmeta["total_updates"]+updates,parent_training_seconds=parentmeta["training_seconds"],
@@ -310,6 +403,9 @@ def run(args):
             deployed_hidden_units=cfg["parent_width"]+len(stages)*units,
             termination="zero_train_residual" if len(records)<cfg["stages"] else "stage_schedule_complete")
         summary["cumulative_training_seconds"]=parentmeta["training_seconds"]+summary["new_training_seconds"]
+        if "component_width" in cfg:
+            summary.update(component_width=cfg["component_width"],endpoint_stages=cfg["endpoint_stages"],
+                imported_corrections=len(imported.get("stages",[])))
         write_json(root/"summary.json",summary)
         if digest_arrays(parent) != parentmeta["parameters_sha256"]:raise ValueError("Frozen parent was modified")
         if wb:
@@ -318,6 +414,12 @@ def run(args):
             for name in ("best-validation.npz","config.json","source.json","summary.json","parent-provenance.json","baseline.json"):
                 model.add_file(str(root/name))
             model=wb.log_artifact(model,aliases=["best-validation"])
+            endpoints={}
+            for count in cfg.get("endpoint_stages",[]):
+                folder=root/"endpoints"/f"stages-{count}"
+                endpoint=wandb.Artifact(f"boost-model-{wb.id}-stages{count}",type="model")
+                for path in sorted(folder.iterdir()):endpoint.add_file(str(path))
+                endpoints[str(count)]=wb.log_artifact(endpoint,aliases=["best-validation"])
             state=wandb.Artifact("boost-state-"+wb.id,type="checkpoint")
             for path in sorted(root.rglob("*")):
                 if path.parent==root and path.name in ("artifacts.json","verification.json","execution.json"):
@@ -326,7 +428,11 @@ def run(args):
                     state.add_file(str(path),name=str(path.relative_to(root)))
             state=wb.log_artifact(state,aliases=["last-valid"])
             model.wait();state.wait()
-            write_json(root/"artifacts.json",dict(model=model.qualified_name,state=state.qualified_name))
+            ids=dict(model=model.qualified_name,state=state.qualified_name)
+            if endpoints:
+                for endpoint in endpoints.values():endpoint.wait()
+                ids["endpoints"]={k:a.qualified_name for k,a in endpoints.items()}
+            write_json(root/"artifacts.json",ids)
         return summary
     finally:
         if wb:wb.finish()
@@ -359,7 +465,12 @@ def verify(root,download=True):
             np.testing.assert_allclose(value,summary["selected"][key],rtol=1e-8,atol=128*np.finfo(float).eps)
         # Reconstruct every phase and compare one resumed transition from the
         # downloaded state with its local counterpart (including optimizer H).
-        prior=[];cfg=dict(cfg,parent_updates=provenance["total_updates"])
+        imported=state/"imported-stages.json"
+        if imported.exists():
+            for name,digest in json.loads(imported.read_text())["files"].items():
+                if hashlib.sha256((state/name).read_bytes()).hexdigest()!=digest:
+                    raise ValueError("Imported-stage bytes changed")
+        prior=[];prefixes={};cfg=dict(cfg,parent_updates=provenance["total_updates"])
         for record in summary["stages"]:
             stage=record["stage"];folder=state/f"stage-{stage}";x,y=grids(cfg)["train"]
             scale,normalized=normalize_residual(y-jax.jit(lambda:ensemble(parent,prior,cfg["kind"],x))())
@@ -377,7 +488,29 @@ def verify(root,download=True):
             if record["kept"]:
                 with np.load(folder/"best-validation.npz") as saved:p=jnp.asarray(saved["parameters"])
                 prior.append(dict(parameters=p,scale=jnp.asarray(scale),fixed=fixed))
+            prefixes[stage+1]=list(prior)
         result=dict(verified=True,selected=actual,model_parameters_sha256=digest_arrays(parent,*[s["parameters"] for s in stages]),**ids)
+        endpoints={}
+        for count in cfg.get("endpoint_stages",[]):
+            local=root/"endpoints"/f"stages-{count}";folder=local
+            if download:
+                folder=Path(api.artifact(ids["endpoints"][str(count)]).download(root=str(Path(tmp)/f"endpoint-{count}")))
+                for path in folder.iterdir():
+                    if path.read_bytes()!=(local/path.name).read_bytes():raise ValueError("Endpoint artifact bytes differ")
+            ep,es=load_model(folder)
+            expected=prefixes.get(count,prior)
+            np.testing.assert_array_equal(ep,parent)
+            np.testing.assert_array_equal(merge_tanh(ep,es),merge_tanh(parent,expected))
+            endpoint_summary=json.loads((folder/"summary.json").read_text())
+            if (endpoint_summary["width"]!=count*cfg["width"] or endpoint_summary["total_stages"]!=count
+                    or endpoint_summary["deployed_parameters"]!=merge_tanh(ep,es).size):
+                raise ValueError("Endpoint capacity differs")
+            replay=metrics(ep,es,cfg)
+            for key,value in replay.items():
+                np.testing.assert_allclose(value,endpoint_summary["selected"][key],rtol=1e-8,atol=128*np.finfo(float).eps)
+            endpoints[str(count)]=dict(verified=True,selected=replay,
+                model=ids.get("endpoints",{}).get(str(count)),parameters_sha256=digest_arrays(merge_tanh(ep,es)))
+        if endpoints:result["endpoint_verification"]=endpoints
         write_json(root/"verification.json",result)
         return result
 
