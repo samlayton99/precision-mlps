@@ -76,8 +76,13 @@ def complete(task):
     paths=[root/name for name in ("summary.json","verification.json","artifacts.json")]
     if not all(p.exists() for p in paths):return False
     summary,verified,artifacts=map(read,paths)
-    return summary["status"]=="complete" and verified["verified"] and all(
-        verified.get(k)==artifacts[k] for k in ("model","state"))
+    if not (summary["status"]=="complete" and verified["verified"] and all(
+            verified.get(k)==artifacts[k] for k in ("model","state"))):return False
+    for count in task["spec"].get("endpoint_stages",[]):
+        endpoint=verified.get("endpoint_verification",{}).get(str(count),{})
+        if (not endpoint.get("verified") or not endpoint.get("model")
+                or endpoint["model"]!=artifacts.get("endpoints",{}).get(str(count))):return False
+    return True
 
 
 def tasks_for(root,phase):
@@ -92,7 +97,11 @@ def status(root):
         path=Path(task["output"])
         states.append("verified" if complete(task) else "awaiting_verification" if (path/"summary.json").exists()
                       else "started" if (path/"config.json").exists() else "not_started")
-    return dict(expected=len(tasks),verified=states.count("verified"),states=dict(Counter(states)))
+    result=dict(expected=len(tasks),verified=states.count("verified"),states=dict(Counter(states)))
+    if tasks and "component_width" in tasks[0]["spec"]:
+        result.update(expected_endpoints=sum(len(t["spec"]["endpoint_stages"]) for t in tasks),
+            verified_endpoints=sum(len(t["spec"]["endpoint_stages"]) for t,s in zip(tasks,states) if s=="verified"))
+    return result
 
 
 def worker(root,phase,attempt,index):
@@ -103,19 +112,32 @@ def worker(root,phase,attempt,index):
         if child[0] is not None:child[0].send_signal(sig)
     for sig in (signal.SIGUSR1,signal.SIGTERM,signal.SIGINT):signal.signal(sig,stop)
     begin=time.monotonic();start=time.time()
-    command=[sys.executable,"-m","experiments.adam_ssbroyden_baselines.boosting_run"]
-    child[0]=subprocess.Popen(command+["--config",task["config"],"--output",task["output"],"--require-gpu"])
-    training=child[0].wait();trained=time.monotonic()
-    verification=None
-    if training==0:
+    parent_done=trained=begin;training=verification=None
+    path=Path(task["output"])/"execution.json";path.parent.mkdir(parents=True,exist_ok=True)
+    try:
+        if task.get("new_parent"):
+            parent=Path(task["spec"]["parent"])
+            if not (parent/"verification.json").exists():
+                parent_command=[sys.executable,"-m","experiments.adam_ssbroyden_baselines.campaign_run"]
+                child[0]=subprocess.Popen(parent_command+["--config",task["parent_config"],"--output",str(parent),
+                    "--warmup-cache",str(root/"warmups"),"--deadline","inf","--require-gpu"])
+                if child[0].wait():raise SystemExit(1)
+                child[0]=subprocess.Popen(parent_command+["--verify",str(parent)])
+                if child[0].wait():raise SystemExit(1)
+            if not read(parent/"verification.json")["verified"]:raise ValueError("Unverified new parent")
+        parent_done=time.monotonic()
+        command=[sys.executable,"-m","experiments.adam_ssbroyden_baselines.boosting_run"]
+        child[0]=subprocess.Popen(command+["--config",task["config"],"--output",task["output"],"--require-gpu"])
+        training=child[0].wait();trained=time.monotonic()
+        if training:raise SystemExit(1)
         child[0]=subprocess.Popen(command+["--verify",task["output"]])
         verification=child[0].wait()
-    path=Path(task["output"])/"execution.json"
-    records=read(path) if path.exists() else []
-    records.append(dict(started_unix=start,run_exit_code=training,verification_exit_code=verification,
-        run_seconds=trained-begin,total_seconds=time.monotonic()-begin))
-    write_json(path,records)
-    if training or verification or not complete(task):raise SystemExit(1)
+        if verification or not complete(task):raise SystemExit(1)
+    finally:
+        records=read(path) if path.exists() else []
+        records.append(dict(started_unix=start,run_exit_code=training,verification_exit_code=verification,
+            parent_seconds=parent_done-begin,run_seconds=max(0.,trained-parent_done),total_seconds=time.monotonic()-begin))
+        write_json(path,records)
 
 
 def submit(root,jobs,phase,attempt=0):
@@ -142,8 +164,13 @@ def submit(root,jobs,phase,attempt=0):
     return True
 
 
-def advance(root,parent_root=None,phase=None,attempt=0):
-    from .boosting_results import publish
+def advance(root,parent_root=None,phase=None,attempt=0,pilot_root=None):
+    width_mode=pilot_root is not None or ((root/"protocol.json").exists()
+        and read(root/"protocol.json").get("mode")=="width-sweep")
+    if width_mode:
+        from .boosting_width_results import publish
+    else:
+        from .boosting_results import publish
     root.mkdir(parents=True,exist_ok=True)
     with (root/"pipeline.lock").open("w") as lock:
         fcntl.flock(lock,fcntl.LOCK_EX)
@@ -151,7 +178,10 @@ def advance(root,parent_root=None,phase=None,attempt=0):
         jobs=read(path) if path.exists() else dict(submitted={},status="preflight")
         if phase is None:
             if jobs["submitted"]:raise ValueError("Pilot is already running")
-            prepare(root,parent_root)
+            if width_mode:
+                from .boosting_width_study import prepare as prepare_widths
+                prepare_widths(root,parent_root,pilot_root)
+            else:prepare(root,parent_root)
             publish(root,final=False)
             submit(root,jobs,"preflight")
             return
@@ -167,7 +197,11 @@ def advance(root,parent_root=None,phase=None,attempt=0):
             return
         if phase=="preflight":
             checked=tasks_for(root,phase)
-            if len(checked)!=5 or len({t["spec"]["variant"] for t in checked})!=5:
+            if width_mode:
+                from .boosting_width_study import PREFLIGHT
+                if {(t["spec"]["target"],t["spec"]["component_width"],t["spec"]["seed"]) for t in checked}!=set(PREFLIGHT):
+                    raise ValueError("Expected six width-sweep preflight cases")
+            elif len(checked)!=5 or len({t["spec"]["variant"] for t in checked})!=5:
                 raise ValueError("Expected one verified case per variant")
             for task in checked:
                 if read(Path(task["output"])/"source.json")!=read(root/"protocol.json")["source"]:
@@ -184,10 +218,11 @@ def advance(root,parent_root=None,phase=None,attempt=0):
 if __name__ == "__main__":
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root",type=Path,required=True);parser.add_argument("--parent-root",type=Path)
+    parser.add_argument("--pilot-root",type=Path)
     parser.add_argument("--phase");parser.add_argument("--attempt",type=int,default=0)
     parser.add_argument("--index",type=int,default=0);parser.add_argument("--worker",action="store_true")
     parser.add_argument("--status",action="store_true")
     args=parser.parse_args()
     if args.status:print(json.dumps(status(args.root)))
     elif args.worker:worker(args.root,args.phase,args.attempt,args.index)
-    else:advance(args.root,args.parent_root,args.phase,args.attempt)
+    else:advance(args.root,args.parent_root,args.phase,args.attempt,args.pilot_root)

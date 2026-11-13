@@ -19,7 +19,11 @@ if [[ "$mode" == worker ]]; then
     --root "$root" --worker --phase "$phase" --attempt "$attempt" --index "$SLURM_ARRAY_TASK_ID"
 else
   export JAX_PLATFORMS=cpu
-  if [[ "$mode" == start ]]; then
+  if [[ "$mode" == start-width ]]; then
+    srun --cpu-bind=cores --ntasks=1 "$base/venv/bin/python" -m experiments.adam_ssbroyden_baselines.boosting_study \
+      --root "$root" --parent-root "$base/runs/paper-width-fp64-final-20261111" \
+      --pilot-root "$base/runs/boosting-fp64-20261112"
+  elif [[ "$mode" == start ]]; then
     srun --cpu-bind=cores --ntasks=1 "$base/venv/bin/python" -m experiments.adam_ssbroyden_baselines.boosting_study \
       --root "$root" --parent-root "$base/runs/paper-width-fp64-final-20261111"
   elif [[ "$mode" == advance ]]; then
