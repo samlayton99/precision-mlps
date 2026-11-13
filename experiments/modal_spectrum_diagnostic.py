@@ -20,17 +20,13 @@ app=modal.App("precision-spectrum-diagnostic")
 volume=modal.Volume.from_name("precision-spectrum-diagnostic",create_if_missing=True)
 
 
-def check_optimizer_source():
-    import hashlib
-    from optimistix._solver import zoom
-    assert hashlib.sha256(Path(zoom.__file__).read_bytes()).hexdigest()=="fbba4a0335c456ce649ca0428f66bf5ef1accba7c0b03fee54c19dbe8766fe25"
-
-
 image=(modal.Image.debian_slim(python_version="3.12")
     .pip_install("jax[cuda12]==0.8.2","optax==0.2.6","equinox==0.13.8","optimistix==0.1.0",
                  "numpy==2.5.4","scipy==1.18.1","wandb==0.31.0","matplotlib==3.10.8")
     .run_commands("python -m pip install --no-deps --force-reinstall https://github.com/IvanBioli/optimistix/archive/8cd4931713658f8dfe4423ead6f11b348b675540.zip")
-    .run_function(check_optimizer_source)
+    .run_commands("python -c \"import hashlib; from pathlib import Path; from optimistix._solver import zoom; "
+                  "assert hashlib.sha256(Path(zoom.__file__).read_bytes()).hexdigest() == "
+                  "'fbba4a0335c456ce649ca0428f66bf5ef1accba7c0b03fee54c19dbe8766fe25'\"")
     .env(dict(PYTHONPATH="/opt/precision",PRECISION_SOURCE_REVISION=REVISION,
               JAX_ENABLE_X64="true",XLA_PYTHON_CLIENT_PREALLOCATE="false",OMP_NUM_THREADS="2",
               WANDB_BASE_URL="https://api.forge.coreweave.com",MPLBACKEND="Agg"))
