@@ -85,11 +85,8 @@ def plot(root):
     handles += [Line2D([0], [0], color='#333333', lw=1.6, label='Observed RMS slope'),
                 Line2D([0], [0], color='#333333', ls='--', lw=1.6, label='Applicable RMS ceiling'),
                 Line2D([0], [0], color='#888888', lw=1.2, label='QUILL construction: 18.375')]
-    fig.legend(handles=handles, loc='lower center', bbox_to_anchor=(.52, .055), ncol=3)
-    eligible = sum(r['applicable'] for r in summaries if r['horizon'] == 400000)
-    fig.text(.5, .018, f'Maxima across 32 functions per group; one paired initialization seed. '
-             f'Applicable ceilings at 400k: {eligible}/288 runs.', ha='center', fontsize=8)
-    fig.subplots_adjust(left=.08, right=.99, top=.94, bottom=.22, hspace=.18, wspace=.20)
+    fig.legend(handles=handles, loc='lower center', bbox_to_anchor=(.52, .012), ncol=3)
+    fig.subplots_adjust(left=.08, right=.99, top=.94, bottom=.17, hspace=.18, wspace=.20)
     export(fig, output/'figure1_rms_slope_budget')
     plt.close(fig)
 
@@ -119,9 +116,8 @@ def plot(root):
     handles = handles[:3]+[Line2D([0], [0], color='#333333', marker='o', mfc='white', ls='none', label='200k'),
                           Line2D([0], [0], color='#333333', marker='o', ls='none', label='400k'),
                           Line2D([0], [0], color='#555555', ls='--', label=r'Required: $c_n\geq 0.5$')]
-    fig.legend(handles=handles, loc='lower center', bbox_to_anchor=(.53, .04), ncol=3, fontsize=8)
-    fig.text(.53, .012, 'Cumulative minima over all 32 functions and every update after 30k.', ha='center', fontsize=8)
-    fig.subplots_adjust(left=.13, right=.98, top=.96, bottom=.29)
+    fig.legend(handles=handles, loc='lower center', bbox_to_anchor=(.53, .01), ncol=3, fontsize=8)
+    fig.subplots_adjust(left=.13, right=.98, top=.96, bottom=.25)
     export(fig, output/'figure2_loss_decrease')
     plt.close(fig)
 
