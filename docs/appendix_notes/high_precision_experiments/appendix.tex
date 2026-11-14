@@ -1,0 +1,317 @@
+% Insert inside the paper's "Additional experiments" appendix section.
+% Requires amsmath, amssymb, graphicx, booktabs, tabularx, array, placeins, float,
+% natbib, and hyperref. Merge references.bib into the paper bibliography.
+% Set \HPFigureDir before inputting this fragment from another directory.
+\providecommand{\HPFigureDir}{figures}
+
+\subsection{High-precision approximation experiments}
+\label{app:high-precision-experiments}
+
+We examine the numerical implementation of QUILL, its accuracy across a broader
+set of functions, and the accuracy attained by trained MLPs with and without
+residual boosting. The approximation results establish what these networks can
+represent; the training comparisons measure how closely optimization reaches
+that accuracy under the reported protocols.
+
+We report relative $L^2$ error, estimated on the evaluation points using the
+corresponding uniform or quadrature weights. Hidden width $W$ counts all
+neurons, including exterior centers and retained residual components. A scalar
+input, scalar output tanh MLP has $P=3W+1$ scalar parameters. All network
+evaluations use FP64. Table~\ref{tab:hp-settings} records the differences between
+experiments; the offline precision used for initialization is stated separately.
+
+\subsubsection{Construction implementation}
+\label{app:hp-construction}
+
+The theoretical recovery procedure uses feature scaling and a target-dependent
+singular-value cutoff to control the readout magnitude. The simplified
+implementation instead uses unscaled truncated SVD with a fixed relative
+cutoff. Figure~\ref{fig:hp-svd} compares their approximation errors and readout
+norms. Both attain high precision as width increases, with similar readout
+magnitudes at the larger widths. This comparison supports the practical
+simplification while keeping its numerical prescription distinct from the
+procedure used in the proof.
+
+For the optimizer and boosting comparisons below, we use a separate, fixed
+FP64 reference: the theorem's tanh dictionary with diagonal normalization
+$D_{jj}=\sqrt{\alpha_j}$ and a full-spectrum SVD, retaining
+$\sigma_j>2^{-53}\sigma_{\max}$. The bandwidth is selected by validation error
+over a fixed candidate set. ``QUILL + scaled SVD'' denotes this measured
+implementation. Its errors are empirical measurements; the fixed cutoff does
+not certify the theorem's recovery-budget conditions. Points are shown where
+the prescribed scaling is admissible.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{\HPFigureDir/svd-comparison.pdf}
+\caption{Theoretical and practical readout recovery on five targets. Solid
+curves use raw truncated SVD; dashed curves use the theoretical recovery
+procedure. The panels show relative $L^2$ error and the readout $\ell^1$ norm.
+Target colors and names are retained from the source comparison; exact chirp
+and wave-packet parameterizations were not supplied.}
+\label{fig:hp-svd}
+\end{figure}
+
+\begin{table}[H]
+\centering\small
+\caption{Evaluation and training settings. The optimizer and boosting sweeps
+use 4,096 training and 8,192 validation points, best-validation checkpoints,
+and three seeds. Their reporting grids each contain 8,192 points. ``Not
+recorded'' marks missing details in the archived summaries.}
+\label{tab:hp-settings}
+\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.1}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{.20\linewidth}
+>{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{.30\linewidth}@{}}
+\toprule
+Experiment & Evaluation & Budget and repetitions\\
+\midrule
+Optimizer sweep & Separate reporting grid. & Caps in Table~\ref{tab:hp-optimizer-settings}.\\
+Original boosting & Previously inspected reporting grid. & 10k Adam + 30k
+SSBroyden updates per component.\\
+Harder-function boosting & New stratified reporting grid after selection. & Same per-component caps.\\
+18-function sweep & 16,384 quadrature points; validation-selected widths. & Deterministic construction.\\
+NPU comparison & 2,003 training; 16,384 evaluation points. & 50k updates + 1k
+L-BFGS for NPU. Seed count not recorded.\\
+Adam warm-start & Sampling grid not recorded. & One run per configuration;
+width 269; 11 learning rates; 10k updates.\\
+Inverse square root & 3,584 points on $[10^{-4},1]$. & 15 QI blocks;
+30-digit offline construction.\\
+SVD comparison & Grids and cutoffs not recorded. & Theoretical and practical recovery.\\
+\bottomrule
+\end{tabularx}
+\end{table}
+\FloatBarrier
+
+\subsubsection{Extended approximation results}
+\label{app:hp-extended}
+
+Figure~\ref{fig:hp-extended} extends the width sweep to oscillatory, localized,
+and special-function targets. Table~\ref{tab:hp-extended-targets} gives their
+definitions so that the figure can use short names. The compact bump is an
+empirical extension beyond the analytic-target assumptions of the approximation
+theorem.
+
+\begin{table}[H]
+\centering\small
+\caption{Targets in the 18-function overview, all on $[-1,1]$. Short names
+match the figure legend. $K$ and $E$ denote complete elliptic integrals;
+$D$, $S$, and $V$ denote the Dawson, Fresnel sine, and Voigt functions.}
+\label{tab:hp-extended-targets}
+\setlength{\tabcolsep}{5pt}\renewcommand{\arraystretch}{1.05}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{.32\linewidth}X@{}}
+\toprule
+Short name & Target $f(x)$\\
+\midrule
+Airy & $\operatorname{Ai}(-30x)$\\
+Kepler inverse & $f(x)-0.9\sin f(x)=\pi x$\\
+Elliptic $K$ & $K\!\left(\frac{0.99}{1+9x^2}\right)$\\
+Oscillatory quotient & $\displaystyle\frac{e^{-2x^2}\cos(30x+12x^2)}{1+100(x-0.2)^2}$\\
+Error function & $\operatorname{erf}(12(x-0.15))$\\
+Quadratic chirp & $\sin(8\pi(x+1)^2)$\\
+Localized oscillation & $e^{-40x^2}\sin(16\pi x)$\\
+Dawson & $D(20(x-0.1))$\\
+Bessel $J_0$ & $J_0(60x)$\\
+Bessel $J_6$ & $J_6(60x)$\\
+Sine integral & $\operatorname{Si}(80x)$\\
+Voigt & $V(x-0.13;0.025,0.01)$\\
+Kummer & ${}_1F_1(\tfrac12;1;-150x^2)$\\
+Elliptic $E$ & $E\!\left(\frac{0.999}{1+100(x+0.1)^2}\right)$\\
+Fresnel $S$ & $S(8x)$\\
+Logarithmic quotient & $\displaystyle\frac{\log(1+400x^2)}{1+25(x-0.3)^2}$\\
+Shifted Gamma & $\Gamma(0.05+2.475(x+1))$\\
+Compact bump & $b(x)$, defined below\\
+\bottomrule
+\end{tabularx}
+\par\vspace{3pt}
+$b(x)=\exp\!\left[-1/(1-(x/0.35)^2)\right]$ for $|x|<0.35$, and $b(x)=0$ otherwise.
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{\HPFigureDir/extended-functions.pdf}
+\caption{QUILL width scaling across the 18 targets in
+Table~\ref{tab:hp-extended-targets}. The horizontal axis is linear in total
+hidden width and the vertical axis is logarithmic in relative $L^2$ error.
+Errors decrease toward high-precision plateaus; the smallest errors need not
+improve monotonically with width.}
+\label{fig:hp-extended}
+\end{figure}
+
+On the first four targets, Figure~\ref{fig:hp-npu} compares QUILL with
+Adam-trained MLPs and gated Neural Power Units~\citep{heim2020neural}.
+The width curves show that the trained baselines remain far above the
+construction's error at the reported budgets. This is an approximation test
+on these targets, rather than an evaluation of NPU's arithmetic extrapolation
+capabilities.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{\HPFigureDir/npu-comparison.pdf}
+\caption{Width scaling for QUILL, Adam-trained MLPs, and gated NPU on four
+targets from Table~\ref{tab:hp-extended-targets}. Both axes retain the original
+logarithmic scales. Training and evaluation counts are given in
+Table~\ref{tab:hp-settings}; seed dispersion is not available for this comparison.}
+\label{fig:hp-npu}
+\end{figure}
+
+The inverse-square-root example tests a domain approaching a singularity while
+remaining bounded away from it. Fifteen scaled quasi-interpolation blocks
+reach a reported relative error of $4.95\times10^{-14}$ at total width 4,815
+(Figure~\ref{fig:hp-inverse-square-root}). The 30-digit offline stencil
+calculation is distinct from the FP64 network evaluation.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=4in]{\HPFigureDir/inverse-square-root.pdf}
+\caption{Approximation of $x^{-1/2}$ on $[10^{-4},1]$. Width counts all neurons
+in the 15 scaled QI blocks. Error is evaluated in FP64 on 3,584 points.}
+\label{fig:hp-inverse-square-root}
+\end{figure}
+\FloatBarrier
+
+\subsubsection{Optimization comparisons}
+\label{app:hp-optimization}
+
+We compare Adam, Muon, SOAP, L-BFGS, BFGS, and SSBroyden on the sine, sine
+mixture, and Runge targets in Table~\ref{tab:hp-training-targets}.
+The sweep contains 594 trained models: six methods, three targets, 11 widths
+from 8 to 1,024, and three seeds in every cell. Recipes and learning rates
+were frozen before the confirmation runs. Each model is selected by its best
+validation checkpoint and evaluated using the ordinary FP64 MLP expression.
+Figure~\ref{fig:hp-optimizers} shows an initial benefit from increasing width,
+followed by optimizer-dependent plateaus well above the constructed solutions.
+
+\begin{table}[H]
+\centering\small
+\caption{Targets for the optimizer, warm-start, and boosting studies. All
+domains are $[-1,1]$. The quadratic is used only in the warm-start comparison.}
+\label{tab:hp-training-targets}
+\renewcommand{\arraystretch}{1.2}\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{.27\linewidth}X@{}}
+\toprule
+Target & Definition\\
+\midrule
+Quadratic & $x^2$\\
+Sine & $\sin(2\pi x)$\\
+Sine mixture & $\sin(2\pi x)+\frac12\sin(6\pi x)+\frac14\sin(14\pi x)$\\
+Runge & $(1+25x^2)^{-1}$\\
+Chirp & $\sin(a\pi(x+1)^2)$, $a\in\{4,8,16\}$\\
+Ripple & $\sin(2\pi x)+10^{-3}\sin(2\pi kx)$, $k\in\{10,20,40\}$\\
+Combined & $\sin(8\pi(x+1)^2)+10^{-3}\sin(40\pi x)$\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{table}[H]
+\centering\small
+\caption{Frozen optimizer recipes. Learning rates for Adam, Muon, and SOAP
+are tuned per target and width. Caps apply to optimizer updates after any
+listed Adam warmup; runs can stop earlier.}
+\label{tab:hp-optimizer-settings}
+\renewcommand{\arraystretch}{1.15}\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\linewidth}{@{}lrr>{\raggedright\arraybackslash}X@{}}
+\toprule
+Method & Adam warmup & Cap & Numerical recipe\\
+\midrule
+Adam & 0 & 200k & $\epsilon=10^{-32}$\\
+Muon & 0 & 200k & Cosine learning-rate schedule\\
+SOAP & 0 & 30k & $\epsilon=10^{-16}$\\
+L-BFGS & 10k & 30k & Memory 300; log objective and gradient scaling\\
+BFGS & 10k & 30k & Approximate-Wolfe line search\\
+SSBroyden & 10k & 30k & Log objective; stable nearby-neuron evaluation;
+approximate-Wolfe line search\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{\HPFigureDir/optimizer-width.pdf}
+\caption{Optimizer accuracy versus total hidden width. Large panels show
+the full sweep; small panels enlarge widths 8--128 using the same observations.
+Lines show medians and shading shows the minimum--maximum range across three
+seeds, not a confidence interval. QUILL uses
+the scaled FP64 SVD reference described in Section~\ref{app:hp-construction}.
+Errors are measured on 8,192 reporting points distinct from training and
+checkpoint selection.}
+\label{fig:hp-optimizers}
+\end{figure}
+
+The warm-start comparison tests whether Adam preserves an already accurate
+representation. Figure~\ref{fig:hp-warm-start} shows that larger learning rates
+can substantially degrade QUILL's initial precision, whereas the smallest
+rates largely preserve it. Thus, reaching a high-precision representation
+and maintaining it under subsequent training are separate difficulties.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{\HPFigureDir/warm-start.pdf}
+\caption{Adam trajectories from default and QUILL initializations at width
+269. Rows correspond to the three targets; colors denote learning rates.
+Dashed lines mark the initial QUILL errors. Each curve is one run; these
+panels do not show a three-seed aggregate. Networks execute in FP64, with
+30-digit offline QUILL initialization. The dotted vertical line marks update
+1,000.}
+\label{fig:hp-warm-start}
+\end{figure}
+\FloatBarrier
+
+\subsubsection{Residual boosting}
+\label{app:hp-boosting}
+
+We also test residual boosting motivated by \citet{michaud2022precision}.
+Each additional tanh MLP fits the RMS-normalized residual with earlier components
+frozen. The normalization is absorbed into its readout. We compare two- and
+four-stage models, retaining the complete model with the best validation error.
+Evaluation uses the merged FP64 MLP, counting retained neurons and one combined
+output bias. The per-component budgets in Table~\ref{tab:hp-settings} give
+boosting more training compute than joint training; we compare parameter efficiency.
+
+On the original targets, boosting substantially improves on joint training
+(Figure~\ref{fig:hp-boosting-original}). Its comparison with QUILL depends on
+the target: boosting reaches comparable accuracy on sine and can attain
+lower errors on Runge, while the sine mixture retains a substantial gap.
+This sweep reused the previously inspected reporting grid and is exploratory.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{\HPFigureDir/boosting-original.pdf}
+\caption{Parameter efficiency on the original three targets. Boosting
+markers show individual seeds at their actual retained parameter counts. Joint
+SSBroyden shows the three-seed median and range. QUILL is deterministic.
+All errors use ordinary FP64 evaluation.}
+\label{fig:hp-boosting-original}
+\end{figure}
+
+For the harder targets, we freeze the model selected within each parameter
+budget before evaluating a new grid with one uniformly sampled point in each
+of 8,192 equal-width cells. Increasing chirp rate or ripple frequency exposes
+larger accuracy gaps at the tested budgets (Figure~\ref{fig:hp-boosting-hard}).
+The combined target shows the same separation
+(Figure~\ref{fig:hp-boosting-combined}). These results support a substantial
+parameter-efficiency advantage for QUILL on several targets, without claiming
+an advantage on every function. The construction also supplies the explicit
+approximation guarantees developed in the theory; the boosting measurements
+do not establish corresponding optimization-convergence guarantees.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{\HPFigureDir/boosting-hard-functions.pdf}
+\caption{Parameter efficiency as chirp rate and ripple frequency increase.
+Lines and bands show the median and range over three validation-selected
+models at each parameter budget. Faint dots show the actual retained sizes
+of the available models. QUILL is deterministic. Reporting points are generated
+after the selections are frozen.}
+\label{fig:hp-boosting-hard}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=3.5in]{\HPFigureDir/boosting-combined.pdf}
+\caption{Combined chirp--ripple target, with the same selection, evaluation,
+and aggregation protocol as Figure~\ref{fig:hp-boosting-hard}. Residual boosting
+improves over joint training, while QUILL reaches smaller errors at the tested
+parameter budgets.}
+\label{fig:hp-boosting-combined}
+\end{figure}
+\FloatBarrier
