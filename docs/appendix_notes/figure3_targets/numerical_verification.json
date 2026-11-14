@@ -1,0 +1,171 @@
+{
+  "description": "Numerical evidence checked while revising the appendix; no new optimizer training.",
+  "width512_summary_source": "output/diagnostics/section34_long_horizon/main_5m/bounds/summary.json",
+  "width512_summary_sha256": "93632816c65c08346e8a07534a7628eaf494f4d4dc607f673a3fc3d827b0f012",
+  "width512_figure_provenance_source": "figure_handoff/optimization/sources/spectrum_readout_provenance.json",
+  "width512_figure_provenance_sha256": "ae2d7363bb7559bd8fad4a4f6186276a6ef8ca5b412c9f2faabc15f3b46b465c",
+  "width512_cases": [
+    {
+      "relative_bandwidth": 0.03125,
+      "gamma": 7.296875,
+      "refinement_max_absolute_lower_curve_difference": 9.585918170351704e-11,
+      "refinement_max_absolute_ratio_endpoint_difference": 2.4424906541753444e-15,
+      "executed_max_lower_violation": 0.0,
+      "executed_max_absolute_reference_discrepancy": 5.551115123125783e-16,
+      "executed_final_error": 0.21013070750625185,
+      "every_update_minimum_lower_over_executed": 0.9632020013317226,
+      "minimum_ratio_step": 15496,
+      "evaluation_grid_count": 3497,
+      "settings": {
+        "samples": 2048,
+        "width": 512,
+        "spacing": 0.004282655246252709,
+        "lattice_terms": 0,
+        "lattice_delta": 3.635563494235544e-126,
+        "compression_relative_cutoff": 1e-14,
+        "compression_two_sided": 3.326238573705582e-12,
+        "empirical_arithmetic_allowance": 2.599272920067535e-12
+      },
+      "figure_source_sha256": {
+        "output/diagnostics/section34_long_horizon/main_5m/bounds/lambda0.03125_q16_p24.npz": "750a92cc3dab1c826a93c9892e9256f6c88b33ec9458b7a3af9bd1b1e684fec0",
+        "output/diagnostics/section34_long_horizon/main_5m/bounds/lambda0.03125_q16_p24.json": "c8c3f064e492341d61c51ad964ba6c3ca6ba210d8e6479c92510f4671fe08537"
+      }
+    },
+    {
+      "relative_bandwidth": 0.0625,
+      "gamma": 14.59375,
+      "refinement_max_absolute_lower_curve_difference": 4.191133551323389e-12,
+      "refinement_max_absolute_ratio_endpoint_difference": 5.329070518200751e-15,
+      "executed_max_lower_violation": 0.0,
+      "executed_max_absolute_reference_discrepancy": 2.85943144162637e-14,
+      "executed_final_error": 0.0036120399418994816,
+      "every_update_minimum_lower_over_executed": 0.7544154966084438,
+      "minimum_ratio_step": 745125,
+      "evaluation_grid_count": 3497,
+      "settings": {
+        "samples": 2048,
+        "width": 512,
+        "spacing": 0.004282655246252709,
+        "lattice_terms": 0,
+        "lattice_delta": 1.733249156792897e-58,
+        "compression_relative_cutoff": 1e-14,
+        "compression_two_sided": 3.399252236381313e-12,
+        "empirical_arithmetic_allowance": 2.66544937655319e-12
+      },
+      "figure_source_sha256": {
+        "output/diagnostics/section34_long_horizon/main_5m/bounds/lambda0.0625_q16_p24.npz": "fd7133216a2d12811108600c9be8b8baf59c5054a8577468090f573b3d1ad750",
+        "output/diagnostics/section34_long_horizon/main_5m/bounds/lambda0.0625_q16_p24.json": "7826488543c95327b34d08c106a2838d27cb98c7bf457b1dfe3d676cf3e57fed"
+      }
+    },
+    {
+      "relative_bandwidth": 0.125,
+      "gamma": 29.1875,
+      "refinement_max_absolute_lower_curve_difference": 6.836969141874039e-13,
+      "refinement_max_absolute_ratio_endpoint_difference": 8.215650382226158e-15,
+      "executed_max_lower_violation": 1.1102230246251565e-15,
+      "executed_max_absolute_reference_discrepancy": 3.732203348455476e-15,
+      "executed_final_error": 0.0002965358867659748,
+      "every_update_minimum_lower_over_executed": 0.827477836603185,
+      "minimum_ratio_step": 23811,
+      "evaluation_grid_count": 3497,
+      "settings": {
+        "samples": 2048,
+        "width": 512,
+        "spacing": 0.004282655246252709,
+        "lattice_terms": 0,
+        "lattice_delta": 4.242879483707938e-25,
+        "compression_relative_cutoff": 1e-14,
+        "compression_two_sided": 3.5517976628186577e-12,
+        "empirical_arithmetic_allowance": 2.683421769293024e-12
+      },
+      "figure_source_sha256": {
+        "output/diagnostics/section34_long_horizon/main_5m/bounds/lambda0.125_q16_p24.npz": "7c04b04ea0d48794c393dbba3a69bee3bd39d826af50e34e668be0270c4ba26f",
+        "output/diagnostics/section34_long_horizon/main_5m/bounds/lambda0.125_q16_p24.json": "ed03bd2389ce0e07ece3d38bb675d2f4b3bbcc726e9dba3a654db43cf15366b1"
+      }
+    },
+    {
+      "relative_bandwidth": 0.25,
+      "gamma": 58.375,
+      "refinement_max_absolute_lower_curve_difference": 2.520312517712009e-13,
+      "refinement_max_absolute_ratio_endpoint_difference": 4.3298697960381105e-15,
+      "executed_max_lower_violation": 2.220446049250313e-16,
+      "executed_max_absolute_reference_discrepancy": 7.473947676028825e-15,
+      "executed_final_error": 0.00038785560212100463,
+      "every_update_minimum_lower_over_executed": 0.8470841385735078,
+      "minimum_ratio_step": 6560,
+      "evaluation_grid_count": 3497,
+      "settings": {
+        "samples": 2048,
+        "width": 512,
+        "spacing": 0.004282655246252709,
+        "lattice_terms": 0,
+        "lattice_delta": 7.503751397113175e-09,
+        "compression_relative_cutoff": 1e-14,
+        "compression_two_sided": 3.702256864214008e-12,
+        "empirical_arithmetic_allowance": 2.688078468063082e-12
+      },
+      "figure_source_sha256": {
+        "output/diagnostics/section34_long_horizon/main_5m/bounds/lambda0.25_q16_p24.npz": "36ee4d11a0c7a6ff6b8e528b7fdb66f83e812c931f3418e0235d53f175472669",
+        "output/diagnostics/section34_long_horizon/main_5m/bounds/lambda0.25_q16_p24.json": "bc4e907747dcbeb061a523e92a4a903a5101949005bd1f95c343f48886983f8c"
+      }
+    }
+  ],
+  "width153_gamma4_recalculation": {
+    "gamma": 4.0,
+    "counts": {
+      "necessary": 920663643720,
+      "actual": 1007616498026,
+      "sufficient": 3303588843135
+    },
+    "allowances": {
+      "numerical_allowance": 6.684771257956691e-13,
+      "top_lower": 63.19625194949775,
+      "top_upper": 74.66092077865258,
+      "analytic_lower_error": 7.544781007406759e-32,
+      "analytic_upper_error": 5.775524441105329e-34,
+      "coupling": 17.795108976513657
+    },
+    "validation": {
+      "quadrature_orders": [
+        10,
+        16
+      ],
+      "integration_paddings": [
+        20,
+        24
+      ],
+      "transported_corrected_matrix_change": 9.811943448019911e-14,
+      "max_corrected_eigenvalue_change": 1.4210854715202004e-14,
+      "refined_numerical_allowance": 6.684771257956689e-13,
+      "resolved_svd_driver_max_relative": 8.64262306166097e-09,
+      "target_weights_driver_l1_difference": 1.5277605886409657e-13,
+      "computed_null_mass_other_driver": 1.1691787791343956e-22,
+      "aggregate_unresolved_mass_other_driver": 4.4322788415508443e-11,
+      "refined_counts": {
+        "necessary": 920663629081,
+        "actual": 1007616498026,
+        "sufficient": 3303588843281
+      },
+      "independent_svd_counts": {
+        "necessary": 920663643720,
+        "actual": 1007616498009,
+        "sufficient": 3303588843123
+      },
+      "max_refined_lower_error_difference": 3.156062494680256e-10,
+      "max_refined_upper_error_difference": 1.197472676572886e-12,
+      "strict_resolved_ratio_ordering_passed": true,
+      "strict_all_retained_ratio_ordering_passed": true
+    },
+    "source_sha256": {
+      "note_interval_figures.py": "5108fd04ad9297770eb8f23ae479aa082ed5cafd7178ede63275ba497c5d036f",
+      "direct_ratio_interval.py": "90833a1c0604797617115ee9f27bfba3caff6c486f4f4448fdcdb1ea33d90b2d",
+      "direct_ratio_upper_bound.py": "d579a8df608be257fba2d0893d66013c0a9c9635b2c3d8c059d4bc92e82275ad"
+    },
+    "sample_count": 263,
+    "width": 153,
+    "spacing": 0.015625,
+    "raw_target": "sin(2*pi*x)+0.5*sin(6*pi*x)+0.25*sin(10*pi*x)",
+    "refined_counts_maximum_relative_change": 1.5900486705078265e-08,
+    "independent_svd_counts_maximum_relative_change": 1.687150419371619e-11
+  }
+}

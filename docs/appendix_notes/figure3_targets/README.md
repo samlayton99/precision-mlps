@@ -43,17 +43,49 @@ and the intervention protocol as written. The new subsection uses literal
 `Figure~3` because the main figure's LaTeX label was not supplied; replace that
 literal with the paper's actual figure reference if desired.
 
-## Changes and scope
+## Manuscript edits
 
 - Added the target-definition subsection, its table, and three labeled equations.
 - Corrected the supplied empirical-validation reference from
   `fig:note-spectrum` to `fig:note-spectrum2`, matching the figure label in
   the supplied section.
-- Retained the original theorem, proof, bounds, numerical values, and figure
-  caption. This edit does not constitute a fresh audit of the rate proof.
-- Retained the separate $9.20\times10^{11}$ example's 263 endpoint-inclusive
-  samples and $\sin(10\pi x)$ term. That configuration differs from Figure 3's
-  2048-point midpoint grid and mixed-sine target with $\sin(14\pi x)$.
+- Removed the chat-oriented source comments and the repeated paragraph
+  explaining which experiment belongs to which theorem. The exact-arithmetic,
+  fixed-feature GD assumption now appears once, beside the recurrence.
+- Replaced **Numerical example and scope** with **Iteration counts at small
+  slope** and separated the computational method into **Numerical evaluation
+  and verification**.
+- Added the width-512 experiment's spacing, training grid, bandwidths, and
+  measured agreement between executed training and the spectral formula.
+  The caption now names the three displayed ranks and explains how its curves
+  connect them across bandwidths.
+- Corrected an omitted computational detail: the width-512 evaluator uses
+  $J=0$ with the full lattice allowance and adds a factor-compression allowance.
+  The width-153 evaluator retains lattice terms to reach its stated tolerance.
+- Replaced “saved checks” and the closing certificate disclaimer with explicit
+  precision, arithmetic-allowance, refinement, and SVD-driver methods and
+  quantitative results. The arithmetic allowance remains identified as
+  empirical.
+- Recomputed the width-153, $\gamma=4$ example with the existing evaluator.
+  Corrected its rounded necessary count from $9.20\times10^{11}$ to
+  $9.21\times10^{11}$ and its sufficient count from $3.31\times10^{12}$ to
+  $3.30\times10^{12}$. The spectral count remains $1.008\times10^{12}$.
+- Retained the example's 263 endpoint-inclusive samples and $\sin(10\pi x)$
+  term, and Figure 3's 2048-point midpoint grid and $\sin(14\pi x)$ term.
+  The original rate theorem and proof equations are unchanged.
+
+## Paper references
+
+The LaTeX contains no bibliography citations, URLs, README references, or
+references to external reports. Its equation, table, figure, and appendix
+cross-references are internal to the supplied section, except for
+`thm:note-output`, which is the original reference to the main-text theorem
+(Theorem 3.2 in the current PDF). The main manuscript's LaTeX source was not
+supplied, so that label's definition cannot be checked in this fragment.
+
+The only file dependency is the existing
+`figures/optimization/spectrum_readout.png` figure. The numerical provenance
+below belongs to this handoff note; it is not included in the paper text.
 
 ## Definition provenance
 
@@ -84,7 +116,27 @@ main-text theorem reference; the delivered section retains the original
 `thm:note-output` label reference. Pagination in the paper depends on its
 template.
 
-All 29 labels are unique, and all references within the supplied appendix
+All labels are unique, and all references within the supplied appendix
 resolve. The source polynomial basis was checked for discrete orthonormality;
 its degree-five target has training RMS one. The mixed-sine raw training RMS
 matches $\sqrt{21/32}=0.8100925873009825$.
+
+[numerical_verification.json](numerical_verification.json) records the checked
+numerical evidence and source hashes. All four width-512 refined arrays and
+metadata match the source hashes recorded for the plotted figure. The
+refinement differences were recomputed from the coarse and refined arrays;
+the retained rate intervals contain the finite-kernel ratios. Across the
+four bandwidths, the maximum changes are $8.22\times10^{-15}$ for the upper
+rate endpoints and $9.59\times10^{-11}$ for the sampled lower RMS curves.
+The existing every-update check gives maximum spectral/executed error
+discrepancy $2.86\times10^{-14}$ and maximum lower-bound excess
+$1.11\times10^{-15}$ through five million updates.
+
+The width-153 recalculation used `note_interval_figures.evaluate` with
+$\gamma=4$, quadrature orders 10 and 16, paddings 20 and 24, and both
+`gesvd` and `gesdd`. Its necessary, spectral, and sufficient counts are
+920,663,643,720; 1,007,616,498,026; and 3,303,588,843,135. The largest relative
+count changes are $1.59\times10^{-8}$ under quadrature refinement and
+$1.69\times10^{-11}$ under the SVD-driver change. No optimizer training was
+rerun. These checks support the stated floating-point evaluations; they do
+not establish a bound on every arithmetic rounding error.

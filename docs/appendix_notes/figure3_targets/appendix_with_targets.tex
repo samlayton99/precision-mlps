@@ -1,17 +1,12 @@
-% Complete replacement for the finite-kernel appendix supplied in the chat.
-% Added: the subsection "Target functions and normalization for Figure 3".
-% Corrected: the empirical-validation figure reference to fig:note-spectrum2.
-% Retains the existing figure asset path and requires the paper's preamble.
-
 \section{Finite-kernel rate bounds and proof of Theorem~\ref{thm:note-output}}
 \label{app:note-spectrum}
 
-We bound the normalized eigenvalues of the actual finite tanh dictionary.
+We bound the normalized eigenvalues of the finite tanh dictionary.
 The continuous-center calculation makes the slope dependence explicit;
 the lattice and exterior-center corrections transfer it to the finite network.
-All bounds below are evaluated at the given $\gamma$, without a reference slope.
+The bounds are evaluated directly at each slope $\gamma$.
 
-\subsection{Training problem and exact residual formula.}
+\subsection{Training problem and exact residual formula}
 Let $z_1,\ldots,z_M\in[-1,1]$, $M\ge2$, be the training inputs and
 $x_1,\ldots,x_W$ consecutive centers on a lattice $x_{\rm lat}+h\mathbb Z$,
 with $h>0$ and $\gamma>0$. Define the normalized feature matrix and target by
@@ -22,7 +17,8 @@ with $h>0$ and $\gamma>0$. Define the normalized feature matrix and target by
  \label{eq:note-feature-definition}
 \end{equation}
 Thus $L(c)=\tfrac12\|A_\gamma c-y\|_2^2$ is the sampled squared-error
-objective with factor $1/(2M)$. For $r_n=A_\gamma c_n-y$,
+objective with factor $1/(2M)$. With the features fixed, exact-arithmetic
+gradient descent and its residual $r_n=A_\gamma c_n-y$ satisfy
 \begin{equation}
  c_{n+1}=c_n-\eta A_\gamma^Tr_n,
  \qquad r_{n+1}=(I-\eta\Phi_\gamma)r_n,
@@ -46,7 +42,7 @@ Diagonalizing the recurrence gives
 This equals the relative squared training RMS error in the main theorem.
 Zero eigenvalues are included; their target components do not decay.
 
-\subsection{Continuous-center matrix and the Fourier multiplier.}
+\subsection{Continuous-center matrix and the Fourier multiplier}
 Write $t_\gamma(c)=(\tanh(\gamma(z_a-c)))_{a=1}^M$, and choose
 $Q\in\mathbb R^{M\times(M-1)}$ with $Q^TQ=I$ and $Q^T\mathbf1=0$.
 The projection removes the constant tails, making the following integral finite:
@@ -61,7 +57,6 @@ At $d_{ab}=0$ the bracket is interpreted as $1/\gamma$.
 Indeed, $1-\tanh u\tanh v=\coth(u-v)(\tanh u-\tanh v)$ gives
 $\int_{\mathbb R}[1-t_{\gamma,a}(c)t_{\gamma,b}(c)]\,dc
 =2d_{ab}\coth(\gamma d_{ab})$; the constant term vanishes under $Q$.
-No eigenvector of $\Phi_\gamma$ is assumed to have zero mean.
 
 With Fourier convention $\widehat g(\omega)=\int g(x)e^{-i\omega x}\,dx$,
 let $\varrho_\gamma(x)=\gamma\operatorname{sech}^2(\gamma x)/2$. Then
@@ -98,9 +93,8 @@ large for $|\omega|\gg\gamma$. Thus contributions at different frequencies
 change by different factors. Since $M_\gamma$ increases with $\gamma$,
 $H_{\gamma_b}\succeq H_{\gamma_a}$ for $\gamma_b\ge\gamma_a$;
 the minimum--maximum principle gives the same ordering of their eigenvalues.
-The finite-network normalization and corrections must still be retained.
 
-\subsection{Explicit lattice and exterior-center corrections.}
+\subsection{Explicit lattice and exterior-center corrections}
 For $\nu\ne0$ the integrable product deficit
 $F_{ab}(c)=t_{\gamma,a}(c)t_{\gamma,b}(c)-1$ has transform
 \begin{equation}
@@ -143,8 +137,9 @@ $d_R=c_R-z_{\max}>0$, and $d_L=z_{\min}-c_L>0$. The unretained terms obey
  &\preceq Q^T\Phi_\gamma Q\preceq S_\gamma+\delta_\gamma I.
  \label{eq:note-matrix-enclosure}
 \end{align}
-Here $z=(z_a)_{a=1}^M$. The retained matrices $G_\gamma,T_\gamma$
-need not be small; the allowances bound only their unretained terms.
+Here $z=(z_a)_{a=1}^M$. The retained corrections enter $S_\gamma$
+explicitly; $\delta_\gamma$ and $\tau_\gamma$ bound the remaining
+lattice and exterior-tail contributions.
 
 To prove the lattice allowance, let $u=Qv$ and
 $g(c)=\sum_a u_a\tanh(\gamma(c-z_a))$. Subtracting
@@ -173,11 +168,10 @@ $Q^T\Phi_\gamma Q=S_\gamma+R_\gamma-T_{\rm tail,\gamma}$,
 where $0\preceq T_{\rm tail,\gamma}\preceq\tau_\gamma I$, proving
 \eqref{eq:note-matrix-enclosure}.
 
-\subsection{Finite eigenvalue ratios.}
+\subsection{Finite eigenvalue ratios}
 Write $\beta_1\ge\cdots\ge\beta_{M-1}$ for the eigenvalues of the
 explicit matrix $S_\gamma$. They are computed from
-\eqref{eq:note-integral-matrix}--\eqref{eq:note-corrected-matrix},
-not fitted to the finite kernel's small eigenvalues.
+\eqref{eq:note-integral-matrix}--\eqref{eq:note-corrected-matrix}.
 For $e=\mathbf1/\sqrt M$, define
 \begin{equation}
  \ell_\gamma=e^T\Phi_\gamma e
@@ -246,7 +240,7 @@ For fixed $J,\vartheta$ and exterior-center sets, $\delta_\gamma$ increases
 and $\tau_\gamma$ decreases with $\gamma$; more retained lattice terms can
 be needed at larger slopes.
 
-\subsection{Proof of the output-error bound and conversion to steps.}
+\subsection{Proof of the output-error bound and conversion to steps}
 The upper endpoints $\overline\rho_i$ above are denoted $\rho_i$
 in the informal statement of Theorem~\ref{thm:note-output};
 here $\rho_i=\mu_i/\mu_1$ denotes the exact ratio. Since $(1-\rho/2)^{2n}$ decreases on
@@ -259,8 +253,8 @@ $0\le\rho\le1$, substituting
  \underbrace{\sum_i p_i(1-\underline\rho_i/2)^{2n}}_{\overline E_\gamma(n)^2}.
  \label{eq:note-error-sandwich}
 \end{equation}
-The $p_i$ are the actual finite-kernel target weights from
-\eqref{eq:note-target-weights}, not weights from $H_\gamma$ or $S_\gamma$.
+The target weights $p_i$ are the finite-kernel projections defined in
+\eqref{eq:note-target-weights}.
 For $0<\varepsilon<1$, let $n_\varepsilon$ be the first integer with
 $E_\gamma(n)\le\varepsilon$. With $\min\varnothing=+\infty$,
 \begin{equation}
@@ -270,8 +264,7 @@ $E_\gamma(n)\le\varepsilon$. With $\min\varnothing=+\infty$,
  \label{eq:note-step-interval}
 \end{equation}
 Hence upper rate bounds give necessary training times; lower rate bounds
-give sufficient times. All statements concern the specified frozen-feature,
-exact-arithmetic gradient descent recurrence.
+give sufficient times.
 
 \subsection{Target functions and normalization for Figure 3}
 \label{app:figure3-targets}
@@ -329,7 +322,7 @@ Absolute-value kink & $\lvert x+0.23\rvert$ \\
 Here $q_j$ is the degree-$j$ polynomial with positive leading coefficient
 in the basis orthonormal under
 $\langle u,v\rangle_Z=M^{-1}\sum_{a=1}^M u(z_a)v(z_a)$.
-The implementation constructs this basis by QR orthogonalization of
+We construct this basis by QR orthogonalization of
 the Legendre polynomials through degree nine on $Z$.
 Consequently, the squared RMS of the polynomial target is
 $0.3^2+0.4^2+0.75=1$. The compact bump is
@@ -342,28 +335,28 @@ $0.3^2+0.4^2+0.75=1$. The compact bump is
  \label{eq:figure3-compact-bump}
 \end{equation}
 
-These definitions record the targets used in Figure~3; the bounds above
-concern the frozen-feature recurrence
-\eqref{eq:note-residual-recurrence}. The six-target Adam intervention
-in panel (c) is a separate experiment. The numerical example in
-Appendix~\ref{app:note-step-example} also uses a separate grid and
-target, specified there.
-
 \subsection{Empirical validation of the readout bounds}
 \label{app:note-evaluation}
 
 Figure~\ref{fig:note-spectrum2} compares the finite-kernel
 eigenvalue-ratio bounds with the measured readout learning curves.
-At fixed center spacing, increasing bandwidth increases
-$\gamma=\lambda/h$. The left panel checks the ratio intervals from
+We use $W=512$, center spacing $h=2/467$, the $2048$ midpoint samples
+in \eqref{eq:figure3-target-grid}, and target $f_{\rm mix}$ from
+\eqref{eq:figure3-mixed-sine}. The four bandwidths are
+$\lambda\in\{1/32,1/16,1/8,1/4\}$, with $\gamma=\lambda/h$.
+Readout GD starts from zero and uses $\eta=1/(2\mu_1)$.
+The left panel checks the ratio intervals from
 Theorem~\ref{thm:note-rates}; the right panel checks the resulting
 relative-error lower bounds against executed gradient descent.
 
 The error bounds use the target projections $p_i(\gamma)$ of each
-actual finite kernel, together with the upper ratio bounds
+finite kernel, together with the upper ratio bounds
 $\overline\rho_i(\gamma)$. Thus the comparison accounts for changes
-in both the spectrum and target alignment; no decay rate is fitted
-to the training trajectory.
+in both the spectrum and target alignment.
+Across all four bandwidths and every update through five million steps,
+the spectral residual formula agrees with the executed relative RMS
+error to within $2.9\times10^{-14}$ in absolute value. The computed
+lower curve exceeds the executed error by at most $1.2\times10^{-15}$.
 
 \begin{figure}[!htbp]
 \centering
@@ -374,8 +367,8 @@ $f(x)=[\sin(2\pi x)+\frac12\sin(6\pi x)+\frac14\sin(14\pi x)]
 /\sqrt{21/32}$ on $[-1,1]$.
 \textbf{Left:} Kernel ratios $\mu_i/\mu_1$ (dots) and intervals
 from Theorem~\ref{thm:note-rates} (dashed boundaries and shading)
-for three ranks carrying substantial target energy.
-Lines connect ordered ranks; eigenvectors change with bandwidth.
+for ranks $4$, $14$, and $30$, which carry substantial target energy.
+Each curve follows the same ordered rank as bandwidth varies.
 \textbf{Right:} Executed frozen-geometry gradient descent errors
 (solid lines with hollow markers) and relative-error lower bounds
 (dashed), obtained by taking square roots of the lower bound in
@@ -386,41 +379,78 @@ Errors are relative training RMS through five million updates.}
 \label{fig:note-spectrum2}
 \end{figure}
 
-\subsection{Numerical example and scope.}
+\subsection{Iteration counts at small slope}
 \label{app:note-step-example}
-The $9.20\times10^{11}$ example uses $N=128$, $h=1/64$, 129 core
+To evaluate the iteration bounds at small slope, we use
+$N=128$, $h=1/64$, 129 core
 centers and 12 halo centers per side ($W=153$), 263 equally spaced
 endpoint-inclusive samples, and
 $f(x)=\sin(2\pi x)+\tfrac12\sin(6\pi x)+\tfrac14\sin(10\pi x)$.
 At $\gamma=4$, the evaluated necessary, finite-kernel spectral, and
-sufficient counts for $1\%$ relative training error are respectively
-$9.20\times10^{11}$, $1.008\times10^{12}$, and $3.31\times10^{12}$.
+sufficient counts for $1\%$ relative training error are approximately
+$9.21\times10^{11}$, $1.008\times10^{12}$, and $3.30\times10^{12}$,
+respectively.
 A numerical readout refit gives relative error $5.85\times10^{-4}$.
-This is a separate configuration from the main width-512 experiment.
+The necessary iteration count therefore quantifies slow readout
+optimization in a dictionary that admits error below the target tolerance.
 
-For these calculations, a positive quadrature feature factor evaluates
-$H_\gamma$, and retained corrections are added in its singular-vector
-basis to avoid cancellation in small eigenvalues. Truncating the center
+\subsection{Numerical evaluation and verification}
+\label{app:note-numerics}
+
+We evaluate $H_\gamma$ through a positive piecewise Gauss--Legendre
+quadrature factor and form the corrected matrix in factor coordinates
+to resolve small eigenvalues. Truncating the center
 integral at distance $P/\gamma$ beyond the sample interval omits a positive
 matrix of norm at most $2e^{-4P}/(h\gamma)$; its allowance is added to
 upper eigenvalue endpoints and the restricted-block bound used in
-$L_\gamma$. Ratios for the actual finite kernel are computed by
-squaring feature singular values. Powers use
-$\exp(2n\log(1-\rho/2))$ with \texttt{log1p}, and crossing counts use
-integer bracketing and binary search, not trillion-step training.
+$L_\gamma$. Finite-kernel eigenvalues are computed by squaring
+feature singular values. Spectral sums use
+$\exp(2n\log(1-\rho/2))$, with the logarithm evaluated by
+\texttt{log1p}; iteration counts are obtained by integer bracketing
+and binary search in \eqref{eq:note-step-interval}.
 
-The calculation uses $\vartheta=\arctan(\pi/(2\gamma h))$,
-retains enough lattice terms to make $\delta_\gamma\le10^{-18}$,
-and retains $\lceil18/(\gamma h)\rceil$ absent centers per side.
-Actual feature-SVD ratios above $10^{-18}$ are treated as
-numerically resolved.
-The saved checks increase quadrature order from 10 to 16 and padding
-from 20 to 24, and compare independent feature-SVD drivers.
-For the full error curves, the calculations also use the empirical
-roundoff allowance $64\varepsilon_{64}\|S_\gamma\|_2$, with
-$\varepsilon_{64}=2^{-52}$: subtract it from lower eigenvalue numerators
-and add it to upper numerators and the restricted-block upper bound.
-Numerically unresolved components are dropped only from the lower error
-curve; the upper curve gives them zero lower rate and retains their full energy.
-These are refinement-checked floating-point evaluations of the analytic
-bounds, not directed-rounding certificates for the displayed counts.
+Both experiments use $\vartheta=\arctan(\pi/(2\gamma h))$ and retain
+$\lceil18/(\gamma h)\rceil$ absent centers per side. For the
+width-$153$ example, we retain enough lattice terms to make
+$\delta_\gamma\le10^{-18}$. For the width-$512$ experiment,
+we use $J=0$ and include the full allowance
+\eqref{eq:note-grid-allowance}, which is at most
+$7.51\times10^{-9}$ across the four bandwidths.
+
+For the width-$512$ calculation, let $U$ and $V$ be the projected
+quadrature and exterior-center factors, so their signed product is
+$UU^T-VV^T$. We compress $D=[U,V]$ by retaining singular values
+larger than $10^{-14}s_1$, where $s_1=\|D\|_2$.
+If $s_{\rm drop}$ is the largest discarded singular value, replacing
+$D$ by its truncated SVD changes the signed product in operator norm
+by at most
+\begin{equation}
+ \chi_\gamma=2s_1s_{\rm drop}+s_{\rm drop}^2.
+ \label{eq:note-compression-allowance}
+\end{equation}
+This follows by expanding the signed product of $D-E$, with
+$\|E\|_2=s_{\rm drop}$, and applying the triangle inequality.
+We subtract $\chi_\gamma$ from lower eigenvalue numerators and add
+it to upper numerators and the restricted-block upper bound.
+
+Let $\widehat S_\gamma$ denote the numerically formed corrected matrix.
+The floating-point evaluations use the empirical arithmetic allowance
+$\nu_\gamma=64\varepsilon_{64}\|\widehat S_\gamma\|_2$, with
+$\varepsilon_{64}=2^{-52}$, applied in the same way as
+$\chi_\gamma$. Feature-SVD ratios above $10^{-18}$ are retained
+as numerically resolved. The lower error curve omits unresolved-mode
+energy and the projection remainder outside the returned feature-SVD
+basis. The upper error curve retains both contributions at zero
+assigned lower rate.
+
+We compare quadrature orders $10$ and $16$ and integration paddings
+$P=20$ and $24$. In the width-$512$ experiment, the upper ratio
+endpoints change by at most $8.3\times10^{-15}$ in absolute value.
+The lower relative-error curve changes by at most $9.6\times10^{-11}$
+on $3497$ uniformly and logarithmically spaced iteration counts
+through five million updates. For the width-$153$, $\gamma=4$
+example, quadrature refinement changes the reported iteration counts
+by less than $1.6\times10^{-8}$ relatively; changing the feature-SVD
+driver from \texttt{gesvd} to \texttt{gesdd} changes them by less than
+$1.7\times10^{-11}$. The lower and upper rate evaluations enclose
+every numerically resolved finite-kernel ratio in these checks.
