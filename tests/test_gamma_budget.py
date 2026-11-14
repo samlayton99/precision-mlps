@@ -129,3 +129,9 @@ def test_checkpoint_files_resume(tmp_path, monkeypatch):
     for observed, expected in zip(rows, reference):
         for key in ('gamma', 'K', 'C', 'ceiling', 'endpoint_bound', 'ceiling_ratio', 'bound_valid'):
             np.testing.assert_allclose(observed[key], expected[key], rtol=2e-12, atol=1e-13)
+    subset = dict(inputs, manifest=dict(inputs['manifest'], cases=inputs['manifest']['cases'][1:]))
+    run.seed_continuation(tmp_path/'W196_s0', tmp_path/'selected', subset, expected_step=40)
+    selected, history = run.load_checkpoint(tmp_path/'selected/batch_0000/latest.npz')
+    for key in a:
+        np.testing.assert_array_equal(selected[key], a[key][1:])
+    assert history['step'][-1] == 40

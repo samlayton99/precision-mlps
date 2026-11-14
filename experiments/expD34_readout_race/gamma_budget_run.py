@@ -72,6 +72,54 @@ def load_checkpoint(path):
     return state, history
 
 
+def seed_continuation(parent, destination, inputs, expected_step=200000):
+    """Select the predetermined long cohort without resetting any optimizer/audit state."""
+    from .gamma_budget_analysis import case_key
+    parent, destination = Path(parent), Path(destination)
+    destination.mkdir(parents=True, exist_ok=True)
+    original = json.loads((parent/'manifest.json').read_text())
+    if original['kernel_sha256'] != inputs['manifest']['kernel_sha256']:
+        raise ValueError('Continuation changed the numerical kernel')
+    index = {case_key(c): i for i, c in enumerate(original['cases'])}
+    cache = {}
+    with np.load(parent/'inputs.npz') as source:
+        np.testing.assert_array_equal(source['x'], inputs['x'])
+        np.testing.assert_array_equal(source['initial'], inputs['initial'])
+        for case in inputs['manifest']['cases']:
+            old = original['cases'][index[case_key(case)]]
+            np.testing.assert_array_equal(source['y'][old['target_index']], inputs['y'][case['target_index']])
+    batch_size = inputs['manifest']['batch_size']
+    original_batch = original['batch_size']
+    for offset in range(0, len(inputs['manifest']['cases']), batch_size):
+        selected = []
+        for case in inputs['manifest']['cases'][offset:offset+batch_size]:
+            position = index[case_key(case)]
+            batch = position//original_batch*original_batch
+            if batch not in cache:
+                cache[batch] = load_checkpoint(parent/f'batch_{batch:04d}'/'latest.npz')
+            state, history = cache[batch]
+            local = position-batch
+            if int(state['count'][local]) != expected_step:
+                raise ValueError('The primary checkpoint has not reached the required horizon')
+            selected.append((state, history, local))
+        state = {k: np.stack([s[k][i] for s, _, i in selected]) for k in selected[0][0]}
+        steps = np.asarray(selected[0][1]['step'])
+        for _, history, _ in selected:
+            np.testing.assert_array_equal(history['step'], steps)
+        history = {k: (list(steps) if k == 'step' else
+            list(np.stack([np.asarray(h[k])[:, i] for _, h, i in selected], axis=1)))
+                   for k in selected[0][1]}
+        folder = destination/f'batch_{offset:04d}'
+        folder.mkdir(exist_ok=True)
+        if (folder/'latest.npz').exists():
+            raise FileExistsError('Do not overwrite a previously seeded continuation')
+        save_checkpoint(folder/'latest.npz', state, history)
+        save_checkpoint(folder/f'step_{expected_step:07d}.npz', state, history)
+    atomic_json(destination/'continuation_ready.json', dict(parent=str(parent),
+        parent_manifest_sha256=hashlib.sha256((parent/'manifest.json').read_bytes()).hexdigest(),
+        step=expected_step, cases=len(inputs['manifest']['cases'])))
+
+
 def run_bundle(directory, inputs, end_step, seconds, commit=lambda: None, require_gpu=True):
     if not jax.config.x64_enabled or (require_gpu and jax.default_backend() != 'gpu'):
         raise RuntimeError('Campaign training requires FP64 on a GPU')

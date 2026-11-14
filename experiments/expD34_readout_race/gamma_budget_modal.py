@@ -33,12 +33,42 @@ def collect(campaign, optimizer):
     return read(Path('/evidence')/campaign/optimizer)
 
 
+@app.function(image=image, cpu=(.125, .125), memory=(512, 512), timeout=43200,
+              max_containers=1, retries=0, volumes={'/evidence': volume})
+async def watch(campaign, phase):
+    """External reservation deadline for an already running phase."""
+    import asyncio
+    cancelled = []
+    path = Path('/evidence')/campaign/f'ledger_{phase}.json'
+    while True:
+        await volume.reload.aio()
+        if path.exists():
+            ledger = json.loads(path.read_text())
+            for item in ledger['attempts']:
+                if (item['status'] == 'submitted' and item.get('call_id')
+                        and time.time() >= item['submitted']+item['seconds']-15
+                        and item['call_id'] not in cancelled):
+                    await modal.FunctionCall.from_id(item['call_id']).cancel.aio(terminate_containers=True)
+                    cancelled.append(item['call_id'])
+            if ledger.get('finished'):
+                break
+        await asyncio.sleep(20)
+    return dict(cancelled=cancelled)
+
+
 @app.function(image=image, gpu='H100', cpu=(4, 4), memory=(16384, 16384),
               timeout=7200, max_containers=4, retries=0, volumes={'/evidence': volume})
 def worker(inputs, campaign, phase, end_step, seconds):
-    from experiments.expD34_readout_race.gamma_budget_run import run_bundle
+    from experiments.expD34_readout_race.gamma_budget_run import run_bundle, seed_continuation
     case = inputs['manifest']['cases'][0]
-    path = Path('/evidence')/campaign/phase/f"W{case['width']}_s{case['seed']}"
+    study = inputs.get('study', 'primary')
+    section = phase if study == 'primary' else f"{study}_{case['optimizer']}"
+    path = Path('/evidence')/campaign/section/f"W{case['width']}_s{case['seed']}"
+    if study == 'long' and not (path/'continuation_ready.json').exists():
+        volume.reload()
+        parent = Path('/evidence')/campaign/case['optimizer']/path.name
+        seed_continuation(parent, path, inputs)
+        volume.commit()
     return run_bundle(path, inputs, end_step, seconds, commit=volume.commit)
 
 
@@ -51,7 +81,16 @@ async def coordinate(bundles, campaign, phase, timings, end_step=200000):
     path = root/f'ledger_{phase}.json'
     if path.exists():
         raise ValueError('This phase already has a ledger; preserve it and reconcile before resubmission')
-    ledger = dict(campaign=campaign, phase=phase, cap_usd=PHASE_CAPS[phase],
+    cap = PHASE_CAPS[phase]
+    if phase == 'extensions':
+        # Transfer only unreserved primary allocations; completed reservations
+        # remain fully charged, so no actual-spending refund is inferred.
+        await volume.reload.aio()
+        previous = [json.loads((root/f'ledger_{name}.json').read_text()) for name in ('gd', 'adam')]
+        if any(not p.get('finished') or any(a['status'] != 'complete' for a in p['attempts']) for p in previous):
+            raise ValueError('Complete both primary phases before extending them')
+        cap = 300-20-sum(p['reserved_usd'] for p in previous)
+    ledger = dict(campaign=campaign, phase=phase, cap_usd=cap,
                   gpu_rate_usd_per_second=GPU_RATE, reserved_usd=0., attempts=[],
                   campaign_cap_usd=300., pilot_reserved_usd=10., analysis_reserved_usd=10.)
     lock, semaphore = asyncio.Lock(), asyncio.Semaphore(4)
@@ -67,7 +106,11 @@ async def coordinate(bundles, campaign, phase, timings, end_step=200000):
     async def submit(bundle):
         async with semaphore:
             case = bundle['manifest']['cases'][0]
-            estimate = timings[case['width']]*len(bundle['manifest']['cases'])*end_step
+            study = bundle.get('study', 'primary')
+            finish = 1000000 if study == 'long' else end_step
+            remaining = finish-(200000 if study == 'long' else 0)
+            rate = timings.get(f"{case['optimizer']}_{case['width']}", timings.get(case['width']))
+            estimate = rate*len(bundle['manifest']['cases'])*remaining*(2 if study == 'grid' else 1)
             seconds = min(7100, max(600, math.ceil(1.45*estimate+180)))
             reservation = seconds*GPU_RATE
             async with lock:
@@ -75,20 +118,25 @@ async def coordinate(bundles, campaign, phase, timings, end_step=200000):
                     ledger['attempts'].append(dict(width=case['width'], seed=case['seed'], status='budget_not_submitted'))
                     await save()
                     return
-                item = dict(width=case['width'], seed=case['seed'], seconds=seconds,
+                item = dict(width=case['width'], seed=case['seed'], optimizer=case['optimizer'], study=study, seconds=seconds,
                             reserved_usd=reservation, submitted=time.time(), status='submitted')
                 ledger['reserved_usd'] += reservation
                 ledger['attempts'].append(item)
                 await save()
-            call = await worker.spawn.aio(bundle, campaign, phase, end_step, seconds)
+            call = await worker.spawn.aio(bundle, campaign, phase, finish, seconds)
             async with lock:
                 item['call_id'] = call.object_id
                 await save()
             try:
-                result = await call.get.aio()
+                result = await asyncio.wait_for(call.get.aio(), max(1, item['submitted']+seconds-time.time()-15))
                 async with lock:
                     item.update(status='complete' if result['complete'] else 'checkpointed_incomplete',
                                 result=result, finished=time.time())
+                    await save()
+            except asyncio.TimeoutError:
+                await call.cancel.aio(terminate_containers=True)
+                async with lock:
+                    item.update(status='deadline_cancelled', finished=time.time())
                     await save()
             except Exception as exc:
                 async with lock:
@@ -142,6 +190,10 @@ def main(phase: str = 'pilot', campaign: str = 'gamma-20261113',
     from . import gamma_budget_run as run
     destination = Path(output)
     destination.mkdir(parents=True, exist_ok=True)
+    if phase.startswith('watch_'):
+        result = watch.remote(campaign, phase.removeprefix('watch_'))
+        run.atomic_json(destination/f'{phase}.json', result)
+        return
     if phase.startswith('collect_'):
         optimizer = phase.removeprefix('collect_')
         rows, progress = collect.remote(campaign, optimizer)
@@ -150,6 +202,28 @@ def main(phase: str = 'pilot', campaign: str = 'gamma-20261113',
         run.atomic_json(destination/f'{optimizer}_progress.json', progress)
         print(json.dumps(dict(intervals=len(rows), batches=len(progress),
                               cases_at_200k=sum(p['cases'] for p in progress if p['step'] >= 200000))))
+        return
+    if phase == 'extensions':
+        timings, bundles = {}, []
+        for optimizer in ('gd', 'adam'):
+            ledger = json.loads((destination/f'ledger_{optimizer}.json').read_text())
+            for width in b.WIDTHS:
+                values = [a['result']['seconds']/(a['result']['cases']*200000)
+                          for a in ledger['attempts'] if a['width'] == width and a['status'] == 'complete']
+                if not values:
+                    raise RuntimeError('Missing completed primary timing')
+                timings[f'{optimizer}_{width}'] = max(values)
+            for seed in (0, 1):
+                for width in b.WIDTHS:
+                    bundle = run.prepare(width, seed, optimizer, long=True)
+                    bundle['study'] = 'long'
+                    bundles.append(bundle)
+            for width in (196, 1409):
+                bundle = run.prepare(width, 0, optimizer, samples=2048, grid=True)
+                bundle['study'] = 'grid'
+                bundles.append(bundle)
+        result = coordinate.remote(bundles, campaign, phase, timings)
+        run.atomic_json(destination/'ledger_extensions.json', result)
         return
     if phase != 'pilot':
         if phase not in ('gd', 'adam'):
