@@ -84,23 +84,17 @@ def worker(inputs, campaign, phase, end_step, seconds):
               max_containers=1, retries=0, volumes={'/evidence': volume})
 async def coordinate(bundles, campaign, phase, timings, end_step=200000):
     import asyncio
+    await volume.reload.aio()
     root = Path('/evidence')/campaign
     root.mkdir(parents=True, exist_ok=True)
     path = root/f'ledger_{phase}.json'
     if path.exists():
         raise ValueError('This phase already has a ledger; preserve it and reconcile before resubmission')
     cap = PHASE_CAPS[phase]
-    if phase == 'extensions':
-        # Transfer only unreserved primary allocations; completed reservations
-        # remain fully charged, so no actual-spending refund is inferred.
-        await volume.reload.aio()
-        previous = [json.loads((root/f'ledger_{name}.json').read_text()) for name in ('gd', 'adam')]
-        if any(not p.get('finished') or any(a['status'] != 'complete' for a in p['attempts']) for p in previous):
-            raise ValueError('Complete both primary phases before extending them')
-        cap = 300-20-sum(p['reserved_usd'] for p in previous)
     ledger = dict(campaign=campaign, phase=phase, cap_usd=cap,
                   gpu_rate_usd_per_second=GPU_RATE, reserved_usd=0., attempts=[],
-                  campaign_cap_usd=300., pilot_reserved_usd=10., analysis_reserved_usd=10.)
+                  campaign_cap_usd=300., pilot_reserved_usd=10., analysis_reserved_usd=10.,
+                  status='waiting_for_predecessor' if phase != 'gd' else 'running')
     lock, semaphore = asyncio.Lock(), asyncio.Semaphore(4)
 
     async def save():
@@ -109,6 +103,29 @@ async def coordinate(bundles, campaign, phase, timings, end_step=200000):
         temporary.replace(path)
         await volume.commit.aio()
 
+    await save()
+    predecessors = ('gd', 'adam') if phase == 'extensions' else ('gd',) if phase == 'adam' else ()
+    previous = []
+    for name in predecessors:
+        while True:
+            await volume.reload.aio()
+            prior_path = root/f'ledger_{name}.json'
+            prior = json.loads(prior_path.read_text()) if prior_path.exists() else {}
+            if prior.get('finished'):
+                if any(a['status'] != 'complete' for a in prior['attempts']):
+                    raise ValueError(f'{name} has incomplete calls; reconcile them before more GPU work')
+                previous.append(prior)
+                break
+            await asyncio.sleep(20)
+    if phase == 'extensions':
+        # Transfer only unreserved allocations; never refund reservations.
+        ledger['cap_usd'] = 300-20-sum(p['reserved_usd'] for p in previous)
+        for prior in previous:
+            for width in {a['width'] for a in prior['attempts']}:
+                values = [a['result']['seconds']/(a['result']['cases']*200000)
+                          for a in prior['attempts'] if a['width'] == width]
+                timings[f"{prior['phase']}_{width}"] = max(values)
+    ledger['status'] = 'running'
     await save()
 
     async def submit(bundle):
@@ -154,6 +171,7 @@ async def coordinate(bundles, campaign, phase, timings, end_step=200000):
 
     await asyncio.gather(*(submit(bundle) for bundle in bundles))
     ledger['finished'] = time.time()
+    ledger['status'] = 'finished'
     await save()
     return ledger
 
@@ -223,15 +241,8 @@ def main(phase: str = 'pilot', campaign: str = 'gamma-20261113',
     if phase == 'extensions':
         timings, bundles = {}, []
         for optimizer in ('gd', 'adam'):
-            ledger = json.loads((destination/f'ledger_{optimizer}.json').read_text())
-            for width in b.WIDTHS:
-                values = [a['result']['seconds']/(a['result']['cases']*200000)
-                          for a in ledger['attempts'] if a['width'] == width and a['status'] == 'complete']
-                if not values:
-                    raise RuntimeError('Missing completed primary timing')
-                timings[f'{optimizer}_{width}'] = max(values)
-            for seed in (0, 1):
-                for width in b.WIDTHS:
+            for width in sorted(b.WIDTHS, reverse=True):
+                for seed in (0, 1):
                     bundle = run.prepare(width, seed, optimizer, long=True)
                     bundle['study'] = 'long'
                     bundles.append(bundle)
@@ -253,7 +264,8 @@ def main(phase: str = 'pilot', campaign: str = 'gamma-20261113',
             *GPU_RATE*n for r in evidence) <= 120), None)
         if seeds is None:
             raise RuntimeError('Even one complete seed round exceeds the allocated primary budget')
-        bundles = [run.prepare(w, seed, phase) for seed in range(seeds) for w in b.WIDTHS]
+        # Longest width first keeps the final worker from becoming a long tail.
+        bundles = [run.prepare(w, seed, phase) for w in sorted(b.WIDTHS, reverse=True) for seed in range(seeds)]
         configuration = dict(campaign=campaign, phase=phase, seeds=list(range(seeds)),
             targets=list(b.TARGETS), widths=list(b.WIDTHS), initializations=list(b.INITS),
             learning_rates=[1e-4, 1e-3], steps=200000,

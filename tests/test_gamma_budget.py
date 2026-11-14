@@ -150,3 +150,51 @@ def test_checkpoint_files_resume(tmp_path, monkeypatch):
     for key in a:
         np.testing.assert_array_equal(selected[key], a[key][1:])
     assert history['step'][-1] == 40
+
+
+@pytest.mark.parametrize(('cap', 'expected'), [(120., 7), (1.5, 2)])
+def test_modal_queue_waits_and_limits_workers(tmp_path, monkeypatch, cap, expected):
+    import asyncio
+    import json
+    from types import SimpleNamespace
+    from experiments.expD34_readout_race import gamma_budget_modal as modal_run
+    root = tmp_path/'campaign'
+    root.mkdir()
+    predecessor = root/'ledger_gd.json'
+    predecessor.write_text(json.dumps(dict(attempts=[], reserved_usd=0)))
+    active = peak = 0
+    real_sleep = asyncio.sleep
+
+    async def noop():
+        pass
+
+    async def finish_predecessor(seconds):
+        assert seconds == 20 and active == 0
+        predecessor.write_text(json.dumps(dict(finished=1, attempts=[], reserved_usd=0)))
+
+    async def spawn(bundle, campaign, phase, finish, seconds):
+        nonlocal active, peak
+        assert json.loads(predecessor.read_text()).get('finished')
+        active += 1
+        peak = max(peak, active)
+        async def get():
+            nonlocal active
+            await real_sleep(.01)
+            active -= 1
+            return dict(complete=True, cases=1, seconds=.01)
+        return SimpleNamespace(object_id=str(bundle['manifest']['cases'][0]['seed']),
+                               get=SimpleNamespace(aio=get))
+
+    monkeypatch.setattr(modal_run, 'Path', lambda _: tmp_path)
+    monkeypatch.setattr(modal_run, 'volume', SimpleNamespace(
+        reload=SimpleNamespace(aio=noop), commit=SimpleNamespace(aio=noop)))
+    monkeypatch.setattr(modal_run, 'worker', SimpleNamespace(spawn=SimpleNamespace(aio=spawn)))
+    monkeypatch.setattr(modal_run, 'PHASE_CAPS', dict(adam=cap))
+    monkeypatch.setattr(asyncio, 'sleep', finish_predecessor)
+    bundles = [dict(manifest=dict(cases=[dict(optimizer='adam', width=196, seed=i)])) for i in range(7)]
+    result = asyncio.run(modal_run.coordinate.local(bundles, 'campaign', 'adam', {196: 1e-6}))
+    assert peak == min(4, expected) and active == 0
+    assert len(result['attempts']) == 7
+    assert sum(a['status'] == 'complete' for a in result['attempts']) == expected
+    assert sum(a['status'] == 'budget_not_submitted' for a in result['attempts']) == 7-expected
+    assert result['reserved_usd'] <= result['cap_usd']
