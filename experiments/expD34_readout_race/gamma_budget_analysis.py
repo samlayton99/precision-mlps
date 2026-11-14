@@ -10,6 +10,11 @@ import numpy as np
 from . import gamma_budget as b
 
 HORIZONS = (50000, 100000, 200000, 500000, 1000000)
+LABELS = ('Default', 'Hidden ×2', 'Hidden ×4', 'Xavier', 'Xavier ×5/3', 'Xavier ×4')
+
+
+def case_key(row):
+    return tuple(row[k] for k in ('optimizer', 'width', 'seed', 'initialization', 'target', 'eta', 'samples'))
 
 
 def collect(root):
@@ -124,7 +129,7 @@ def plot(rows, output):
                 ax.scatter(j, np.median([r['max_gamma_ratio'] for r in all_rows]), marker='_', s=160, color='black', zorder=3)
         ax.axhline(1, color='black', linestyle='--', linewidth=1)
         ax.set(yscale='log', title=f'Width {width}', xticks=range(6),
-               xticklabels=[f'{f}\n{c}' for f, c in zip(b.INITS, counts)])
+               xticklabels=[f'{f}\n{c}' for f, c in zip(LABELS, counts)])
         ax.tick_params(axis='x', rotation=55, labelsize=8)
         ax.grid(axis='y', alpha=.2)
     axes[0].set_ylabel('Slope scale / QUILL reference')
@@ -147,27 +152,32 @@ def plot(rows, output):
             heights.append(n)
         ax.bar(range(6), heights, bottom=bottom, label=label, color=color)
         bottom += heights
-    ax.set(xticks=range(6), xticklabels=b.INITS, ylabel='Runs', title=f'{optimizer.upper()}: every run remains in the denominator')
+    ax.set(xticks=range(6), xticklabels=LABELS, ylabel='Runs', title=f'{optimizer.upper()}: every run remains in the denominator')
     ax.legend(fontsize=8)
     fig.tight_layout(); fig.savefig(output/f'{optimizer}_status.png', dpi=180); plt.close(fig)
 
     fig, axes = plt.subplots(1, 3, figsize=(12, 4), sharey=True)
+    completed_keys = {case_key(r) for r in primary if np.isfinite(r['K'])}
+    matched = [r for r in rows if case_key(r) in completed_keys]
     for ax, width in zip(axes, b.WIDTHS):
         for j, family in enumerate(b.INITS):
             medians, maxima, hs = [], [], []
             for horizon in (50000, 100000, 200000):
-                selected = [r['K'] for r in rows if r['restart'] == 30000 and r['step'] == horizon
+                selected = [r['K'] for r in matched if r['restart'] == 30000 and r['step'] == horizon
                             and r['width'] == width and r['initialization'] == family and np.isfinite(r['K'])]
                 if selected:
                     hs.append(horizon); medians.append(np.median(selected)); maxima.append(max(selected))
             if hs:
-                ax.plot(hs, medians, 'o-', color=colors[j], label=family)
+                ax.plot(hs, medians, 'o-', color=colors[j], label=LABELS[j])
                 ax.plot(hs, maxima, ':', color=colors[j], alpha=.7)
-        ax.set(title=f'Width {width}', xlabel='GD/Adam update', yscale='symlog')
+        ax.set(title=f'Width {width}', xlabel=f'{optimizer.upper()} update', yscale='symlog',
+               xticks=(50000, 100000, 200000), xticklabels=('50k', '100k', '200k'))
         ax.grid(alpha=.2)
-    axes[0].set_ylabel('Measured K_T (solid median, dotted maximum)')
-    axes[-1].legend(fontsize=7)
-    fig.tight_layout(); fig.savefig(output/f'{optimizer}_K_horizons.png', dpi=180); plt.close(fig)
+    axes[0].set_ylabel(r'Measured $K_T$ (solid median, dotted maximum)')
+    handles, labels = axes[0].get_legend_handles_labels()
+    fig.legend(handles, labels, loc='upper center', ncol=6, fontsize=8)
+    fig.suptitle('Matched trajectories with finite K through 200k', y=1.06)
+    fig.tight_layout(rect=(0, 0, 1, .93)); fig.savefig(output/f'{optimizer}_K_horizons.png', dpi=180, bbox_inches='tight'); plt.close(fig)
 
     valid = [r for r in primary if r['bound_valid']]
     if valid:
