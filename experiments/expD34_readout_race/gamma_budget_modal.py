@@ -198,7 +198,7 @@ async def coordinate(bundles, campaign, phase, timings, end_step=200000):
 
 @app.function(image=image, gpu='H100', cpu=(4, 4), memory=(16384, 16384),
               timeout=600, max_containers=3, retries=0)
-def pilot(pp, x, yy, rates):
+def pilot(pp, x, yy, rates, adam=False):
     import jax
     import jax.numpy as jnp
     import numpy as np
@@ -208,20 +208,23 @@ def pilot(pp, x, yy, rates):
     xx, ys, lr = map(jnp.asarray, (x, yy, rates))
     started = time.monotonic()
     state = jax.jit(jax.vmap(b.start, in_axes=(0, None, 0)))(jnp.asarray(pp), xx, ys)
-    state = b.advance(state, xx, ys, lr, 1000)
+    state = b.advance(state, xx, ys, lr, 1000, adam)
     jax.block_until_ready(state)
     compile_seconds = time.monotonic()-started
     started = time.monotonic()
-    final = b.advance(state, xx, ys, lr, 1000)
+    final = b.advance(state, xx, ys, lr, 1000, adam)
     jax.block_until_ready(final)
     seconds = time.monotonic()-started
-    first = b.advance(state, xx, ys, lr, 400)
-    resumed = b.advance(first, xx, ys, lr, 600)
+    first = b.advance(state, xx, ys, lr, 400, adam)
+    resumed = b.advance(first, xx, ys, lr, 600, adam)
     for key in final:
         np.testing.assert_allclose(final[key], resumed[key], atol=2e-12, rtol=2e-11, equal_nan=True)
     assert np.max(np.asarray(final['max_identity'])) < 1e-12
     assert not np.any(np.asarray(final['failed']) >= 0)
     return dict(width=(pp.shape[1]-1)//3, batch=len(pp), compile_seconds=compile_seconds,
+        optimizer='adam' if adam else 'gd', steps=2000,
+        runs_with_failed_premises=int(np.count_nonzero(np.asarray(final['bad_count'])[:, 0])),
+        runs_with_unresolved_checks=int(np.count_nonzero(np.asarray(final['unknown_count'])[:, 0])),
         seconds_per_1000_updates=seconds, seconds_per_case_update=seconds/(1000*len(pp)),
         device=jax.devices()[0].device_kind, resume_verified=True,
         max_identity=float(np.max(np.asarray(final['max_identity']))),
@@ -285,7 +288,7 @@ def main(phase: str = 'pilot', campaign: str = 'gamma-20261113',
         result = coordinate.remote(bundles, campaign, phase, timings)
         run.atomic_json(destination/'ledger_extensions.json', result)
         return
-    if phase != 'pilot':
+    if phase not in ('pilot', 'pilot_adam'):
         if phase not in ('gd', 'adam'):
             raise ValueError('Use pilot, gd, or adam')
         evidence = json.loads((destination/'pilot.json').read_text())
@@ -313,6 +316,9 @@ def main(phase: str = 'pilot', campaign: str = 'gamma-20261113',
         yy = np.stack([b.data(b.TARGETS[i*2])[1] for i in range(16)])
         x = b.data('mixed_sine')[0]
         cases.append((pp, x, yy, np.array([1e-4, 1e-3]*8)))
-    results = list(pilot.starmap(cases))
-    (destination/'pilot.json').write_text(json.dumps(results, indent=2)+'\n')
+    # The Adam numerical pilot uses one GPU at a time, including when GD has
+    # a free slot late in its queue. It never modifies the GD timing evidence.
+    results = ([pilot.remote(*case, adam=True) for case in cases] if phase == 'pilot_adam'
+               else list(pilot.starmap(cases)))
+    (destination/f'{phase}.json').write_text(json.dumps(results, indent=2)+'\n')
     print(json.dumps(results, indent=2))

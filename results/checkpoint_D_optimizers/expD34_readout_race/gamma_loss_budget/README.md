@@ -161,6 +161,21 @@ values do not describe the complete campaign.
   <figcaption>Running maxima K are summarized over the same finite-K trajectories at each horizon. Solid lines are medians and dotted lines maxima. These are summaries across targets and seeds, not confidence intervals. Larger K can coexist with a useful ceiling because the ceiling also depends on residual, width, and initial slopes.</figcaption>
 </figure>
 
+## Adam numerical pilot
+
+The [short Adam pilot](pilot_adam.json) passed FP64 checkpoint-continuation
+checks at all three widths. In the interval from initialization through
+2,000 updates, 34 of its 48 trajectories violated the general-direction
+theorem's premises. There were no unresolved checks in this pilot. This
+shows that the extension's assumptions need explicit empirical testing for
+native Adam. The main post-30k intervals have not yet been collected.
+
+| Width | Pilot runs | Runs with a detected premise failure |
+|---:|---:|---:|
+| 196 | 16 | 9 |
+| 705 | 16 | 11 |
+| 1409 | 16 | 14 |
+
 ## Verification and numerical interpretation
 
 Eleven local checks passed: native GD/Adam agreement with PyTorch, agreement
@@ -204,6 +219,9 @@ and source hashes. [Pilot evidence](pilot.json),
 [group summaries](gd_analysis/group_summary.csv) accompany the figures.
 Full optimizer checkpoints and traces are stored in Modal Volume
 `gamma-loss-budget`, under `gamma-20261113`.
+Initial arrays were generated with PyTorch 2.4.1 and NumPy 2.5.1. The
+numerical environment uses JAX 0.11.1 and SciPy 1.18.0; the launcher uses
+Modal 1.5.5, and figures use Matplotlib 3.11.0.
 
 The [GD Modal run](https://modal.com/apps/kinematic-pretrain/main/ap-gGMKZShHw71Q9EGCpzCt93)
 uses at most four H100 workers. The total authorized cap is $300, allocated
@@ -221,6 +239,13 @@ waits for every GD worker to complete. The
 waits for both primary phases, then receives only their unreserved budget
 allocations in addition to its original allocation. Waiting phases reserve
 no GPU time. A completed reservation remains fully charged in the ledger.
+
+The [final numerical collection](https://modal.com/apps/kinematic-pretrain/main/ap-s3xH3YGtkumFGxmTNNxpXZ)
+is queued on CPU. It will preserve every recorded status, create the final
+CSV summaries and figures in the Volume's `gamma-20261113/analysis`
+directory, and download them to the local `completed` subdirectory.
+This inspected report describes the interim snapshot above; later numerical
+artifacts do not automatically rewrite its interpretation.
 
 From an environment containing the pinned dependencies, use:
 
