@@ -110,6 +110,20 @@ def test_every_update_maximum_against_numpy():
     assert final['checked'][0, 0] == 53
 
 
+def test_independent_saved_state_diagnostic():
+    from experiments.expD34_readout_race.gamma_budget_recheck import local_step, value_gradient
+    x = np.linspace(-1, 1, 21)
+    y = np.sin(7*x)
+    p = np.random.default_rng(14).normal(0, .3, 19)
+    loss, g = value_gradient(p, x, y)
+    reference_loss, reference_g = b.value_gradient(jnp.asarray(p), jnp.asarray(x), jnp.asarray(y))
+    np.testing.assert_allclose(g, reference_g, atol=1e-14)
+    np.testing.assert_allclose(loss, reference_loss, atol=1e-14)
+    result = local_step(p, x, y, .001, np.float64)
+    assert result['resolved_positive']
+    assert result['K'] >= 0
+
+
 def test_checkpoint_files_resume(tmp_path, monkeypatch):
     from experiments.expD34_readout_race import gamma_budget_run as run
     from experiments.expD34_readout_race import gamma_budget_analysis as analysis

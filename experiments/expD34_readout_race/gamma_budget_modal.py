@@ -9,7 +9,7 @@ import modal
 
 ROOT = Path(__file__).resolve().parents[2]
 CODE = Path('experiments/expD34_readout_race')
-FILES = ('gamma_budget.py', 'gamma_budget_run.py', 'gamma_budget_analysis.py',
+FILES = ('gamma_budget.py', 'gamma_budget_run.py', 'gamma_budget_analysis.py', 'gamma_budget_recheck.py',
          'targets.py', 'adam_forces.py', 'effective_feedback_holdout.py')
 app = modal.App('gamma-loss-budget')
 image = (modal.Image.debian_slim(python_version='3.12')
@@ -31,6 +31,14 @@ def collect(campaign, optimizer):
     from experiments.expD34_readout_race.gamma_budget_analysis import collect as read
     volume.reload()
     return read(Path('/evidence')/campaign/optimizer)
+
+
+@app.function(image=image, cpu=(2, 2), memory=(4096, 4096), timeout=900,
+              max_containers=1, retries=0, volumes={'/evidence': volume})
+def recheck(campaign, requests):
+    from experiments.expD34_readout_race.gamma_budget_recheck import recheck as read
+    volume.reload()
+    return read(Path('/evidence')/campaign/'gd', requests)
 
 
 @app.function(image=image, cpu=(.125, .125), memory=(512, 512), timeout=43200,
@@ -190,6 +198,15 @@ def main(phase: str = 'pilot', campaign: str = 'gamma-20261113',
     from . import gamma_budget_run as run
     destination = Path(output)
     destination.mkdir(parents=True, exist_ok=True)
+    if phase == 'recheck_gd':
+        from .gamma_budget_analysis import load_rows
+        from .gamma_budget_recheck import select
+        requests = select(load_rows(destination/'gd_intervals.csv'))
+        result = recheck.remote(campaign, requests)
+        run.atomic_json(destination/'gd_state_rechecks.json', result)
+        print(json.dumps(dict(states=len(result),
+            extended_positive=sum(r['extended_resolved_positive'] for r in result))))
+        return
     if phase.startswith('watch_'):
         result = watch.remote(campaign, phase.removeprefix('watch_'))
         run.atomic_json(destination/f'{phase}.json', result)
