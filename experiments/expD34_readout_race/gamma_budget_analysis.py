@@ -110,6 +110,7 @@ def plot(rows, output, horizon=200000, restart=30000):
     import matplotlib
     matplotlib.use('Agg')
     import matplotlib.pyplot as plt
+    from matplotlib.ticker import NullFormatter
     output = Path(output)
     primary = [r for r in rows if r['restart'] == restart and r['step'] == horizon]
     if not primary:
@@ -157,7 +158,8 @@ def plot(rows, output, horizon=200000, restart=30000):
             heights.append(n)
         ax.bar(range(6), heights, bottom=bottom, label=label, color=color)
         bottom += heights
-    ax.set(xticks=range(6), xticklabels=LABELS, ylabel='Runs', title=f'{optimizer.upper()}: every run remains in the denominator')
+    ax.set(xticks=range(6), xticklabels=LABELS, ylabel='Runs', ylim=(0, max(1., max(bottom)*1.1)),
+           title=f'{optimizer.upper()}: audit status and constant ceilings ({restart/1000:g}k–{horizon/1000:g}k)')
     ax.legend(fontsize=8)
     fig.tight_layout(); fig.savefig(output/f'{optimizer}_status.png', dpi=180); plt.close(fig)
 
@@ -178,6 +180,7 @@ def plot(rows, output, horizon=200000, restart=30000):
                 ax.plot(hs, maxima, ':', color=colors[j], alpha=.7)
         ax.set(title=f'Width {width}', xlabel=f'{optimizer.upper()} update (log scale)', yscale='symlog', xscale='log',
                xticks=horizons, xticklabels=[f'{h/1000:g}k' if h < 1000000 else '1M' for h in horizons])
+        ax.xaxis.set_minor_formatter(NullFormatter())
         ax.grid(alpha=.2)
     axes[0].set_ylabel(r'Measured $K_T$ (solid median, dotted maximum)')
     handles, labels = axes[0].get_legend_handles_labels()
@@ -200,7 +203,8 @@ def plot(rows, output, horizon=200000, restart=30000):
         ax.plot(thresholds, covered, label='Premises supported with this K')
         ax.plot(thresholds, useful, label='Supported and ceiling below QUILL')
         ax.axvline(1000.273, color='gray', linestyle=':', label="Note's K")
-        ax.set(xscale='symlog', xlabel='Shared K (sensitivity analysis)', ylabel='Fraction of all available runs', ylim=(0, 1.02))
+        ax.set(xscale='symlog', xlim=(0, thresholds[-1]), xlabel='Shared K (sensitivity analysis)',
+               ylabel='Fraction of all available runs', ylim=(0, 1.02))
         ax.legend(fontsize=8); ax.grid(alpha=.2)
         fig.tight_layout(); fig.savefig(output/f'{optimizer}_K_coverage.png', dpi=180); plt.close(fig)
 
