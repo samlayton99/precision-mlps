@@ -1,5 +1,24 @@
 \documentclass[border=0pt]{standalone}
 \input{image-style}
 \begin{document}
-\HPcrop{inverse-square-root.png}{35 75 2025 1350}{width}{4in}
+\begin{minipage}{2.65in}\centering\fontsize{8}{10}\selectfont
+\newlength{\HPpixel}
+\setlength{\HPpixel}{\dimexpr2.1in/1672\relax}
+\begin{tikzpicture}[x=\HPpixel,y=\HPpixel,inner sep=0pt]
+% Keep the original curve and retypeset the axes at a readable size.
+\node[anchor=south west] at (0,0)
+  {\HPcrop{inverse-square-root.png}{320 250 1992 1346}{width}{2.1in}};
+% This region contains only the old function label and single-curve legend.
+% Restore the horizontal gridline underneath the removed annotation.
+\fill[white] (980,895) rectangle (1672,1096);
+\draw[black!16,line width=.25pt] (980,1035)--(1672,1035);
+\node at (1420,960) {$x^{-1/2}$};
+\foreach \x/\ticklabel in {7/1k,422.5/2k,837.5/3k,1252/4k,1666/5k}
+  \node[anchor=north,font=\fontsize{7}{8}\selectfont] at (\x,-25) {\ticklabel};
+\foreach \y/\exponent in {1035/3,865/0,695/-3,525/-6,355/-9,185/-12,15/-15}
+  \node[anchor=east,font=\fontsize{7}{8}\selectfont] at (-30,\y) {$10^{\exponent}$};
+\node at (837,-155) {Hidden width};
+\node[rotate=90] at (-330,550) {Relative $L^2$ error};
+\end{tikzpicture}
+\end{minipage}
 \end{document}

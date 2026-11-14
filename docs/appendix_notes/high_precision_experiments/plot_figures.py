@@ -201,8 +201,8 @@ def original_boosting():
 def harder_boosting():
     stats, rows = read("hard-statistics"), read("hard-rows")
     methods = ("construction", "joint", "boost-2", "boost-4")
-    names = ("chirp4", "chirp8", "chirp16", "ripple10", "ripple20", "ripple40")
-    titles = ("Chirp: a = 4", "Chirp: a = 8", "Chirp: a = 16",
+    names = ("chirp4", "chirp8", "chirp16", "chirp8_ripple20", "ripple10", "ripple20", "ripple40")
+    titles = ("Chirp: a = 4", "Chirp: a = 8", "Chirp: a = 16", "Chirp + ripple\na = 8, k = 20",
               "Ripple: k = 10", "Ripple: k = 20", "Ripple: k = 40")
     values = [r["report_l2re"] for r in rows if r["available"]]
     limits = (min(1e-16, min(values) / 2), max(3., max(values) * 2))
@@ -212,9 +212,12 @@ def harder_boosting():
             panels = [(ax, "chirp8_ripple20", "Chirp a = 8 + ripple k = 20")]
             fig.subplots_adjust(left=.18, right=.98, top=.89, bottom=.30)
         else:
-            fig, axes = plt.subplots(2, 3, figsize=(5.5, 4.5), sharey=True)
+            fig, axes = plt.subplots(2, 4, figsize=(5.5, 3.5), sharey=True)
             panels = list(zip(axes.flat, names, titles))
-            fig.subplots_adjust(left=.115, right=.985, top=.94, bottom=.17, wspace=.18, hspace=.42)
+            fig.subplots_adjust(left=.105, right=.985, top=.87, bottom=.13, wspace=.22, hspace=.48)
+            axes[1, 3].set_axis_off()
+            axes[1, 3].legend(handles=handles(methods), loc="center", frameon=False,
+                              fontsize=6.5, handlelength=1.2, handletextpad=.4, labelspacing=1.1)
         for i, (ax, target, title) in enumerate(panels):
             for method in methods:
                 band(ax, [r for r in stats if (r["method"], r["target"]) == (method, target)],
@@ -223,13 +226,14 @@ def harder_boosting():
                        (r["method"], r["target"]) == (method, target)]
                 ax.scatter([r["deployed_parameters"] for r in raw], [r["report_l2re"] for r in raw],
                            s=4.5, color=COLORS[method], alpha=.30, linewidths=0, zorder=2)
-            axes_style(ax, "Parameter budget", limits=limits)
+            axes_style(ax, "Parameter budget" if combined or i >= 4 or i == 3 else "", limits=limits)
             ax.set(xlim=(0, 3150), title=title)
             ax.set_xticks((0, 1500, 3000))
-            if i % 3 == 0:
+            if combined or i in (0, 4):
                 ax.set_ylabel(r"Relative $L^2$ error")
-        fig.legend(handles=handles(methods), loc="lower center", bbox_to_anchor=(.52, .008),
-                   ncol=2, frameon=False, columnspacing=1.5, fontsize=7)
+        if combined:
+            fig.legend(handles=handles(methods), loc="lower center", bbox_to_anchor=(.52, .008),
+                       ncol=2, frameon=False, columnspacing=1.5, fontsize=7)
         finish(fig, "boosting-combined" if combined else "boosting-hard-functions")
 
 

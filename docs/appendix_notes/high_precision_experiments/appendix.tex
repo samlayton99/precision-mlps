@@ -102,11 +102,15 @@ $4.95\times10^{-14}$ using 4,815 neurons
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=4in]{\HPFigureDir/inverse-square-root.pdf}
+\begin{minipage}[c]{.48\linewidth}
+\includegraphics[width=\linewidth]{\HPFigureDir/inverse-square-root.pdf}
+\end{minipage}\hfill
+\begin{minipage}[c]{.47\linewidth}
 \caption{Approximation of $x^{-1/2}$ on $[10^{-4},1]$ using 15 scaled
 quasi-interpolation blocks. Stencils are computed at 30-digit precision;
 the network is evaluated in FP64 on 3,584 points.}
 \label{fig:hp-inverse-square-root}
+\end{minipage}
 \end{figure}
 \FloatBarrier
 
@@ -210,24 +214,16 @@ QUILL is deterministic.}
 
 The harder targets use 8,192 stratified uniform samples drawn after model
 selection. QUILL's parameter-efficiency advantage grows with chirp rate and
-ripple frequency (Figure~\ref{fig:hp-boosting-hard}) and persists on the combined
-target (Figure~\ref{fig:hp-boosting-combined}). QUILL's approximation theorem
+ripple frequency and persists on the combined target
+(Figure~\ref{fig:hp-boosting-hard}). QUILL's approximation theorem
 requires no assumption on training convergence.
 
 \begin{figure}[H]
 \centering
 \includegraphics[width=\linewidth]{\HPFigureDir/boosting-hard-functions.pdf}
-\caption{Parameter efficiency as chirp rate and ripple frequency increase,
+\caption{Parameter efficiency for chirp, ripple, and combined targets,
 using the selection and aggregation protocol of
 Figure~\ref{fig:hp-boosting-original}.}
 \label{fig:hp-boosting-hard}
-\end{figure}
-
-\begin{figure}[H]
-\centering
-\includegraphics[width=3.5in]{\HPFigureDir/boosting-combined.pdf}
-\caption{Combined chirp--ripple target, using the protocol of
-Figure~\ref{fig:hp-boosting-hard}.}
-\label{fig:hp-boosting-combined}
 \end{figure}
 \FloatBarrier
