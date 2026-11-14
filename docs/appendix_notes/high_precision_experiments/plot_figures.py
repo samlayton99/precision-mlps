@@ -1,8 +1,10 @@
-"""Redraw four appendix figures from frozen exports; never trains or selects models.
+"""Redraw four appendix figures from frozen exports; never trains models.
 
 Run from any directory: python plot_figures.py
 Requires numpy and matplotlib. Saved statistics are checked against per-seed
-records before plotting. All outputs are local PDF/PNG evidence artifacts.
+records before plotting. Original-target boosting curves select existing models
+by validation error within each parameter budget, with a saved selection trace.
+All outputs are local PDF/PNG evidence artifacts.
 """
 from collections import Counter
 import hashlib
@@ -108,39 +110,28 @@ def band(ax, cell, xkey, method, *, marker="o"):
                         color=COLORS[method], alpha=.12, linewidth=0, zorder=1)
 
 
-def handles(methods, *, scatter_boost=False):
+def handles(methods):
     return [Line2D([], [], color=COLORS[m], label=LABELS[m], lw=1.2,
                    marker="^" if m == "boost-4" else "o", ms=3,
-                   ls="None" if scatter_boost and m.startswith("boost-") else
-                      "--" if m in ("construction", "joint", "ssbroyden") else "-")
+                   ls="--" if m in ("construction", "joint", "ssbroyden") else "-")
             for m in methods]
 
 
 def optimizers():
     stats = [r for r in read("optimizer-statistics") if r["evaluation"] == "standard"]
     refs = read("construction")
-    fig, axes = plt.subplots(1, 3, figsize=(5.5, 3.8), sharey=True)
-    fig.subplots_adjust(left=.115, right=.965, bottom=.20, top=.65, wspace=.18)
+    fig, axes = plt.subplots(1, 3, figsize=(5.5, 2.6), sharey=True)
+    fig.subplots_adjust(left=.115, right=.965, bottom=.29, top=.90, wspace=.18)
     for ax, target, title in zip(axes, TARGETS, TITLES):
-        # Small-width views sit above the main axes, never on top of data.
-        small = ax.inset_axes([.12, 1.20, .82, .38])
-        for panel in (ax, small):
-            for method in METHODS:
-                cell = [r for r in stats if (r["method"], r["target"]) == (method, target)]
-                band(panel, cell, "width", method)
-            cell = [dict(width=r["width"], median_l2re=r["selected"]["standard/report_l2re"])
-                    for r in refs if r["target"] == target and r["status"] == "complete"]
-            band(panel, cell, "width", "construction", marker="s")
-            axes_style(panel, "")
-        ax.set(xlim=(0, 1050), xlabel="Hidden neurons")
+        for method in METHODS:
+            cell = [r for r in stats if (r["method"], r["target"]) == (method, target)]
+            band(ax, cell, "width", method)
+        cell = [dict(width=r["width"], median_l2re=r["selected"]["standard/report_l2re"])
+                for r in refs if r["target"] == target and r["status"] == "complete"]
+        band(ax, cell, "width", "construction", marker="s")
+        axes_style(ax, "Hidden neurons")
+        ax.set(xlim=(0, 1050), title=title)
         ax.set_xticks((0, 512, 1024))
-        small.set(xlim=(8, 128), title=title)
-        small.set_xticks((8, 64, 128))
-        small.set_yticks((1e-14, 1e-7, 1.))
-        small.tick_params(labelsize=6.2, length=2)
-        small.set_title(title, fontsize=8, pad=4)
-        small.text(.5, -.30, "Zoom: 8–128 neurons", transform=small.transAxes,
-                   ha="center", va="top", fontsize=6.5)
     axes[0].set_ylabel(r"Relative $L^2$ error")
     legend = handles((*METHODS, "construction"))
     legend[-1].set_marker("s")
@@ -150,26 +141,56 @@ def optimizers():
     finish(fig, "optimizer-width")
 
 
+def original_budget_summary(rows):
+    """Select independently within each seed, using validation error only."""
+    stats, picks = [], []
+    methods = ("construction", "ssbroyden", "boost-2", "boost-4")
+    for target, method, width in product(TARGETS, methods, WIDTHS):
+        budget = 3 * width + 1
+        seeds = (None,) if method == "construction" else SEEDS
+        chosen = []
+        for seed in seeds:
+            candidates = [(i, r) for i, r in enumerate(rows) if r["available"]
+                          and (r["target"], r["method"], r["seed"]) == (target, method, seed)
+                          and r["deployed_parameters"] <= budget]
+            if not candidates:
+                assert method == "construction"  # No admissible reference at the smallest widths.
+                break
+            i, r = min(candidates, key=lambda item: (item[1]["validation_l2re"],
+                       item[1]["deployed_parameters"], item[1]["nominal_parameters"]))
+            chosen.append(r)
+            picks.append(dict(target=target, method=method, seed=seed, budget=budget,
+                              source_row=i, deployed_parameters=r["deployed_parameters"],
+                              validation_l2re=r["validation_l2re"]))
+        if chosen:
+            assert len(chosen) == len(seeds)
+            values = [r["report_l2re"] for r in chosen]
+            stats.append(dict(target=target, method=method, budget=budget, seeds=len(seeds),
+                              median_l2re=float(np.median(values)),
+                              minimum_l2re=min(values), maximum_l2re=max(values)))
+    return stats, picks
+
+
 def original_boosting():
-    stats, rows = read("boosting-statistics"), read("boosting-rows")
+    rows = read("boosting-rows")
+    stats, picks = original_budget_summary(rows)
+    (OUT / "boosting-original-budget-statistics.json").write_text(json.dumps(stats, indent=2) + "\n")
+    (OUT / "boosting-original-budget-selections.json").write_text(json.dumps(picks, indent=2) + "\n")
     methods = ("construction", "ssbroyden", "boost-2", "boost-4")
     fig, axes = plt.subplots(1, 3, figsize=(5.5, 2.55), sharey=True)
     for ax, target, title in zip(axes, TARGETS, TITLES):
         for method in methods:
-            if method.startswith("boost-"):
-                samples = [r for r in rows if r["available"] and
-                           (r["method"], r["target"]) == (method, target)]
-                ax.scatter([r["deployed_parameters"] for r in samples], [r["report_l2re"] for r in samples],
-                           color=COLORS[method], s=10, marker="^" if method == "boost-4" else "o",
-                           alpha=.65, linewidths=.25, edgecolors="white", zorder=4)
-            else:
-                band(ax, [r for r in stats if (r["method"], r["target"]) == (method, target)],
-                     "nominal_parameters", method)
-        axes_style(ax, "Retained parameters")
+            band(ax, [r for r in stats if (r["method"], r["target"]) == (method, target)],
+                 "budget", method, marker="^" if method == "boost-4" else "o")
+            samples = [r for r in rows if r["available"] and
+                       (r["method"], r["target"]) == (method, target)]
+            ax.scatter([r["deployed_parameters"] for r in samples], [r["report_l2re"] for r in samples],
+                       color=COLORS[method], s=4.5, alpha=.30, linewidths=0, zorder=2)
+        axes_style(ax, "Parameter budget")
         ax.set(xlim=(0, 3150), title=title)
         ax.set_xticks((0, 1500, 3000))
     axes[0].set_ylabel(r"Relative $L^2$ error")
-    legend = handles(methods, scatter_boost=True)
+    legend = handles(methods)
     legend[1].set_label("Joint SSBroyden")
     fig.legend(handles=legend, loc="lower center", bbox_to_anchor=(.52, .005),
                ncol=2, frameon=False, columnspacing=1.5, fontsize=7)

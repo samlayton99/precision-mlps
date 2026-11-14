@@ -17,8 +17,7 @@ We report relative $L^2$ error, estimated on the evaluation points using the
 corresponding uniform or quadrature weights. Hidden width $W$ counts all
 neurons, including exterior centers and retained residual components. A scalar
 input, scalar output tanh MLP has $P=3W+1$ scalar parameters. All network
-evaluations use FP64. Table~\ref{tab:hp-settings} records the differences between
-experiments; the offline precision used for initialization is stated separately.
+evaluations use FP64; offline precision used for initialization is stated separately.
 
 \subsubsection{Construction implementation}
 \label{app:hp-construction}
@@ -52,34 +51,6 @@ and wave-packet parameterizations were not supplied.}
 \label{fig:hp-svd}
 \end{figure}
 
-\begin{table}[H]
-\centering\small
-\caption{Evaluation and training settings. The optimizer and boosting sweeps
-use 4,096 training and 8,192 validation points, best-validation checkpoints,
-and three seeds. Their reporting grids each contain 8,192 points. ``Not
-recorded'' marks missing details in the archived summaries.}
-\label{tab:hp-settings}
-\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.1}
-\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{.20\linewidth}
->{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{.30\linewidth}@{}}
-\toprule
-Experiment & Evaluation & Budget and repetitions\\
-\midrule
-Optimizer sweep & Separate reporting grid. & Caps in Table~\ref{tab:hp-optimizer-settings}.\\
-Original boosting & Previously inspected reporting grid. & 10k Adam + 30k
-SSBroyden updates per component.\\
-Harder-function boosting & New stratified reporting grid after selection. & Same per-component caps.\\
-18-function sweep & 16,384 quadrature points; validation-selected widths. & Deterministic construction.\\
-NPU comparison & 2,003 training; 16,384 evaluation points. & 50k updates + 1k
-L-BFGS for NPU. Seed count not recorded.\\
-Adam warm-start & Sampling grid not recorded. & One run per configuration;
-width 269; 11 learning rates; 10k updates.\\
-Inverse square root & 3,584 points on $[10^{-4},1]$. & 15 QI blocks;
-30-digit offline construction.\\
-SVD comparison & Grids and cutoffs not recorded. & Theoretical and practical recovery.\\
-\bottomrule
-\end{tabularx}
-\end{table}
 \FloatBarrier
 
 \subsubsection{Extended approximation results}
@@ -131,9 +102,9 @@ $b(x)=\exp\!\left[-1/(1-(x/0.35)^2)\right]$ for $|x|<0.35$, and $b(x)=0$ otherwi
 \includegraphics[width=\linewidth]{\HPFigureDir/extended-functions.pdf}
 \caption{QUILL width scaling across the 18 targets in
 Table~\ref{tab:hp-extended-targets}. The horizontal axis is linear in total
-hidden width and the vertical axis is logarithmic in relative $L^2$ error.
-Errors decrease toward high-precision plateaus; the smallest errors need not
-improve monotonically with width.}
+hidden width and the vertical axis is logarithmic in relative $L^2$ error,
+evaluated at 16,384 quadrature points. Widths are selected using validation error.
+The smallest errors need not improve monotonically with width.}
 \label{fig:hp-extended}
 \end{figure}
 
@@ -149,8 +120,9 @@ capabilities.
 \includegraphics[width=\linewidth]{\HPFigureDir/npu-comparison.pdf}
 \caption{Width scaling for QUILL, Adam-trained MLPs, and gated NPU on four
 targets from Table~\ref{tab:hp-extended-targets}. Both axes retain the original
-logarithmic scales. Training and evaluation counts are given in
-Table~\ref{tab:hp-settings}; seed dispersion is not available for this comparison.}
+logarithmic scales. Training uses 2,003 points and 50k updates, followed by 1k
+L-BFGS updates for NPU; evaluation uses 16,384 points. Seed dispersion is not
+available for this comparison.}
 \label{fig:hp-npu}
 \end{figure}
 
@@ -172,12 +144,14 @@ in the 15 scaled QI blocks. Error is evaluated in FP64 on 3,584 points.}
 \subsubsection{Optimization comparisons}
 \label{app:hp-optimization}
 
-We compare Adam, Muon, SOAP, L-BFGS, BFGS, and SSBroyden on the sine, sine
-mixture, and Runge targets in Table~\ref{tab:hp-training-targets}.
-The sweep contains 594 trained models: six methods, three targets, 11 widths
-from 8 to 1,024, and three seeds in every cell. Recipes and learning rates
-were frozen before the confirmation runs. Each model is selected by its best
-validation checkpoint and evaluated using the ordinary FP64 MLP expression.
+Figure~\ref{fig:hp-optimizers} compares six optimizers on the sine, sine mixture,
+and Runge targets in Table~\ref{tab:hp-training-targets}. The sweep covers 11
+widths from 8 to 1,024 and three seeds per configuration (594 models).
+The optimizer and boosting
+studies use 4,096 training and 8,192 validation points, selecting the best
+validation checkpoint. Errors are reported on 8,192 separate points using the
+ordinary FP64 MLP expression. Optimizer recipes and learning rates were frozen
+before the confirmation runs.
 Figure~\ref{fig:hp-optimizers} shows an initial benefit from increasing width,
 followed by optimizer-dependent plateaus well above the constructed solutions.
 
@@ -186,7 +160,7 @@ followed by optimizer-dependent plateaus well above the constructed solutions.
 \caption{Targets for the optimizer, warm-start, and boosting studies. All
 domains are $[-1,1]$. The quadratic is used only in the warm-start comparison.}
 \label{tab:hp-training-targets}
-\renewcommand{\arraystretch}{1.2}\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.1}\setlength{\tabcolsep}{4pt}
 \begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{.27\linewidth}X@{}}
 \toprule
 Target & Definition\\
@@ -204,11 +178,10 @@ Combined & $\sin(8\pi(x+1)^2)+10^{-3}\sin(40\pi x)$\\
 
 \begin{table}[H]
 \centering\small
-\caption{Frozen optimizer recipes. Learning rates for Adam, Muon, and SOAP
-are tuned per target and width. Caps apply to optimizer updates after any
-listed Adam warmup; runs can stop earlier.}
+\caption{Optimizer recipes. Learning rates for Adam, Muon, and SOAP are tuned
+per target and width. Update caps exclude Adam warmup; runs may stop earlier.}
 \label{tab:hp-optimizer-settings}
-\renewcommand{\arraystretch}{1.15}\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.05}\setlength{\tabcolsep}{4pt}
 \begin{tabularx}{\linewidth}{@{}lrr>{\raggedright\arraybackslash}X@{}}
 \toprule
 Method & Adam warmup & Cap & Numerical recipe\\
@@ -227,10 +200,8 @@ approximate-Wolfe line search\\
 \begin{figure}[H]
 \centering
 \includegraphics[width=\linewidth]{\HPFigureDir/optimizer-width.pdf}
-\caption{Optimizer accuracy versus total hidden width. Large panels show
-the full sweep; small panels enlarge widths 8--128 using the same observations.
-Lines show medians and shading shows the minimum--maximum range across three
-seeds, not a confidence interval. QUILL uses
+\caption{Optimizer accuracy versus total hidden width. Lines show medians and
+shading shows the minimum--maximum range across three seeds. QUILL uses
 the scaled FP64 SVD reference described in Section~\ref{app:hp-construction}.
 Errors are measured on 8,192 reporting points distinct from training and
 checkpoint selection.}
@@ -264,8 +235,8 @@ Each additional tanh MLP fits the RMS-normalized residual with earlier component
 frozen. The normalization is absorbed into its readout. We compare two- and
 four-stage models, retaining the complete model with the best validation error.
 Evaluation uses the merged FP64 MLP, counting retained neurons and one combined
-output bias. The per-component budgets in Table~\ref{tab:hp-settings} give
-boosting more training compute than joint training; we compare parameter efficiency.
+output bias. Each component receives up to 10k Adam and 30k SSBroyden updates,
+giving boosting more training compute than joint training; we compare parameter efficiency.
 
 On the original targets, boosting substantially improves on joint training
 (Figure~\ref{fig:hp-boosting-original}). Its comparison with QUILL depends on
@@ -276,15 +247,16 @@ This sweep reused the previously inspected reporting grid and is exploratory.
 \begin{figure}[H]
 \centering
 \includegraphics[width=\linewidth]{\HPFigureDir/boosting-original.pdf}
-\caption{Parameter efficiency on the original three targets. Boosting
-markers show individual seeds at their actual retained parameter counts. Joint
-SSBroyden shows the three-seed median and range. QUILL is deterministic.
-All errors use ordinary FP64 evaluation.}
+\caption{Parameter efficiency on the original three targets. For each method
+and seed, we select the model with the lowest validation error whose retained
+parameter count fits the budget. Lines and shading show the median and range
+of reporting errors across three seeds; faint dots show available models at
+their actual retained sizes. QUILL is deterministic. All evaluations use FP64.}
 \label{fig:hp-boosting-original}
 \end{figure}
 
-For the harder targets, we freeze the model selected within each parameter
-budget before evaluating a new grid with one uniformly sampled point in each
+For the harder targets, the same selection rule is applied and the selected
+models are frozen before evaluating a new grid with one uniformly sampled point in each
 of 8,192 equal-width cells. Increasing chirp rate or ripple frequency exposes
 larger accuracy gaps at the tested budgets (Figure~\ref{fig:hp-boosting-hard}).
 The combined target shows the same separation
