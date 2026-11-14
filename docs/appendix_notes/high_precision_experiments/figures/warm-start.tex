@@ -1,0 +1,37 @@
+\documentclass[border=0pt]{standalone}
+\input{image-style}
+% Share the source's identical y-axis labels, retain each original plot body,
+% and typeset the unchanged x ticks separately to avoid neighboring panels.
+\newcommand{\HPwarm}[1]{\begin{minipage}[t]{.49\linewidth}\centering
+\HPcrop{warm-start.png}{105 590 218 966}{height}{1.47in}%
+\HPcrop{warm-start.png}{#1}{height}{1.47in}
+\par\vspace{.4mm}
+\begin{tikzpicture}
+\path[use as bounding box] (0,0) rectangle (\linewidth,9pt);
+\foreach \i/\ticklabel in {0/0,1/2k,2/4k,3/6k,4/8k,5/10k}{
+\pgfmathsetlengthmacro{\tickx}{.5*(\linewidth-657/376*1.47in)+(120+106*\i)/376*1.47in}
+\node[anchor=north,inner sep=0pt,font=\fontsize{7}{8}\selectfont] at (\tickx,9pt) {\ticklabel};}
+\end{tikzpicture}
+\end{minipage}}
+\begin{document}
+\begin{minipage}{5.5in}
+\centering\fontsize{8}{10}\selectfont
+\makebox[.5\linewidth]{Default initialization}\makebox[.5\linewidth]{QUILL initialization}
+\par\vspace{2mm}
+(a) Quadratic\par\vspace{1mm}
+\HPwarm{218 590 762 966}\hfill\HPwarm{218 181 762 557}
+\par\vspace{2mm}
+(b) Sine\par\vspace{1mm}
+\HPwarm{837 590 1381 966}\hfill\HPwarm{837 181 1381 557}
+\par\vspace{2mm}
+(c) Sine mixture\par\vspace{1mm}
+\HPwarm{1458 590 2002 966}\hfill\HPwarm{1458 181 2002 557}
+\par\vspace{1mm}Adam updates\par\vspace{2mm}
+\setlength{\tabcolsep}{7pt}
+\begin{tabular}{llll}
+\HPkey{lr02}{$\eta=10^{-2}$} & \HPkey{lr05}{$\eta=10^{-5}$} & \HPkey{lr08}{$\eta=10^{-8}$} & \HPkey{lr11}{$\eta=10^{-11}$}\\
+\HPkey{lr03}{$\eta=10^{-3}$} & \HPkey{lr06}{$\eta=10^{-6}$} & \HPkey{lr09}{$\eta=10^{-9}$} & \HPkey{lr12}{$\eta=10^{-12}$}\\
+\HPkey{lr04}{$\eta=10^{-4}$} & \HPkey{lr07}{$\eta=10^{-7}$} & \HPkey{lr10}{$\eta=10^{-10}$} & \HPdash{Initial QUILL}
+\end{tabular}
+\end{minipage}
+\end{document}

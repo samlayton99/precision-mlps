@@ -1,0 +1,127 @@
+{
+  "verified": true,
+  "cases": 594,
+  "seeds": [
+    20,
+    21,
+    22
+  ],
+  "stop_reasons": {
+    "update_cap_reached": 493,
+    "plateau": 44,
+    "search_failed": 57
+  },
+  "capped_and_improving": 427,
+  "aggregation": "Median and min/max of three seeds; bands are not confidence intervals",
+  "primary_evaluation": "standard/report_l2re",
+  "report_grid": "8192 quarter-cell points, separate from checkpoint selection",
+  "construction": "Measured FP64 theorem dictionary and D=sqrt(alpha) scaled SVD, relative cutoff 2^-53; no error certificate",
+  "source": {
+    "commit": "c14999936e3dcb58106d26a0e7d622212d3a0d9e",
+    "zoom_sha256": "fbba4a0335c456ce649ca0428f66bf5ef1accba7c0b03fee54c19dbe8766fe25",
+    "diff": "",
+    "files": {
+      "adaptive.py": "06b8b76634fd94483fc12cbe97cc8d1e87f593540db7d7aa1b05392b0caa609c",
+      "addon_study.py": "41103a341478ad2a4bc8285aedfed4ee7036f6325249ecb557aa5f6f15253038",
+      "addons.py": "3c856caac200a49997fcd7e65474da0869ef4d22b65cbf2063c42a9bfcf722cd",
+      "bfgs_pilot.py": "15590833c04a30a98bb094e3dbe8e3b203ffd3caf413fba793931743ead35415",
+      "campaign_audit.py": "ba75bc004e25ab8dbcd73c0605fab1afb112cec8b25475de4f789474d94c21a6",
+      "campaign_followups.py": "1bad6947bbc8d16c824a56a9bc483891204e15c0611eef2f05e8b095fb0c43af",
+      "campaign_plots.py": "5bfd9ab5d167d0979fb18fba1b4089adca7b0a04fbd8f3a6bd4ce74800fc5853",
+      "campaign_rank.py": "7862ecca6e9bf53db899cd09f1d7b22916a09f393ee22e64dcb604403ad375b5",
+      "campaign_references.py": "209f63650e532076d7e7d3c757843ed31313e3df7a5a4e2c54144fd915bc045d",
+      "campaign_run.py": "0a7b51f9abfbb6e81ca54f97ccbbd95592018a7520040c79e0260fa14c8d8e71",
+      "campaign_study.py": "a0e154f2b22fd08baf1be71a64e8e15a749d518531338a9c398a683bcd89cd60",
+      "curvature_rescue.py": "218c61660ca741f33a5de2499cecfa02e19a86ec6358e0be8c07c7c7c9265b28",
+      "geometry_diagnostic.py": "827ab8629141ee258c4340e8e2c490d573368199d250997420f3c8c14eee97c5",
+      "inspect_model.py": "b13d2dd539f55513964ab347d0141e2cc4dc6f835d8c2280d2737e2cc9e1f548",
+      "lbfgs.py": "1039c468c023928b851535249dc17a6f51957c550acb91a54d80400eb3fc3545",
+      "optimizers.py": "ef8332ebce5bf3195747284d43cb60a8d28a2d7a824876e7e7e8ccd50c4116b8",
+      "paper_gate.py": "cfe1e05011d2a2e6a6ba66bc1624bc90a4e7592b42af7a104fb102a556ab92a8",
+      "paper_pipeline.py": "5a9cb6d6295da265ae7d905ba52361e7f869a80cbfedd0d5c871814f40fa403f",
+      "paper_results.py": "844520e3afcecaba2d3302abd4273bb9f00f761814b667b12788314f17929fc1",
+      "paper_study.py": "f29d9bb29c068162f30470bbaf28a1029dbfa5561398bc279c41ff1de1b33589",
+      "rescue_run.py": "2e55e5dc5701e32975a3952f6ec1fec895ed88c642da3d8f2a63a2170f0f6ac5",
+      "run.py": "4d17b0f5b847e34059155bdc6e2a2a0412c31582e70b32d6e4f8ffdeb1ed5742",
+      "stable_pairs.py": "867156602b55fad9006fd413bd82c9ef59153c875037a709ec577059eaa5966f",
+      "study.py": "395a68ae298ad128a16bed98ed55959d56be3fa0a3d177b01cae26593184bd5c",
+      "theorem_comparison_plots.py": "1bc69f1f4a47492659df9b9530315b5981e9e88f376ebb39b788f03db6116e65",
+      "theorem_svd.py": "9a46621974cbab3d13b84630d8c77f8ab51c6939acc0a58f26f7bc0827788761",
+      "verify_artifact.py": "20d9ce60f83d7a4c59a1165bcc114c3c6e1fcd230010bfde39ad5ec835b228b9"
+    },
+    "packages": {
+      "jax": "0.8.2",
+      "jaxlib": "0.8.2",
+      "optax": "0.2.6",
+      "equinox": "0.13.8",
+      "optimistix": "0.1.0",
+      "numpy": "2.5.4"
+    }
+  },
+  "protocol": {
+    "campaign": "paper-width-fp64-final-20261111",
+    "mode": "final-only",
+    "methods": [
+      "ssbroyden",
+      "bfgs",
+      "lbfgs",
+      "adam",
+      "muon",
+      "soap"
+    ],
+    "targets": [
+      "sine",
+      "sine_mixture",
+      "runge"
+    ],
+    "widths": [
+      8,
+      12,
+      16,
+      24,
+      32,
+      48,
+      64,
+      128,
+      256,
+      512,
+      1024
+    ],
+    "seed_sets": {
+      "development": [
+        10,
+        11,
+        12
+      ],
+      "confirmation": [
+        20,
+        21,
+        22
+      ]
+    },
+    "initialization": "lecun_normal",
+    "training_samples": 4096,
+    "validation_samples": 8192,
+    "report_samples": 8192,
+    "confirmation_cases": 594,
+    "preflight_cases": 18,
+    "preflight_is_confirmation_subset": true,
+    "tuning_enabled": false,
+    "max_concurrent_gpus": 3,
+    "global_deadline": null,
+    "update_caps": {
+      "adam": 200000,
+      "muon": 200000,
+      "soap": 30000,
+      "lbfgs": 30000,
+      "bfgs": 30000,
+      "ssbroyden": 30000
+    }
+  },
+  "input_sha256": {
+    "confirmation.json": "462aceca21c87ab6d90551c0c17109ee302b58a70e78910d8ece21f142d28427",
+    "frozen-recipes.json": "b6633568bc7509e7d1090224a1408bff9aeed5dae0b63c7d00504d3c5aa20e09",
+    "frozen-rates.json": "25a97d5d02b33ca393b2e2a77b880480cb9f747179d5ff1744352bf864431960",
+    "construction/selected.json": "e935a4f8751ed82dacc94bdc30f311964b065f7511820fb381e39ca7bf8863d8"
+  }
+}
