@@ -108,3 +108,17 @@ def test_every_update_maximum_against_numpy():
     np.testing.assert_allclose(final['K'][0, 0], maximum, atol=1e-13, rtol=1e-12)
     np.testing.assert_allclose(final['p'][0], p, atol=1e-13, rtol=1e-12)
     assert final['checked'][0, 0] == 53
+
+
+def test_checkpoint_files_resume(tmp_path):
+    from experiments.expD34_readout_race import gamma_budget_run as run
+    inputs = run.prepare(196, 0, 'gd')
+    inputs['manifest']['cases'] = inputs['manifest']['cases'][:2]
+    first = run.run_bundle(tmp_path/'resumed', inputs, 17, 120, require_gpu=False)
+    second = run.run_bundle(tmp_path/'resumed', inputs, 40, 120, require_gpu=False)
+    reference = run.run_bundle(tmp_path/'whole', inputs, 40, 120, require_gpu=False)
+    assert first['complete'] and second['complete'] and reference['complete']
+    a, _ = run.load_checkpoint(tmp_path/'resumed/batch_0000/latest.npz')
+    c, _ = run.load_checkpoint(tmp_path/'whole/batch_0000/latest.npz')
+    for key in a:
+        np.testing.assert_allclose(a[key], c[key], atol=2e-12, rtol=2e-11, equal_nan=True)
