@@ -159,3 +159,32 @@ def test_fixed_protocol_and_population_rms():
         p[:392] *= gain
         np.testing.assert_array_equal(p[392:], base[392:])
         np.testing.assert_allclose(np.sqrt(np.mean(p[:196]**2)), gain*np.sqrt(np.mean(base[:196]**2)))
+
+
+def test_runner_disk_resume_and_immutable_horizon(tmp_path):
+    from experiments.expD34_readout_race.gd_rms_budget import run
+    from experiments.expD34_readout_race.gd_rms_budget.prepare import atomic_json, atomic_npz, digest
+    inputs = tmp_path/'inputs'
+    inputs.mkdir()
+    x = np.linspace(-1, 1, 31)
+    base = targets.base_initialization(7, 0)
+    atomic_npz(inputs/'inputs.npz', x=x, y=np.array([np.sin(3*x), x*x]), initial=base[None])
+    config = dict(origin=10, horizons=[20, 40], record_every=5, checkpoint_every=10)
+    cases = [dict(run_id=str(i), target_index=i, initial_index=0, eta=.001) for i in range(2)]
+    atomic_json(inputs/'manifest.json', dict(config=config, runs=cases,
+                provenance=dict(input_sha256=digest(inputs/'inputs.npz'), source_revision='test')))
+    run.run_cases(inputs, tmp_path/'whole', [0, 1], 40, require_gpu=False, role='validation')
+    run.run_cases(inputs, tmp_path/'resume', [0, 1], 20, require_gpu=False, role='validation')
+    saved = (tmp_path/'resume/step_0000020.npz').read_bytes()
+    run.run_cases(inputs, tmp_path/'resume', [0, 1], 40, require_gpu=False, role='validation')
+    assert saved == (tmp_path/'resume/step_0000020.npz').read_bytes()
+    a, ah, ae, ac = run.load_checkpoint(tmp_path/'whole/latest.npz')
+    b, bh, be, bc = run.load_checkpoint(tmp_path/'resume/latest.npz')
+    assert ac == bc == 40
+    for key in a:
+        np.testing.assert_array_equal(a[key], b[key], err_msg=key)
+    for key in ah:
+        np.testing.assert_array_equal(ah[key], bh[key], err_msg=key)
+    np.testing.assert_array_equal(np.concatenate(ae), np.concatenate(be))
+    np.testing.assert_array_equal(a['processed'], [30, 30])
+    assert (tmp_path/'resume/step_0000010.npz').exists()
