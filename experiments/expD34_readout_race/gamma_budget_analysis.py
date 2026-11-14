@@ -1,0 +1,207 @@
+"""Collect numerical evidence and figures. Scientific prose is authored separately."""
+import argparse
+from collections import Counter
+import csv
+import json
+from pathlib import Path
+
+import numpy as np
+
+from . import gamma_budget as b
+
+HORIZONS = (50000, 100000, 200000, 500000, 1000000)
+
+
+def collect(root):
+    rows, progress = [], []
+    for path in sorted(Path(root).glob('W*/manifest.json')):
+        manifest = json.loads(path.read_text())
+        cases = manifest['cases']
+        for checkpoint in sorted(path.parent.glob('batch_*/latest.npz')):
+            offset = int(checkpoint.parent.name.split('_')[1])
+            with np.load(checkpoint, allow_pickle=False) as archive:
+                f = {k: archive[k] for k in archive.files if k.startswith('hist_') or k == 'state_count'}
+                steps = f['hist_step']
+                progress.append(dict(bundle=path.parent.name, batch=offset,
+                    step=int(f['state_count'][0]), cases=len(f['state_count'])))
+                for frame in np.flatnonzero(np.isin(steps, HORIZONS)):
+                    step = int(steps[frame])
+                    for i, case in enumerate(cases[offset:offset+len(f['state_count'])]):
+                        for j, restart in enumerate(b.RESTARTS):
+                            if step <= restart:
+                                continue
+                            def value(key):
+                                return f['hist_'+key][frame, i, j].item()
+                            e0 = np.sqrt(2*value('start_loss'))
+                            en = np.sqrt(2*f['hist_loss'][frame, i])
+                            k, c = value('K'), value('C')
+                            a0 = value('start_gamma2')
+                            ceiling = np.sqrt((a0+4*k*e0+case['eta']*c*e0*e0)/case['width'])
+                            endpoint2 = (a0+4*k*(e0-en)+case['eta']*c*(e0*e0-en*en))/case['width']
+                            bad, unknown = value('bad_count'), value('unknown_count')
+                            failed = int(f['hist_failed'][frame, i])
+                            status = ('nonfinite' if failed >= 0 else 'premise_failed' if bad else
+                                      'unresolved' if unknown else 'valid')
+                            valid = (status == 'valid' and value('checked') == step-restart and np.isfinite(ceiling))
+                            row = dict(**case, step=step, restart=restart, status=status, bound_valid=bool(valid),
+                                E0=float(e0), E=float(en), K=k, C=c,
+                                gamma0=float(np.sqrt(a0/case['width'])),
+                                gamma=float(f['hist_gamma'][frame, i]),
+                                max_gamma=float(np.sqrt(value('max_gamma2')/case['width'])),
+                                ceiling=float(ceiling), endpoint_bound=float(np.sqrt(max(0., endpoint2))),
+                                ceiling_ratio=float(ceiling/case['gamma_quill']),
+                                max_gamma_ratio=float(np.sqrt(value('max_gamma2')/case['width'])/case['gamma_quill']),
+                                failed_step=failed)
+                            for key in ('k_step', 'first_bad', 'first_unknown', 'bad_count', 'unknown_count',
+                                        'checked', 'min_slack', 'min_descent_ratio', 'max_identity'):
+                                row[key] = value(key)
+                            rows.append(row)
+    return rows, progress
+
+
+def write_csv(path, rows):
+    if not rows:
+        return
+    with Path(path).open('w', newline='') as f:
+        writer = csv.DictWriter(f, fieldnames=list(rows[0]))
+        writer.writeheader()
+        writer.writerows(rows)
+
+
+def load_rows(path):
+    with Path(path).open() as f:
+        rows = list(csv.DictReader(f))
+    string = {'target', 'initialization', 'optimizer', 'status'}
+    for row in rows:
+        for key in row:
+            if key == 'bound_valid':
+                row[key] = row[key] == 'True'
+            elif key not in string:
+                row[key] = float(row[key])
+    return rows
+
+
+def statistics(rows):
+    output = []
+    groups = sorted({(r['optimizer'], r['step'], r['restart'], r['width'], r['initialization']) for r in rows})
+    for optimizer, step, restart, width, family in groups:
+        selected = [r for r in rows if (r['optimizer'], r['step'], r['restart'], r['width'], r['initialization'])
+                    == (optimizer, step, restart, width, family)]
+        valid = [r for r in selected if r['bound_valid']]
+        row = dict(optimizer=optimizer, step=step, restart=restart, width=width, initialization=family,
+                   runs=len(selected), valid=len(valid), below_quill=sum(r['ceiling_ratio'] < 1 for r in valid),
+                   **{s: sum(r['status'] == s for r in selected) for s in ('premise_failed', 'unresolved', 'nonfinite')})
+        for field in ('K', 'ceiling_ratio', 'max_gamma_ratio'):
+            values = [r[field] for r in valid]
+            row[field+'_median'] = float(np.median(values)) if values else None
+            row[field+'_max'] = float(max(values)) if values else None
+        output.append(row)
+    return output
+
+
+def plot(rows, output):
+    import matplotlib
+    matplotlib.use('Agg')
+    import matplotlib.pyplot as plt
+    output = Path(output)
+    primary = [r for r in rows if r['restart'] == 30000 and r['step'] == 200000]
+    if not primary:
+        return
+    optimizer = primary[0]['optimizer']
+    colors = plt.cm.tab10(np.arange(6))
+    fig, axes = plt.subplots(1, 3, figsize=(13, 4.4), sharey=True)
+    rng = np.random.default_rng(0)
+    for ax, width in zip(axes, b.WIDTHS):
+        counts = []
+        for j, family in enumerate(b.INITS):
+            all_rows = [r for r in primary if r['width'] == width and r['initialization'] == family]
+            selected = [r for r in all_rows if r['bound_valid']]
+            counts.append(f'{len(selected)}/{len(all_rows)}')
+            if selected:
+                pos = j+rng.uniform(-.13, .13, len(selected))
+                ax.scatter(pos, [r['ceiling_ratio'] for r in selected], s=9, color=colors[j], alpha=.35)
+            if all_rows:
+                ax.scatter(j, np.median([r['max_gamma_ratio'] for r in all_rows]), marker='_', s=160, color='black', zorder=3)
+        ax.axhline(1, color='black', linestyle='--', linewidth=1)
+        ax.set(yscale='log', title=f'Width {width}', xticks=range(6),
+               xticklabels=[f'{f}\n{c}' for f, c in zip(b.INITS, counts)])
+        ax.tick_params(axis='x', rotation=55, labelsize=8)
+        ax.grid(axis='y', alpha=.2)
+    axes[0].set_ylabel('Slope scale / QUILL reference')
+    fig.suptitle(f'{optimizer.upper()}: valid ceilings (dots), observed median maxima (black marks)\n'
+                 '30k–200k; labels give valid / available runs')
+    fig.tight_layout()
+    fig.savefig(output/f'{optimizer}_ceilings.png', dpi=180)
+    plt.close(fig)
+
+    fig, ax = plt.subplots(figsize=(9, 4.5))
+    categories = ('valid_below', 'valid_above', 'unresolved', 'premise_failed', 'nonfinite')
+    labels = ('Valid, below QUILL', 'Valid, at/above QUILL', 'Numerically unresolved', 'Premise failed', 'Nonfinite')
+    bottom = np.zeros(6)
+    for cat, label, color in zip(categories, labels, ('#237b45', '#dbb23b', '#8296aa', '#c74e4e', '#333333')):
+        heights = []
+        for family in b.INITS:
+            selected = [r for r in primary if r['initialization'] == family]
+            n = sum((r['bound_valid'] and ((r['ceiling_ratio'] < 1) == (cat == 'valid_below')))
+                    if cat.startswith('valid_') else r['status'] == cat for r in selected)
+            heights.append(n)
+        ax.bar(range(6), heights, bottom=bottom, label=label, color=color)
+        bottom += heights
+    ax.set(xticks=range(6), xticklabels=b.INITS, ylabel='Runs', title=f'{optimizer.upper()}: every run remains in the denominator')
+    ax.legend(fontsize=8)
+    fig.tight_layout(); fig.savefig(output/f'{optimizer}_status.png', dpi=180); plt.close(fig)
+
+    fig, axes = plt.subplots(1, 3, figsize=(12, 4), sharey=True)
+    for ax, width in zip(axes, b.WIDTHS):
+        for j, family in enumerate(b.INITS):
+            medians, maxima, hs = [], [], []
+            for horizon in (50000, 100000, 200000):
+                selected = [r['K'] for r in rows if r['restart'] == 30000 and r['step'] == horizon
+                            and r['width'] == width and r['initialization'] == family and np.isfinite(r['K'])]
+                if selected:
+                    hs.append(horizon); medians.append(np.median(selected)); maxima.append(max(selected))
+            if hs:
+                ax.plot(hs, medians, 'o-', color=colors[j], label=family)
+                ax.plot(hs, maxima, ':', color=colors[j], alpha=.7)
+        ax.set(title=f'Width {width}', xlabel='GD/Adam update', yscale='symlog')
+        ax.grid(alpha=.2)
+    axes[0].set_ylabel('Measured K_T (solid median, dotted maximum)')
+    axes[-1].legend(fontsize=7)
+    fig.tight_layout(); fig.savefig(output/f'{optimizer}_K_horizons.png', dpi=180); plt.close(fig)
+
+    valid = [r for r in primary if r['bound_valid']]
+    if valid:
+        upper = max(1000.273, max(r['K'] for r in valid))*2
+        thresholds = np.r_[0., np.geomspace(1e-3, max(1., upper), 250), 1000.273]
+        thresholds.sort()
+        covered, useful = [], []
+        for k in thresholds:
+            covered.append(sum(r['K'] <= k for r in valid)/len(primary))
+            useful.append(sum(r['K'] <= k and np.sqrt(r['gamma0']**2+
+                (4*k*r['E0']+r['eta']*r['C']*r['E0']**2)/r['width']) < r['gamma_quill'] for r in valid)/len(primary))
+        fig, ax = plt.subplots(figsize=(7, 4))
+        ax.plot(thresholds, covered, label='Premises supported with this K')
+        ax.plot(thresholds, useful, label='Supported and ceiling below QUILL')
+        ax.axvline(1000.273, color='gray', linestyle=':', label="Note's K")
+        ax.set(xscale='symlog', xlabel='Shared K (sensitivity analysis)', ylabel='Fraction of all available runs', ylim=(0, 1.02))
+        ax.legend(fontsize=8); ax.grid(alpha=.2)
+        fig.tight_layout(); fig.savefig(output/f'{optimizer}_K_coverage.png', dpi=180); plt.close(fig)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--input', type=Path, required=True)
+    parser.add_argument('--output', type=Path, required=True)
+    args = parser.parse_args()
+    rows = load_rows(args.input)
+    args.output.mkdir(parents=True, exist_ok=True)
+    stats = statistics(rows)
+    write_csv(args.output/'group_summary.csv', stats)
+    plot(rows, args.output)
+    final = [r for r in rows if r['restart'] == 30000 and r['step'] == 200000]
+    print(json.dumps(dict(runs_at_200k=len(final), statuses=dict(Counter(r['status'] for r in final)),
+                         valid_below_quill=sum(r['bound_valid'] and r['ceiling_ratio'] < 1 for r in final))))
+
+
+if __name__ == '__main__':
+    main()

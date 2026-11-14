@@ -9,7 +9,8 @@ import modal
 
 ROOT = Path(__file__).resolve().parents[2]
 CODE = Path('experiments/expD34_readout_race')
-FILES = ('gamma_budget.py', 'gamma_budget_run.py', 'targets.py', 'adam_forces.py', 'effective_feedback_holdout.py')
+FILES = ('gamma_budget.py', 'gamma_budget_run.py', 'gamma_budget_analysis.py',
+         'targets.py', 'adam_forces.py', 'effective_feedback_holdout.py')
 app = modal.App('gamma-loss-budget')
 image = (modal.Image.debian_slim(python_version='3.12')
     .pip_install('jax[cuda12]==0.11.1', 'numpy==2.5.1', 'scipy==1.18.0')
@@ -22,6 +23,14 @@ volume = modal.Volume.from_name('gamma-loss-budget', create_if_missing=True, ver
 # H100 + four physical CPU cores + 16 GiB RAM, per-second list prices.
 GPU_RATE = .001097+4*.0000131+16*.00000222
 PHASE_CAPS = {'gd': 120., 'adam': 120., 'extensions': 40.}
+
+
+@app.function(image=image, cpu=(2, 2), memory=(4096, 4096), timeout=900,
+              max_containers=1, retries=0, volumes={'/evidence': volume})
+def collect(campaign, optimizer):
+    from experiments.expD34_readout_race.gamma_budget_analysis import collect as read
+    volume.reload()
+    return read(Path('/evidence')/campaign/optimizer)
 
 
 @app.function(image=image, gpu='H100', cpu=(4, 4), memory=(16384, 16384),
@@ -133,6 +142,15 @@ def main(phase: str = 'pilot', campaign: str = 'gamma-20261113',
     from . import gamma_budget_run as run
     destination = Path(output)
     destination.mkdir(parents=True, exist_ok=True)
+    if phase.startswith('collect_'):
+        optimizer = phase.removeprefix('collect_')
+        rows, progress = collect.remote(campaign, optimizer)
+        from . import gamma_budget_analysis as analysis
+        analysis.write_csv(destination/f'{optimizer}_intervals.csv', rows)
+        run.atomic_json(destination/f'{optimizer}_progress.json', progress)
+        print(json.dumps(dict(intervals=len(rows), batches=len(progress),
+                              cases_at_200k=sum(p['cases'] for p in progress if p['step'] >= 200000))))
+        return
     if phase != 'pilot':
         if phase not in ('gd', 'adam'):
             raise ValueError('Use pilot, gd, or adam')

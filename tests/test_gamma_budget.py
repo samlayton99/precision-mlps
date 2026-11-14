@@ -109,15 +109,23 @@ def test_every_update_maximum_against_numpy():
     assert final['checked'][0, 0] == 53
 
 
-def test_checkpoint_files_resume(tmp_path):
+def test_checkpoint_files_resume(tmp_path, monkeypatch):
     from experiments.expD34_readout_race import gamma_budget_run as run
+    from experiments.expD34_readout_race import gamma_budget_analysis as analysis
     inputs = run.prepare(196, 0, 'gd')
     inputs['manifest']['cases'] = inputs['manifest']['cases'][:2]
-    first = run.run_bundle(tmp_path/'resumed', inputs, 17, 120, require_gpu=False)
-    second = run.run_bundle(tmp_path/'resumed', inputs, 40, 120, require_gpu=False)
+    first = run.run_bundle(tmp_path/'W196_s0', inputs, 17, 120, require_gpu=False)
+    second = run.run_bundle(tmp_path/'W196_s0', inputs, 40, 120, require_gpu=False)
     reference = run.run_bundle(tmp_path/'whole', inputs, 40, 120, require_gpu=False)
     assert first['complete'] and second['complete'] and reference['complete']
-    a, _ = run.load_checkpoint(tmp_path/'resumed/batch_0000/latest.npz')
+    a, _ = run.load_checkpoint(tmp_path/'W196_s0/batch_0000/latest.npz')
     c, _ = run.load_checkpoint(tmp_path/'whole/batch_0000/latest.npz')
     for key in a:
         np.testing.assert_allclose(a[key], c[key], atol=2e-12, rtol=2e-11, equal_nan=True)
+    monkeypatch.setattr(analysis, 'HORIZONS', (40,))
+    rows, progress = analysis.collect(tmp_path)
+    reference = b.summaries(a, inputs['manifest']['cases'])
+    assert len(rows) == 2 and progress[0]['step'] == 40
+    for observed, expected in zip(rows, reference):
+        for key in ('gamma', 'K', 'C', 'ceiling', 'endpoint_bound', 'ceiling_ratio', 'bound_valid'):
+            np.testing.assert_allclose(observed[key], expected[key], rtol=2e-12, atol=1e-13)
