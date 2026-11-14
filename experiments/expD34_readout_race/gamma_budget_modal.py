@@ -69,6 +69,14 @@ def block_screen(campaign, width, seed):
     return screen(Path('/evidence')/campaign/'adam', width, seed)
 
 
+@app.function(image=image, gpu='H100', cpu=(4, 4), memory=(16384, 16384),
+              timeout=1800, max_containers=2, retries=0, volumes={'/evidence': volume})
+def block_full(campaign, width, seed, requests):
+    from experiments.expD34_readout_race.gamma_budget_blocks import full_replay
+    volume.reload()
+    return full_replay(Path('/evidence')/campaign/'adam', width, seed, requests)
+
+
 @app.function(image=analysis_image, cpu=(2, 2), memory=(4096, 4096), timeout=43200,
               max_containers=1, retries=0, volumes={'/evidence': volume})
 def finalize(campaign, expected):
@@ -291,6 +299,42 @@ def main(phase: str = 'pilot', campaign: str = 'gamma-20261113',
     from . import gamma_budget_run as run
     destination = Path(output)
     destination.mkdir(parents=True, exist_ok=True)
+    if phase == 'block_full':
+        from .gamma_budget_analysis import write_csv
+        from .gamma_budget_blocks import select_screen
+        selection = select_screen(destination/'adam_block_screen.csv')
+        ledger_path = destination/'ledger_block_full.json'
+        if ledger_path.exists():
+            raise ValueError('Preserve the existing full-replay ledger before any new submission')
+        previous = json.loads((destination/'ledger_block_screen.json').read_text())
+        if not previous.get('finished'):
+            raise ValueError('Wait for the screen to finish')
+        bundles = sorted({(r['width'], r['seed']) for r in selection})
+        reservation = len(bundles)*1860*GPU_RATE
+        prior = previous['prior_reserved_usd']+previous['reserved_usd']
+        if prior+reservation > 300:
+            raise ValueError('The full replay would exceed the existing campaign cap')
+        ledger = dict(campaign=campaign, phase=phase, campaign_cap_usd=300,
+            prior_reserved_usd=prior, reserved_usd=reservation, attempts=[],
+            sources={name: hashlib.sha256((ROOT/CODE/name).read_bytes()).hexdigest() for name in FILES})
+        run.atomic_json(ledger_path, ledger)
+        run.atomic_json(destination/'adam_block_full_selection.json', selection)
+        records = []
+        for width, seed in bundles:
+            requests = [r for r in selection if (r['width'], r['seed']) == (width, seed)]
+            call = block_full.spawn(campaign, width, seed, requests)
+            item = dict(width=width, seed=seed, call_id=call.object_id, status='submitted')
+            ledger['attempts'].append(item)
+            run.atomic_json(ledger_path, ledger)
+            result = call.get()
+            records.extend(result.pop('records'))
+            item.update(status='complete', **result)
+            run.atomic_json(ledger_path, ledger)
+            write_csv(destination/'adam_block_full.csv', records)
+        ledger['finished'] = time.time()
+        run.atomic_json(ledger_path, ledger)
+        print(json.dumps(dict(block_intervals=len(records), output=str(destination/'adam_block_full.csv'))))
+        return
     if phase == 'block_screen':
         from .gamma_budget_analysis import write_csv
         from .gamma_budget_blocks import BLOCKS, STARTS

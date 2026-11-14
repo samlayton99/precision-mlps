@@ -1,5 +1,7 @@
 """Native Adam replay with loss/augmented-energy audits of net block updates."""
 from functools import partial
+from collections import defaultdict
+import csv
 import json
 from pathlib import Path
 import time
@@ -10,6 +12,7 @@ import numpy as np
 
 from . import gamma_budget as b
 from .gamma_budget_run import load_checkpoint
+from .gamma_budget_analysis import case_key
 
 BLOCKS = (1, 10, 50, 100)
 ENERGIES = ('loss', 'momentum')
@@ -180,3 +183,86 @@ def screen(root, width, seed, steps=1000):
                               elapsed=time.monotonic()-started)), flush=True)
     return dict(records=records, seconds=time.monotonic()-started,
                 device=jax.devices()[0].device_kind, replay_verified=True)
+
+
+def select_screen(path):
+    groups = defaultdict(list)
+    with Path(path).open() as f:
+        for row in csv.DictReader(f):
+            for key in ('width', 'seed', 'samples', 'restart', 'block'):
+                row[key] = int(row[key])
+            row['eta'] = float(row['eta'])
+            groups[(*case_key(row), row['block'], row['energy'])].append(row)
+    if len(groups) != 3456*len(BLOCKS)*len(ENERGIES):
+        raise ValueError('The full block screen must finish before selecting candidates')
+    selected = []
+    for rows in groups.values():
+        if sorted(r['restart'] for r in rows) != list(STARTS):
+            raise ValueError('Missing or duplicate restart in the block screen')
+        if all(r['bound_valid'] == 'True' for r in rows):
+            selected.append({k: rows[0][k] for k in
+                ('target', 'initialization', 'optimizer', 'width', 'seed', 'eta', 'samples', 'block', 'energy')})
+    return selected
+
+
+def full_replay(root, width, seed, requests, end_step=200000, restart=30000, require_gpu=True):
+    """Audit surviving settings continuously; stop a batch once all are ruled out."""
+    if not jax.config.x64_enabled or (require_gpu and jax.default_backend() != 'gpu'):
+        raise RuntimeError('The replay requires FP64 on a GPU')
+    folder = Path(root)/f'W{width}_s{seed}'
+    manifest = json.loads((folder/'manifest.json').read_text())
+    wanted = defaultdict(list)
+    for row in requests:
+        wanted[case_key(row)].append((BLOCKS.index(row['block']), ENERGIES.index(row['energy'])))
+    chosen = [(i, case) for i, case in enumerate(manifest['cases']) if case_key(case) in wanted]
+    if len(chosen) != len(wanted):
+        raise ValueError('A selected case is missing from the saved manifest')
+    with np.load(folder/'inputs.npz') as f:
+        x, yy = jnp.asarray(f['x']), f['y'].copy()
+    cache, records = {}, []
+    batch_size = manifest['batch_size']
+    started = time.monotonic()
+    for offset in range(0, len(chosen), batch_size):
+        batch = chosen[offset:offset+batch_size]
+        size = len(batch)
+        padded = batch+[batch[0]]*(batch_size-size)
+        states, masks = [], np.zeros((batch_size, len(BLOCKS), len(ENERGIES)), bool)
+        for i, (index, case) in enumerate(padded):
+            source = index//batch_size*batch_size
+            if source not in cache:
+                cache[source], _ = load_checkpoint(folder/f'batch_{source:04d}'/f'step_{restart:07d}.npz')
+            states.append({k: v[index-source] for k, v in cache[source].items()})
+            if i < size:
+                for j, e in wanted[case_key(case)]:
+                    masks[i, j, e] = True
+        state = jax.tree.map(lambda *v: jnp.asarray(np.stack(v)), *states)
+        if not np.all(np.asarray(state['count']) == restart):
+            raise ValueError('Saved optimizer ages do not match the bound restart')
+        cases = [c for _, c in padded]
+        targets = jnp.asarray(np.stack([yy[c['target_index']] for c in cases]))
+        eta = jnp.asarray([c['eta'] for c in cases])
+        audit = jax.vmap(start)(state, eta)
+        step = restart
+        while step < end_step:
+            count = min(1000, end_step-step)
+            state, audit = advance(state, audit, x, targets, eta, count)
+            state_host, audit_host = jax.device_get((state, audit))
+            step = int(state_host['count'][0])
+            alive = masks & (audit_host['bad'] == 0) & (audit_host['unknown'] == 0)
+            alive &= (state_host['failed'] < 0)[:, None, None]
+            if not np.any(alive):
+                break
+        for row in summaries(state_host, audit_host, cases[:size]):
+            if (BLOCKS.index(row['block']), ENERGIES.index(row['energy'])) not in wanted[case_key(row)]:
+                continue
+            row['requested_end'] = end_step
+            row['full_interval_valid'] = row['bound_valid'] and step == end_step
+            # A rejected prefix cannot be labelled as a whole-interval bound.
+            if not row['full_interval_valid']:
+                row['bound_valid'] = False
+                row['ceiling_ratio'] = row['endpoint_bound_ratio'] = None
+            records.append(row)
+        print(json.dumps(dict(block_full=folder.name, batch=offset, cases=size, step=step,
+            surviving_settings=int(alive[:size].sum()), elapsed=time.monotonic()-started)), flush=True)
+    return dict(records=records, seconds=time.monotonic()-started,
+                device=jax.devices()[0].device_kind, selected_cases=len(chosen))

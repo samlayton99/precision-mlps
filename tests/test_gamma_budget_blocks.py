@@ -86,3 +86,27 @@ def test_zero_update_and_roundoff_are_distinguished():
     state = dict(state, count=jnp.array(1, jnp.int64), p=state['p'].at[0].set(1e-8))
     result = blocks.audit_endpoint(audit, state, .001)
     assert result['bad'][0, 0] == 0 and result['unknown'][0, 0] == 1
+
+
+def test_selected_full_replay_packs_cases_and_reaches_requested_horizon(tmp_path):
+    import json
+    from experiments.expD34_readout_race.gamma_budget_run import save_checkpoint
+    x = jnp.linspace(-1, 1, 25)
+    y = jnp.sin(5*x)
+    parameters = jnp.asarray(np.random.default_rng(92).normal(0, .3, (2, 19)))
+    state = jax.vmap(b.start, in_axes=(0, None, None))(parameters, x, y)
+    cases = [dict(target='test', initialization='default', optimizer='adam', width=6, seed=0,
+                  eta=eta, samples=25, target_index=0, gamma_quill=1.) for eta in (.0001, .001)]
+    folder = tmp_path/'W6_s0'
+    (folder/'batch_0000').mkdir(parents=True)
+    (folder/'manifest.json').write_text(json.dumps(dict(cases=cases, batch_size=2)))
+    np.savez(folder/'inputs.npz', x=x, y=np.asarray(y)[None])
+    save_checkpoint(folder/'batch_0000/step_0000000.npz', jax.device_get(state), {})
+    request = dict(cases[1], block=100, energy='loss')
+    result = blocks.full_replay(tmp_path, 6, 0, [request], end_step=200, restart=0, require_gpu=False)
+    assert result['selected_cases'] == len(result['records']) == 1
+    row = result['records'][0]
+    assert row['full_interval_valid'] and row['step'] == row['requested_end'] == 200
+    assert row['eta'] == .001 and row['blocks_checked'] == 2
+    reference = b.advance(state, x, jnp.stack((y, y)), jnp.array([.0001, .001]), 200, True)
+    np.testing.assert_allclose(row['gamma_rms'], np.sqrt(np.mean(np.asarray(reference['p'][1, :6])**2)), atol=1e-13)
