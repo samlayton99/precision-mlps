@@ -1,0 +1,71 @@
+{
+  "campaign": "gamma-20261113",
+  "phase": "adam",
+  "seeds": [
+    0,
+    1,
+    2
+  ],
+  "targets": [
+    "sine",
+    "runge",
+    "moment3",
+    "moment5",
+    "moment9",
+    "mixed_sine",
+    "localized_sine",
+    "chirp",
+    "moment4",
+    "blend_m010",
+    "blend_p001",
+    "blend_p010",
+    "blend_p030",
+    "exp_right",
+    "exp_left",
+    "gauss_left",
+    "gauss_right",
+    "bump_left",
+    "bump_right",
+    "step_left",
+    "step_right",
+    "kink_abs",
+    "kink_relu",
+    "sine32",
+    "sine64",
+    "step40",
+    "step80",
+    "runge100",
+    "runge400",
+    "gauss_narrow",
+    "airy8",
+    "bessel30"
+  ],
+  "widths": [
+    196,
+    705,
+    1409
+  ],
+  "initializations": [
+    "default",
+    "hidden_2",
+    "hidden_4",
+    "xavier",
+    "xavier_5_3",
+    "xavier_4"
+  ],
+  "learning_rates": [
+    0.0001,
+    0.001
+  ],
+  "steps": 200000,
+  "total_cases": 3456,
+  "sources": {
+    "gamma_budget.py": "81935d3b3aad9d6d2170aee6e414862b75438a25d32f2800cfaf397ef332958c",
+    "gamma_budget_run.py": "ab0b6ec513b109c65eca054aeff1d5e271f224305762596b674adc4391c32f99",
+    "gamma_budget_analysis.py": "b4d8c19b00b039773525efa117db5560bb07ea86962b19d1c07f9a949de2eb29",
+    "gamma_budget_recheck.py": "ca617751137fe65cfd899864545d44740d34fc9f00f37fa199ec9de098bb1dc5",
+    "targets.py": "a098485bf6ad922f7ecd38047d84d7eb7b471d54f0699576c47ee1c3ef99c093",
+    "adam_forces.py": "68ca17edcfe8b31a657cf6a670c91f6e6164387b218453f2a337559d4cec929e",
+    "effective_feedback_holdout.py": "ce48bf8f9419c5602edf85f48325e20d0c8e047861e254a26a0559d26486aec6"
+  }
+}

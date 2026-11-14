@@ -8,7 +8,7 @@ premise audit and 12 were unresolved. The constant ceiling exceeds QUILL
 in one valid Xavier run. The tighter bound using the actual loss decrease
 is below 14.5% of QUILL for every valid interval collected so far.
 These are interim results from an incomplete, unbalanced subset of the
-3,456-run GD matrix. Adam and the longer-horizon checks remain pending.
+3,456-run GD matrix. Adam and the longer-horizon checks are queued behind GD.
 
 **Table 1. Quantities used throughout this report.** Slopes use the physical
 input coordinate $x\in[-1,1]$.
@@ -163,14 +163,26 @@ values do not describe the complete campaign.
 
 ## Verification and numerical interpretation
 
-Eight local checks passed: native GD/Adam agreement with PyTorch, agreement
+Eleven local checks passed: native GD/Adam agreement with PyTorch, agreement
 with an independent NumPy gradient and running-maximum calculation,
 initializer pairing and target normalization, stationary states, deliberate
 descent failures, unresolved tiny gradients, restart semantics, and on-disk
-checkpoint continuation. The H100 pilot passed at all three widths. Its
+checkpoint continuation, independent saved-state diagnostics, and the
+phase-order, worker-limit, and budget gates. The H100 pilot passed at all
+three widths. Its
 largest normalized slope-energy identity discrepancy was
 $2.47\times10^{-16}$, and its interrupted continuations matched the
 uninterrupted runs within the stated FP64 tolerances.
+
+An [independent CPU recheck](gd_state_rechecks.json) examined 15 peak-$K$
+states, selected by the largest valid constant ceiling in each available
+width/initialization group, and the first flagged state of each of the 12
+unresolved runs. NumPy long double on this worker has 63 fraction bits.
+The recomputed peak ratios agree with the GPU audit to a maximum relative
+difference of $9.76\times10^{-13}$. All 27 local extended-precision steps
+have resolved positive sufficient-decrease slack. These are diagnostics at
+selected saved states, using an extended-precision gradient and update;
+they do not certify or relabel the production intervals.
 
 The production kernel audits every update; 1k trace sampling and 10k
 checkpoint storage do not subsample the premise checks. The code records
@@ -185,8 +197,9 @@ on longer intervals. The reported comparison concerns the RMS slope scale.
 
 ## Reproducibility and execution
 
-The [GD configuration](configuration_gd.json) fixes the run matrix and
-source hashes. [Pilot evidence](pilot.json),
+The [GD configuration](configuration_gd.json) and
+[Adam configuration](configuration_adam.json) fix the paired run matrices
+and source hashes. [Pilot evidence](pilot.json),
 [per-interval measurements](gd_intervals.csv), and
 [group summaries](gd_analysis/group_summary.csv) accompany the figures.
 Full optimizer checkpoints and traces are stored in Modal Volume
@@ -198,6 +211,16 @@ as $120 each for primary GD and Adam, $40 for continuations/grid checks,
 and $20 for pilot and analysis overhead. Reservations are recorded before
 submitting calls and are not refunded automatically. The pilot estimated
 $40.50 for the three-seed GD computation before overhead; this is not an invoice.
+Reservations use $0.00118492 per worker-second for an H100, four physical
+CPU cores, and 16 GiB of RAM at the
+[published Modal rates](https://modal.com/pricing), checked November 13, 2026.
+
+The [queued Adam phase](https://modal.com/apps/kinematic-pretrain/main/ap-4VBfBJqp6twAk1a4Mjid0R)
+waits for every GD worker to complete. The
+[queued continuation/grid phase](https://modal.com/apps/kinematic-pretrain/main/ap-5O6pu6JniBGz93RTDM3vlY)
+waits for both primary phases, then receives only their unreserved budget
+allocations in addition to its original allocation. Waiting phases reserve
+no GPU time. A completed reservation remains fully charged in the ledger.
 
 From an environment containing the pinned dependencies, use:
 
