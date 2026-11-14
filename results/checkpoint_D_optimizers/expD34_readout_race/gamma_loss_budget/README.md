@@ -65,7 +65,8 @@ There is no globally fitted $K$ and no tuning of this constant to secure a
 desired outcome. The measured $K_T$ is the smallest admissible constant for
 the recorded interval. The scientific questions are how large it is, how it
 changes with the horizon, and whether the resulting ceiling is informative.
-A shared-$K$ sensitivity curve is a secondary descriptive analysis.
+A [shared-$K$ sensitivity curve](gd_analysis/gd_K_coverage.png) is a
+secondary descriptive analysis.
 
 The [general-direction proof](../../../../experiments/expD34_readout_race/gamma_budget_theory.md)
 also covers Adam conditionally. It uses the actual bias-corrected Adam
@@ -139,12 +140,24 @@ reference $18.375$. Its residual RMS decreases only from 0.8660229471 to
 the observed RMS slope reaches 0.0970416. This is an informative bound on
 the recorded interval even though the full remaining-loss ceiling is loose.
 
+The gap between the two squared GD bounds is exactly
+$U_T^2-V_T^2=(4K_TE_T+\eta E_T^2)/W$. In this case, nearly all the residual
+present at the restart remains at 200k. Discarding that terminal residual
+accounts for the large ceiling. This improvement uses the stronger
+inequality already present in the supplied note.
+
+<figure>
+  <img src="xavier_case.png" alt="The diagnosed Xavier ceiling and all five initialization controls for the same target, width, seed, and learning rate" style="max-width: 100%;">
+  <figcaption>The moment5 counterexample and its initialization controls, chosen after inspecting the broad sweep. Left: the constant ceiling U. Right: observed RMS gamma and the stronger bound V from the same theorem. Both panels use the same scale and the dashed QUILL reference. All six post-30k intervals pass the numerical premises. Some bound and observed curves nearly coincide. The 1k plotting cadence summarizes an audit performed at every update.</figcaption>
+</figure>
+
 Across all 1,508 valid intervals, $V_T/\gamma_Q$ ranges from 0.000813 to
 0.144235, with median 0.01808. The largest observed RMS slope in the full
 1,520-run subset is 0.12615 of its reference. The maximum measured endpoint
 slope minus its loss-dependent bound is $-2.88\times10^{-7}$.
 Coverage is still incomplete across seeds and initializations, so these
 values do not describe the complete campaign.
+The [status figure](gd_analysis/gd_status.png) includes all available runs.
 
 <figure>
   <img src="gd_analysis/gd_ceilings.png" alt="Interim GD slope ceilings relative to QUILL at three widths, with valid and available run counts" style="max-width: 100%;">
@@ -240,7 +253,7 @@ waits for both primary phases, then receives only their unreserved budget
 allocations in addition to its original allocation. Waiting phases reserve
 no GPU time. A completed reservation remains fully charged in the ledger.
 
-The [final numerical collection](https://modal.com/apps/kinematic-pretrain/main/ap-s3xH3YGtkumFGxmTNNxpXZ)
+The [final numerical collection](https://modal.com/apps/kinematic-pretrain/main/ap-8pnl5SRrtTRF5W4EMdpOHV)
 is queued on CPU. It will preserve every recorded status, create the final
 CSV summaries and figures in the Volume's `gamma-20261113/analysis`
 directory, and download them to the local `completed` subdirectory.

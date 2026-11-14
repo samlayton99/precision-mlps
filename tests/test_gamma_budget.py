@@ -141,6 +141,8 @@ def test_checkpoint_files_resume(tmp_path, monkeypatch):
     rows, progress = analysis.collect(tmp_path)
     reference = b.summaries(a, inputs['manifest']['cases'])
     assert len(rows) == 2 and progress[0]['step'] == 40
+    selected_rows, _ = analysis.collect(tmp_path, bundle='W196_s0', case_filter={'eta': .001}, horizons=(40,))
+    assert len(selected_rows) == 1 and selected_rows[0]['eta'] == .001
     for observed, expected in zip(rows, reference):
         for key in ('gamma', 'K', 'C', 'ceiling', 'endpoint_bound', 'ceiling_ratio', 'bound_valid'):
             np.testing.assert_allclose(observed[key], expected[key], rtol=2e-12, atol=1e-13)

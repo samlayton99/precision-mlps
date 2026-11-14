@@ -29,10 +29,12 @@ PHASE_CAPS = {'gd': 120., 'adam': 120., 'extensions': 40.}
 
 @app.function(image=image, cpu=(2, 2), memory=(4096, 4096), timeout=900,
               max_containers=1, retries=0, volumes={'/evidence': volume})
-def collect(campaign, optimizer):
+def collect(campaign, optimizer, case_study=False):
     from experiments.expD34_readout_race.gamma_budget_analysis import collect as read
     volume.reload()
-    return read(Path('/evidence')/campaign/optimizer)
+    options = dict(bundle='W196_s1', case_filter=dict(target='moment5', eta=.001),
+                   horizons=tuple(range(31000, 200001, 1000))) if case_study else {}
+    return read(Path('/evidence')/campaign/optimizer, **options)
 
 
 @app.function(image=image, cpu=(2, 2), memory=(4096, 4096), timeout=900,
@@ -239,6 +241,13 @@ def main(phase: str = 'pilot', campaign: str = 'gamma-20261113',
     from . import gamma_budget_run as run
     destination = Path(output)
     destination.mkdir(parents=True, exist_ok=True)
+    if phase == 'collect_case':
+        from . import gamma_budget_analysis as analysis
+        rows, _ = collect.remote(campaign, 'gd', case_study=True)
+        analysis.write_csv(destination/'xavier_case_intervals.csv', rows)
+        analysis.plot_case(rows, destination/'xavier_case.png')
+        print(json.dumps(dict(intervals=len(rows), output=str(destination/'xavier_case.png'))))
+        return
     if phase == 'finalize':
         import io
         import zipfile

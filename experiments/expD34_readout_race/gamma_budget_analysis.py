@@ -17,9 +17,11 @@ def case_key(row):
     return tuple(row[k] for k in ('optimizer', 'width', 'seed', 'initialization', 'target', 'eta', 'samples'))
 
 
-def collect(root):
+def collect(root, bundle=None, case_filter=None, horizons=None):
     rows, progress = [], []
-    for path in sorted(Path(root).glob('W*/manifest.json')):
+    pattern = f'{bundle}/manifest.json' if bundle else 'W*/manifest.json'
+    horizons = HORIZONS if horizons is None else horizons
+    for path in sorted(Path(root).glob(pattern)):
         manifest = json.loads(path.read_text())
         cases = manifest['cases']
         for checkpoint in sorted(path.parent.glob('batch_*/latest.npz')):
@@ -29,9 +31,11 @@ def collect(root):
                 steps = f['hist_step']
                 progress.append(dict(bundle=path.parent.name, batch=offset,
                     step=int(f['state_count'][0]), cases=len(f['state_count'])))
-                for frame in np.flatnonzero(np.isin(steps, HORIZONS)):
+                for frame in np.flatnonzero(np.isin(steps, horizons)):
                     step = int(steps[frame])
                     for i, case in enumerate(cases[offset:offset+len(f['state_count'])]):
+                        if case_filter and any(case[k] != v for k, v in case_filter.items()):
+                            continue
                         for j, restart in enumerate(b.RESTARTS):
                             if step <= restart:
                                 continue
@@ -264,6 +268,38 @@ def paired_comparison(rows, reference, output, horizon=200000, restart=30000, gr
     fig.suptitle(f'{restart/1000:g}k–{horizon/1000:g}k; '
                  + ('same target normalization' if grid else 'each bound uses its own optimizer premises'))
     fig.tight_layout(); fig.savefig(Path(output)/f'{name}.png', dpi=180); plt.close(fig)
+
+
+def plot_case(rows, output):
+    """The diagnosed Xavier counterexample and its paired initialization controls."""
+    import matplotlib
+    matplotlib.use('Agg')
+    import matplotlib.pyplot as plt
+    from matplotlib.lines import Line2D
+    fig, axes = plt.subplots(1, 2, figsize=(11, 4.8), sharey=True)
+    colors = plt.cm.tab10(np.arange(6))
+    for family, label, color in zip(b.INITS, LABELS, colors):
+        selected = sorted((r for r in rows if r['restart'] == 30000 and r['initialization'] == family),
+                          key=lambda r: r['step'])
+        steps = [r['step'] for r in selected]
+        axes[0].plot(steps, [r['ceiling_ratio'] if r['bound_valid'] else np.nan for r in selected], color=color, label=label)
+        axes[1].plot(steps, [r['gamma']/r['gamma_quill'] for r in selected], color=color)
+        axes[1].plot(steps, [r['loss_budget_ratio'] if r['bound_valid'] else np.nan for r in selected],
+                     color=color, linestyle=':', linewidth=2)
+    for ax in axes:
+        ax.axhline(1, color='black', linestyle='--', linewidth=1)
+        ax.set(yscale='log', xlabel='GD update', xticks=(50000, 100000, 150000, 200000),
+               xticklabels=('50k', '100k', '150k', '200k'))
+        ax.grid(alpha=.2)
+    axes[0].set(ylabel='RMS slope scale / QUILL', title='Ceiling using all remaining loss')
+    axes[1].set_title('Observed gamma and bound using loss decrease')
+    axes[1].legend(handles=[Line2D([], [], color='black', label='Observed gamma'),
+                           Line2D([], [], color='black', linestyle=':', label='Bound using loss decrease')],
+                   loc='upper right', fontsize=8)
+    fig.legend(*axes[0].get_legend_handles_labels(), loc='upper center', bbox_to_anchor=(.5, .91), ncol=6, fontsize=8)
+    fig.suptitle('GD moment5: width 196, seed 1, learning rate 0.001', y=.99)
+    fig.subplots_adjust(left=.08, right=.99, bottom=.13, top=.74, wspace=.12)
+    fig.savefig(output, dpi=180, bbox_inches='tight'); plt.close(fig)
 
 
 def main():
