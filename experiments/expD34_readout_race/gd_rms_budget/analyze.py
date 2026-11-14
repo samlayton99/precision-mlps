@@ -131,6 +131,60 @@ def actual_runtime(root, tasks):
                 includes_between_batch_scheduling=True)
 
 
+def summarize_histories(parts, rows, origin):
+    """Pool per-run quantities across backends before taking function quantiles."""
+    curves, checks = {}, []
+    for group, batches in parts.items():
+        steps = batches[0]['steps']
+        for batch in batches:
+            np.testing.assert_array_equal(batch['steps'], steps)
+        keep = steps >= origin
+        steps = steps[keep]
+        if 'steps' in curves:
+            np.testing.assert_array_equal(curves['steps'], steps)
+        curves['steps'] = steps
+        values = np.concatenate([b['values'][keep] for b in batches], axis=1)
+        eligible = np.concatenate([b['eligible'][keep] for b in batches], axis=1)
+        alive = np.concatenate([b['alive'][keep] for b in batches], axis=1)
+        assert values.shape == (len(steps), 32, 3)
+        values[:, :, :2] = np.where(alive[:, :, None], values[:, :, :2], np.nan)
+        values[:, :, 2] = np.where(eligible, values[:, :, 2], np.nan)
+        quantiles = np.full((len(steps), 3, 3), np.nan)
+        # Axes: saved state, quantile (25/50/75%), quantity (K/RMS/ceiling).
+        for column in range(3):
+            available = np.any(np.isfinite(values[:, :, column]), axis=1)
+            quantiles[available, :, column] = np.nanquantile(
+                values[available, :, column], [.25, .5, .75], axis=1).T
+        curves[f'group_{group}'] = quantiles
+        curves[f'eligible_{group}'] = eligible.sum(axis=1)
+        curves[f'alive_{group}'] = alive.sum(axis=1)
+        maximum_ceiling = np.full(len(steps), np.nan)
+        available = np.any(eligible, axis=1)
+        maximum_ceiling[available] = np.nanmax(values[available, :, 2], axis=1)
+        curves[f'ceiling_max_{group}'] = maximum_ceiling
+        for horizon in (200000, 400000):
+            index = int(np.flatnonzero(steps == horizon)[0])
+            selected = [r for r in rows if r['group'] == group and r['horizon'] == horizon]
+            complete = [r for r in selected if r['status'] == 'complete']
+            applicable = [r for r in complete if r['applicable']]
+            assert len(complete) == 32
+            expected = np.column_stack([
+                np.quantile([r['K'] for r in complete], [.25, .5, .75]),
+                np.quantile([r['slope'] for r in complete], [.25, .5, .75]),
+                np.quantile([r['B'] for r in applicable], [.25, .5, .75])])
+            np.testing.assert_allclose(quantiles[index], expected, rtol=2e-13, atol=2e-13)
+            expected_max = max(r['B'] for r in applicable)
+            np.testing.assert_allclose(maximum_ceiling[index], expected_max, rtol=2e-13, atol=2e-13)
+            assert curves[f'eligible_{group}'][index] == len(applicable)
+            checks.append(dict(group=group, horizon=horizon, functions=len(complete),
+                               eligible=len(applicable), K_median=expected[1, 0],
+                               slope_median=expected[1, 1], ceiling_median=expected[1, 2],
+                               ceiling_max=expected_max,
+                               max_ceiling_error=float(abs(maximum_ceiling[index]-expected_max)),
+                               max_quantile_error=float(np.max(abs(quantiles[index]-expected)))))
+    return curves, checks
+
+
 def analyze(root):
     root = Path(root)
     manifest = json.loads((root/'manifest.json').read_text())
@@ -139,6 +193,7 @@ def analyze(root):
         initial = z['initial'].copy()
         x, y = z['x'].copy(), z['y'].copy()
     rows, checks, curve_parts, seen = [], [], {}, set()
+    history_parts = {}
     metadata_sources = []
     for task in assignment['tasks']:
         folder = root/'runs'/task['task_id']
@@ -170,6 +225,10 @@ def analyze(root):
         if final.exists():
             with np.load(final) as z:
                 curve_parts.setdefault(task['group'], []).append(z['envelope'].copy())
+                history_parts.setdefault(task['group'], []).append(dict(
+                    steps=z['hist__driver_step'].copy(),
+                    values=np.stack([z['hist__K'], z['hist__slope'], z['hist__B']], axis=-1),
+                    eligible=z['hist__applicable'].copy(), alive=z['hist__alive'].copy()))
                 np.testing.assert_array_equal(z['state__ref_A'], origin['A'])
                 np.testing.assert_array_equal(z['state__ref_L'], origin['loss'])
                 for i, case in enumerate(metadata['cases']):
@@ -203,6 +262,14 @@ def analyze(root):
                                                rtol=2e-13, atol=2e-13)
                     curve_checks += 1
         atomic_npz(root/'group_curves.npz', **curves)
+        quantiles, quantile_checks = summarize_histories(history_parts, rows, manifest['config']['origin'])
+        after_origin = quantiles['steps'] > manifest['config']['origin']
+        for group in range(9):
+            np.testing.assert_array_equal(
+                quantiles[f'ceiling_max_{group}'][after_origin],
+                curves[f'group_{group}'][quantiles['steps'][after_origin]-1, 2])
+        atomic_npz(root/'group_quantiles.npz', **quantiles)
+        write_csv(root/'median_aggregation_checks.csv', quantile_checks)
     final_rows = {r['run_id']: r for r in rows if r['horizon'] == 400000}
     for case in manifest['runs']:
         r = final_rows[case['run_id']]

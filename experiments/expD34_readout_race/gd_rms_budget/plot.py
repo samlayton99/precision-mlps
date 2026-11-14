@@ -15,26 +15,6 @@ RATES = (.0001, .001, .01)
 SCALES = (1, 2, 4)
 
 
-def extrema_indices(values, block=500):
-    """Retain true minima/maxima, endpoints, and eligibility transitions."""
-    chosen = {0, len(values)-1}
-    for start in range(0, len(values), block):
-        stop = min(start+block, len(values))
-        chosen.update((start, stop-1))
-        for column in range(values.shape[1]):
-            y = values[start:stop, column]
-            finite = np.isfinite(y)
-            if finite.any():
-                indices = np.flatnonzero(finite)
-                chosen.add(start+indices[np.argmin(y[finite])])
-                chosen.add(start+indices[np.argmax(y[finite])])
-    if values.shape[1] >= 4:
-        transitions = np.flatnonzero(np.diff(values[:, 3]) != 0)
-        chosen.update(transitions.tolist())
-        chosen.update((transitions+1).tolist())
-    return np.array(sorted(chosen))
-
-
 def export(fig, stem):
     for extension in ('pdf', 'svg', 'png'):
         path = stem.with_suffix('.'+extension)
@@ -49,8 +29,10 @@ def plot(root):
     output = root/'figures'
     output.mkdir(exist_ok=True)
     summaries = json.loads((root/'summary.json').read_text())
-    with np.load(root/'group_curves.npz') as z:
-        curves = {int(key.split('_')[1]): z[key].copy() for key in z.files}
+    with np.load(root/'group_quantiles.npz') as z:
+        x = z['steps'].copy()
+        curves = {group: z[f'group_{group}'].copy() for group in range(9)}
+        maximum_ceilings = {group: z[f'ceiling_max_{group}'].copy() for group in range(9)}
     plt.rcParams.update({'font.size': 9, 'axes.labelsize': 10, 'axes.titlesize': 11,
                          'pdf.fonttype': 42, 'svg.fonttype': 'none', 'axes.spines.top': False,
                          'axes.spines.right': False, 'legend.frameon': False})
@@ -59,15 +41,18 @@ def plot(root):
     for j, gain in enumerate(SCALES):
         axes[0, j].set_title('Default initialization' if gain == 1 else f'{gain}× initialization')
         for i, eta in enumerate(RATES):
-            values = curves[3*i+j][29999:].copy()
-            values[~np.isfinite(values)] = np.nan
-            x = np.arange(30000, 400001)
-            keep = extrema_indices(values)
-            axes[0, j].plot(x[keep], values[keep, 0], color=COLORS[eta], lw=1.6)
-            axes[1, j].plot(x[keep], values[keep, 1], color=COLORS[eta], lw=1.6)
-            axes[1, j].plot(x[keep], values[keep, 2], color=COLORS[eta], lw=1.6, ls='--')
-            largest_top = max(largest_top, np.nanmax(values[:, 0]))
-            largest_bottom = max(largest_bottom, np.nanmax(values[:, 1:3]))
+            group = 3*i+j
+            values = curves[group]
+            for column, ax, style in ((0, axes[0, j], '-'), (1, axes[1, j], '-'),
+                                      (2, axes[1, j], '--')):
+                lower = values[:, 1, column] if column == 2 else values[:, 0, column]
+                upper = maximum_ceilings[group] if column == 2 else values[:, 2, column]
+                ax.fill_between(x, lower, upper,
+                                color=COLORS[eta], alpha=.10, linewidth=0)
+                ax.plot(x, values[:, 1, column], color=COLORS[eta], lw=1.6, ls=style)
+            largest_top = max(largest_top, np.nanmax(values[:, :, 0]))
+            largest_bottom = max(largest_bottom, np.nanmax(values[:, :, 1]),
+                                 np.nanmax(maximum_ceilings[group]))
         axes[1, j].axhline(18.375, color='#888888', lw=1.2)
         axes[1, j].set_xlabel('Completed GD updates')
         for ax in axes[:, j]:
@@ -76,14 +61,14 @@ def plot(root):
             ax.set_xlim(30000, 400000)
             ax.set_xticks([30000, 100000, 200000, 300000, 400000])
             ax.xaxis.set_major_formatter(FuncFormatter(lambda value, pos: f'{value/1000:g}k'))
-    axes[0, 0].set_ylabel(r'Largest $k_n$ observed so far')
+    axes[0, 0].set_ylabel(r'Median $K_{\mathrm{obs}}(t)$')
     axes[1, 0].set_ylabel('RMS slope across neurons')
     axes[0, 0].set_ylim(-.025*max(largest_top, 1), 1.07*max(largest_top, 1))
     axes[1, 0].set_ylim(0, 1.07*largest_bottom)
     handles = [Line2D([0], [0], color=COLORS[eta], lw=2, label=rf'$\eta=10^{{{int(np.log10(eta))}}}$')
                for eta in (.01, .001, .0001)]
-    handles += [Line2D([0], [0], color='#333333', lw=1.6, label='Observed RMS slope'),
-                Line2D([0], [0], color='#333333', ls='--', lw=1.6, label='Applicable RMS ceiling'),
+    handles += [Line2D([0], [0], color='#333333', lw=1.6, label='Median RMS slope'),
+                Line2D([0], [0], color='#333333', ls='--', lw=1.6, label='Median RMS ceiling'),
                 Line2D([0], [0], color='#888888', lw=1.2, label='QUILL construction: 18.375')]
     fig.legend(handles=handles, loc='lower center', bbox_to_anchor=(.52, .012), ncol=3)
     fig.subplots_adjust(left=.08, right=.99, top=.94, bottom=.17, hspace=.18, wspace=.20)
