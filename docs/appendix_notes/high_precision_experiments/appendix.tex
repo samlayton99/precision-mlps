@@ -1,8 +1,12 @@
-% Insert inside the paper's "Additional experiments" appendix section.
-% Requires amsmath, amssymb, graphicx, booktabs, tabularx, array, placeins, float,
-% natbib, and hyperref. Merge references.bib into the paper bibliography.
-% Set \HPFigureDir before inputting this fragment from another directory.
-\providecommand{\HPFigureDir}{figures}
+% Copy the quill-experiments folder into the paper project root.
+% In the preamble, after existing packages: \input{quill-experiments/preamble}
+% After Appendix H: \input{quill-experiments/appendix}
+% Uses the paper's existing bibliography and section/figure/table counters.
+\providecommand{\HPFigureDir}{quill-experiments/figures}
+
+\clearpage
+\section{Additional experiments}
+\label{app:additional-experiments}
 
 \subsection{High-precision approximation experiments}
 \label{app:high-precision-experiments}
@@ -84,7 +88,7 @@ Table~\ref{tab:hp-extended-targets}, evaluated on 16,384 quadrature points.}
 \end{figure}
 
 For the first four targets, increasing width reduces QUILL's error while
-Adam-trained MLPs and gated Neural Power Units~\citep{heim2020neural} plateau
+Adam-trained MLPs and gated Neural Power Units~\citep{heim2020neuralpowerunits} plateau
 (Figure~\ref{fig:hp-npu}).
 
 \begin{figure}[H]
@@ -192,7 +196,7 @@ initial QUILL errors.}
 \subsubsection{Residual boosting}
 \label{app:hp-boosting}
 
-We apply residual boosting~\citep{michaud2022precision} with two or four stages.
+We apply residual boosting~\citep{PrecisionML} with two or four stages.
 Each stage fits the RMS-normalized residual with earlier stages frozen, using
 up to 10k Adam and 30k SSBroyden updates. Within each method and seed, we select
 the model with the lowest validation error that fits the parameter budget.

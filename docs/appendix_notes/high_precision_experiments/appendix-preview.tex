@@ -5,7 +5,8 @@
 \usepackage{graphicx,booktabs,tabularx,array,placeins,float}
 \usepackage[round,authoryear]{natbib}
 \usepackage[font=small,labelfont=bf,skip=6pt]{caption}
-\usepackage[hidelinks]{hyperref}
+% The paper bibliography is outside this standalone preview.
+\usepackage[draft]{hyperref}
 \hypersetup{pdftitle={QUILL: High-precision approximation experiments}}
 \setcounter{secnumdepth}{3}
 \setlength{\parindent}{0pt}
@@ -19,12 +20,18 @@
 \renewcommand{\bottomfraction}{.95}
 \renewcommand{\textfraction}{.05}
 \renewcommand{\floatpagefraction}{.75}
+% Preview only: citation metadata already present in the paper bibliography.
+\makeatletter
+\bibcite{heim2020neuralpowerunits}{{1}{2020}{{Heim et~al.}}{{Heim, Pevn\'y, and \v{S}m\'idl}}}
+\bibcite{PrecisionML}{{2}{2023}{{Michaud et~al.}}{{Michaud, Liu, and Tegmark}}}
+\makeatother
+\newcommand{\HPFigureDir}{figures}
 \begin{document}
 \appendix
-\renewcommand{\thefigure}{A.\arabic{figure}}
-\renewcommand{\thetable}{A.\arabic{table}}
-\section{Additional experiments}
+% Preview only: continue after submission (61), which ends at Appendix H.
+\setcounter{section}{8}
+\setcounter{figure}{9}
+\setcounter{table}{10}
+\setcounter{page}{61}
 \input{appendix}
-\bibliographystyle{plainnat}
-\bibliography{references}
 \end{document}
