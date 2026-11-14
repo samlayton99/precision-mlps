@@ -210,3 +210,62 @@ def test_modal_queue_waits_and_limits_workers(tmp_path, monkeypatch, cap, expect
     assert sum(a['status'] == 'complete' for a in result['attempts']) == expected
     assert sum(a['status'] == 'budget_not_submitted' for a in result['attempts']) == 7-expected
     assert result['reserved_usd'] <= result['cap_usd']
+
+
+@pytest.mark.parametrize('prior_status', ['complete', 'cancelled', 'running'])
+def test_extension_recovery_preserves_charges_and_skips_live_calls(tmp_path, monkeypatch, prior_status):
+    import asyncio
+    import json
+    from types import SimpleNamespace
+    from experiments.expD34_readout_race import gamma_budget_modal as modal_run
+    root = tmp_path/'campaign'
+    root.mkdir()
+    for phase, reserved in [('gd', 60.), ('adam', 70.)]:
+        (root/f'ledger_{phase}.json').write_text(json.dumps(dict(phase=phase, finished=1,
+            reserved_usd=reserved, attempts=[dict(width=196, status='complete',
+                result=dict(seconds=1., cases=1))])))
+    path = root/'ledger_extensions.json'
+    original = dict(cap_usd=150., reserved_usd=10., attempts=[
+        dict(study='long', optimizer='gd', width=196, seed=0, status='submitted', call_id='old'),
+        dict(study='long', optimizer='gd', width=196, seed=1, status='complete')])
+    path.write_text(json.dumps(original))
+    spawned = []
+
+    async def noop():
+        pass
+
+    async def old_result(timeout):
+        assert timeout == 0
+        if prior_status == 'running':
+            raise modal_run.modal.exception.TimeoutError('still active')
+        if prior_status == 'cancelled':
+            raise modal_run.modal.exception.RemoteError('cancelled')
+        return dict(complete=True, seconds=1., cases=1)
+
+    async def spawn(bundle, campaign, phase, finish, seconds):
+        seed = bundle['manifest']['cases'][0]['seed']
+        spawned.append(seed)
+        assert seconds == 7100 and finish == 1000000
+        async def get():
+            return dict(complete=True, cases=1, seconds=.01)
+        return SimpleNamespace(object_id=f'new-{seed}', get=SimpleNamespace(aio=get))
+
+    monkeypatch.setattr(modal_run, 'Path', lambda _: tmp_path)
+    monkeypatch.setattr(modal_run, 'volume', SimpleNamespace(
+        reload=SimpleNamespace(aio=noop), commit=SimpleNamespace(aio=noop)))
+    monkeypatch.setattr(modal_run, 'worker', SimpleNamespace(spawn=SimpleNamespace(aio=spawn)))
+    monkeypatch.setattr(modal_run.modal, 'FunctionCall', SimpleNamespace(
+        from_id=lambda _: SimpleNamespace(get=SimpleNamespace(aio=old_result))))
+    bundles = [dict(study='long', manifest=dict(cases=[dict(optimizer='gd', width=196, seed=i)]))
+               for i in range(3)]
+    task = modal_run.coordinate.local(bundles, 'campaign', 'extensions', {}, resume=True)
+    if prior_status == 'running':
+        with pytest.raises(modal_run.modal.exception.TimeoutError):
+            asyncio.run(task)
+        assert json.loads(path.read_text()) == original and spawned == []
+    else:
+        result = asyncio.run(task)
+        assert sorted(spawned) == ([0, 2] if prior_status == 'cancelled' else [2])
+        assert len(result['attempts']) == 2+len(spawned)
+        assert result['reserved_usd'] == pytest.approx(10.+len(spawned)*7100*modal_run.GPU_RATE)
+        assert result['reserved_usd'] <= result['cap_usd'] == 150.

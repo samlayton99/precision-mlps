@@ -104,19 +104,39 @@ def worker(inputs, campaign, phase, end_step, seconds):
 
 @app.function(image=image, cpu=(1, 1), memory=(2048, 2048), timeout=43200,
               max_containers=1, retries=0, volumes={'/evidence': volume})
-async def coordinate(bundles, campaign, phase, timings, end_step=200000):
+async def coordinate(bundles, campaign, phase, timings, end_step=200000, resume=False):
     import asyncio
     await volume.reload.aio()
     root = Path('/evidence')/campaign
     root.mkdir(parents=True, exist_ok=True)
     path = root/f'ledger_{phase}.json'
-    if path.exists():
+    if path.exists() and not resume:
         raise ValueError('This phase already has a ledger; preserve it and reconcile before resubmission')
+    if resume and (phase != 'extensions' or not path.exists()):
+        raise ValueError('Recovery requires an existing extension ledger')
     cap = PHASE_CAPS[phase]
     ledger = dict(campaign=campaign, phase=phase, cap_usd=cap,
                   gpu_rate_usd_per_second=GPU_RATE, reserved_usd=0., attempts=[],
                   campaign_cap_usd=300., pilot_reserved_usd=10., analysis_reserved_usd=10.,
                   status='waiting_for_predecessor' if phase != 'gd' else 'running')
+    if resume:
+        ledger = json.loads(path.read_text())
+        # Poll every outstanding call before touching the ledger or launching work.
+        # A still-running call raises TimeoutError, preventing duplicate workers.
+        for item in ledger['attempts']:
+            if item['status'] != 'submitted':
+                continue
+            call = modal.FunctionCall.from_id(item['call_id'])
+            try:
+                result = await call.get.aio(timeout=0)
+                item.update(status='complete' if result['complete'] else 'checkpointed_incomplete',
+                            result=result, finished=time.time())
+            except (modal.exception.RemoteError, modal.exception.FunctionTimeoutError) as exc:
+                item.update(status='interrupted', error=str(exc), finished=time.time())
+        ledger.pop('finished', None)
+        ledger['resumed'] = time.time()
+    completed = {(a.get('study', 'primary'), a.get('optimizer', phase), a['width'], a['seed'])
+                 for a in ledger['attempts'] if a['status'] == 'complete'}
     lock, semaphore = asyncio.Lock(), asyncio.Semaphore(4)
 
     async def save():
@@ -154,11 +174,17 @@ async def coordinate(bundles, campaign, phase, timings, end_step=200000):
         async with semaphore:
             case = bundle['manifest']['cases'][0]
             study = bundle.get('study', 'primary')
+            if (study, case['optimizer'], case['width'], case['seed']) in completed:
+                return
             finish = 1000000 if study == 'long' else end_step
             remaining = finish-(200000 if study == 'long' else 0)
             rate = timings.get(f"{case['optimizer']}_{case['width']}", timings.get(case['width']))
             estimate = rate*len(bundle['manifest']['cases'])*remaining*(2 if study == 'grid' else 1)
             seconds = min(7100, max(600, math.ceil(1.45*estimate+180)))
+            if resume and study == 'long':
+                # Initial reservations underestimated scheduling and cohort-copy time.
+                # Charge fresh full reservations; retain every earlier charge.
+                seconds = 7100
             reservation = seconds*GPU_RATE
             async with lock:
                 if ledger['reserved_usd']+reservation > ledger['cap_usd']:
@@ -282,7 +308,7 @@ def main(phase: str = 'pilot', campaign: str = 'gamma-20261113',
         print(json.dumps(dict(intervals=len(rows), batches=len(progress),
                               cases_at_200k=sum(p['cases'] for p in progress if p['step'] >= 200000))))
         return
-    if phase == 'extensions':
+    if phase in ('extensions', 'resume_extensions'):
         timings, bundles = {}, []
         for optimizer in ('gd', 'adam'):
             for width in sorted(b.WIDTHS, reverse=True):
@@ -294,7 +320,8 @@ def main(phase: str = 'pilot', campaign: str = 'gamma-20261113',
                 bundle = run.prepare(width, 0, optimizer, samples=2048, grid=True)
                 bundle['study'] = 'grid'
                 bundles.append(bundle)
-        result = coordinate.remote(bundles, campaign, phase, timings)
+        result = coordinate.remote(bundles, campaign, 'extensions', timings,
+                                   resume=phase == 'resume_extensions')
         run.atomic_json(destination/'ledger_extensions.json', result)
         return
     if phase not in ('pilot', 'pilot_adam'):
