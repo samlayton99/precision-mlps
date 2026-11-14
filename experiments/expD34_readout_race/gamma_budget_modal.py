@@ -53,6 +53,14 @@ def energy_check(campaign, width):
     return adam_energy_recheck(Path('/evidence')/campaign/'adam', width)
 
 
+@app.function(image=image, cpu=(2, 2), memory=(4096, 4096), timeout=900,
+              max_containers=2, retries=0, volumes={'/evidence': volume})
+def collect_population(campaign, optimizer):
+    from experiments.expD34_readout_race.gamma_budget_analysis import population
+    volume.reload()
+    return population(Path('/evidence')/campaign/optimizer)
+
+
 @app.function(image=analysis_image, cpu=(2, 2), memory=(4096, 4096), timeout=43200,
               max_containers=1, retries=0, volumes={'/evidence': volume})
 def finalize(campaign, expected):
@@ -275,6 +283,14 @@ def main(phase: str = 'pilot', campaign: str = 'gamma-20261113',
     from . import gamma_budget_run as run
     destination = Path(output)
     destination.mkdir(parents=True, exist_ok=True)
+    if phase == 'population':
+        from .gamma_budget_analysis import write_csv
+        calls = {name: collect_population.spawn(campaign, name) for name in ('gd', 'adam')}
+        for name, call in calls.items():
+            rows = call.get()
+            write_csv(destination/f'{name}_population_200k.csv', rows)
+            print(json.dumps(dict(optimizer=name, population_runs=len(rows), epoch=200000)))
+        return
     if phase == 'energy_check_adam':
         from .gamma_budget_analysis import write_csv
         calls = [energy_check.spawn(campaign, width) for width in b.WIDTHS]

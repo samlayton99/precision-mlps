@@ -6,10 +6,12 @@ training choices. The complete 3,456-run GD sweep reached 200k updates.
 Of its post-30k intervals, 3,386 passed the numerical premise audit and 70
 were unresolved. The constant ceiling exceeds QUILL in three valid Xavier
 runs. The tighter bound using the actual loss decrease is below 14.7% of
-QUILL for every valid interval. Observed RMS gamma stays below 12.8% of
-QUILL across all 3,456 trajectories. The matched Adam sweep also completed
+QUILL for every valid interval. At epoch 200k, the mean and median RMS-gamma
+ratios across GD runs are 2.02% and 0.908% of QUILL. The matched Adam sweep also completed
 all 3,456 runs, but every post-30k interval violates a loss-based theorem premise.
-Adam's observed gamma reaches 60.3% of QUILL. The longer-horizon and grid
+Adam's final RMS-gamma ratios have mean 7.15% and median 2.81% of QUILL.
+The previously emphasized 60.3% is the maximum across Adam runs and time,
+not a typical population statistic. The longer-horizon and grid
 checks are in progress after resuming an interrupted extension phase.
 A separate checkpoint screen of the proposed momentum-augmented Adam
 energy finds energy increases in 2,162 of 3,456 runs; the remaining runs
@@ -21,7 +23,9 @@ input coordinate $x\in[-1,1]$.
 | Symbol or term | Meaning |
 |---|---|
 | $W$ | Number of hidden tanh units |
-| $\gamma_{\mathrm{RMS}}$ | $\|\gamma\|_2/\sqrt W$, the sole model-scale outcome |
+| $\gamma_{\mathrm{RMS}}$ | $\|\gamma\|_2/\sqrt W$, the population RMS slope bounded by the theorem |
+| Population mean / median | Mean or median of $\lvert\gamma_j\rvert$ across the $W$ neurons of one network |
+| Across-run mean / median | Equal-weight summary of one scalar per run, normalized by its matched $\gamma_Q$ |
 | $L$ | Half mean squared training residual |
 | $E$ | $\sqrt{2L}$, the training residual RMS |
 | $K_T$ | Largest measured gradient-direction ratio over the audited interval |
@@ -93,6 +97,11 @@ a study of training dynamics, with no held-out accuracy claim.
 The launched primary matrix is 32 targets, three widths, six initializations,
 three seeds, and two learning rates: 3,456 trajectories per optimizer. The
 constant rates are $10^{-4}$ and $10^{-3}$, with 200k updates per trajectory.
+Every update uses all 1,024 training samples, so 200k updates are 200k
+epochs. The parallel batch of 16 in the implementation contains independent
+trajectories, not 16-sample minibatches. The primary bound interval covers
+epochs 30k–200k. A failed interval means at least one failed premise check
+within that interval, not a failure at every update.
 Adam uses $(\beta_1,\beta_2)=(0.9,0.999)$, $\epsilon=10^{-8}$, and no weight
 decay. Bound restarts preserve all model and optimizer state.
 
@@ -209,25 +218,85 @@ There are no nonfinite trajectories. The
 [status figure](adam_analysis/adam_status.png) retains all six initialization
 families and all 576 runs per family.
 
-The median observed maximum RMS gamma is 0.02815 of QUILL, the 90th
-percentile is 0.22148, and the maximum is 0.60298. The largest value occurs
+The final RMS gamma at epoch 200k, divided by the matched QUILL reference,
+has across-run mean 0.071463 and median 0.028149. These summaries use all
+3,456 runs, irrespective of premise status, with equal weight per run.
+Taking each run's maximum over epochs 30k–200k instead gives mean
+0.071511 and median 0.028149; this time maximization has little effect on
+the aggregate values here.
+
+The previously emphasized 60.3% is the largest of those per-run RMS
+ratios: 0.60298. It is neither a population mean/median nor a maximum
+individual neuron slope. The per-network quantity is
+$\sqrt{W^{-1}\sum_j\gamma_j^2}/\gamma_Q$, followed by a maximum over time
+and runs. This extreme is retained as a diagnostic, while the distribution
+summaries describe typical behavior. The largest value occurs
 for the narrow Gaussian, width 196, Xavier initialization, seed 2, and
 rate $10^{-4}$. Its RMS gamma grows from 0.10275 at initialization to
 11.07972 at 200k, compared with $\gamma_Q=18.375$. Native Adam therefore
 does exhibit substantial slope growth in this campaign, even though every
 recorded maximum remains below the matched construction reference.
 
-**Table 4. Complete Adam initialization coverage.** All intervals are
-30k–200k. Observed maxima include every run, irrespective of premise status.
+**Table 4. Complete Adam initialization coverage and typical final RMS
+gamma.** Values are percentages of the matched QUILL reference at epoch
+200k, with equal weight per run and no premise-status filtering.
 
-| Initialization | Premise failures / completed | Maximum observed $\gamma_{\mathrm{RMS}}/\gamma_Q$ |
-|---|---:|---:|
-| PyTorch default | 576 / 576 | 0.56470 |
-| Hidden $\times2$ | 576 / 576 | 0.55079 |
-| Hidden $\times4$ | 576 / 576 | 0.50526 |
-| Xavier | 576 / 576 | 0.60298 |
-| Xavier $\times5/3$ | 576 / 576 | 0.50904 |
-| Xavier $\times4$ | 576 / 576 | 0.50082 |
+| Initialization | Premise failures / completed | Across-run mean (%) | Across-run median (%) |
+|---|---:|---:|---:|
+| PyTorch default | 576 / 576 | 7.526 | 3.466 |
+| Hidden $\times2$ | 576 / 576 | 8.393 | 3.929 |
+| Hidden $\times4$ | 576 / 576 | 10.150 | 5.108 |
+| Xavier | 576 / 576 | 5.371 | 1.556 |
+| Xavier $\times5/3$ | 576 / 576 | 5.560 | 1.736 |
+| Xavier $\times4$ | 576 / 576 | 5.878 | 1.873 |
+
+The width dependence is substantial. For widths 196, 705, and 1409,
+respectively, the final RMS ratios have across-run means 17.04%, 3.140%,
+and 1.260%, and medians 15.56%, 2.951%, and 1.100%. Each width has 1,152
+runs. Pooling the three widths therefore summarizes a heterogeneous
+matrix rather than a single architecture.
+
+The [final Adam population measurements](adam_population_200k.csv) also
+record the mean and median of absolute neuron slopes within each network.
+These answer a different aggregation question from the mean and median of
+RMS values across runs. The corresponding
+[GD populations](gd_population_200k.csv) use the identical definition.
+Absolute values measure slope size; signed values would mix size with
+orientation.
+
+**Table 4a. Population statistics at epoch 200,000.** First compute the
+named statistic across a network's $W$ neurons and divide by its matched
+$\gamma_Q$. Then take the mean or median of those 3,456 per-network
+ratios. Entries are percentages, and each run receives equal weight.
+
+| Optimizer | Statistic within each network | Mean across runs (%) | Median across runs (%) |
+|---|---|---:|---:|
+| GD | RMS slope | 2.015 | 0.908 |
+| GD | Mean absolute slope | 1.698 | 0.782 |
+| GD | Median absolute slope | 1.640 | 0.766 |
+| Adam | RMS slope | 7.146 | 2.815 |
+| Adam | Mean absolute slope | 4.746 | 1.777 |
+| Adam | Median absolute slope | 3.273 | 1.111 |
+
+For Adam at widths 196, 705, and 1409, respectively, the across-run mean
+of population mean absolute slopes is 11.50%, 1.960%, and 0.7780% of
+QUILL. The across-run median of population median absolute slopes is
+6.062%, 0.7656%, and 0.2352%. These width-specific summaries accompany
+the pooled values in the [structured summary](population_summary_200k.json).
+
+For completeness, the exceptional narrow-Gaussian run with RMS ratio
+60.30% has population mean and median absolute slopes of 52.06% and
+53.13% of QUILL. Its extreme across-run RMS is therefore not caused by
+one large neuron alone. It remains an unusual run, not the typical
+population behavior reported in Table 4a.
+
+The CPU [population collection](https://modal.com/apps/kinematic-pretrain/main/ap-aPKtpyCfUsO3BEAMSLiPQb)
+reads the saved 200k parameter arrays directly; it does not retrain.
+All 6,912 recomputed RMS values agree with the original interval records
+to the checked FP64 tolerance. The `population` phase of the Modal
+entrypoint reproduces the per-network measurements. The theorem's
+premise failures remain separate from these unfiltered empirical
+population summaries.
 
 In the [paired optimizer comparison](adam_analysis/optimizer_comparison.csv),
 Adam's observed maximum gamma exceeds GD's in 3,346 of 3,456 runs. The

@@ -78,6 +78,28 @@ def write_csv(path, rows):
         writer.writerows(rows)
 
 
+def population(root, step=200000):
+    """Per-network slope population statistics at one fixed training epoch."""
+    rows = []
+    for path in sorted(Path(root).glob('W*/manifest.json')):
+        manifest = json.loads(path.read_text())
+        batch_size = manifest['batch_size']
+        for offset in range(0, len(manifest['cases']), batch_size):
+            checkpoint = path.parent/f'batch_{offset:04d}'/f'step_{step:07d}.npz'
+            with np.load(checkpoint, allow_pickle=False) as f:
+                parameters, ages = f['state_p'], f['state_count']
+            if not np.all(ages == step):
+                raise ValueError('Population summary requires the requested optimizer age')
+            for i, case in enumerate(manifest['cases'][offset:offset+len(ages)]):
+                gamma = np.abs(parameters[i, :case['width']])
+                values = dict(mean_abs_gamma=float(np.mean(gamma)),
+                              median_abs_gamma=float(np.median(gamma)),
+                              rms_gamma=float(np.sqrt(np.mean(gamma*gamma))))
+                rows.append(dict(**case, step=step, **values,
+                                 **{k+'_ratio': v/case['gamma_quill'] for k, v in values.items()}))
+    return rows
+
+
 def load_rows(path):
     with Path(path).open() as f:
         rows = list(csv.DictReader(f))
