@@ -3,16 +3,45 @@
 \begin{document}
 \begin{minipage}{5.5in}
 \centering\fontsize{8}{10}\selectfont
-\HPcrop{extended-functions.png}{1035 6 2048 814}{width}{\linewidth}
-\par\vspace{2mm}
-\setlength{\tabcolsep}{7pt}
-\begin{tabular}{lll}
-\HPkey{c01}{Airy} & \HPkey{c07}{Localized oscillation} & \HPkey{c13}{Kummer}\\
-\HPkey{c02}{Kepler inverse} & \HPkey{c08}{Dawson} & \HPkey{c14}{Elliptic $E$}\\
-\HPkey{c03}{Elliptic $K$} & \HPkey{c09}{Bessel $J_0$} & \HPkey{c15}{Fresnel $S$}\\
-\HPkey{c04}{Oscillatory quotient} & \HPkey{c10}{Bessel $J_6$} & \HPkey{c16}{Logarithmic quotient}\\
-\HPkey{c05}{Error function} & \HPkey{c11}{Sine integral} & \HPkey{c17}{Shifted Gamma}\\
-\HPkey{c06}{Quadratic chirp} & \HPkey{c12}{Voigt} & \HPkey{c18}{Compact bump}
+\begin{minipage}[c]{4in}
+\centering
+% Preserve the source plot pixels. Retypeset labels at their original tick
+% positions so the narrower panel keeps manuscript-sized text.
+\newlength{\HPpixel}
+\setlength{\HPpixel}{\dimexpr3.5in/864\relax}
+\begin{tikzpicture}[x=\HPpixel,y=\HPpixel,inner sep=0pt]
+\node[anchor=south west] at (0,0)
+  {\HPcrop{extended-functions.png}{1168 75 2032 796}{width}{3.5in}};
+\foreach \x/\label in {7/0,199.5/1k,392/2k,584.5/3k,776.5/4k}
+  \node[anchor=north,font=\fontsize{7}{8}\selectfont] at (\x,-5) {\label};
+\foreach \y/\exponent in {710/0,534.5/-4,359/-8,183.5/-12,7.5/-16}
+  \node[anchor=east,font=\fontsize{7}{8}\selectfont] at (-7,\y) {$10^{\exponent}$};
+\node at (435,-58) {Hidden width $W$};
+\node[rotate=90] at (-93,359) {Relative $L^2$ error};
+\end{tikzpicture}
+\end{minipage}\hfill
+\begin{minipage}[c]{1.42in}
+\setlength{\tabcolsep}{0pt}\renewcommand{\arraystretch}{1.06}
+\begin{tabular}{@{}l@{}}
+\HPkey{c01}{Airy}\\
+\HPkey{c02}{Kepler inverse}\\
+\HPkey{c03}{Elliptic $K$}\\
+\HPkey{c04}{Oscillatory quotient}\\
+\HPkey{c05}{Error function}\\
+\HPkey{c06}{Quadratic chirp}\\
+\HPkey{c07}{Localized oscillation}\\
+\HPkey{c08}{Dawson}\\
+\HPkey{c09}{Bessel $J_0$}\\
+\HPkey{c10}{Bessel $J_6$}\\
+\HPkey{c11}{Sine integral}\\
+\HPkey{c12}{Voigt}\\
+\HPkey{c13}{Kummer}\\
+\HPkey{c14}{Elliptic $E$}\\
+\HPkey{c15}{Fresnel $S$}\\
+\HPkey{c16}{Logarithmic quotient}\\
+\HPkey{c17}{Shifted Gamma}\\
+\HPkey{c18}{Compact bump}
 \end{tabular}
+\end{minipage}
 \end{minipage}
 \end{document}
