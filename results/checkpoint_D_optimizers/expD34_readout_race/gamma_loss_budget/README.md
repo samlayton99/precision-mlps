@@ -14,8 +14,13 @@ The previously emphasized 60.3% is the maximum across Adam runs and time,
 not a typical population statistic. The longer-horizon and grid
 checks are in progress after resuming an interrupted extension phase.
 A separate checkpoint screen of the proposed momentum-augmented Adam
-energy finds energy increases in 2,162 of 3,456 runs; the remaining runs
-have not received an every-update energy audit.
+energy initially found energy increases in 2,162 of 3,456 runs. The subsequent
+block experiment finds a resolved single-update energy increase in every
+run. Grouping 100 updates restores valid conditional bounds for 98 runs
+(2.84%), all at learning rate $10^{-4}$. Across those 98 runs, the tightest
+validated RMS ceilings have mean 61.10% and median 59.17% of QUILL. These
+selected-subset bounds do not establish a population-growth bound for the
+full Adam sweep.
 
 **Table 1. Quantities used throughout this report.** Slopes use the physical
 input coordinate $x\in[-1,1]$.
@@ -33,8 +38,11 @@ input coordinate $x\in[-1,1]$.
 | $V_T$ | RMS-slope bound retaining the actual loss decrease over the interval |
 | $H_n$ | Candidate loss plus stored-momentum energy for Adam |
 | $c_n^H$, $k_n^H$ | Energy decrease and outward slope growth, normalized by the squared actual update direction |
+| $B$ | Number of native Adam updates in an audited block |
+| $s_j$ | Net parameter displacement across block $j$, divided by the learning rate |
+| $R_B$ | Analytic RMS excursion allowance between block endpoints |
 | $\gamma_Q$ | Explicit QUILL construction reference $N/8$ |
-| Valid | Every update passed the numerical premises, with no unresolved check |
+| Valid | Every required update or block passed the numerical premises, with no unresolved check |
 | Unresolved | At least one premise could not be distinguished from FP64 rounding |
 
 ## What is being tested
@@ -368,8 +376,10 @@ while three positive values do not establish a whole-interval theorem.
 Of 10,368 sampled steps, 7,094 have resolved positive energy decrease,
 3,272 have resolved negative decrease, and two are numerically unresolved.
 The energy increases at least once in 2,162 runs. The remaining 1,294 runs
-have positive decrease at all three sampled states, which makes them
-candidates for a full audit rather than valid intervals. The two unresolved
+have positive decrease at all three sampled states, which left them as
+candidates for a fuller audit. The subsequent block experiment below
+finds an intervening single-update energy increase in every one of them.
+The two unresolved
 states belong to runs that also have a resolved negative sampled step.
 
 **Table 5. Augmented-energy screen by initialization.** Each row contains
@@ -425,8 +435,8 @@ Even these optimistic values exceed or equal QUILL in 39 runs. The largest
 is 11.0645 times QUILL for sine32, width 196, Xavier $\times5/3$, seed 0,
 and rate $10^{-4}$: the sampled $K_H=7.44654$ is paired with
 $c_H=1.83502\times10^{-6}$, giving $K_H/c_H=4.05800\times10^6$.
-The remaining 1,255 optimistic values below QUILL do not establish a
-bound, since intervening updates are untested. This conclusion concerns
+The remaining 1,255 optimistic values below QUILL did not establish a
+bound, because this screen did not test intervening updates. This conclusion concerns
 the constant ceiling; a loss-dependent energy bound would additionally
 need the terminal energy and valid premises throughout its interval.
 
@@ -437,6 +447,144 @@ The CPU [energy-check run](https://modal.com/apps/kinematic-pretrain/main/ap-9TY
 used diagnostic/proof revision `13af02d9` and the unchanged training
 checkpoints. Reproduce its measurements with the `energy_check_adam` phase
 of the existing Modal entrypoint.
+
+## Block energy decrease on Adam continuations
+
+The first alternative Adam argument tests whether grouping updates restores
+an informative slope budget. Individual loss or augmented-energy increases
+are allowed inside a block. The actual net direction is
+$s_j=(\theta_{t_j}-\theta_{t_j+B})/\eta$, with all optimizer buffers and the
+global bias-correction clock retained. The
+[block derivation](../../../../experiments/expD34_readout_race/gamma_budget_theory.md#block-endpoints-and-excursions-between-them)
+applies the general energy lemma to this direction, for both loss and the
+previous-preconditioner momentum energy. It requires positive block energy
+decrease relative to $\eta\|s_j\|^2$ and a bounded outward-growth coefficient.
+The squared norm of the net direction retains cancellation between updates.
+
+Endpoint bounds also cover intermediate epochs after adding
+
+$$
+R_B=\eta\lfloor B/2\rfloor
+\frac{1-\beta_1}{\sqrt{(1-\beta_2)(1-\beta_1^2/\beta_2)}}.
+$$
+
+This is an analytic consequence of Adam's moment sums and zero native
+initial buffers. It does not assume the observed gamma maximum. For
+$B=100$ and $\eta=10^{-3}$, $R_B=0.363515$, or 1.98% of the smallest
+QUILL reference. All reported block ceilings include this allowance.
+An RMS ceiling also bounds the population mean absolute slope; multiplying
+it by $\sqrt2$ bounds the population median absolute slope.
+
+The initial screen replays 1,000 updates from each of epochs 30k, 50k, and
+100k for all 3,456 primary Adam configurations. Blocks have lengths 10,
+50, and 100, with length 1 as a control. Every block in each replayed
+window is audited. This produces 82,944
+[records for the tested windows, block lengths, and energies](adam_block_screen.csv.gz),
+preserved as compressed CSV. A setting must pass all three windows to
+proceed to continuous replay; success here
+does not establish its premises over the intervening epochs. This is an
+exploratory analysis of training trajectories, with no held-out evaluation.
+
+**Table 6. Runs passing all three short windows, out of 3,456 per setting.**
+The screen checks 3,000 native updates per run. These counts are candidates
+for a full-interval theorem, not full-interval certificates.
+
+| Block length | Loss energy | Momentum energy |
+|---|---:|---:|
+| 1 | 60 | 38 |
+| 10 | 156 | 94 |
+| 50 | 431 | 344 |
+| 100 | 631 | 530 |
+
+There are 631 distinct candidate runs and 2,284 candidate settings. Their
+[continuous 30k--200k audit](adam_block_full.csv) is complete. Each selected
+setting is checked at every aligned block endpoint. A batch stops early
+when every selected setting has already failed or become numerically
+unresolved; such a prefix cannot supply a full-interval bound. There are
+no unresolved or nonfinite outcomes in this completed block experiment.
+Combining failures found in the short windows with the continuous audit
+classifies every run for every tested block/energy setting.
+
+**Table 7. Runs with valid continuous 30k--200k bounds, out of 3,456 per
+setting.** Each valid interval includes an analytic allowance for all
+within-block iterates. All other runs have at least one resolved failed
+premise; passing the short screen was insufficient.
+
+| Block length | Loss energy | Momentum energy |
+|---|---:|---:|
+| 1 | 0 | 0 |
+| 10 | 2 | 0 |
+| 50 | 49 | 23 |
+| 100 | 98 | 60 |
+
+The union of successful settings contains 98 distinct runs (2.84% of
+3,456). All use learning rate $10^{-4}$, and all pass the 100-step loss
+test. Momentum energy adds no new covered trajectory in this experiment.
+The 98 runs include all six initialization families: 15 default, 8
+Hidden $\times2$, 4 Hidden $\times4$, 23 Xavier, 24 Xavier $\times5/3$,
+and 24 Xavier $\times4$. There are 576 tested runs per initialization.
+
+For each covered run, choose the smallest validated RMS ceiling among
+its passing settings. This finite-interval choice preserves the conditional
+bound; it does not establish constants for future training. The
+[selected bounds](adam_block_best_valid.csv) have across-run mean 61.10%
+and median 59.17% of QUILL. Their corresponding constant ceilings that
+discard terminal energy have mean 67.66% and median 69.62%. These are
+statistics of bounds on a selected subset, not population statistics of
+all 3,456 learned networks.
+
+**Table 8. Coverage and typical tightest validated RMS ceiling by width.**
+Each width has 1,152 tested runs. Mean and median summarize only its valid
+runs, and include the excursion allowance. Percentages are relative to
+the width's matched QUILL reference.
+
+| Width | Valid runs / tested | Mean ceiling (%) | Median ceiling (%) |
+|---|---:|---:|---:|
+| 196 | 57 / 1,152 | 90.77 | 80.74 |
+| 705 | 28 / 1,152 | 25.69 | 15.89 |
+| 1409 | 13 / 1,152 | 7.26 | 3.90 |
+
+The RMS ceilings imply a population mean absolute slope below QUILL for
+85 runs. The conservative inequality
+$\operatorname{median}_j |\gamma_j|\le\sqrt2\,\gamma_{\mathrm{RMS}}$
+gives a population median below QUILL for 59 runs. The remaining trajectories do not receive those
+conclusions from this argument. The full-sweep observed population
+statistics remain those in Table 4a; statistics of the selected 98 runs
+are conditional on passing the premises.
+
+The block argument therefore supplies a limited finite-horizon rescue,
+with stronger relative separation at the larger widths. It does not
+support the desired comprehensive Adam bound. For the valid 100-step
+loss intervals at width 196, the median $K$ is 0.0271 and the median
+$c_{\min}$ is $7.00\times10^{-7}$; the ceiling depends on $K/c_{\min}$.
+The excursion allowance for these $10^{-4}$-rate runs is at most 0.198%
+of QUILL, so it is not the dominant source of the loose ceilings.
+This experiment examines fixed block lengths through 100; it does not
+rule out longer or adaptive blocks, a controlled cumulative-deficit
+argument, or a different energy.
+
+The block implementation preserves the unchanged production update kernel.
+Checks against independent NumPy updates, resumed execution, zero updates,
+energy reversals, and packed checkpoint selection passed. Each GPU screen
+bundle also compares a 100-update instrumented replay with the unchanged
+production kernel at the same saved state. All 567 distinct continuous
+replays that reach 200k exactly match the original checkpoint's RMS,
+population mean absolute slope, and population median absolute slope.
+The maximum normalized block-update identity discrepancy is
+$4.33\times10^{-16}$. Every reported valid ceiling covers the recorded
+within-block RMS maximum. Classification uses the same FP64 resolution
+policy as the energy audit; it is not interval arithmetic. The
+[numeric summary](adam_block_summary.json) and
+[per-setting table](adam_block_summary.csv) preserve coverage and bounds.
+All 232 valid setting/interval ceilings were also
+[independently recomputed](adam_block_verification.json) from the scalar
+evidence; their maximum discrepancy is $4.45\times10^{-16}$.
+
+The [screen run](https://modal.com/apps/kinematic-pretrain/main/ap-DpAtvxbDvvicB65LIOCkIl)
+and [continuous replay](https://modal.com/apps/kinematic-pretrain/main/ap-PyiiVJWhzU8clhqFCgEHxV)
+use the `block_screen` and `block_full` phases of the existing Modal runner.
+Their ledgers reserve $7.04 and $19.84, respectively, within the original
+$300 campaign cap. These are conservative reservations, not invoices.
 
 ## Longer-horizon evidence collected before recovery
 

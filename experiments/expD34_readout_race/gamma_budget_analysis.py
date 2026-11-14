@@ -100,6 +100,114 @@ def population(root, step=200000):
     return rows
 
 
+def block_results(root):
+    """Numeric summaries of the completed Adam block screen and full replay."""
+    from collections import defaultdict
+    from .gamma_budget_blocks import BLOCKS, ENERGIES
+    root = Path(root)
+    with (root/'adam_block_screen.csv').open() as f:
+        screen = list(csv.DictReader(f))
+    with (root/'adam_block_full.csv').open() as f:
+        full = list(csv.DictReader(f))
+    ledger = json.loads((root/'ledger_block_full.json').read_text())
+    if not ledger.get('finished'):
+        raise ValueError('Wait for the full block replay to finish before summarizing')
+    selection = json.loads((root/'adam_block_full_selection.json').read_text())
+    assert len(screen) == 3456*3*len(BLOCKS)*len(ENERGIES)
+    assert len(full) == len(selection)
+
+    def key(row):
+        return (row['target'], row['initialization'], int(row['width']), int(row['seed']), float(row['eta']))
+
+    def moments(values):
+        return dict(mean=float(np.mean(values)), median=float(np.median(values)),
+                    p90=float(np.quantile(values, .9)), maximum=float(np.max(values))) if values else None
+
+    windows = defaultdict(list)
+    for row in screen:
+        windows[(key(row), int(row['block']), row['energy'])].append(row)
+    final = {(key(row), int(row['block']), row['energy']): row for row in full}
+    assert len(final) == len(full)
+    best, table = {}, []
+    for block in BLOCKS:
+        for energy in ENERGIES:
+            group = [(k, rows) for k, rows in windows.items() if k[1:] == (block, energy)]
+            assert len(group) == 3456
+            summary = dict(block=block, energy=energy, runs=3456, screen_pass=0,
+                           full_valid=0, failed=0, unresolved=0, V_below_quill=0, U_below_quill=0,
+                           median_bound_below_quill=0)
+            valid = []
+            for identifier, rows in group:
+                assert sorted(int(r['restart']) for r in rows) == [30000, 50000, 100000]
+                if all(r['bound_valid'] == 'True' for r in rows):
+                    summary['screen_pass'] += 1
+                    row = final[identifier]
+                    if row['full_interval_valid'] == 'True':
+                        assert row['bound_valid'] == 'True' and int(row['step']) == 200000
+                        assert int(row['blocks_checked']) == 170000//block
+                        summary['full_valid'] += 1
+                        v, u = float(row['endpoint_bound_ratio']), float(row['ceiling_ratio'])
+                        summary['V_below_quill'] += v < 1
+                        summary['U_below_quill'] += u < 1
+                        summary['median_bound_below_quill'] += int(np.sqrt(2)*v < 1)
+                        assert float(row['max_gamma_rms'])/float(row['gamma_quill']) <= v+1e-11
+                        valid.append(row)
+                        case = identifier[0]
+                        if case not in best or v < float(best[case]['endpoint_bound_ratio']):
+                            best[case] = row
+                        continue
+                    status = row['status']
+                else:
+                    status = 'premise_failed' if any(r['status'] == 'premise_failed' for r in rows) else 'unresolved'
+                assert status in ('premise_failed', 'unresolved'), status
+                summary['failed' if status == 'premise_failed' else 'unresolved'] += 1
+            for name, field in (('V', 'endpoint_bound_ratio'), ('U', 'ceiling_ratio')):
+                values = [float(r[field]) for r in valid]
+                summary[name+'_mean'] = float(np.mean(values)) if values else None
+                summary[name+'_median'] = float(np.median(values)) if values else None
+            assert summary['full_valid']+summary['failed']+summary['unresolved'] == 3456
+            table.append(summary)
+    write_csv(root/'adam_block_summary.csv', table)
+    selected = list(best.values())
+    write_csv(root/'adam_block_best_valid.csv', selected)
+    by_width = []
+    for width in b.WIDTHS:
+        group = [r for r in selected if int(r['width']) == width]
+        values = [float(r['endpoint_bound_ratio']) for r in group]
+        by_width.append(dict(width=width, runs=1152, valid_cases=len(group),
+            V_mean=float(np.mean(values)) if values else None,
+            V_median=float(np.median(values)) if values else None,
+            mean_bound_below_quill=sum(v < 1 for v in values),
+            median_bound_below_quill=sum(int(v < 1/np.sqrt(2)) for v in values)))
+    write_csv(root/'adam_block_by_width.csv', by_width)
+    with (root/'adam_population_200k.csv').open() as f:
+        original = {key(row): row for row in csv.DictReader(f)}
+    reached = {key(row): row for row in full if int(row['step']) == 200000}
+    differences = {name: max((abs(float(row[field])-float(original[case][reference]))/
+                    max(1., abs(float(original[case][reference]))) for case, row in reached.items()), default=0.)
+                   for name, field, reference in (
+                       ('rms', 'gamma_rms', 'rms_gamma'),
+                       ('mean', 'gamma_mean', 'mean_abs_gamma'),
+                       ('median', 'gamma_median', 'median_abs_gamma'))}
+    result = dict(runs=3456, screen_windows=len(screen), full_settings=len(full),
+        full_cases=len({key(r) for r in full}), valid_cases=len(best),
+        valid_mean_bounds_below_quill=sum(float(r['endpoint_bound_ratio']) < 1 for r in selected),
+        valid_median_bounds_below_quill=sum(int(float(r['endpoint_bound_ratio']) < 1/np.sqrt(2)) for r in selected),
+        valid_by_initialization=dict(Counter(r['initialization'] for r in selected)),
+        valid_by_width=dict(Counter(r['width'] for r in selected)),
+        valid_by_eta=dict(Counter(r['eta'] for r in selected)),
+        best_V_ratio=moments([float(r['endpoint_bound_ratio']) for r in selected]),
+        best_U_ratio=moments([float(r['ceiling_ratio']) for r in selected]),
+        population_mean_ratio=moments([float(r['gamma_mean'])/float(r['gamma_quill']) for r in selected]),
+        population_median_ratio=moments([float(r['gamma_median'])/float(r['gamma_quill']) for r in selected]),
+        original_endpoint_comparison=dict(cases=len(reached), max_scaled_differences=differences),
+        max_identity=max(float(r['max_identity']) for r in screen+full),
+        full_epoch_distribution=dict(Counter(r['step'] for r in full)),
+        tables=table, by_width=by_width)
+    (root/'adam_block_summary.json').write_text(json.dumps(result, indent=2)+'\n')
+    return result
+
+
 def load_rows(path):
     with Path(path).open() as f:
         rows = list(csv.DictReader(f))
