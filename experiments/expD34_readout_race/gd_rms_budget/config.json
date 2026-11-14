@@ -1,0 +1,20 @@
+{
+  "study": "g4-gd-rms-seed0",
+  "width": 196,
+  "training_points": 1024,
+  "seed": 0,
+  "learning_rates": [0.0001, 0.001, 0.01],
+  "initialization_scales": [1, 2, 4],
+  "origin": 30000,
+  "horizons": [200000, 400000],
+  "quill_rms": 18.375,
+  "record_every": 500,
+  "checkpoint_every": 10000,
+  "batch_size": 16,
+  "expected_runs": 288,
+  "runs_per_group": 32,
+  "modal_cap_usd": 100,
+  "dtype": "float64",
+  "loss": "half_mean_squared_error",
+  "optimizer": "joint_full_batch_gradient_descent"
+}
