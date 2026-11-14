@@ -153,8 +153,8 @@ inequality already present in the supplied note.
 
 Across all 1,508 valid intervals, $V_T/\gamma_Q$ ranges from 0.000813 to
 0.144235, with median 0.01808. The largest observed RMS slope in the full
-1,520-run subset is 0.12615 of its reference. The maximum measured endpoint
-slope minus its loss-dependent bound is $-2.88\times10^{-7}$.
+1,520-run subset is 0.12615 of its reference. No measured interval maximum
+exceeds $V_T$; the closest margin is $-1.65\times10^{-14}$ in RMS-slope units.
 Coverage is still incomplete across seeds and initializations, so these
 values do not describe the complete campaign.
 The [status figure](gd_analysis/gd_status.png) includes all available runs.
