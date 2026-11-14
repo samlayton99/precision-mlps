@@ -175,9 +175,10 @@ def plot(rows, output):
         ax.grid(alpha=.2)
     axes[0].set_ylabel(r'Measured $K_T$ (solid median, dotted maximum)')
     handles, labels = axes[0].get_legend_handles_labels()
-    fig.legend(handles, labels, loc='upper center', ncol=6, fontsize=8)
-    fig.suptitle('Matched trajectories with finite K through 200k', y=1.06)
-    fig.tight_layout(rect=(0, 0, 1, .93)); fig.savefig(output/f'{optimizer}_K_horizons.png', dpi=180, bbox_inches='tight'); plt.close(fig)
+    fig.legend(handles, labels, loc='upper center', bbox_to_anchor=(.5, .91), ncol=6, fontsize=8)
+    fig.suptitle('Matched trajectories with finite K through 200k', y=.99)
+    fig.subplots_adjust(left=.08, right=.99, bottom=.15, top=.74, wspace=.12)
+    fig.savefig(output/f'{optimizer}_K_horizons.png', dpi=180, bbox_inches='tight'); plt.close(fig)
 
     valid = [r for r in primary if r['bound_valid']]
     if valid:
