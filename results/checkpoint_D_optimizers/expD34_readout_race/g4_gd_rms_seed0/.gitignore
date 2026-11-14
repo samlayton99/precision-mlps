@@ -1,0 +1,30 @@
+# Retain the report, compact evidence, frozen inputs, and final figures in Git.
+# Full checkpoints and download archives remain on disk and both backends.
+*
+!.gitignore
+!README.md
+!config.json
+!provenance.json
+!manifest.json
+!assignment.json
+!jobs.json
+!launch_commands.json
+!validation.json
+!completion.json
+!runtime_estimates.json
+!actual_runtime.json
+!modal_budget.json
+!inputs.npz
+!registry_sources.zip
+!source_capsule.tar.gz
+!per_run_metrics.csv
+!summary_tables.csv
+!summary.json
+!artifact_checks.csv
+!slurm_accounting.psv
+!verification.log
+!artifact_inventory.json
+!figures/
+!figures/*.pdf
+!figures/*.svg
+!figures/*.png

@@ -1,0 +1,215 @@
+{
+  "expected_unique_runs": 288,
+  "seed": 0,
+  "concurrency": {
+    "modal": 8,
+    "slurm": 3
+  },
+  "measurement": "Three 20k-update windows after 30k, actual audited runner including checkpoint I/O",
+  "pilots": {
+    "modal": {
+      "backend": "modal",
+      "environment": {
+        "python": "3.12.10 (main, May 21 2025, 23:34:56) [GCC 12.2.0]",
+        "platform": "Linux-4.19.0-gvisor-x86_64-with-glibc2.36",
+        "jax": "0.11.1",
+        "numpy": "2.5.1",
+        "scipy": "1.18.0",
+        "backend": "gpu",
+        "device": "NVIDIA H100 80GB HBM3",
+        "cuda_visible_devices": null,
+        "slurm_job_id": null,
+        "slurm_array_task_id": null,
+        "modal_task_id": "ta-01M7CRHPNGY9M02K4D127CQ1RR"
+      },
+      "batch_size": 16,
+      "timed_updates_per_window": 20000,
+      "seconds_per_window": [
+        4.9618274479999975,
+        4.677000536999998,
+        4.700768215000004
+      ],
+      "median_seconds_per_case_update": 1.468990067187501e-05,
+      "validation_run_ids": [
+        "sine__lr0.0001__init1__s0",
+        "sine__lr0.001__init2__s0",
+        "sine__lr0.01__init4__s0",
+        "moment9__lr0.0001__init2__s0",
+        "moment9__lr0.001__init4__s0",
+        "moment9__lr0.01__init1__s0",
+        "step80__lr0.0001__init4__s0",
+        "step80__lr0.001__init1__s0",
+        "step80__lr0.01__init2__s0"
+      ],
+      "audit_failures": 0,
+      "new_instrumentation": true,
+      "includes_checkpoint_io": true
+    },
+    "slurm": {
+      "backend": "slurm",
+      "environment": {
+        "python": "3.12.7 (main, Oct 16 2024, 04:37:19) [Clang 18.1.8 ]",
+        "platform": "Linux-6.8.0-1061-nvidia-x86_64-with-glibc2.35",
+        "jax": "0.11.1",
+        "numpy": "2.5.1",
+        "scipy": "1.18.0",
+        "backend": "gpu",
+        "device": "NVIDIA H100 80GB HBM3",
+        "cuda_visible_devices": "0",
+        "slurm_job_id": "309",
+        "slurm_array_task_id": null,
+        "modal_task_id": null
+      },
+      "batch_size": 16,
+      "timed_updates_per_window": 20000,
+      "seconds_per_window": [
+        2.6765409640065627,
+        2.7989607049967162,
+        2.9073519249941455
+      ],
+      "median_seconds_per_case_update": 8.746752203114738e-06,
+      "validation_run_ids": [
+        "sine__lr0.0001__init1__s0",
+        "sine__lr0.001__init2__s0",
+        "sine__lr0.01__init4__s0",
+        "moment9__lr0.0001__init2__s0",
+        "moment9__lr0.001__init4__s0",
+        "moment9__lr0.01__init1__s0",
+        "step80__lr0.0001__init4__s0",
+        "step80__lr0.001__init1__s0",
+        "step80__lr0.01__init2__s0"
+      ],
+      "audit_failures": 0,
+      "new_instrumentation": true,
+      "includes_checkpoint_io": true
+    }
+  },
+  "candidate_batch_splits": [
+    {
+      "modal_batches": 1,
+      "slurm_batches": 17,
+      "estimated_seconds": 335.8752845996059
+    },
+    {
+      "modal_batches": 2,
+      "slurm_batches": 16,
+      "estimated_seconds": 335.8752845996059
+    },
+    {
+      "modal_batches": 3,
+      "slurm_batches": 15,
+      "estimated_seconds": 279.89607049967157
+    },
+    {
+      "modal_batches": 4,
+      "slurm_batches": 14,
+      "estimated_seconds": 279.89607049967157
+    },
+    {
+      "modal_batches": 5,
+      "slurm_batches": 13,
+      "estimated_seconds": 279.89607049967157
+    },
+    {
+      "modal_batches": 6,
+      "slurm_batches": 12,
+      "estimated_seconds": 223.91685639973727
+    },
+    {
+      "modal_batches": 7,
+      "slurm_batches": 11,
+      "estimated_seconds": 223.91685639973727
+    },
+    {
+      "modal_batches": 8,
+      "slurm_batches": 10,
+      "estimated_seconds": 223.91685639973727
+    },
+    {
+      "modal_batches": 9,
+      "slurm_batches": 9,
+      "estimated_seconds": 188.03072860000015
+    },
+    {
+      "modal_batches": 10,
+      "slurm_batches": 8,
+      "estimated_seconds": 188.03072860000015
+    },
+    {
+      "modal_batches": 11,
+      "slurm_batches": 7,
+      "estimated_seconds": 188.03072860000015
+    },
+    {
+      "modal_batches": 12,
+      "slurm_batches": 6,
+      "estimated_seconds": 188.03072860000015
+    },
+    {
+      "modal_batches": 13,
+      "slurm_batches": 5,
+      "estimated_seconds": 188.03072860000015
+    },
+    {
+      "modal_batches": 14,
+      "slurm_batches": 4,
+      "estimated_seconds": 188.03072860000015
+    },
+    {
+      "modal_batches": 15,
+      "slurm_batches": 3,
+      "estimated_seconds": 188.03072860000015
+    },
+    {
+      "modal_batches": 16,
+      "slurm_batches": 2,
+      "estimated_seconds": 188.03072860000015
+    },
+    {
+      "modal_batches": 17,
+      "slurm_batches": 1,
+      "estimated_seconds": 282.0460929000002
+    }
+  ],
+  "predicted_horizons": {
+    "200000": {
+      "backends": {
+        "modal": {
+          "configurations": 144,
+          "workers": 8,
+          "aggregate_compute_seconds": 423.0691393500003,
+          "all_snapshots_ready_seconds": 141.0230464500001,
+          "full_study_finished_seconds": 188.03072860000015
+        },
+        "slurm": {
+          "configurations": 144,
+          "workers": 3,
+          "aggregate_compute_seconds": 251.90646344970443,
+          "all_snapshots_ready_seconds": 139.94803524983578,
+          "full_study_finished_seconds": 167.93764229980295
+        }
+      },
+      "all_snapshots_ready_seconds": 141.0230464500001
+    },
+    "400000": {
+      "backends": {
+        "modal": {
+          "configurations": 144,
+          "workers": 8,
+          "aggregate_compute_seconds": 846.1382787000006,
+          "all_snapshots_ready_seconds": 188.03072860000015,
+          "full_study_finished_seconds": 188.03072860000015
+        },
+        "slurm": {
+          "configurations": 144,
+          "workers": 3,
+          "aggregate_compute_seconds": 503.81292689940886,
+          "all_snapshots_ready_seconds": 167.93764229980295,
+          "full_study_finished_seconds": 167.93764229980295
+        }
+      },
+      "all_snapshots_ready_seconds": 188.03072860000015
+    }
+  },
+  "limitations": "Warm throughput projections; provisioning, queue delay, and growing checkpoint cost are additional."
+}

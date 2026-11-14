@@ -1,0 +1,17 @@
+{
+  "slurm": {
+    "setup": "308",
+    "pilot": "309",
+    "production": "311",
+    "root": "/data/home/jhu/precision-mlps-g4",
+    "host": "slurm",
+    "log_pattern": "logs/gd-311_%a.log",
+    "collection": "321"
+  },
+  "modal": {
+    "pilot": "https://modal.com/apps/kinematic-pretrain/main/ap-N3gOV9MgphjTbE3K8aHMpo",
+    "production": "https://modal.com/apps/kinematic-pretrain/main/ap-Qd4edBpInoSDxkiLBWC1S6",
+    "volume": "g4-gd-rms-seed0",
+    "root": "/evidence"
+  }
+}

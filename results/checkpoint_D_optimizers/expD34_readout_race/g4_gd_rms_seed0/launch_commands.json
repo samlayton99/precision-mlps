@@ -1,0 +1,15 @@
+{
+  "command_scope": "Slurm submissions are copied from sacct SubmitLine. Modal commands record reproducible CLI entrypoints for the completed apps; detached execution does not alter the scientific runner.",
+  "scientific_execution_revision": "bebdd27c57cb162eab3f9215dbc66d7335e7eef1",
+  "local_cwd": "/Users/junmiaohu/Documents/Stanford/courses/CME391chris/precision-mlps",
+  "prepare": ".venv/bin/python -m experiments.expD34_readout_race.gd_rms_budget.prepare results/checkpoint_D_optimizers/expD34_readout_race/g4_gd_rms_seed0 --original /private/tmp/precision-mlps-gamma-budget",
+  "modal_pilot": ".venv/bin/python -m modal run --detach -m experiments.expD34_readout_race.gd_rms_budget.launch_modal --action pilot",
+  "modal_scientific": ".venv/bin/python -m modal run --detach -m experiments.expD34_readout_race.gd_rms_budget.launch_modal --action run --assignment results/checkpoint_D_optimizers/expD34_readout_race/g4_gd_rms_seed0/assignment.json",
+  "slurm_host": "slurm",
+  "slurm_pilot_job_309": "sbatch --parsable --job-name=g4-pilot --dependency=afterok:308 --output=/data/home/jhu/precision-mlps-g4/logs/pilot-%j.log /data/home/jhu/precision-mlps-g4/code/experiments/expD34_readout_race/gd_rms_budget/launch_slurm.sh /data/home/jhu/precision-mlps-g4 pilot",
+  "slurm_scientific_job_311": "sbatch --parsable --job-name=g4-gd --array=1,3,5,7,9,11,13,15,17%3 --output=/data/home/jhu/precision-mlps-g4/logs/gd-%A_%a.log /data/home/jhu/precision-mlps-g4/code/experiments/expD34_readout_race/gd_rms_budget/launch_slurm.sh /data/home/jhu/precision-mlps-g4 run /data/home/jhu/precision-mlps-g4/assignment.json",
+  "modal_stream_collection": ".venv/bin/python -m modal run -m experiments.expD34_readout_race.gd_rms_budget.launch_modal --action collect --section runs",
+  "analysis": "JAX_ENABLE_X64=true .venv/bin/python -m experiments.expD34_readout_race.gd_rms_budget.analyze results/checkpoint_D_optimizers/expD34_readout_race/g4_gd_rms_seed0",
+  "plot": "MPLCONFIGDIR=/private/tmp/g4-mpl .venv/bin/python -m experiments.expD34_readout_race.gd_rms_budget.plot results/checkpoint_D_optimizers/expD34_readout_race/g4_gd_rms_seed0",
+  "verification": "JAX_ENABLE_X64=true .venv/bin/python -m pytest -q tests/test_g4_gd_rms_budget.py"
+}
