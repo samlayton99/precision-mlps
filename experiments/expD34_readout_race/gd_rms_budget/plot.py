@@ -45,13 +45,13 @@ def plot(root):
             values = curves[group]
             for column, ax, style in ((0, axes[0, j], '-'), (1, axes[1, j], '-'),
                                       (2, axes[1, j], '--')):
-                lower = values[:, 1, column] if column == 2 else values[:, 0, column]
-                upper = maximum_ceilings[group] if column == 2 else values[:, 2, column]
-                ax.fill_between(x, lower, upper,
-                                color=COLORS[eta], alpha=.10, linewidth=0)
+                if column == 2:
+                    ax.fill_between(x, values[:, 1, column], maximum_ceilings[group],
+                                    color=COLORS[eta], alpha=.10, linewidth=0)
+                    ax.plot(x, maximum_ceilings[group], color=COLORS[eta], lw=.7, alpha=.7)
                 ax.plot(x, values[:, 1, column], color=COLORS[eta], lw=1.6, ls=style)
-            largest_top = max(largest_top, np.nanmax(values[:, :, 0]))
-            largest_bottom = max(largest_bottom, np.nanmax(values[:, :, 1]),
+            largest_top = max(largest_top, np.nanmax(values[:, 1, 0]))
+            largest_bottom = max(largest_bottom, np.nanmax(values[:, 1, 1]),
                                  np.nanmax(maximum_ceilings[group]))
         axes[1, j].axhline(18.375, color='#888888', lw=1.2)
         axes[1, j].set_xlabel('Completed GD updates')
@@ -69,8 +69,9 @@ def plot(root):
                for eta in (.01, .001, .0001)]
     handles += [Line2D([0], [0], color='#333333', lw=1.6, label='Median RMS slope'),
                 Line2D([0], [0], color='#333333', ls='--', lw=1.6, label='Median RMS ceiling'),
+                Line2D([0], [0], color='#333333', lw=.7, alpha=.7, label='Maximum RMS ceiling'),
                 Line2D([0], [0], color='#888888', lw=1.2, label='QUILL construction: 18.375')]
-    fig.legend(handles=handles, loc='lower center', bbox_to_anchor=(.52, .012), ncol=3)
+    fig.legend(handles=handles, loc='lower center', bbox_to_anchor=(.52, .012), ncol=4)
     fig.subplots_adjust(left=.08, right=.99, top=.94, bottom=.17, hspace=.18, wspace=.20)
     export(fig, output/'figure1_rms_slope_budget')
     plt.close(fig)
