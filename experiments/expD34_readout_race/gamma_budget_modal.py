@@ -45,6 +45,14 @@ def recheck(campaign, requests):
     return read(Path('/evidence')/campaign/'gd', requests)
 
 
+@app.function(image=image, cpu=(2, 2), memory=(4096, 4096), timeout=900,
+              max_containers=3, retries=0, volumes={'/evidence': volume})
+def energy_check(campaign, width):
+    from experiments.expD34_readout_race.gamma_budget_recheck import adam_energy_recheck
+    volume.reload()
+    return adam_energy_recheck(Path('/evidence')/campaign/'adam', width)
+
+
 @app.function(image=analysis_image, cpu=(2, 2), memory=(4096, 4096), timeout=43200,
               max_containers=1, retries=0, volumes={'/evidence': volume})
 def finalize(campaign, expected):
@@ -267,6 +275,16 @@ def main(phase: str = 'pilot', campaign: str = 'gamma-20261113',
     from . import gamma_budget_run as run
     destination = Path(output)
     destination.mkdir(parents=True, exist_ok=True)
+    if phase == 'energy_check_adam':
+        from .gamma_budget_analysis import write_csv
+        calls = [energy_check.spawn(campaign, width) for width in b.WIDTHS]
+        results = [call.get() for call in calls]
+        records = [r for result in results for r in result['records']]
+        write_csv(destination/'adam_energy_checkpoints.csv', records)
+        run.atomic_json(destination/'adam_energy_extended.json',
+                        [r for result in results for r in result['extended_rechecks']])
+        print(json.dumps(dict(states=len(records), negative=sum(r['energy_status'] == 'negative' for r in records))))
+        return
     if phase == 'collect_case':
         from . import gamma_budget_analysis as analysis
         rows, _ = collect.remote(campaign, 'gd', case_study=True)

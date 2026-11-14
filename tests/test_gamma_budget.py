@@ -124,6 +124,44 @@ def test_independent_saved_state_diagnostic():
     assert result['K'] >= 0
 
 
+@pytest.mark.parametrize('age', [0, 17, 30000])
+def test_adam_augmented_energy_matches_native_update(age):
+    from experiments.expD34_readout_race.gamma_budget_recheck import adam_energy_step
+    x = jnp.linspace(-1, 1, 25)
+    y = jnp.sin(5*x)
+    p = jnp.asarray(np.random.default_rng(27).normal(0, .3, 19))
+    state = b.start(p, x, y)
+    for _ in range(min(age, 17)):
+        state = b.one_step(state, x, y, .001, True)
+    state['count'] = jnp.array(age, dtype=jnp.int64)
+    result = adam_energy_step(jax.device_get(state), x, y, .001)
+    native = b.one_step(state, x, y, .001, True)
+    diagonal = 1/((1-.9**(age+1))*(np.sqrt(np.asarray(native['v'])/(1-.999**(age+1)))+1e-8))
+    native_energy = float(native['loss'])+.9*.001/(2*(1-.9))*np.sum(diagonal*np.asarray(native['m'])**2)
+    np.testing.assert_allclose(result['next_H'], native_energy, atol=2e-14, rtol=2e-13)
+    np.testing.assert_allclose(result['next_loss'], native['loss'], atol=2e-14, rtol=2e-13)
+    assert result['relative_identity_error'] < 2e-14
+    assert result['relative_gradient_error'] < 2e-14
+    if age == 0:
+        assert result['kinetic'] == 0
+    else:
+        assert result['kinetic'] > 0
+
+
+def test_adam_energy_stationary_and_large_step_failure():
+    from experiments.expD34_readout_race.gamma_budget_recheck import adam_energy_step
+    x = jnp.linspace(-1, 1, 16)
+    state = jax.device_get(b.start(jnp.zeros(7), x, jnp.zeros_like(x)))
+    result = adam_energy_step(state, x, np.zeros(16), .001)
+    assert result['energy_status'] == 'stationary'
+    assert result['c_H'] is None and result['k_H'] is None
+    assert result['identity_error'] == 0
+    state = jax.device_get(b.start(jnp.zeros(7), x, jnp.ones_like(x)))
+    result = adam_energy_step(state, x, np.ones(16), 3.)
+    assert result['energy_status'] == 'negative' and result['c_H'] < 0
+    assert result['relative_identity_error'] < 2e-14
+
+
 def test_checkpoint_files_resume(tmp_path, monkeypatch):
     from experiments.expD34_readout_race import gamma_budget_run as run
     from experiments.expD34_readout_race import gamma_budget_analysis as analysis

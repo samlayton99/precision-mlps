@@ -1,10 +1,12 @@
-# A loss budget for the RMS slope scale
+# Loss and momentum energy budgets for the RMS slope scale
 
 The GD argument in the supplied note extends directly to a general update
 direction, including ordinary Adam. The extension is conditional: Adam's
 momentum can violate the required descent conditions. The experiment records
 such violations and does not assign a bound to the affected interval.
-Only the slope block is bounded.
+That completed audit used the loss alone. The separate augmented-energy
+extension below has different premises and is not ruled out by failure of
+the loss-only audit. Only the slope block is bounded.
 
 **Notation.** All norms on parameter blocks are Euclidean; the loss averages
 over the training samples.
@@ -18,6 +20,8 @@ over the training samples.
 | $g_n=\nabla L(\theta_n)$ | Full gradient |
 | $d_n$ | Direction in the actual update $\theta_{n+1}=\theta_n-\eta d_n$ |
 | $a_n=\langle g_n,d_n\rangle$ | Gradient alignment of that direction |
+| $H_n\ge0$, $F_n=\sqrt{2H_n}$ | Alternative energy and its square-root scale |
+| $c_H$, $K_H$ | Minimum energy-decrease coefficient and maximum outward-growth ratio |
 
 ## Conditional theorem for a general direction
 
@@ -115,6 +119,127 @@ Take $K_T=\max_{n_0\le n<T}k_n$ and $C_T=\max_{n_0\le n<T}c_n$.
 For GD the audit deliberately keeps $C=1$ to match the supplied theorem.
 If Adam has a nonstationary update with $a_n\le0$, the interval fails the
 premises. An invalid candidate ceiling is never interpreted as a bound.
+
+## General energy lemma
+
+Let $H_n\ge0$, $F_n=\sqrt{2H_n}$, and $q_n=\|d_n\|^2$. Suppose throughout
+an interval that, for constants $c_H>0$ and $K_H\ge0$,
+
+$$
+H_n-H_{n+1}\ge c_H\eta q_n,\qquad
+F_n[-\langle\gamma_n,d_{\gamma,n}\rangle]_+\le K_Hq_n.
+$$
+
+The first inequality includes zero-update steps, on which the energy must
+not increase. There is no separate gradient-alignment premise. Then
+
+$$
+\|\gamma_t\|^2\le\|\gamma_{n_0}\|^2
++\frac{2K_H}{c_H}(F_{n_0}-F_t)
++\frac{\eta}{c_H}(H_{n_0}-H_t).
+$$
+
+**Proof.** The exact squared-slope increment is at most
+$2\eta K_Hq_n/F_n+\eta^2q_n$, using
+$\|d_{\gamma,n}\|^2\le q_n$. Energy decrease gives
+$\eta q_n\le(H_n-H_{n+1})/c_H$, while
+$F_n-F_{n+1}=2(H_n-H_{n+1})/(F_n+F_{n+1})\ge(H_n-H_{n+1})/F_n$.
+Substitution and summation prove the claim. If $H_n=0$, nonnegativity
+and the decrease premise force $q_n=0$, so no division is needed.
+
+The resulting constant RMS ceiling is
+
+$$
+U_T^H=\sqrt{\gamma_{\mathrm{RMS},n_0}^2+
+\frac{(2K_H/c_H)F_{n_0}+(\eta/c_H)H_{n_0}}{W}}.
+$$
+
+Keeping the terminal energy instead gives a tighter $V_T^H$ by replacing
+$F_{n_0}$ with $F_{n_0}-F_T$ and $H_{n_0}$ with $H_{n_0}-H_T$.
+Monotonicity implies $\max_{n_0\le t\le T}\gamma_{\mathrm{RMS},t}\le V_T^H$.
+At $c_H=1/2$, these constants reduce to the note's GD constants. A small
+$K_H$ alone is insufficient when $c_H$ is small. The sampled coefficient
+
+$$
+c_n^H=\frac{H_n-H_{n+1}}{\eta\|d_n\|^2},\qquad
+k_n^H=\frac{F_n[-\langle\gamma_n,d_{\gamma,n}\rangle]_+}{\|d_n\|^2}
+$$
+
+must be checked at every nonzero update before its interval minimum and
+maximum can be used in this lemma. Positive coefficients at sparse
+checkpoints cannot establish the interval premise.
+
+## Normalized momentum and fixed preconditioning
+
+Use the indexing $m_n=\beta m_{n-1}+(1-\beta)g_n$ and
+$\theta_{n+1}=\theta_n-\eta m_n$, with $0\le\beta<1$. Put
+$a=\beta\eta/[2(1-\beta)]$ and
+$H_n=L_n+a\|m_{n-1}\|^2$. For the exact first-order remainder
+$R_n=L_{n+1}-L_n+\eta\langle g_n,m_n\rangle$,
+
+$$
+H_n-H_{n+1}=\eta\|m_n\|^2+a\|m_n-m_{n-1}\|^2-R_n.
+$$
+
+This follows by substituting
+$g_n=(m_n-\beta m_{n-1})/(1-\beta)$ and using
+$2\langle u,u-v\rangle=\|u\|^2-\|v\|^2+\|u-v\|^2$.
+If the gradient is $\ell$-Lipschitz on the update segment, the descent
+lemma gives $R_n\le\ell\eta^2\|m_n\|^2/2$. Thus $\eta\ell\le1$
+is sufficient for $c_H=1/2$. This step-size convention includes the
+factor $1-\beta$ multiplying the new gradient in the parameter update.
+
+For a fixed symmetric positive-definite $D$, use $d_n=Dm_n$ and
+$H_n=L_n+a\|m_{n-1}\|_D^2$. The same calculation gives
+
+$$
+H_n-H_{n+1}\ge
+\eta\left[\frac1{\lambda_{\max}(D)}-\frac{\eta\ell}{2}\right]\|d_n\|^2
++a\|m_n-m_{n-1}\|_D^2.
+$$
+
+Consequently a positive bracket supplies $c_H>0$, with the corresponding
+constants in the general energy lemma. The kinetic term at a late restart
+must include the existing momentum buffer.
+
+## Native Adam with the previous preconditioner in its energy
+
+In this section $m_n$ and $v_n$ denote the newly updated buffers, as in the
+momentum convention above. The production state at optimizer age $n$
+stores $m_{n-1},v_{n-1}$; this is an index shift from the earlier code-based
+notation. For the [standard Adam update](https://arxiv.org/pdf/1412.6980),
+
+$$
+D_n=\operatorname{diag}\left(
+\frac1{(1-\beta^{n+1})[\sqrt{v_n/(1-\beta_2^{n+1})}+\epsilon]}
+\right),\qquad d_n=D_nm_n.
+$$
+
+With $H_n=L_n+a m_{n-1}^{\mathsf T}D_{n-1}m_{n-1}$ and
+$R_n=L_{n+1}-L_n+\eta g_n^{\mathsf T}d_n$, direct algebra gives
+
+$$
+H_n-H_{n+1}=
+\eta m_n^{\mathsf T}D_nm_n
++a\|m_n-m_{n-1}\|_{D_n}^2-R_n
+-a m_{n-1}^{\mathsf T}(D_n-D_{n-1})m_{n-1}.
+$$
+
+To verify the identity, first apply the fixed-metric calculation with
+$D=D_n$ on this single step, then replace the previous kinetic term's
+$D_n$ by $D_{n-1}$. Their difference is exactly the final term.
+Both bias corrections belong inside $D_n$; the restart does not reset
+them. At native initialization $m_{-1}=0$, any finite positive $D_{-1}$
+gives the same zero kinetic term; the diagnostic uses the identity matrix.
+When $d_n=0$, positivity of $D_n$ gives $m_n=0$, so
+$H_{n+1}=L_n\le H_n$ and the zero-update premise holds automatically.
+
+The adaptive identity is exact but does not guarantee energy decrease.
+Positive preconditioner-change and remainder terms consume the positive
+dissipation terms. The numerical diagnostic records all four terms,
+$c_n^H$, $k_n^H$, and the identity residual. It does not replace a negative
+or unresolved $c_n^H$ by a positive regularizer, and it does not infer a
+full-interval ceiling from sparse checkpoints.
 
 ## Meaning of the empirical audit
 
