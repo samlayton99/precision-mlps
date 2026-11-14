@@ -169,6 +169,85 @@ must be checked at every nonzero update before its interval minimum and
 maximum can be used in this lemma. Positive coefficients at sparse
 checkpoints cannot establish the interval premise.
 
+## Block endpoints and excursions between them
+
+Choose a block length $B$ and endpoints $t_j=n_0+jB$. The native optimizer
+continues at every update, with its existing buffers and bias-correction
+clock. Define its net block direction
+
+$$
+s_j=\frac{\theta_{t_j}-\theta_{t_{j+1}}}{\eta}
+=\sum_{n=t_j}^{t_{j+1}-1}d_n.
+$$
+
+Apply the general energy lemma to $s_j$, $H_{t_j}$, and
+$\gamma_{t_j}$. Its premises now concern complete blocks:
+
+$$
+H_{t_j}-H_{t_{j+1}}\ge c_B\eta\|s_j\|^2,\qquad
+\sqrt{2H_{t_j}}[-\langle\gamma_{t_j},s_{\gamma,j}\rangle]_+
+\le K_B\|s_j\|^2.
+$$
+
+These give exactly the lemma's $U$ and $V$ bounds at every block endpoint,
+with $K_H,c_H$ replaced by $K_B,c_B$. The direction is the net vector;
+the sum of individual squared direction norms cannot replace its squared
+norm. A zero net direction still requires nonincreasing endpoint energy.
+The experiment tests both $H=L$ and the previous-preconditioner momentum
+energy. Neither variant assumes decrease inside a block.
+
+For native Adam initialized with zero moments, an explicit excursion bound
+covers those intermediate updates. Let $\beta_1^2<\beta_2$ and put
+
+$$
+M_\beta=\frac{1-\beta_1}
+{\sqrt{(1-\beta_2)(1-\beta_1^2/\beta_2)}}.
+$$
+
+Every coordinate of the bias-corrected Adam direction obeys
+$|d_{n,i}|\le M_\beta$. To prove this, set $t=n+1$ and
+$r=\beta_1^2/\beta_2$. Cauchy--Schwarz on the moment sums gives
+
+$$
+\frac{|\widehat m_{n,i}|}{\sqrt{\widehat v_{n,i}}}
+\le M_\beta\frac{\sqrt{(1-\beta_2^t)(1-r^t)}}{1-\beta_1^t}
+\le M_\beta.
+$$
+
+The last inequality follows from
+$\beta_2^t+r^t\ge2\beta_1^t$ and $\beta_2r=\beta_1^2$.
+Adding the nonnegative Adam epsilon to the denominator decreases the ratio.
+If the second moment is zero, all preceding gradients in that coordinate
+are zero and the direction is zero. The bound therefore includes that case.
+At a late restart the argument uses the entire native moment history, not
+a newly zeroed buffer.
+
+Any iterate inside a complete block is at most $\lfloor B/2\rfloor$
+updates from one of its endpoints. Consequently, if $V$ bounds the RMS
+slopes at every endpoint through $T$, then
+
+$$
+\max_{n_0\le n\le T}\gamma_{\mathrm{RMS},n}
+\le V+\eta\lfloor B/2\rfloor M_\beta.
+$$
+
+The same statement holds with $U$ in place of $V$. This uses a uniform
+coordinate displacement bound and the triangle inequality; it does not
+use the observed maximum gamma as an assumption. With the experimental
+momenta $(0.9,0.999)$, $M_\beta=7.27029$. For $B=100$ and $\eta=10^{-3}$,
+the excursion allowance is $0.363515$, or $1.98\%$ of the smallest QUILL
+reference $18.375$. The population mean absolute slope is bounded by this
+RMS ceiling, and its population median by $\sqrt2$ times the ceiling.
+
+The first block experiment replays 1,000 updates from each saved epoch
+30k, 50k, and 100k for all 3,456 primary Adam runs. It tests blocks of
+1 (a control), 10, 50, and 100 updates, aligned to each restart. A failure
+in any of these windows rules out that setting for the aligned 30k--200k
+interval. Passing the three windows does not validate the intervening
+updates. Any full-interval conclusion requires a continuous replay of
+the remaining candidates. This is an exploratory audit of existing
+training trajectories, not held-out model evaluation.
+
 ## Normalized momentum and fixed preconditioning
 
 Use the indexing $m_n=\beta m_{n-1}+(1-\beta)g_n$ and

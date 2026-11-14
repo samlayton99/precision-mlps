@@ -9,7 +9,7 @@ import modal
 
 ROOT = Path(__file__).resolve().parents[2]
 CODE = Path('experiments/expD34_readout_race')
-FILES = ('gamma_budget.py', 'gamma_budget_run.py', 'gamma_budget_analysis.py', 'gamma_budget_recheck.py', 'gamma_budget_finish.py',
+FILES = ('gamma_budget.py', 'gamma_budget_run.py', 'gamma_budget_analysis.py', 'gamma_budget_recheck.py', 'gamma_budget_finish.py', 'gamma_budget_blocks.py',
          'targets.py', 'adam_forces.py', 'effective_feedback_holdout.py')
 app = modal.App('gamma-loss-budget')
 image = (modal.Image.debian_slim(python_version='3.12')
@@ -59,6 +59,14 @@ def collect_population(campaign, optimizer):
     from experiments.expD34_readout_race.gamma_budget_analysis import population
     volume.reload()
     return population(Path('/evidence')/campaign/optimizer)
+
+
+@app.function(image=image, gpu='H100', cpu=(4, 4), memory=(16384, 16384),
+              timeout=600, max_containers=2, retries=0, volumes={'/evidence': volume})
+def block_screen(campaign, width, seed):
+    from experiments.expD34_readout_race.gamma_budget_blocks import screen
+    volume.reload()
+    return screen(Path('/evidence')/campaign/'adam', width, seed)
 
 
 @app.function(image=analysis_image, cpu=(2, 2), memory=(4096, 4096), timeout=43200,
@@ -283,6 +291,50 @@ def main(phase: str = 'pilot', campaign: str = 'gamma-20261113',
     from . import gamma_budget_run as run
     destination = Path(output)
     destination.mkdir(parents=True, exist_ok=True)
+    if phase == 'block_screen':
+        from .gamma_budget_analysis import write_csv
+        from .gamma_budget_blocks import BLOCKS, STARTS
+        ledger_path = destination/'ledger_block_screen.json'
+        if ledger_path.exists():
+            raise ValueError('Preserve the existing block-screen ledger before any new submission')
+        previous = {name: json.loads(b''.join(volume.read_file(f'{campaign}/ledger_{name}.json')))
+                    for name in ('gd', 'adam', 'extensions')}
+        # Every original extension bundle must already have a reservation, so
+        # its live coordinator cannot claim unallocated budget concurrently.
+        latest = {(a.get('study', 'primary'), a.get('optimizer', 'extensions'), a['width'], a['seed']): a
+                  for a in previous['extensions']['attempts']}
+        expected = {(study, optimizer, width, seed)
+                    for optimizer in ('gd', 'adam') for study in ('long', 'grid')
+                    for width in ((196, 705, 1409) if study == 'long' else (196, 1409))
+                    for seed in ((0, 1) if study == 'long' else (0,))}
+        if set(latest) != expected or any(a['status'] not in ('complete', 'submitted') for a in latest.values()):
+            raise ValueError('Reconcile extension reservations before the block screen')
+        reservation = 9*660*GPU_RATE  # Function deadline plus startup allowance.
+        previous_reservations = 20+sum(p['reserved_usd'] for p in previous.values())
+        if previous_reservations+reservation > 300:
+            raise ValueError('The screen would exceed the existing campaign cap')
+        ledger = dict(campaign=campaign, phase=phase, campaign_cap_usd=300,
+            prior_reserved_usd=previous_reservations, reserved_usd=reservation,
+            starts=STARTS, steps=1000, blocks=BLOCKS, attempts=[],
+            sources={name: hashlib.sha256((ROOT/CODE/name).read_bytes()).hexdigest() for name in FILES})
+        run.atomic_json(ledger_path, ledger)
+        # One bundle at a time while the original extension jobs finish.
+        records = []
+        for width in (196, 705, 1409):
+            for seed in range(3):
+                call = block_screen.spawn(campaign, width, seed)
+                item = dict(width=width, seed=seed, call_id=call.object_id, status='submitted')
+                ledger['attempts'].append(item)
+                run.atomic_json(ledger_path, ledger)
+                result = call.get()
+                records.extend(result.pop('records'))
+                item.update(status='complete', **result)
+                run.atomic_json(ledger_path, ledger)
+                write_csv(destination/'adam_block_screen.csv', records)
+        ledger['finished'] = time.time()
+        run.atomic_json(ledger_path, ledger)
+        print(json.dumps(dict(block_windows=len(records), output=str(destination/'adam_block_screen.csv'))))
+        return
     if phase == 'population':
         from .gamma_budget_analysis import write_csv
         calls = {name: collect_population.spawn(campaign, name) for name in ('gd', 'adam')}
