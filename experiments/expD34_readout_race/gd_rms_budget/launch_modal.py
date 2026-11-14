@@ -1,8 +1,9 @@
 """Bounded Modal execution of the same runner used by Slurm."""
-import io
 import json
 from pathlib import Path
-import tarfile
+import shutil
+import subprocess
+import sys
 import time
 
 import modal
@@ -34,17 +35,6 @@ def execute(task):
                      backend='modal', seconds=3300, commit=volume.commit)
 
 
-@app.function(image=image, cpu=(1, 1), memory=(2048, 2048), timeout=900,
-              volumes={'/evidence': volume})
-def collect(section):
-    root = Path('/evidence')
-    volume.reload()
-    buffer = io.BytesIO()
-    with tarfile.open(fileobj=buffer, mode='w:gz') as archive:
-        archive.add(root/section, arcname=section)
-    return buffer.getvalue()
-
-
 @app.local_entrypoint()
 def main(action: str = 'pilot', assignment: str = '', section: str = 'pilots/modal'):
     from .prepare import atomic_json
@@ -72,12 +62,13 @@ def main(action: str = 'pilot', assignment: str = '', section: str = 'pilots/mod
         results = list(execute.map(tasks, order_outputs=True))
         atomic_json(RESULTS/'modal_completion.json', results)
     elif action == 'collect':
-        reserve('collect_'+section, .25)
-        payload = collect.remote(section)
-        path = RESULTS/('modal_'+section.replace('/', '_')+'.tar.gz')
-        path.write_bytes(payload)
-        with tarfile.open(fileobj=io.BytesIO(payload), mode='r:gz') as archive:
-            archive.extractall(RESULTS, filter='data')
-        print(str(path))
+        # Stream files directly. Returning a whole checkpoint archive from a
+        # function can exceed its memory limit during RPC serialization.
+        staging = RESULTS/'downloads/modal'
+        staging.mkdir(parents=True, exist_ok=True)
+        subprocess.run([sys.executable, '-m', 'modal', 'volume', 'get',
+                        'g4-gd-rms-seed0', section, str(staging), '--force'], check=True)
+        shutil.copytree(staging/Path(section).name, RESULTS/section, dirs_exist_ok=True)
+        print(str(RESULTS/section))
     else:
         raise ValueError(action)
