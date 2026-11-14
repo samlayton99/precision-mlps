@@ -33,10 +33,10 @@ def plot(root):
         x = z['steps'].copy()
         curves = {group: z[f'group_{group}'].copy() for group in range(9)}
         maximum_ceilings = {group: z[f'ceiling_max_{group}'].copy() for group in range(9)}
-    plt.rcParams.update({'font.size': 9, 'axes.labelsize': 10, 'axes.titlesize': 11,
+    plt.rcParams.update({'font.size': 8, 'axes.labelsize': 9, 'axes.titlesize': 9,
                          'pdf.fonttype': 42, 'svg.fonttype': 'none', 'axes.spines.top': False,
                          'axes.spines.right': False, 'legend.frameon': False})
-    fig, axes = plt.subplots(2, 3, figsize=(10.3, 5.9), sharex=True, sharey='row')
+    fig, axes = plt.subplots(2, 3, figsize=(5.5, 4.3), sharex=True, sharey='row')
     largest_top, largest_bottom = 0., 18.375
     for j, gain in enumerate(SCALES):
         axes[0, j].set_title('Default initialization' if gain == 1 else f'{gain}× initialization')
@@ -54,12 +54,11 @@ def plot(root):
             largest_bottom = max(largest_bottom, np.nanmax(values[:, 1, 1]),
                                  np.nanmax(maximum_ceilings[group]))
         axes[1, j].axhline(18.375, color='#888888', lw=1.2)
-        axes[1, j].set_xlabel('Completed GD updates')
         for ax in axes[:, j]:
             ax.axvline(200000, color='#aaaaaa', alpha=.35, lw=.8, zorder=0)
             ax.grid(axis='y', color='#dddddd', alpha=.5, lw=.5)
             ax.set_xlim(30000, 400000)
-            ax.set_xticks([30000, 100000, 200000, 300000, 400000])
+            ax.set_xticks([30000, 200000, 400000])
             ax.xaxis.set_major_formatter(FuncFormatter(lambda value, pos: f'{value/1000:g}k'))
     axes[0, 0].set_ylabel(r'Median $K_{\mathrm{obs}}(t)$')
     axes[1, 0].set_ylabel('RMS slope across neurons')
@@ -71,16 +70,17 @@ def plot(root):
                 Line2D([0], [0], color='#333333', ls='--', lw=1.6, label='Median RMS ceiling'),
                 Line2D([0], [0], color='#333333', lw=.7, alpha=.7, label='Maximum RMS ceiling'),
                 Line2D([0], [0], color='#888888', lw=1.2, label='QUILL construction: 18.375')]
-    fig.legend(handles=handles, loc='lower center', bbox_to_anchor=(.52, .012), ncol=4)
-    fig.subplots_adjust(left=.08, right=.99, top=.94, bottom=.17, hspace=.18, wspace=.20)
+    fig.supxlabel('Completed GD updates', x=.55, y=.17, fontsize=9)
+    fig.legend(handles=handles, loc='lower center', bbox_to_anchor=(.52, .012), ncol=3)
+    fig.subplots_adjust(left=.115, right=.98, top=.93, bottom=.25, hspace=.28, wspace=.28)
     export(fig, output/'figure1_rms_slope_budget')
     plt.close(fig)
 
-    fig, ax = plt.subplots(figsize=(6.5, 3.9))
+    fig, ax = plt.subplots(figsize=(5.5, 3.3))
     observed = [.5]
     for i, eta in enumerate((.01, .001, .0001)):
         for j, gain in enumerate(SCALES):
-            for horizon, filled, shift in ((200000, False, -.025), (400000, True, .025)):
+            for horizon, filled, shift in ((200000, False, -.035), (400000, True, .035)):
                 row = next(r for r in summaries if r['eta'] == eta and r['initialization_scale'] == gain and r['horizon'] == horizon)
                 value = row['c_min']
                 if value is None:
@@ -103,7 +103,7 @@ def plot(root):
                           Line2D([0], [0], color='#333333', marker='o', ls='none', label='400k'),
                           Line2D([0], [0], color='#555555', ls='--', label=r'Required: $c_n\geq 0.5$')]
     fig.legend(handles=handles, loc='lower center', bbox_to_anchor=(.53, .01), ncol=3, fontsize=8)
-    fig.subplots_adjust(left=.13, right=.98, top=.96, bottom=.25)
+    fig.subplots_adjust(left=.13, right=.98, top=.96, bottom=.30)
     export(fig, output/'figure2_loss_decrease')
     plt.close(fig)
 
