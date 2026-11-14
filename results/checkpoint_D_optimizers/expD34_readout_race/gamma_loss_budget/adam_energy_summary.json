@@ -1,0 +1,116 @@
+{
+  "state_counts": {
+    "negative": 3272,
+    "positive": 7094,
+    "unresolved": 2
+  },
+  "run_counts": {
+    "negative": 2162,
+    "sampled_positive": 1294
+  },
+  "old_loss_failed_but_energy_positive": 3128,
+  "old_loss_failed": 6400,
+  "by_initialization": {
+    "default": {
+      "negative": 358,
+      "sampled_positive": 218
+    },
+    "hidden_2": {
+      "negative": 350,
+      "sampled_positive": 226
+    },
+    "hidden_4": {
+      "negative": 357,
+      "sampled_positive": 219
+    },
+    "xavier": {
+      "negative": 352,
+      "sampled_positive": 224
+    },
+    "xavier_4": {
+      "sampled_positive": 193,
+      "negative": 383
+    },
+    "xavier_5_3": {
+      "sampled_positive": 214,
+      "negative": 362
+    }
+  },
+  "by_width": {
+    "196": {
+      "negative": 669,
+      "sampled_positive": 483
+    },
+    "705": {
+      "sampled_positive": 434,
+      "negative": 718
+    },
+    "1409": {
+      "sampled_positive": 377,
+      "negative": 775
+    }
+  },
+  "c_H_quantiles": [
+    -0.11494271591457957,
+    9.123762207548662e-05,
+    0.0032171591374030237,
+    1.493540377219004
+  ],
+  "positive_c_H_quantiles": [
+    1.3379341072672255e-07,
+    0.00027943574687289255,
+    0.005955654483461194,
+    1.493540377219004
+  ],
+  "negative_remainder_alone_exceeds_positive_terms": 3271,
+  "negative_preconditioner_penalty_positive": 2296,
+  "negative_preconditioner_penalty_exceeds_remainder": 0,
+  "negative_minimum_margin_over_tolerance": 109.24200282167442,
+  "max_relative_identity_error": 2.0736352634371326e-16,
+  "max_relative_gradient_error": 5.732833650024075e-14,
+  "extended_rechecks": 72,
+  "extended_status_pairs": {
+    "negative -> negative": 36,
+    "positive -> positive": 36
+  },
+  "extended_mantissa_bits": [
+    63
+  ],
+  "extended_max_relative_identity_error": 4.2552794271573327e-17,
+  "sampled_positive_optimistic_ceiling_quantiles": [
+    0.0012321125106032425,
+    0.0618162709583687,
+    0.4647688360001777,
+    11.064488789368575
+  ],
+  "sampled_positive_optimistic_ceiling_at_or_above_quill": 39,
+  "sampled_positive_K_over_c_quantiles": [
+    0.0,
+    11662.000560531078,
+    73183.82095719561,
+    4058004.668817319
+  ],
+  "loss_decrease_to_energy_decrease_status": {
+    "positive -> negative": 343,
+    "positive -> positive": 6949,
+    "negative -> negative": 2929,
+    "negative -> positive": 145,
+    "unresolved -> unresolved": 2
+  },
+  "by_learning_rate": {
+    "0.0001": {
+      "negative": 777,
+      "sampled_positive": 951
+    },
+    "0.001": {
+      "negative": 1385,
+      "sampled_positive": 343
+    }
+  },
+  "run_loss_to_energy_status": {
+    "sampled_positive -> negative": 169,
+    "sampled_positive -> sampled_positive": 1238,
+    "negative -> negative": 1993,
+    "negative -> sampled_positive": 56
+  }
+}

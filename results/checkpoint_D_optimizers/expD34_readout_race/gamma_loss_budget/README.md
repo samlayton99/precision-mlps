@@ -8,9 +8,12 @@ were unresolved. The constant ceiling exceeds QUILL in three valid Xavier
 runs. The tighter bound using the actual loss decrease is below 14.7% of
 QUILL for every valid interval. Observed RMS gamma stays below 12.8% of
 QUILL across all 3,456 trajectories. The matched Adam sweep also completed
-all 3,456 runs, but every post-30k interval violates a theorem premise.
+all 3,456 runs, but every post-30k interval violates a loss-based theorem premise.
 Adam's observed gamma reaches 60.3% of QUILL. The longer-horizon and grid
 checks are in progress after resuming an interrupted extension phase.
+A separate checkpoint screen of the proposed momentum-augmented Adam
+energy finds energy increases in 2,162 of 3,456 runs; the remaining runs
+have not received an every-update energy audit.
 
 **Table 1. Quantities used throughout this report.** Slopes use the physical
 input coordinate $x\in[-1,1]$.
@@ -24,6 +27,8 @@ input coordinate $x\in[-1,1]$.
 | $K_T$ | Largest measured gradient-direction ratio over the audited interval |
 | $U_T$ | Constant RMS-slope ceiling for that interval |
 | $V_T$ | RMS-slope bound retaining the actual loss decrease over the interval |
+| $H_n$ | Candidate loss plus stored-momentum energy for Adam |
+| $c_n^H$, $k_n^H$ | Energy decrease and outward slope growth, normalized by the squared actual update direction |
 | $\gamma_Q$ | Explicit QUILL construction reference $N/8$ |
 | Valid | Every update passed the numerical premises, with no unresolved check |
 | Unresolved | At least one premise could not be distinguished from FP64 rounding |
@@ -198,7 +203,7 @@ The [status figure](gd_analysis/gd_status.png) includes all 3,456 runs.
 ## Complete Adam evidence through 200k
 
 All 3,456 [primary Adam trajectories](adam_intervals.csv) completed 200k
-updates. Every trajectory has a detected premise failure in both the
+updates. Every trajectory has a detected loss-based premise failure in both the
 initialization–200k and 30k–200k intervals. None receives a theorem bound.
 There are no nonfinite trajectories. The
 [status figure](adam_analysis/adam_status.png) retains all six initialization
@@ -229,7 +234,8 @@ Adam's observed maximum gamma exceeds GD's in 3,346 of 3,456 runs. The
 median paired Adam/GD ratio is 3.3267. This is a descriptive comparison
 over the fixed target and initialization matrix, with no inference beyond
 the recorded horizons. The conditional theorem is supported for the valid
-GD intervals; its assumptions do not support a corresponding Adam claim.
+GD intervals; those loss-based assumptions do not support a corresponding
+Adam claim. This does not test the augmented energy considered below.
 
 <figure>
   <img src="adam_analysis/optimizer_comparison.png" alt="Observed gamma for all 3456 matched Adam and GD runs, with no valid paired theorem ceilings" style="max-width: 100%;">
@@ -248,6 +254,120 @@ native Adam.
 | 196 | 16 | 9 |
 | 705 | 16 | 11 |
 | 1409 | 16 | 14 |
+
+## Separate Adam test using stored-momentum energy
+
+The original every-update Adam audit used $H=L$ and required positive
+gradient alignment and sufficient loss decrease. It did not test the
+proposed energy
+
+$$
+H_n=L_n+\frac{\beta\eta}{2(1-\beta)}
+m_{n-1}^{\mathsf T}D_{n-1}m_{n-1},\qquad d_n=D_nm_n.
+$$
+
+Here $m_n$ is the uncorrected first moment after incorporating $g_n$,
+and $D_n$ includes both bias corrections and the adaptive denominator.
+The [expanded proof](../../../../experiments/expD34_readout_race/gamma_budget_theory.md)
+derives the general energy lemma, the normalized-momentum corollary,
+the fixed-preconditioner case, and the exact native-Adam energy balance.
+For a positive interval minimum $c_H$ and an interval maximum $K_H$,
+the constant ceiling becomes
+
+$$
+U_T^H=\sqrt{\gamma_{\mathrm{RMS},n_0}^2+
+\frac{(2K_H/c_H)\sqrt{2H_{n_0}}+(\eta/c_H)H_{n_0}}{W}}.
+$$
+
+The [checkpoint diagnostic](adam_energy_checkpoints.csv) evaluates one
+Adam update at each of 30k, 50k, and 100k for all 3,456 primary trajectories:
+10,368 saved states. It retains the recorded model, gradient, moment
+buffers, and global bias-correction clock. Loss and the energy identity
+are recomputed independently in NumPy. Each sampled state records
+
+$$
+c_n^H=\frac{H_n-H_{n+1}}{\eta\|d_n\|^2},\qquad
+k_n^H=\frac{\sqrt{2H_n}[-\langle\gamma_n,d_{\gamma,n}\rangle]_+}{\|d_n\|^2},
+$$
+
+as well as the dissipation, momentum-change, loss-remainder, and
+preconditioner-change terms in the identity. A decrease within the
+documented FP64 rounding scale is unresolved. This is a sparse screen:
+a resolved negative value rules out monotonicity at that sampled state,
+while three positive values do not establish a whole-interval theorem.
+
+Of 10,368 sampled steps, 7,094 have resolved positive energy decrease,
+3,272 have resolved negative decrease, and two are numerically unresolved.
+The energy increases at least once in 2,162 runs. The remaining 1,294 runs
+have positive decrease at all three sampled states, which makes them
+candidates for a full audit rather than valid intervals. The two unresolved
+states belong to runs that also have a resolved negative sampled step.
+
+**Table 5. Augmented-energy screen by initialization.** Each row contains
+576 trajectories, with one update inspected at 30k, 50k, and 100k. No
+whole-interval energy bound is inferred from this table.
+
+| Initialization | At least one sampled energy increase | Three sampled energy decreases |
+|---|---:|---:|
+| PyTorch default | 358 | 218 |
+| Hidden $\times2$ | 350 | 226 |
+| Hidden $\times4$ | 357 | 219 |
+| Xavier | 352 | 224 |
+| Xavier $\times5/3$ | 362 | 214 |
+| Xavier $\times4$ | 383 | 193 |
+
+The sampled energy-increase counts are 777 of 1,728 runs at rate $10^{-4}$
+and 1,385 of 1,728 at rate $10^{-3}$.
+
+The positive-energy-decrease criterion passes 3,128 of the 6,400 sampled
+failures of the original loss-based premises. That comparison changes both
+the energy and the sufficient-decrease condition, so it cannot attribute
+all those improvements to the kinetic term. Comparing simple monotonicity
+for both quantities, $H$ decreases at 145 steps where $L$ increases, but
+$H$ increases at 343 steps where $L$ decreases. The proposed energy
+therefore does not uniformly improve monotonicity in this screen.
+
+It still fails the positive-$c_H$ premise in many trajectories. In 3,271
+of the 3,272 sampled energy increases, the first-order loss remainder
+alone exceeds the sum
+of the positive dissipation and momentum-change terms. The preconditioner
+change can contribute, but it is not the principal obstacle in these
+sampled failures.
+
+The maximum normalized energy-identity discrepancy is
+$2.08\times10^{-16}$. Every resolved negative decrease exceeds the
+diagnostic's rounding scale by at least a factor of 109. In
+[72 extended-precision rechecks](adam_energy_extended.json), the 36 selected
+negative and 36 selected positive decreases all retain their signs.
+Selections use the most negative and smallest positive sampled $c_n^H$
+in each width/initialization/learning-rate group. This strengthens the
+local diagnosis without changing the sparse coverage.
+
+The dependence on $K_H/c_H$ also matters for the sampled-positive runs.
+For each of these 1,294 runs, an
+[optimistic constant-ceiling value](adam_energy_optimistic_ceilings.csv)
+uses the minimum $c_n^H$ and maximum $k_n^H$ over only the three samples,
+together with the actual energy and RMS gamma at 30k. If the whole interval
+were valid, its true minimum $c_H$ could only be smaller and its maximum
+$K_H$ larger; hence this calculation is a lower estimate of the resulting
+constant ceiling, not an upper bound on gamma.
+
+Even these optimistic values exceed or equal QUILL in 39 runs. The largest
+is 11.0645 times QUILL for sine32, width 196, Xavier $\times5/3$, seed 0,
+and rate $10^{-4}$: the sampled $K_H=7.44654$ is paired with
+$c_H=1.83502\times10^{-6}$, giving $K_H/c_H=4.05800\times10^6$.
+The remaining 1,255 optimistic values below QUILL do not establish a
+bound, since intervening updates are untested. This conclusion concerns
+the constant ceiling; a loss-dependent energy bound would additionally
+need the terminal energy and valid premises throughout its interval.
+
+The [numerical summary](adam_energy_summary.json) preserves the counts and
+quantiles. This diagnostic is an additional test of a user-proposed
+energy, not a replacement or relabeling of the completed loss-based audit.
+The CPU [energy-check run](https://modal.com/apps/kinematic-pretrain/main/ap-9TYOUjeBNeR2ZSoxnBm8wj)
+used diagnostic/proof revision `13af02d9` and the unchanged training
+checkpoints. Reproduce its measurements with the `energy_check_adam` phase
+of the existing Modal entrypoint.
 
 ## Longer-horizon evidence collected before recovery
 
@@ -276,14 +396,17 @@ incorporated into this report.
 
 ## Verification and numerical interpretation
 
-Fourteen local checks passed: native GD/Adam agreement with PyTorch, agreement
+Eighteen local checks passed: native GD/Adam agreement with PyTorch, agreement
 with an independent NumPy gradient and running-maximum calculation,
 initializer pairing and target normalization, stationary states, deliberate
 descent failures, unresolved tiny gradients, restart semantics, and on-disk
 checkpoint continuation, independent saved-state diagnostics, and the
 phase-order, worker-limit, and budget gates. Recovery checks also verify
 that completed calls are skipped, live calls prevent a duplicate launch,
-and all prior reservations remain charged. The H100 pilot passed at all
+and all prior reservations remain charged. Additional checks verify the
+augmented-energy identity against native Adam at optimizer ages 0, 17,
+and 30k, zero-buffer initialization, stationary updates, and an explicit
+large-step energy failure. The H100 pilot passed at all
 three widths. Its
 largest normalized slope-energy identity discrepancy was
 $2.47\times10^{-16}$, and its interrupted continuations matched the

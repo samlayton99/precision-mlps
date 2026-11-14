@@ -241,9 +241,11 @@ $c_n^H$, $k_n^H$, and the identity residual. It does not replace a negative
 or unresolved $c_n^H$ by a positive regularizer, and it does not infer a
 full-interval ceiling from sparse checkpoints.
 
-## Meaning of the empirical audit
+## Scope of the production loss audit
 
-Every native update is inspected. $K_T$ and $C_T$ are descriptive constants
+The production loss-based audit inspects every native update. The separate
+augmented-energy checkpoint screen is sparse and cannot certify an interval.
+$K_T$ and $C_T$ below are the loss-based audit's descriptive constants
 for a completed interval. They are not estimates calibrated to predict a
 later interval. Increasing $T$ can increase these constants, so the absence
 of an explicit step count in the theorem is not a proof of permanent slope
