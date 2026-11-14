@@ -1,0 +1,110 @@
+import jax
+jax.config.update('jax_enable_x64', True)
+import jax.numpy as jnp
+import numpy as np
+import pytest
+import torch
+
+from experiments.expD34_readout_race import gamma_budget as b
+
+
+@pytest.mark.parametrize('adam', [False, True])
+def test_native_updates_and_resume(adam):
+    x = np.linspace(-1, 1, 31)
+    y = np.sin(3*x)
+    p = np.random.default_rng(1).normal(0, .2, 16)
+    tensor = torch.tensor(p, dtype=torch.float64, requires_grad=True)
+    opt = (torch.optim.Adam if adam else torch.optim.SGD)([tensor], lr=.001)
+    xx = torch.tensor(x, dtype=torch.float64)
+    yy = torch.tensor(y, dtype=torch.float64)
+    for _ in range(17):
+        opt.zero_grad()
+        a, c, w = tensor[:-1].reshape(3, -1)
+        l = .5*((torch.tanh(xx[:, None]*a+c)@w+tensor[-1]-yy)**2).mean()
+        l.backward()
+        opt.step()
+    s = jax.vmap(b.start, in_axes=(0, None, 0))(jnp.array(p[None]), jnp.array(x), jnp.array(y[None]))
+    whole = b.advance(s, jnp.array(x), jnp.array(y[None]), jnp.array([.001]), 17, adam)
+    part = b.advance(s, jnp.array(x), jnp.array(y[None]), jnp.array([.001]), 7, adam)
+    resumed = b.advance(part, jnp.array(x), jnp.array(y[None]), jnp.array([.001]), 10, adam)
+    np.testing.assert_allclose(whole['p'][0], tensor.detach(), atol=2e-13, rtol=2e-12)
+    for key in whole:
+        np.testing.assert_allclose(whole[key], resumed[key], atol=2e-13, rtol=2e-12, equal_nan=True)
+    assert whole['max_identity'][0, 0] < 1e-14
+    if not adam:
+        assert whole['bad_count'][0, 0] == whole['unknown_count'][0, 0] == 0
+        a0 = s['p'][0, :5]@s['p'][0, :5]
+        a1 = whole['p'][0, :5]@whole['p'][0, :5]
+        e0, e1 = np.sqrt(2*s['loss'][0]), np.sqrt(2*whole['loss'][0])
+        assert a1 <= a0+4*whole['K'][0, 0]*(e0-e1)+.002*(s['loss'][0]-whole['loss'][0])+1e-13
+
+
+def test_pairing_targets_and_reference_widths():
+    assert len(b.TARGETS) == len(set(b.TARGETS)) == 32
+    for name in b.TARGETS:
+        x, y, scale = b.data(name)
+        np.testing.assert_allclose(np.mean(y*y), 1., atol=1e-14)
+        assert np.isfinite(scale) and scale > 0
+    for width, (n, halo) in b.WIDTHS.items():
+        assert width == n+2*halo+1
+        p = b.initial(width, 0, 'default')
+        for gain in (2, 4):
+            q = b.initial(width, 0, f'hidden_{gain}')
+            np.testing.assert_array_equal(q[:2*width], gain*p[:2*width])
+            np.testing.assert_array_equal(q[2*width:], p[2*width:])
+
+
+def test_stationary_and_failed_decrease():
+    x = jnp.linspace(-1, 1, 16)
+    p = jnp.zeros(7)
+    s = b.start(p, x, jnp.zeros_like(x))
+    q = b.one_step(s, x, jnp.zeros_like(x), .001, False)
+    assert q['K'][0] == 0 and q['bad_count'][0] == 0 and q['unknown_count'][0] == 0
+    s = b.start(p, x, jnp.ones_like(x))
+    q = b.one_step(s, x, jnp.ones_like(x), 3., False)
+    assert q['bad_count'][0] == 1 and q['first_bad'][0] == 0
+
+
+def test_tiny_gradient_is_unresolved():
+    x = jnp.linspace(-1, 1, 16)
+    # At p=0, only the output bias moves; a large residual with tiny mean makes
+    # the expected decrease smaller than FP64 resolution of its loss.
+    y = x+1e-10
+    s = b.start(jnp.zeros(7), x, y)
+    q = b.one_step(s, x, y, .001, False)
+    assert q['unknown_count'][0] == 1
+
+
+def test_restart_uses_current_state_without_resetting_optimizer():
+    x = jnp.linspace(-1, 1, 16)
+    p = jnp.full(7, .2)
+    s = b.start(p, x, x*x)
+    s['count'] = jnp.array(30000, jnp.int64)
+    s['m'] = jnp.full(7, .01)
+    q = b.one_step(s, x, x*x, .001, True)
+    np.testing.assert_allclose(q['start_loss'][1], s['loss'])
+    assert q['checked'][1] == 1
+    np.testing.assert_allclose(q['m'], .9*s['m']+.1*s['g'])
+
+
+def test_every_update_maximum_against_numpy():
+    x = np.linspace(-1, 1, 39)
+    y = np.sin(5*x)
+    p = np.random.default_rng(4).normal(0, .4, 13)
+    initial = p.copy()
+    maximum = 0.
+    for _ in range(53):
+        a, beta, w = p[:-1].reshape(3, -1)
+        phi = np.tanh(x[:, None]*a+beta)
+        e = phi@w+p[-1]-y
+        scaled = e[:, None]*(1-phi**2)*w
+        g = np.r_[np.mean(scaled*x[:, None], axis=0), np.mean(scaled, axis=0),
+                  phi.T@e/len(x), e.mean()]
+        maximum = max(maximum, np.sqrt(np.mean(e*e))*max(-a@g[:4], 0)/(g@g))
+        p -= .001*g
+    state = jax.vmap(b.start, in_axes=(0, None, 0))(
+        jnp.array(initial[None]), jnp.array(x), jnp.array(y[None]))
+    final = b.advance(state, jnp.array(x), jnp.array(y[None]), jnp.array([.001]), 53)
+    np.testing.assert_allclose(final['K'][0, 0], maximum, atol=1e-13, rtol=1e-12)
+    np.testing.assert_allclose(final['p'][0], p, atol=1e-13, rtol=1e-12)
+    assert final['checked'][0, 0] == 53
