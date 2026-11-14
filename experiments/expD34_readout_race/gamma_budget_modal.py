@@ -9,7 +9,7 @@ import modal
 
 ROOT = Path(__file__).resolve().parents[2]
 CODE = Path('experiments/expD34_readout_race')
-FILES = ('gamma_budget.py', 'gamma_budget_run.py', 'gamma_budget_analysis.py', 'gamma_budget_recheck.py',
+FILES = ('gamma_budget.py', 'gamma_budget_run.py', 'gamma_budget_analysis.py', 'gamma_budget_recheck.py', 'gamma_budget_finish.py',
          'targets.py', 'adam_forces.py', 'effective_feedback_holdout.py')
 app = modal.App('gamma-loss-budget')
 image = (modal.Image.debian_slim(python_version='3.12')
@@ -17,8 +17,10 @@ image = (modal.Image.debian_slim(python_version='3.12')
     .env({'PYTHONPATH': '/work', 'JAX_ENABLE_X64': 'true',
           'XLA_PYTHON_CLIENT_PREALLOCATE': 'false', 'OMP_NUM_THREADS': '1',
           'OPENBLAS_NUM_THREADS': '1'}))
+analysis_image = image.pip_install('matplotlib==3.11.0').env({'MPLCONFIGDIR': '/tmp/gamma-mpl'})
 for name in FILES:
     image = image.add_local_file(ROOT/CODE/name, str(Path('/work')/CODE/name))
+    analysis_image = analysis_image.add_local_file(ROOT/CODE/name, str(Path('/work')/CODE/name))
 volume = modal.Volume.from_name('gamma-loss-budget', create_if_missing=True, version=2)
 # H100 + four physical CPU cores + 16 GiB RAM, per-second list prices.
 GPU_RATE = .001097+4*.0000131+16*.00000222
@@ -39,6 +41,24 @@ def recheck(campaign, requests):
     from experiments.expD34_readout_race.gamma_budget_recheck import recheck as read
     volume.reload()
     return read(Path('/evidence')/campaign/'gd', requests)
+
+
+@app.function(image=analysis_image, cpu=(2, 2), memory=(4096, 4096), timeout=43200,
+              max_containers=1, retries=0, volumes={'/evidence': volume})
+def finalize(campaign, expected):
+    from experiments.expD34_readout_race.gamma_budget_finish import finish
+    root = Path('/evidence')/campaign
+    while True:
+        volume.reload()
+        ledgers = {name: json.loads((root/f'ledger_{name}.json').read_text())
+                   for name in ('gd', 'adam', 'extensions') if (root/f'ledger_{name}.json').exists()}
+        if ledgers.get('extensions', {}).get('finished') or any(
+            p.get('finished') and any(a['status'] != 'complete' for a in p['attempts']) for p in ledgers.values()):
+            break
+        time.sleep(20)
+    summary, archive = finish(root, expected)
+    volume.commit()
+    return dict(summary=summary, archive=archive.read_bytes())
 
 
 @app.function(image=image, cpu=(.125, .125), memory=(512, 512), timeout=43200,
@@ -216,6 +236,18 @@ def main(phase: str = 'pilot', campaign: str = 'gamma-20261113',
     from . import gamma_budget_run as run
     destination = Path(output)
     destination.mkdir(parents=True, exist_ok=True)
+    if phase == 'finalize':
+        import io
+        import zipfile
+        expected = {name: json.loads((destination/f'configuration_{name}.json').read_text())['total_cases']
+                    for name in ('gd', 'adam')}
+        expected.update(long_gd=576, long_adam=576, grid_gd=36, grid_adam=36)
+        result = finalize.remote(campaign, expected)
+        with zipfile.ZipFile(io.BytesIO(result['archive'])) as archive:
+            archive.extractall(destination/'completed')
+        print(json.dumps(dict(sections=list(result['summary']['sections']),
+                              output=str(destination/'completed'))))
+        return
     if phase == 'recheck_gd':
         from .gamma_budget_analysis import load_rows
         from .gamma_budget_recheck import select

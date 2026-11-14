@@ -150,6 +150,16 @@ def test_checkpoint_files_resume(tmp_path, monkeypatch):
     for key in a:
         np.testing.assert_array_equal(selected[key], a[key][1:])
     assert history['step'][-1] == 40
+    from experiments.expD34_readout_race.gamma_budget_finish import finish
+    (tmp_path/'gd').mkdir()
+    (tmp_path/'W196_s0').rename(tmp_path/'gd/W196_s0')
+    summary, archive = finish(tmp_path, dict(gd=2, adam=2, long_gd=0, long_adam=0, grid_gd=0, grid_adam=0))
+    assert summary['sections']['gd']['intervals']['0_40']['available'] == 2
+    assert summary['sections']['adam']['expected_cases'] == 2
+    assert summary['sections']['adam']['intervals'] == {}
+    import zipfile
+    with zipfile.ZipFile(archive) as packed:
+        assert 'gd/intervals.csv' in packed.namelist() and 'summary.json' in packed.namelist()
 
 
 @pytest.mark.parametrize(('cap', 'expected'), [(120., 7), (1.5, 2)])

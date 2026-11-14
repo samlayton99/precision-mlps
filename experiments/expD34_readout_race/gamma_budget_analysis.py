@@ -53,7 +53,7 @@ def collect(root):
                                 gamma0=float(np.sqrt(a0/case['width'])),
                                 gamma=float(f['hist_gamma'][frame, i]),
                                 max_gamma=float(np.sqrt(value('max_gamma2')/case['width'])),
-                                ceiling=float(ceiling), endpoint_bound=float(np.sqrt(max(0., endpoint2))),
+                                ceiling=float(ceiling), endpoint_bound=float(np.sqrt(np.maximum(0., endpoint2))),
                                 ceiling_ratio=float(ceiling/case['gamma_quill']),
                                 max_gamma_ratio=float(np.sqrt(value('max_gamma2')/case['width'])/case['gamma_quill']),
                                 failed_step=failed)
@@ -176,13 +176,13 @@ def plot(rows, output, horizon=200000, restart=30000):
             if hs:
                 ax.plot(hs, medians, 'o-', color=colors[j], label=LABELS[j])
                 ax.plot(hs, maxima, ':', color=colors[j], alpha=.7)
-        ax.set(title=f'Width {width}', xlabel=f'{optimizer.upper()} update', yscale='symlog',
-               xticks=horizons, xticklabels=[f'{h/1000:g}k' for h in horizons])
+        ax.set(title=f'Width {width}', xlabel=f'{optimizer.upper()} update (log scale)', yscale='symlog', xscale='log',
+               xticks=horizons, xticklabels=[f'{h/1000:g}k' if h < 1000000 else '1M' for h in horizons])
         ax.grid(alpha=.2)
     axes[0].set_ylabel(r'Measured $K_T$ (solid median, dotted maximum)')
     handles, labels = axes[0].get_legend_handles_labels()
     fig.legend(handles, labels, loc='upper center', bbox_to_anchor=(.5, .91), ncol=6, fontsize=8)
-    fig.suptitle(f'Matched trajectories with finite K through {horizon/1000:g}k', y=.99)
+    fig.suptitle(f'{len(completed_keys)} matched trajectories with finite K through {horizon/1000:g}k', y=.99)
     fig.subplots_adjust(left=.08, right=.99, bottom=.15, top=.74, wspace=.12)
     fig.savefig(output/f'{optimizer}_K_horizons.png', dpi=180, bbox_inches='tight'); plt.close(fig)
 
