@@ -1,0 +1,162 @@
+{
+  "campaign": "gamma-20261113",
+  "phase": "extensions",
+  "cap_usd": 146.54720007999998,
+  "gpu_rate_usd_per_second": 0.0011849200000000001,
+  "reserved_usd": 46.043621359999996,
+  "attempts": [
+    {
+      "width": 1409,
+      "seed": 0,
+      "optimizer": "gd",
+      "study": "long",
+      "seconds": 4547,
+      "reserved_usd": 5.387831240000001,
+      "submitted": 1794627095.8141978,
+      "status": "checkpointed_incomplete",
+      "call_id": "fc-01M7C1RM3NQK27YSY4S2NXQ7ND",
+      "result": {
+        "complete": false,
+        "end_step": 1000000,
+        "seconds": 4527.958593535,
+        "cases": 96,
+        "cases_reported": 96,
+        "device": "NVIDIA H100 80GB HBM3"
+      },
+      "finished": 1794640513.906719
+    },
+    {
+      "width": 1409,
+      "seed": 1,
+      "optimizer": "gd",
+      "study": "long",
+      "seconds": 4547,
+      "reserved_usd": 5.387831240000001,
+      "submitted": 1794627096.1231663,
+      "status": "complete",
+      "call_id": "fc-01M7C1RM35NS283CJE04PRCQHB",
+      "result": {
+        "complete": true,
+        "end_step": 1000000,
+        "seconds": 2067.4732839010003,
+        "cases": 96,
+        "cases_reported": 96,
+        "device": "NVIDIA H200"
+      },
+      "finished": 1794640514.0177467
+    },
+    {
+      "width": 705,
+      "seed": 0,
+      "optimizer": "gd",
+      "study": "long",
+      "seconds": 2475,
+      "reserved_usd": 2.9326770000000004,
+      "submitted": 1794627096.5686133,
+      "status": "deadline_cancelled",
+      "call_id": "fc-01M7C1RMD2GTHTJPV91HYA61C7",
+      "finished": 1794629556.6122043
+    },
+    {
+      "width": 705,
+      "seed": 1,
+      "optimizer": "gd",
+      "study": "long",
+      "seconds": 2475,
+      "reserved_usd": 2.9326770000000004,
+      "submitted": 1794627096.8747401,
+      "status": "deadline_cancelled",
+      "call_id": "fc-01M7C1RMNCBY9B907N62WEFV8R",
+      "finished": 1794629556.9320767
+    },
+    {
+      "width": 196,
+      "seed": 0,
+      "optimizer": "gd",
+      "study": "long",
+      "seconds": 1457,
+      "reserved_usd": 1.72642844,
+      "submitted": 1794629557.2607436,
+      "status": "complete",
+      "call_id": "fc-01M7C43QT1R0C3AF17N9N68ZPP",
+      "result": {
+        "complete": true,
+        "end_step": 1000000,
+        "seconds": 1189.166112489,
+        "cases": 96,
+        "cases_reported": 96,
+        "device": "NVIDIA H100 80GB HBM3"
+      },
+      "finished": 1794640514.1299803
+    },
+    {
+      "width": 196,
+      "seed": 1,
+      "optimizer": "gd",
+      "study": "long",
+      "seconds": 1457,
+      "reserved_usd": 1.72642844,
+      "submitted": 1794629557.9513655,
+      "status": "complete",
+      "call_id": "fc-01M7C43R3VJ17XSZS2ZJNXVSSV",
+      "result": {
+        "complete": true,
+        "end_step": 1000000,
+        "seconds": 1210.6715880650002,
+        "cases": 96,
+        "cases_reported": 96,
+        "device": "NVIDIA H100 80GB HBM3"
+      },
+      "finished": 1794640514.2361062
+    },
+    {
+      "width": 1409,
+      "seed": 0,
+      "optimizer": "gd",
+      "study": "long",
+      "seconds": 7100,
+      "reserved_usd": 8.412932000000001,
+      "submitted": 1794640516.6159253,
+      "status": "submitted",
+      "call_id": "fc-01M7CEJ7BPR9Z6RDGD63XZZQP0"
+    },
+    {
+      "width": 705,
+      "seed": 0,
+      "optimizer": "gd",
+      "study": "long",
+      "seconds": 7100,
+      "reserved_usd": 8.412932000000001,
+      "submitted": 1794640517.4277844,
+      "status": "submitted",
+      "call_id": "fc-01M7CEJ7S09SGJ8HKX0SQ9YEZG"
+    },
+    {
+      "width": 705,
+      "seed": 1,
+      "optimizer": "gd",
+      "study": "long",
+      "seconds": 7100,
+      "reserved_usd": 8.412932000000001,
+      "submitted": 1794640518.2614744,
+      "status": "submitted",
+      "call_id": "fc-01M7CEJ8MYTTWEDXSH06ZNAWM4"
+    },
+    {
+      "width": 196,
+      "seed": 0,
+      "optimizer": "gd",
+      "study": "grid",
+      "seconds": 600,
+      "reserved_usd": 0.710952,
+      "submitted": 1794640519.1674626,
+      "status": "submitted",
+      "call_id": "fc-01M7CEJ99KPSQETB7DZ74EY2D6"
+    }
+  ],
+  "campaign_cap_usd": 300.0,
+  "pilot_reserved_usd": 10.0,
+  "analysis_reserved_usd": 10.0,
+  "status": "running",
+  "resumed": 1794640514.2361143
+}

@@ -7,8 +7,10 @@ Of its post-30k intervals, 3,386 passed the numerical premise audit and 70
 were unresolved. The constant ceiling exceeds QUILL in three valid Xavier
 runs. The tighter bound using the actual loss decrease is below 14.7% of
 QUILL for every valid interval. Observed RMS gamma stays below 12.8% of
-QUILL across all 3,456 trajectories. The full Adam sweep is running;
-longer-horizon and grid checks remain queued behind it.
+QUILL across all 3,456 trajectories. The matched Adam sweep also completed
+all 3,456 runs, but every post-30k interval violates a theorem premise.
+Adam's observed gamma reaches 60.3% of QUILL. The longer-horizon and grid
+checks are in progress after resuming an interrupted extension phase.
 
 **Table 1. Quantities used throughout this report.** Slopes use the physical
 input coordinate $x\in[-1,1]$.
@@ -193,7 +195,46 @@ The [status figure](gd_analysis/gd_status.png) includes all 3,456 runs.
   <figcaption>Running maxima K are summarized over the same finite-K trajectories at each horizon. Solid lines are medians and dotted lines maxima. These are summaries across targets and seeds, not confidence intervals. Larger K can coexist with a useful ceiling because the ceiling also depends on residual, width, and initial slopes.</figcaption>
 </figure>
 
-## Adam pilot and early primary results
+## Complete Adam evidence through 200k
+
+All 3,456 [primary Adam trajectories](adam_intervals.csv) completed 200k
+updates. Every trajectory has a detected premise failure in both the
+initialization–200k and 30k–200k intervals. None receives a theorem bound.
+There are no nonfinite trajectories. The
+[status figure](adam_analysis/adam_status.png) retains all six initialization
+families and all 576 runs per family.
+
+The median observed maximum RMS gamma is 0.02815 of QUILL, the 90th
+percentile is 0.22148, and the maximum is 0.60298. The largest value occurs
+for the narrow Gaussian, width 196, Xavier initialization, seed 2, and
+rate $10^{-4}$. Its RMS gamma grows from 0.10275 at initialization to
+11.07972 at 200k, compared with $\gamma_Q=18.375$. Native Adam therefore
+does exhibit substantial slope growth in this campaign, even though every
+recorded maximum remains below the matched construction reference.
+
+**Table 4. Complete Adam initialization coverage.** All intervals are
+30k–200k. Observed maxima include every run, irrespective of premise status.
+
+| Initialization | Premise failures / completed | Maximum observed $\gamma_{\mathrm{RMS}}/\gamma_Q$ |
+|---|---:|---:|
+| PyTorch default | 576 / 576 | 0.56470 |
+| Hidden $\times2$ | 576 / 576 | 0.55079 |
+| Hidden $\times4$ | 576 / 576 | 0.50526 |
+| Xavier | 576 / 576 | 0.60298 |
+| Xavier $\times5/3$ | 576 / 576 | 0.50904 |
+| Xavier $\times4$ | 576 / 576 | 0.50082 |
+
+In the [paired optimizer comparison](adam_analysis/optimizer_comparison.csv),
+Adam's observed maximum gamma exceeds GD's in 3,346 of 3,456 runs. The
+median paired Adam/GD ratio is 3.3267. This is a descriptive comparison
+over the fixed target and initialization matrix, with no inference beyond
+the recorded horizons. The conditional theorem is supported for the valid
+GD intervals; its assumptions do not support a corresponding Adam claim.
+
+<figure>
+  <img src="adam_analysis/optimizer_comparison.png" alt="Observed gamma for all 3456 matched Adam and GD runs, with no valid paired theorem ceilings" style="max-width: 100%;">
+  <figcaption>Each left-panel point matches the target, width, seed, initialization, and learning rate between optimizers over 30k–200k. Adam generally reaches larger RMS slopes. The diagonal denotes equal observed maxima. The right panel contains no bound points because every Adam interval has a detected premise failure; evaluating a formula after such a failure does not establish a bound.</figcaption>
+</figure>
 
 The [short Adam pilot](pilot_adam.json) passed FP64 checkpoint-continuation
 checks at all three widths. In the interval from initialization through
@@ -208,21 +249,41 @@ native Adam.
 | 705 | 16 | 11 |
 | 1409 | 16 | 14 |
 
-The [first collected primary Adam results](adam_intervals.csv) contain 80
-trajectories completed through 200k updates. All 80 post-30k intervals have
-detected premise failures, so none receives a theorem bound. Their largest
-observed RMS gamma is 0.07136 of the matched QUILL reference. This is an
-early, unbalanced subset containing default initialization at widths 705
-and 1409; the rest of the 3,456-run Adam matrix remains in progress.
+## Longer-horizon evidence collected before recovery
+
+The [saved longer-run GD measurements](long_gd_intervals.csv) contain 480
+trajectories through 500k updates and 432 through 1M, from the predetermined
+576-run continuation cohort. At 1M, 422 post-30k intervals are valid and
+10 are unresolved; there are no detected premise failures in this subset.
+The maximum observed RMS gamma is 0.13831 of QUILL. The largest valid
+loss-dependent bound is $V_T/\gamma_Q=0.21022$.
+
+One valid 1M interval has $U_T/\gamma_Q=1.35756$: moment9, width 196,
+Xavier $\times4$, seed 0, and rate $10^{-3}$. Its tighter bound is
+$V_T/\gamma_Q=0.02847$, and the observed maximum is 0.02219. This is
+additional evidence that the constant ceiling can lose usefulness as the
+audited horizon grows while the loss-dependent bound remains informative.
+
+<figure>
+  <img src="long_gd_analysis/gd_loss_budget.png" alt="Loss-dependent GD bounds for the incomplete 432-run one-million-step snapshot" style="max-width: 100%;">
+  <figcaption>The 30k–1M loss-dependent bounds remain below QUILL for all 422 valid intervals collected before recovery. The snapshot covers 432 of 576 planned continuations. Width 705 is especially incomplete; labels report valid over available runs, and zero available runs indicate missing evidence. The remaining runs are being resumed from saved checkpoints.</figcaption>
+</figure>
+
+The [checkpoint progress](long_gd_progress.json) records the exact partial
+coverage. These results must not be read as a completed continuation or
+grid study. No longer-run Adam or completed grid comparison has yet been
+incorporated into this report.
 
 ## Verification and numerical interpretation
 
-Eleven local checks passed: native GD/Adam agreement with PyTorch, agreement
+Fourteen local checks passed: native GD/Adam agreement with PyTorch, agreement
 with an independent NumPy gradient and running-maximum calculation,
 initializer pairing and target normalization, stationary states, deliberate
 descent failures, unresolved tiny gradients, restart semantics, and on-disk
 checkpoint continuation, independent saved-state diagnostics, and the
-phase-order, worker-limit, and budget gates. The H100 pilot passed at all
+phase-order, worker-limit, and budget gates. Recovery checks also verify
+that completed calls are skipped, live calls prevent a duplicate launch,
+and all prior reservations remain charged. The H100 pilot passed at all
 three widths. Its
 largest normalized slope-energy identity discrepancy was
 $2.47\times10^{-16}$, and its interrupted continuations matched the
@@ -275,20 +336,38 @@ Reservations use $0.00118492 per worker-second for an H100, four physical
 CPU cores, and 16 GiB of RAM at the
 [published Modal rates](https://modal.com/pricing), checked November 13, 2026.
 
-The [running Adam phase](https://modal.com/apps/kinematic-pretrain/main/ap-4VBfBJqp6twAk1a4Mjid0R)
-started after every GD worker completed. The
-[queued continuation/grid phase](https://modal.com/apps/kinematic-pretrain/main/ap-5O6pu6JniBGz93RTDM3vlY)
-waits for both primary phases, then receives only their unreserved budget
-allocations in addition to its original allocation. Waiting phases reserve
-no GPU time. A completed reservation remains fully charged in the ledger.
+The [completed Adam phase](https://modal.com/apps/kinematic-pretrain/main/ap-4VBfBJqp6twAk1a4Mjid0R)
+started after every GD worker completed. Its [ledger](ledger_adam.json)
+records $72.81 in reservations and all nine calls complete. Its measured
+worker runtimes imply $20.42 before orchestration and startup overhead.
 
-The [final numerical collection](https://modal.com/apps/kinematic-pretrain/main/ap-8pnl5SRrtTRF5W4EMdpOHV)
-is queued on CPU. It will preserve every recorded status, create the final
+The [original continuation/grid app](https://modal.com/apps/kinematic-pretrain/main/ap-5O6pu6JniBGz93RTDM3vlY)
+was interrupted. Logs record scheduling delays, two worker deadline
+cancellations, and cancellation of the coordinator. The exact cause of
+the coordinator cancellation is unresolved. The
+[ledger before recovery](ledger_extensions_before_resume.json) retained
+$20.09 in reservations, including its unfinished calls.
+
+The [resumed continuation/grid phase](https://modal.com/apps/kinematic-pretrain/main/ap-UlLXTYDmDusCuMUCiPNEpI)
+polls outstanding calls, skips the three completed bundles, and continues
+unfinished trajectories from the saved full training and audit state.
+The [first recovery ledger](ledger_extensions_recovery.json) preserves all
+old charges and records the new reservations. Its extension cap is $146.55,
+transferred from the primary phases' unreserved allocations; the total
+campaign cap remains $300. Each remaining longer-run call reserves up to
+7,100 seconds to allow for scheduling and checkpoint setup. At most four
+GPU workers run concurrently. Recovery code is committed as `8fb15026`;
+the numerical kernel hash is unchanged.
+
+The [replacement final numerical collection](https://modal.com/apps/kinematic-pretrain/main/ap-VySAZUON6jPVNtu9i8CxiN)
+is queued on CPU. Recovery and collection use detached app launches so
+that a local client disconnection does not stop the active remote function.
+Collection will preserve every recorded status, create the final
 CSV summaries and figures in the Volume's `gamma-20261113/analysis`
 directory, and download them to the local `completed` subdirectory.
-This inspected report describes complete primary GD and the Adam evidence
-identified above; later numerical artifacts do not automatically rewrite
-its interpretation.
+This inspected report describes the complete primary GD and Adam sweeps
+and the incomplete longer-run GD snapshot identified above. Later numerical
+artifacts do not automatically rewrite its interpretation.
 
 From an environment containing the pinned dependencies, use:
 
