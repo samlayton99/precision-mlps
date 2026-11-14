@@ -1,0 +1,177 @@
+{
+  "trajectories": 288,
+  "groups": [
+    {
+      "learning_rate": 0.01,
+      "initialization_scale": 1,
+      "unique_trajectories": 32,
+      "applicable": 32,
+      "ceilings_below_quill": 32,
+      "figure_endpoint_max_absolute_error": 0.0
+    },
+    {
+      "learning_rate": 0.01,
+      "initialization_scale": 2,
+      "unique_trajectories": 32,
+      "applicable": 32,
+      "ceilings_below_quill": 32,
+      "figure_endpoint_max_absolute_error": 0.0
+    },
+    {
+      "learning_rate": 0.01,
+      "initialization_scale": 4,
+      "unique_trajectories": 32,
+      "applicable": 32,
+      "ceilings_below_quill": 32,
+      "figure_endpoint_max_absolute_error": 0.0
+    },
+    {
+      "learning_rate": 0.001,
+      "initialization_scale": 1,
+      "unique_trajectories": 32,
+      "applicable": 32,
+      "ceilings_below_quill": 32,
+      "figure_endpoint_max_absolute_error": 0.0
+    },
+    {
+      "learning_rate": 0.001,
+      "initialization_scale": 2,
+      "unique_trajectories": 32,
+      "applicable": 32,
+      "ceilings_below_quill": 32,
+      "figure_endpoint_max_absolute_error": 0.0
+    },
+    {
+      "learning_rate": 0.001,
+      "initialization_scale": 4,
+      "unique_trajectories": 32,
+      "applicable": 32,
+      "ceilings_below_quill": 32,
+      "figure_endpoint_max_absolute_error": 4.440892098500626e-16
+    },
+    {
+      "learning_rate": 0.0001,
+      "initialization_scale": 1,
+      "unique_trajectories": 32,
+      "applicable": 32,
+      "ceilings_below_quill": 32,
+      "figure_endpoint_max_absolute_error": 0.0
+    },
+    {
+      "learning_rate": 0.0001,
+      "initialization_scale": 2,
+      "unique_trajectories": 32,
+      "applicable": 32,
+      "ceilings_below_quill": 32,
+      "figure_endpoint_max_absolute_error": 0.0
+    },
+    {
+      "learning_rate": 0.0001,
+      "initialization_scale": 4,
+      "unique_trajectories": 32,
+      "applicable": 32,
+      "ceilings_below_quill": 32,
+      "figure_endpoint_max_absolute_error": 4.440892098500626e-16
+    }
+  ],
+  "paired_seed": 0,
+  "width": 196,
+  "training_points": 1024,
+  "origin_state": 30000,
+  "endpoint_state": 400000,
+  "first_executed_update": 30000,
+  "last_executed_update": 399999,
+  "processed_updates": 106560000,
+  "stationary_updates": 0,
+  "failed_decrease_updates": 0,
+  "unresolved_updates": 0,
+  "audit_failures": 0,
+  "missing_trajectories": 0,
+  "nonfinite_trajectories": 0,
+  "backend_validation_runs_included": 0,
+  "all_sufficient_decrease": true,
+  "global_min_c": 0.9999351019803431,
+  "quill_RMS_reference": 18.375,
+  "ceilings_below_quill": 288,
+  "max_ceiling_formula_absolute_error": 1.7763568394002505e-15,
+  "ceiling_source": "Recorded per-trajectory FP64 value, independently checked against the stated formula",
+  "checkpoint_sources": [
+    {
+      "origin": "/Users/junmiaohu/Documents/Stanford/courses/CME391chris/precision-mlps/results/checkpoint_D_optimizers/expD34_readout_race/g4_gd_rms_seed0/runs/g0_modal/step_0030000.npz",
+      "endpoint": "/Users/junmiaohu/Documents/Stanford/courses/CME391chris/precision-mlps/results/checkpoint_D_optimizers/expD34_readout_race/g4_gd_rms_seed0/runs/g0_modal/step_0400000.npz"
+    },
+    {
+      "origin": "/Users/junmiaohu/Documents/Stanford/courses/CME391chris/precision-mlps/results/checkpoint_D_optimizers/expD34_readout_race/g4_gd_rms_seed0/runs/g0_slurm/step_0030000.npz",
+      "endpoint": "/Users/junmiaohu/Documents/Stanford/courses/CME391chris/precision-mlps/results/checkpoint_D_optimizers/expD34_readout_race/g4_gd_rms_seed0/runs/g0_slurm/step_0400000.npz"
+    },
+    {
+      "origin": "/Users/junmiaohu/Documents/Stanford/courses/CME391chris/precision-mlps/results/checkpoint_D_optimizers/expD34_readout_race/g4_gd_rms_seed0/runs/g1_modal/step_0030000.npz",
+      "endpoint": "/Users/junmiaohu/Documents/Stanford/courses/CME391chris/precision-mlps/results/checkpoint_D_optimizers/expD34_readout_race/g4_gd_rms_seed0/runs/g1_modal/step_0400000.npz"
+    },
+    {
+      "origin": "/Users/junmiaohu/Documents/Stanford/courses/CME391chris/precision-mlps/results/checkpoint_D_optimizers/expD34_readout_race/g4_gd_rms_seed0/runs/g1_slurm/step_0030000.npz",
+      "endpoint": "/Users/junmiaohu/Documents/Stanford/courses/CME391chris/precision-mlps/results/checkpoint_D_optimizers/expD34_readout_race/g4_gd_rms_seed0/runs/g1_slurm/step_0400000.npz"
+    },
+    {
+      "origin": "/Users/junmiaohu/Documents/Stanford/courses/CME391chris/precision-mlps/results/checkpoint_D_optimizers/expD34_readout_race/g4_gd_rms_seed0/runs/g2_modal/step_0030000.npz",
+      "endpoint": "/Users/junmiaohu/Documents/Stanford/courses/CME391chris/precision-mlps/results/checkpoint_D_optimizers/expD34_readout_race/g4_gd_rms_seed0/runs/g2_modal/step_0400000.npz"
+    },
+    {
+      "origin": "/Users/junmiaohu/Documents/Stanford/courses/CME391chris/precision-mlps/results/checkpoint_D_optimizers/expD34_readout_race/g4_gd_rms_seed0/runs/g2_slurm/step_0030000.npz",
+      "endpoint": "/Users/junmiaohu/Documents/Stanford/courses/CME391chris/precision-mlps/results/checkpoint_D_optimizers/expD34_readout_race/g4_gd_rms_seed0/runs/g2_slurm/step_0400000.npz"
+    },
+    {
+      "origin": "/Users/junmiaohu/Documents/Stanford/courses/CME391chris/precision-mlps/results/checkpoint_D_optimizers/expD34_readout_race/g4_gd_rms_seed0/runs/g3_modal/step_0030000.npz",
+      "endpoint": "/Users/junmiaohu/Documents/Stanford/courses/CME391chris/precision-mlps/results/checkpoint_D_optimizers/expD34_readout_race/g4_gd_rms_seed0/runs/g3_modal/step_0400000.npz"
+    },
+    {
+      "origin": "/Users/junmiaohu/Documents/Stanford/courses/CME391chris/precision-mlps/results/checkpoint_D_optimizers/expD34_readout_race/g4_gd_rms_seed0/runs/g3_slurm/step_0030000.npz",
+      "endpoint": "/Users/junmiaohu/Documents/Stanford/courses/CME391chris/precision-mlps/results/checkpoint_D_optimizers/expD34_readout_race/g4_gd_rms_seed0/runs/g3_slurm/step_0400000.npz"
+    },
+    {
+      "origin": "/Users/junmiaohu/Documents/Stanford/courses/CME391chris/precision-mlps/results/checkpoint_D_optimizers/expD34_readout_race/g4_gd_rms_seed0/runs/g4_modal/step_0030000.npz",
+      "endpoint": "/Users/junmiaohu/Documents/Stanford/courses/CME391chris/precision-mlps/results/checkpoint_D_optimizers/expD34_readout_race/g4_gd_rms_seed0/runs/g4_modal/step_0400000.npz"
+    },
+    {
+      "origin": "/Users/junmiaohu/Documents/Stanford/courses/CME391chris/precision-mlps/results/checkpoint_D_optimizers/expD34_readout_race/g4_gd_rms_seed0/runs/g4_slurm/step_0030000.npz",
+      "endpoint": "/Users/junmiaohu/Documents/Stanford/courses/CME391chris/precision-mlps/results/checkpoint_D_optimizers/expD34_readout_race/g4_gd_rms_seed0/runs/g4_slurm/step_0400000.npz"
+    },
+    {
+      "origin": "/Users/junmiaohu/Documents/Stanford/courses/CME391chris/precision-mlps/results/checkpoint_D_optimizers/expD34_readout_race/g4_gd_rms_seed0/runs/g5_modal/step_0030000.npz",
+      "endpoint": "/Users/junmiaohu/Documents/Stanford/courses/CME391chris/precision-mlps/results/checkpoint_D_optimizers/expD34_readout_race/g4_gd_rms_seed0/runs/g5_modal/step_0400000.npz"
+    },
+    {
+      "origin": "/Users/junmiaohu/Documents/Stanford/courses/CME391chris/precision-mlps/results/checkpoint_D_optimizers/expD34_readout_race/g4_gd_rms_seed0/runs/g5_slurm/step_0030000.npz",
+      "endpoint": "/Users/junmiaohu/Documents/Stanford/courses/CME391chris/precision-mlps/results/checkpoint_D_optimizers/expD34_readout_race/g4_gd_rms_seed0/runs/g5_slurm/step_0400000.npz"
+    },
+    {
+      "origin": "/Users/junmiaohu/Documents/Stanford/courses/CME391chris/precision-mlps/results/checkpoint_D_optimizers/expD34_readout_race/g4_gd_rms_seed0/runs/g6_modal/step_0030000.npz",
+      "endpoint": "/Users/junmiaohu/Documents/Stanford/courses/CME391chris/precision-mlps/results/checkpoint_D_optimizers/expD34_readout_race/g4_gd_rms_seed0/runs/g6_modal/step_0400000.npz"
+    },
+    {
+      "origin": "/Users/junmiaohu/Documents/Stanford/courses/CME391chris/precision-mlps/results/checkpoint_D_optimizers/expD34_readout_race/g4_gd_rms_seed0/runs/g6_slurm/step_0030000.npz",
+      "endpoint": "/Users/junmiaohu/Documents/Stanford/courses/CME391chris/precision-mlps/results/checkpoint_D_optimizers/expD34_readout_race/g4_gd_rms_seed0/runs/g6_slurm/step_0400000.npz"
+    },
+    {
+      "origin": "/Users/junmiaohu/Documents/Stanford/courses/CME391chris/precision-mlps/results/checkpoint_D_optimizers/expD34_readout_race/g4_gd_rms_seed0/runs/g7_modal/step_0030000.npz",
+      "endpoint": "/Users/junmiaohu/Documents/Stanford/courses/CME391chris/precision-mlps/results/checkpoint_D_optimizers/expD34_readout_race/g4_gd_rms_seed0/runs/g7_modal/step_0400000.npz"
+    },
+    {
+      "origin": "/Users/junmiaohu/Documents/Stanford/courses/CME391chris/precision-mlps/results/checkpoint_D_optimizers/expD34_readout_race/g4_gd_rms_seed0/runs/g7_slurm/step_0030000.npz",
+      "endpoint": "/Users/junmiaohu/Documents/Stanford/courses/CME391chris/precision-mlps/results/checkpoint_D_optimizers/expD34_readout_race/g4_gd_rms_seed0/runs/g7_slurm/step_0400000.npz"
+    },
+    {
+      "origin": "/Users/junmiaohu/Documents/Stanford/courses/CME391chris/precision-mlps/results/checkpoint_D_optimizers/expD34_readout_race/g4_gd_rms_seed0/runs/g8_modal/step_0030000.npz",
+      "endpoint": "/Users/junmiaohu/Documents/Stanford/courses/CME391chris/precision-mlps/results/checkpoint_D_optimizers/expD34_readout_race/g4_gd_rms_seed0/runs/g8_modal/step_0400000.npz"
+    },
+    {
+      "origin": "/Users/junmiaohu/Documents/Stanford/courses/CME391chris/precision-mlps/results/checkpoint_D_optimizers/expD34_readout_race/g4_gd_rms_seed0/runs/g8_slurm/step_0030000.npz",
+      "endpoint": "/Users/junmiaohu/Documents/Stanford/courses/CME391chris/precision-mlps/results/checkpoint_D_optimizers/expD34_readout_race/g4_gd_rms_seed0/runs/g8_slurm/step_0400000.npz"
+    }
+  ],
+  "figure_sources": [
+    "/Users/junmiaohu/Documents/Stanford/courses/CME391chris/precision-mlps/results/checkpoint_D_optimizers/expD34_readout_race/g4_gd_rms_seed0/group_quantiles.npz",
+    "/Users/junmiaohu/Documents/Stanford/courses/CME391chris/precision-mlps/results/checkpoint_D_optimizers/expD34_readout_race/g4_gd_rms_seed0/group_curves.npz",
+    "/Users/junmiaohu/Documents/Stanford/courses/CME391chris/precision-mlps/results/checkpoint_D_optimizers/expD34_readout_race/g4_gd_rms_seed0/summary.json"
+  ]
+}
