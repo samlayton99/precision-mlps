@@ -69,6 +69,23 @@ Nonnegativity of the terminal loss and residual gives the constant ceiling.
 If $E_n=0$, squared loss has $g_n=0$; the premises permit only a stationary
 update at that point. This proves the endpoint case as well.
 
+For a completed interval, the loss-dependent expression at its final update
+also bounds **every earlier slope norm in that interval**. In fact, loss
+monotonicity makes its right-hand side nondecreasing in $t$. Thus
+
+$$
+\max_{n_0\le t\le T}\gamma_{\mathrm{RMS},t}
+\le V_T:=\sqrt{\gamma_{\mathrm{RMS},n_0}^2+
+\frac{4K_T(E_{n_0}-E_T)+2\eta C_T(L_{n_0}-L_T)}{W}}
+\le U_T,
+$$
+
+where $U_T$ is the constant ceiling displayed above. Both statements use the
+same checked premises and interval maxima. $V_T$ retains the actual loss
+decrease; $U_T$ replaces it by the entire remaining loss budget. The
+experiment reports both, including cases where $U_T$ exceeds the QUILL
+reference. Neither statement extrapolates beyond the audited interval.
+
 ## GD and Adam specializations
 
 For GD, $d_n=g_n$ and $a_n=\|g_n\|^2$. Taking $C=1$ gives exactly the

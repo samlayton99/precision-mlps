@@ -2,12 +2,13 @@
 
 This study asks whether a conditional upper bound on the learned RMS slope
 remains well below the QUILL construction scale across initialization and
-training choices. The GD campaign is running. In the first collected subset
-of 448 trajectories completed through 200k updates, all post-30k intervals
-passed the numerical premise audit. Their constant ceilings were between
-0.45% and 27.0% of the construction reference, with a median of 6.4%.
+training choices. The GD campaign is running. Among 1,520 trajectories
+collected through 200k updates, 1,508 post-30k intervals passed the numerical
+premise audit and 12 were unresolved. The constant ceiling exceeds QUILL
+in one valid Xavier run. The tighter bound using the actual loss decrease
+is below 14.5% of QUILL for every valid interval collected so far.
 These are interim results from an incomplete, unbalanced subset of the
-5,760-run GD matrix. Adam and the longer-horizon checks remain pending.
+3,456-run GD matrix. Adam and the longer-horizon checks remain pending.
 
 **Table 1. Quantities used throughout this report.** Slopes use the physical
 input coordinate $x\in[-1,1]$.
@@ -20,6 +21,7 @@ input coordinate $x\in[-1,1]$.
 | $E$ | $\sqrt{2L}$, the training residual RMS |
 | $K_T$ | Largest measured gradient-direction ratio over the audited interval |
 | $U_T$ | Constant RMS-slope ceiling for that interval |
+| $V_T$ | RMS-slope bound retaining the actual loss decrease over the interval |
 | $\gamma_Q$ | Explicit QUILL construction reference $N/8$ |
 | Valid | Every update passed the numerical premises, with no unresolved check |
 | Unresolved | At least one premise could not be distinguished from FP64 rounding |
@@ -45,8 +47,19 @@ $$
 
 The primary interval starts at $n_0=30{,}000$, matching the note's restart
 convention. A separate audit starts at initialization. The experiment also
-evaluates the tighter endpoint expression using the actual loss decrease.
-The constant ceiling bounds the whole audited interval if its premises hold.
+evaluates
+
+$$
+V_T=\sqrt{\gamma_{\mathrm{RMS},n_0}^2+
+\frac{4K_T(E_{n_0}-E_T)+2\eta(L_{n_0}-L_T)}{W}}.
+$$
+
+Loss monotonicity means this final-time expression bounds every earlier
+RMS slope in the same audited interval. Thus
+$\max_{n_0\le t\le T}\gamma_{\mathrm{RMS},t}\le V_T\le U_T$ when the
+premises hold. The distinction matters: $U_T$ allocates the entire remaining
+loss, whereas $V_T$ uses only the loss actually spent during the interval.
+Neither use of a measured $K_T$ extrapolates beyond the audited horizon.
 
 There is no globally fitted $K$ and no tuning of this constant to secure a
 desired outcome. The measured $K_T$ is the smallest admissible constant for
@@ -69,11 +82,14 @@ samples. Each target is normalized to unit RMS on that training grid.
 There is no stochastic layer or separate inference intervention. This is
 a study of training dynamics, with no held-out accuracy claim.
 
-The full primary matrix is 32 targets, three widths, six initializations,
-five seeds, and two learning rates: 5,760 trajectories per optimizer. The
+The launched primary matrix is 32 targets, three widths, six initializations,
+three seeds, and two learning rates: 3,456 trajectories per optimizer. The
 constant rates are $10^{-4}$ and $10^{-3}$, with 200k updates per trajectory.
 Adam uses $(\beta_1,\beta_2)=(0.9,0.999)$, $\epsilon=10^{-8}$, and no weight
 decay. Bound restarts preserve all model and optimizer state.
+
+The predeclared budget gate selects five, three, or one paired seeds from
+pilot timings with an Adam allowance. It selected three before submission.
 
 The initializations are genuine FP64 PyTorch Linear defaults; the same draw
 with slopes and hidden biases scaled by two or four; the paper's Xavier
@@ -110,21 +126,34 @@ $10^{-3}$. It retains the original target normalization.
 
 ## Interim GD evidence
 
-The currently collected 448 complete trajectories have no detected premise
-failures or unresolved checks over 30k–200k. Every evaluated ceiling is
-below its construction reference. The largest ratio is 0.26974, for the
-Bessel target at width 196, seed 0, default initialization, and rate
-$10^{-3}$. Its $K_T$ is 1219.48, illustrating why exceeding the note's
-shared constant does not itself make a run's bound uninformative.
+Of the currently collected 1,520 complete trajectories, 1,508 have valid
+30k–200k intervals and 12 are unresolved because the predicted decrease is
+too small for the FP64 difference-of-losses check. No resolved premise
+failure has been detected in this subset. Of the valid intervals, 1,507
+have $U_T<\gamma_Q$. Their median $U_T/\gamma_Q$ is 0.0340.
 
-The largest observed RMS slope in this subset is 12.62% of its reference.
-The maximum measured endpoint slope minus its loss-dependent bound is
-$-3.33\times10^{-7}$. Coverage is still incomplete across both seeds and
-initializations, so these values do not describe the complete campaign.
+The exception is moment5, width 196, seed 1, Xavier initialization, and
+rate $10^{-3}$. Its $K_T=54{,}439.39$ gives $U_T=31.0188$, above the
+reference $18.375$. Its residual RMS decreases only from 0.8660229471 to
+0.8660229321. Retaining this small decrease gives $V_T=0.0970847$, while
+the observed RMS slope reaches 0.0970416. This is an informative bound on
+the recorded interval even though the full remaining-loss ceiling is loose.
+
+Across all 1,508 valid intervals, $V_T/\gamma_Q$ ranges from 0.000813 to
+0.144235, with median 0.01808. The largest observed RMS slope in the full
+1,520-run subset is 0.12615 of its reference. The maximum measured endpoint
+slope minus its loss-dependent bound is $-2.88\times10^{-7}$.
+Coverage is still incomplete across seeds and initializations, so these
+values do not describe the complete campaign.
 
 <figure>
   <img src="gd_analysis/gd_ceilings.png" alt="Interim GD slope ceilings relative to QUILL at three widths, with valid and available run counts" style="max-width: 100%;">
   <figcaption>Interim 30k–200k intervals. Colored points show valid constant ceilings divided by the matched QUILL reference. Black marks show median observed maximum RMS slopes. The dashed line is the reference scale. Labels expose the incomplete coverage.</figcaption>
+</figure>
+
+<figure>
+  <img src="gd_analysis/gd_loss_budget.png" alt="GD bounds retaining the measured loss decrease, relative to QUILL at three widths" style="max-width: 100%;">
+  <figcaption>The loss-dependent bound V remains below the reference in every valid interval collected so far. It bounds the maximum RMS slope over the entire recorded interval. Its tighter value is especially consequential when the residual barely decreases after the restart. Unresolved intervals are excluded from bound dots and retained in the displayed denominators.</figcaption>
 </figure>
 
 <figure>
@@ -168,7 +197,7 @@ uses at most four H100 workers. The total authorized cap is $300, allocated
 as $120 each for primary GD and Adam, $40 for continuations/grid checks,
 and $20 for pilot and analysis overhead. Reservations are recorded before
 submitting calls and are not refunded automatically. The pilot estimated
-$67.49 for the primary GD computation before overhead; this is not an invoice.
+$40.50 for the three-seed GD computation before overhead; this is not an invoice.
 
 From an environment containing the pinned dependencies, use:
 

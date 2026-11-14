@@ -36,6 +36,7 @@ def test_native_updates_and_resume(adam):
     a1 = whole['p'][0, :5]@whole['p'][0, :5]
     e0, e1 = np.sqrt(2*s['loss'][0]), np.sqrt(2*whole['loss'][0])
     assert a1 <= a0+4*whole['K'][0, 0]*(e0-e1)+.002*whole['C'][0, 0]*(s['loss'][0]-whole['loss'][0])+1e-13
+    assert whole['max_gamma2'][0, 0] <= a0+4*whole['K'][0, 0]*(e0-e1)+.002*whole['C'][0, 0]*(s['loss'][0]-whole['loss'][0])+1e-13
 
 
 def test_pairing_targets_and_reference_widths():

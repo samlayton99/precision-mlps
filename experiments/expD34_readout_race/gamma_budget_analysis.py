@@ -57,6 +57,7 @@ def collect(root):
                                 ceiling_ratio=float(ceiling/case['gamma_quill']),
                                 max_gamma_ratio=float(np.sqrt(value('max_gamma2')/case['width'])/case['gamma_quill']),
                                 failed_step=failed)
+                            row['loss_budget_ratio'] = row['endpoint_bound']/case['gamma_quill']
                             for key in ('k_step', 'first_bad', 'first_unknown', 'bad_count', 'unknown_count',
                                         'checked', 'min_slack', 'min_descent_ratio', 'max_identity'):
                                 row[key] = value(key)
@@ -83,6 +84,7 @@ def load_rows(path):
                 row[key] = row[key] == 'True'
             elif key not in string:
                 row[key] = float(row[key])
+        row['loss_budget_ratio'] = row['endpoint_bound']/row['gamma_quill']
     return rows
 
 
@@ -96,7 +98,7 @@ def statistics(rows):
         row = dict(optimizer=optimizer, step=step, restart=restart, width=width, initialization=family,
                    runs=len(selected), valid=len(valid), below_quill=sum(r['ceiling_ratio'] < 1 for r in valid),
                    **{s: sum(r['status'] == s for r in selected) for s in ('premise_failed', 'unresolved', 'nonfinite')})
-        for field in ('K', 'ceiling_ratio', 'max_gamma_ratio'):
+        for field in ('K', 'ceiling_ratio', 'loss_budget_ratio', 'max_gamma_ratio'):
             values = [r[field] for r in valid]
             row[field+'_median'] = float(np.median(values)) if values else None
             row[field+'_max'] = float(max(values)) if values else None
@@ -114,30 +116,33 @@ def plot(rows, output, horizon=200000, restart=30000):
         return
     optimizer = primary[0]['optimizer']
     colors = plt.cm.tab10(np.arange(6))
-    fig, axes = plt.subplots(1, 3, figsize=(13, 4.4), sharey=True)
-    rng = np.random.default_rng(0)
-    for ax, width in zip(axes, b.WIDTHS):
-        counts = []
-        for j, family in enumerate(b.INITS):
-            all_rows = [r for r in primary if r['width'] == width and r['initialization'] == family]
-            selected = [r for r in all_rows if r['bound_valid']]
-            counts.append(f'{len(selected)}/{len(all_rows)}')
-            if selected:
-                pos = j+rng.uniform(-.13, .13, len(selected))
-                ax.scatter(pos, [r['ceiling_ratio'] for r in selected], s=9, color=colors[j], alpha=.35)
-            if all_rows:
-                ax.scatter(j, np.median([r['max_gamma_ratio'] for r in all_rows]), marker='_', s=160, color='black', zorder=3)
-        ax.axhline(1, color='black', linestyle='--', linewidth=1)
-        ax.set(yscale='log', title=f'Width {width}', xticks=range(6),
-               xticklabels=[f'{f}\n{c}' for f, c in zip(LABELS, counts)])
-        ax.tick_params(axis='x', rotation=55, labelsize=8)
-        ax.grid(axis='y', alpha=.2)
-    axes[0].set_ylabel('Slope scale / QUILL reference')
-    fig.suptitle(f'{optimizer.upper()}: valid ceilings (dots), observed median maxima (black marks)\n'
-                 f'{restart/1000:g}k–{horizon/1000:g}k; labels give valid / available runs')
-    fig.tight_layout()
-    fig.savefig(output/f'{optimizer}_ceilings.png', dpi=180)
-    plt.close(fig)
+    for field, title, suffix in (
+        ('ceiling_ratio', 'Constant ceilings', 'ceilings'),
+        ('loss_budget_ratio', 'Bounds using the actual loss decrease', 'loss_budget')):
+        fig, axes = plt.subplots(1, 3, figsize=(13, 4.4), sharey=True)
+        rng = np.random.default_rng(0)
+        for ax, width in zip(axes, b.WIDTHS):
+            counts = []
+            for j, family in enumerate(b.INITS):
+                all_rows = [r for r in primary if r['width'] == width and r['initialization'] == family]
+                selected = [r for r in all_rows if r['bound_valid']]
+                counts.append(f'{len(selected)}/{len(all_rows)}')
+                if selected:
+                    pos = j+rng.uniform(-.13, .13, len(selected))
+                    ax.scatter(pos, [r[field] for r in selected], s=9, color=colors[j], alpha=.35)
+                if all_rows:
+                    ax.scatter(j, np.median([r['max_gamma_ratio'] for r in all_rows]), marker='_', s=160, color='black', zorder=3)
+            ax.axhline(1, color='black', linestyle='--', linewidth=1)
+            ax.set(yscale='log', title=f'Width {width}', xticks=range(6),
+                   xticklabels=[f'{f}\n{c}' for f, c in zip(LABELS, counts)])
+            ax.tick_params(axis='x', rotation=55, labelsize=8)
+            ax.grid(axis='y', alpha=.2)
+        axes[0].set_ylabel('Slope scale / QUILL reference')
+        fig.suptitle(f'{optimizer.upper()}: {title} (dots), observed median maxima (black marks)\n'
+                     f'{restart/1000:g}k–{horizon/1000:g}k; labels give valid / available runs')
+        fig.tight_layout()
+        fig.savefig(output/f'{optimizer}_{suffix}.png', dpi=180)
+        plt.close(fig)
 
     fig, ax = plt.subplots(figsize=(9, 4.5))
     categories = ('valid_below', 'valid_above', 'unresolved', 'premise_failed', 'nonfinite')
@@ -222,6 +227,7 @@ def paired_comparison(rows, reference, output, horizon=200000, restart=30000, gr
             comparison_status=row['status'], reference_status=ref['status'],
             comparison_max_gamma_ratio=row['max_gamma_ratio'], reference_max_gamma_ratio=ref['max_gamma_ratio'],
             comparison_ceiling_ratio=row['ceiling_ratio'], reference_ceiling_ratio=ref['ceiling_ratio'],
+            comparison_loss_budget_ratio=row['loss_budget_ratio'], reference_loss_budget_ratio=ref['loss_budget_ratio'],
             comparison_K=row['K'], reference_K=ref['K'],
             comparison_valid=row['bound_valid'], reference_valid=ref['bound_valid']))
     name = 'grid_comparison' if grid else 'optimizer_comparison'
