@@ -104,12 +104,12 @@ def statistics(rows):
     return output
 
 
-def plot(rows, output):
+def plot(rows, output, horizon=200000, restart=30000):
     import matplotlib
     matplotlib.use('Agg')
     import matplotlib.pyplot as plt
     output = Path(output)
-    primary = [r for r in rows if r['restart'] == 30000 and r['step'] == 200000]
+    primary = [r for r in rows if r['restart'] == restart and r['step'] == horizon]
     if not primary:
         return
     optimizer = primary[0]['optimizer']
@@ -134,7 +134,7 @@ def plot(rows, output):
         ax.grid(axis='y', alpha=.2)
     axes[0].set_ylabel('Slope scale / QUILL reference')
     fig.suptitle(f'{optimizer.upper()}: valid ceilings (dots), observed median maxima (black marks)\n'
-                 '30k–200k; labels give valid / available runs')
+                 f'{restart/1000:g}k–{horizon/1000:g}k; labels give valid / available runs')
     fig.tight_layout()
     fig.savefig(output/f'{optimizer}_ceilings.png', dpi=180)
     plt.close(fig)
@@ -162,21 +162,22 @@ def plot(rows, output):
     for ax, width in zip(axes, b.WIDTHS):
         for j, family in enumerate(b.INITS):
             medians, maxima, hs = [], [], []
-            for horizon in (50000, 100000, 200000):
-                selected = [r['K'] for r in matched if r['restart'] == 30000 and r['step'] == horizon
+            horizons = [h for h in HORIZONS if restart < h <= horizon]
+            for h in horizons:
+                selected = [r['K'] for r in matched if r['restart'] == restart and r['step'] == h
                             and r['width'] == width and r['initialization'] == family and np.isfinite(r['K'])]
                 if selected:
-                    hs.append(horizon); medians.append(np.median(selected)); maxima.append(max(selected))
+                    hs.append(h); medians.append(np.median(selected)); maxima.append(max(selected))
             if hs:
                 ax.plot(hs, medians, 'o-', color=colors[j], label=LABELS[j])
                 ax.plot(hs, maxima, ':', color=colors[j], alpha=.7)
         ax.set(title=f'Width {width}', xlabel=f'{optimizer.upper()} update', yscale='symlog',
-               xticks=(50000, 100000, 200000), xticklabels=('50k', '100k', '200k'))
+               xticks=horizons, xticklabels=[f'{h/1000:g}k' for h in horizons])
         ax.grid(alpha=.2)
     axes[0].set_ylabel(r'Measured $K_T$ (solid median, dotted maximum)')
     handles, labels = axes[0].get_legend_handles_labels()
     fig.legend(handles, labels, loc='upper center', bbox_to_anchor=(.5, .91), ncol=6, fontsize=8)
-    fig.suptitle('Matched trajectories with finite K through 200k', y=.99)
+    fig.suptitle(f'Matched trajectories with finite K through {horizon/1000:g}k', y=.99)
     fig.subplots_adjust(left=.08, right=.99, bottom=.15, top=.74, wspace=.12)
     fig.savefig(output/f'{optimizer}_K_horizons.png', dpi=180, bbox_inches='tight'); plt.close(fig)
 
@@ -199,18 +200,81 @@ def plot(rows, output):
         fig.tight_layout(); fig.savefig(output/f'{optimizer}_K_coverage.png', dpi=180); plt.close(fig)
 
 
+def paired_comparison(rows, reference, output, horizon=200000, restart=30000, grid=False):
+    """Compare matched experiments; a GD reference never becomes an Adam bound."""
+    import matplotlib
+    matplotlib.use('Agg')
+    import matplotlib.pyplot as plt
+    fields = ('width', 'seed', 'initialization', 'target', 'eta')
+    fields += ('optimizer',) if grid else ('samples',)
+    def key(row):
+        return tuple(row[k] for k in fields)
+    selected = [r for r in rows if r['step'] == horizon and r['restart'] == restart]
+    base = {key(r): r for r in reference if r['step'] == horizon and r['restart'] == restart}
+    pairs = [(r, base[key(r)]) for r in selected if key(r) in base]
+    if not pairs:
+        return
+    evidence = []
+    for row, ref in pairs:
+        evidence.append(dict(**{k: row[k] for k in fields}, step=horizon, restart=restart,
+            comparison_optimizer=row['optimizer'], reference_optimizer=ref['optimizer'],
+            comparison_samples=row['samples'], reference_samples=ref['samples'],
+            comparison_status=row['status'], reference_status=ref['status'],
+            comparison_max_gamma_ratio=row['max_gamma_ratio'], reference_max_gamma_ratio=ref['max_gamma_ratio'],
+            comparison_ceiling_ratio=row['ceiling_ratio'], reference_ceiling_ratio=ref['ceiling_ratio'],
+            comparison_K=row['K'], reference_K=ref['K'],
+            comparison_valid=row['bound_valid'], reference_valid=ref['bound_valid']))
+    name = 'grid_comparison' if grid else 'optimizer_comparison'
+    write_csv(Path(output)/f'{name}.csv', evidence)
+    fig, axes = plt.subplots(1, 2, figsize=(11, 4.5))
+    colors = plt.cm.tab10(np.arange(3))
+    for width, color in zip(b.WIDTHS, colors):
+        group = [(r, ref) for r, ref in pairs if r['width'] == width]
+        if not group:
+            continue
+        axes[0].scatter([ref['max_gamma_ratio'] for r, ref in group],
+                        [r['max_gamma_ratio'] for r, ref in group],
+                        s=16, alpha=.6, color=color, label=f'Width {width}')
+        valid = [(r, ref) for r, ref in group if r['bound_valid'] and ref['bound_valid']]
+        if valid:
+            axes[1].scatter([ref['ceiling_ratio'] for r, ref in valid],
+                            [r['ceiling_ratio'] for r, ref in valid], s=16, alpha=.6, color=color)
+    valid_count = sum(r['bound_valid'] and ref['bound_valid'] for r, ref in pairs)
+    labels = ('1,024 samples', '2,048 samples') if grid else ('GD', 'Adam')
+    for ax, quantity in zip(axes, ('Observed maximum RMS slope / QUILL', 'Valid ceiling / QUILL')):
+        ax.set(xscale='log', yscale='log', xlabel=f'{labels[0]}: {quantity}', ylabel=f'{labels[1]}: {quantity}')
+        limits = [*ax.get_xlim(), *ax.get_ylim(), 1.]
+        lo, hi = max(min(limits), 1e-8), max(limits)
+        ax.plot([lo, hi], [lo, hi], ':', color='gray', linewidth=1)
+        ax.axhline(1, color='gray', linewidth=.6); ax.axvline(1, color='gray', linewidth=.6)
+        ax.set(xlim=(lo, hi), ylim=(lo, hi)); ax.grid(alpha=.15)
+    axes[0].set_title(f'All {len(pairs)} matched runs')
+    axes[1].set_title(f'Both intervals valid: {valid_count}/{len(pairs)}')
+    axes[0].legend(fontsize=8)
+    fig.suptitle(f'{restart/1000:g}k–{horizon/1000:g}k; '
+                 + ('same target normalization' if grid else 'each bound uses its own optimizer premises'))
+    fig.tight_layout(); fig.savefig(Path(output)/f'{name}.png', dpi=180); plt.close(fig)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--input', type=Path, required=True)
     parser.add_argument('--output', type=Path, required=True)
+    parser.add_argument('--horizon', type=int, default=200000, choices=HORIZONS)
+    parser.add_argument('--restart', type=int, default=30000, choices=b.RESTARTS)
+    parser.add_argument('--reference-input', type=Path, help='Matched GD data for an Adam comparison')
+    parser.add_argument('--coarse-input', type=Path, help='Matched 1,024-sample data for a grid comparison')
     args = parser.parse_args()
     rows = load_rows(args.input)
     args.output.mkdir(parents=True, exist_ok=True)
     stats = statistics(rows)
     write_csv(args.output/'group_summary.csv', stats)
-    plot(rows, args.output)
-    final = [r for r in rows if r['restart'] == 30000 and r['step'] == 200000]
-    print(json.dumps(dict(runs_at_200k=len(final), statuses=dict(Counter(r['status'] for r in final)),
+    plot(rows, args.output, args.horizon, args.restart)
+    for path, grid in ((args.reference_input, False), (args.coarse_input, True)):
+        if path:
+            paired_comparison(rows, load_rows(path), args.output, args.horizon, args.restart, grid=grid)
+    final = [r for r in rows if r['restart'] == args.restart and r['step'] == args.horizon]
+    print(json.dumps(dict(horizon=args.horizon, restart=args.restart, runs=len(final), statuses=dict(Counter(r['status'] for r in final)),
                          valid_below_quill=sum(r['bound_valid'] and r['ceiling_ratio'] < 1 for r in final))))
 
 
