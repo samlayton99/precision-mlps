@@ -2,13 +2,13 @@
 
 This study asks whether a conditional upper bound on the learned RMS slope
 remains well below the QUILL construction scale across initialization and
-training choices. The GD campaign is running. Among 1,520 trajectories
-collected through 200k updates, 1,508 post-30k intervals passed the numerical
-premise audit and 12 were unresolved. The constant ceiling exceeds QUILL
-in one valid Xavier run. The tighter bound using the actual loss decrease
-is below 14.5% of QUILL for every valid interval collected so far.
-These are interim results from an incomplete, unbalanced subset of the
-3,456-run GD matrix. Adam and the longer-horizon checks are queued behind GD.
+training choices. The complete 3,456-run GD sweep reached 200k updates.
+Of its post-30k intervals, 3,386 passed the numerical premise audit and 70
+were unresolved. The constant ceiling exceeds QUILL in three valid Xavier
+runs. The tighter bound using the actual loss decrease is below 14.7% of
+QUILL for every valid interval. Observed RMS gamma stays below 12.8% of
+QUILL across all 3,456 trajectories. The full Adam sweep is running;
+longer-horizon and grid checks remain queued behind it.
 
 **Table 1. Quantities used throughout this report.** Slopes use the physical
 input coordinate $x\in[-1,1]$.
@@ -72,8 +72,8 @@ The [general-direction proof](../../../../experiments/expD34_readout_race/gamma_
 also covers Adam conditionally. It uses the actual bias-corrected Adam
 direction, checks its alignment with the gradient and sufficient decrease,
 and includes a measured coefficient for the squared slope step. The proof
-was completed and checked within the 30-minute limit. The empirical
-applicability of those additional conditions remains to be measured.
+was completed and checked within the 30-minute limit. Those additional
+conditions are audited in the Adam runs reported below.
 
 ## Training protocol
 
@@ -125,15 +125,30 @@ The grid check doubles the sample count for mixed sine, step_right, and
 Airy at widths 196 and 1409, seed 0, all six initializations, and rate
 $10^{-3}$. It retains the original target normalization.
 
-## Interim GD evidence
+## Complete GD evidence through 200k
 
-Of the currently collected 1,520 complete trajectories, 1,508 have valid
-30k–200k intervals and 12 are unresolved because the predicted decrease is
-too small for the FP64 difference-of-losses check. No resolved premise
-failure has been detected in this subset. Of the valid intervals, 1,507
-have $U_T<\gamma_Q$. Their median $U_T/\gamma_Q$ is 0.0340.
+Of the 3,456 trajectories, 3,386 have valid 30k–200k intervals and 70 are
+unresolved because the predicted decrease is too small for the FP64
+difference-of-losses check. There are no resolved premise failures or
+nonfinite trajectories. Of the valid intervals, 3,383 have
+$U_T<\gamma_Q$. The median $U_T/\gamma_Q$ across valid intervals is 0.01831.
 
-The exception is moment5, width 196, seed 1, Xavier initialization, and
+**Table 3. Initialization coverage and maximum post-30k bounds.** Each
+setting has all 576 planned trajectories. Bound columns use only valid
+intervals; the observed-gamma column includes every trajectory.
+
+| Initialization | Valid / completed | Maximum $U_T/\gamma_Q$ | Maximum $V_T/\gamma_Q$ | Maximum observed $\gamma_{\mathrm{RMS}}/\gamma_Q$ |
+|---|---:|---:|---:|---:|
+| PyTorch default | 576 / 576 | 0.2918 | 0.06793 | 0.04055 |
+| Hidden $\times2$ | 576 / 576 | 0.2323 | 0.11536 | 0.07179 |
+| Hidden $\times4$ | 576 / 576 | 0.2499 | 0.14647 | 0.12755 |
+| Xavier | 523 / 576 | 1.6881 | 0.04404 | 0.01970 |
+| Xavier $\times5/3$ | 559 / 576 | 0.4558 | 0.05501 | 0.02508 |
+| Xavier $\times4$ | 576 / 576 | 0.3931 | 0.06471 | 0.03535 |
+
+All three constant-ceiling exceptions use moment5, width 196, and Xavier
+initialization: seed 1 at rate $10^{-3}$ and seed 2 at both rates.
+The largest exception is seed 1 at
 rate $10^{-3}$. Its $K_T=54{,}439.39$ gives $U_T=31.0188$, above the
 reference $18.375$. Its residual RMS decreases only from 0.8660229471 to
 0.8660229321. Retaining this small decrease gives $V_T=0.0970847$, while
@@ -151,22 +166,26 @@ inequality already present in the supplied note.
   <figcaption>The moment5 counterexample and its initialization controls, chosen after inspecting the broad sweep. Left: the constant ceiling U. Right: observed RMS gamma and the stronger bound V from the same theorem. Both panels use the same scale and the dashed QUILL reference. All six post-30k intervals pass the numerical premises. Some bound and observed curves nearly coincide. The 1k plotting cadence summarizes an audit performed at every update.</figcaption>
 </figure>
 
-Across all 1,508 valid intervals, $V_T/\gamma_Q$ ranges from 0.000813 to
-0.144235, with median 0.01808. The largest observed RMS slope in the full
-1,520-run subset is 0.12615 of its reference. No measured interval maximum
-exceeds $V_T$; the closest margin is $-1.65\times10^{-14}$ in RMS-slope units.
-Coverage is still incomplete across seeds and initializations, so these
-values do not describe the complete campaign.
-The [status figure](gd_analysis/gd_status.png) includes all available runs.
+Across all 3,386 valid post-30k intervals, $V_T/\gamma_Q$ ranges from
+0.000290 to 0.146470, with median 0.009188. The largest observed RMS slope
+across all 3,456 trajectories is 0.127546 of its reference. No measured
+interval maximum exceeds $V_T$; the closest margin is
+$-2.96\times10^{-15}$ in RMS-slope units.
+
+The separate audit from initialization has the same valid/unresolved
+counts. Its largest loss-dependent bound is $V_T/\gamma_Q=0.51414$, and
+its largest constant ceiling is $U_T/\gamma_Q=1.84087$. Thus the stronger
+bound remains below QUILL for every valid full-training interval as well.
+The [status figure](gd_analysis/gd_status.png) includes all 3,456 runs.
 
 <figure>
-  <img src="gd_analysis/gd_ceilings.png" alt="Interim GD slope ceilings relative to QUILL at three widths, with valid and available run counts" style="max-width: 100%;">
-  <figcaption>Interim 30k–200k intervals. Colored points show valid constant ceilings divided by the matched QUILL reference. Black marks show median observed maximum RMS slopes. The dashed line is the reference scale. Labels expose the incomplete coverage.</figcaption>
+  <img src="gd_analysis/gd_ceilings.png" alt="Complete GD slope ceilings relative to QUILL at three widths, with valid and total run counts" style="max-width: 100%;">
+  <figcaption>All 3,456 completed 30k–200k intervals. Colored points show valid constant ceilings divided by the matched QUILL reference. Black marks show median observed maximum RMS slopes. The dashed line is the reference scale. Labels give valid intervals over the full counts.</figcaption>
 </figure>
 
 <figure>
   <img src="gd_analysis/gd_loss_budget.png" alt="GD bounds retaining the measured loss decrease, relative to QUILL at three widths" style="max-width: 100%;">
-  <figcaption>The loss-dependent bound V remains below the reference in every valid interval collected so far. It bounds the maximum RMS slope over the entire recorded interval. Its tighter value is especially consequential when the residual barely decreases after the restart. Unresolved intervals are excluded from bound dots and retained in the displayed denominators.</figcaption>
+  <figcaption>The loss-dependent bound V remains below the reference in every valid interval in the complete GD sweep. It bounds the maximum RMS slope over the entire recorded interval. Its tighter value is especially consequential when the residual barely decreases after the restart. Unresolved intervals are excluded from bound dots and retained in the displayed denominators.</figcaption>
 </figure>
 
 <figure>
@@ -174,20 +193,27 @@ The [status figure](gd_analysis/gd_status.png) includes all available runs.
   <figcaption>Running maxima K are summarized over the same finite-K trajectories at each horizon. Solid lines are medians and dotted lines maxima. These are summaries across targets and seeds, not confidence intervals. Larger K can coexist with a useful ceiling because the ceiling also depends on residual, width, and initial slopes.</figcaption>
 </figure>
 
-## Adam numerical pilot
+## Adam pilot and early primary results
 
 The [short Adam pilot](pilot_adam.json) passed FP64 checkpoint-continuation
 checks at all three widths. In the interval from initialization through
 2,000 updates, 34 of its 48 trajectories violated the general-direction
 theorem's premises. There were no unresolved checks in this pilot. This
 shows that the extension's assumptions need explicit empirical testing for
-native Adam. The main post-30k intervals have not yet been collected.
+native Adam.
 
 | Width | Pilot runs | Runs with a detected premise failure |
 |---:|---:|---:|
 | 196 | 16 | 9 |
 | 705 | 16 | 11 |
 | 1409 | 16 | 14 |
+
+The [first collected primary Adam results](adam_intervals.csv) contain 80
+trajectories completed through 200k updates. All 80 post-30k intervals have
+detected premise failures, so none receives a theorem bound. Their largest
+observed RMS gamma is 0.07136 of the matched QUILL reference. This is an
+early, unbalanced subset containing default initialization at widths 705
+and 1409; the rest of the 3,456-run Adam matrix remains in progress.
 
 ## Verification and numerical interpretation
 
@@ -202,12 +228,12 @@ largest normalized slope-energy identity discrepancy was
 $2.47\times10^{-16}$, and its interrupted continuations matched the
 uninterrupted runs within the stated FP64 tolerances.
 
-An [independent CPU recheck](gd_state_rechecks.json) examined 15 peak-$K$
+An [independent CPU recheck](gd_state_rechecks.json) examined 18 peak-$K$
 states, selected by the largest valid constant ceiling in each available
-width/initialization group, and the first flagged state of each of the 12
+width/initialization group, and the first flagged state of each of the 70
 unresolved runs. NumPy long double on this worker has 63 fraction bits.
 The recomputed peak ratios agree with the GPU audit to a maximum relative
-difference of $9.76\times10^{-13}$. All 27 local extended-precision steps
+difference of $8.92\times10^{-12}$. All 88 local extended-precision steps
 have resolved positive sufficient-decrease slack. These are diagnostics at
 selected saved states, using an extended-precision gradient and update;
 they do not certify or relabel the production intervals.
@@ -236,8 +262,11 @@ Initial arrays were generated with PyTorch 2.4.1 and NumPy 2.5.1. The
 numerical environment uses JAX 0.11.1 and SciPy 1.18.0; the launcher uses
 Modal 1.5.5, and figures use Matplotlib 3.11.0.
 
-The [GD Modal run](https://modal.com/apps/kinematic-pretrain/main/ap-gGMKZShHw71Q9EGCpzCt93)
-uses at most four H100 workers. The total authorized cap is $300, allocated
+The [completed GD Modal run](https://modal.com/apps/kinematic-pretrain/main/ap-gGMKZShHw71Q9EGCpzCt93)
+used at most four H100 workers. Its [ledger](ledger_gd.json) records all nine
+calls complete and $60.64 in reservations. Measured worker runtimes imply
+$19.28 at the configured resource rate, before orchestration and startup
+overhead; this estimate is not an invoice. The total authorized cap is $300, allocated
 as $120 each for primary GD and Adam, $40 for continuations/grid checks,
 and $20 for pilot and analysis overhead. Reservations are recorded before
 submitting calls and are not refunded automatically. The pilot estimated
@@ -246,8 +275,8 @@ Reservations use $0.00118492 per worker-second for an H100, four physical
 CPU cores, and 16 GiB of RAM at the
 [published Modal rates](https://modal.com/pricing), checked November 13, 2026.
 
-The [queued Adam phase](https://modal.com/apps/kinematic-pretrain/main/ap-4VBfBJqp6twAk1a4Mjid0R)
-waits for every GD worker to complete. The
+The [running Adam phase](https://modal.com/apps/kinematic-pretrain/main/ap-4VBfBJqp6twAk1a4Mjid0R)
+started after every GD worker completed. The
 [queued continuation/grid phase](https://modal.com/apps/kinematic-pretrain/main/ap-5O6pu6JniBGz93RTDM3vlY)
 waits for both primary phases, then receives only their unreserved budget
 allocations in addition to its original allocation. Waiting phases reserve
@@ -257,8 +286,9 @@ The [final numerical collection](https://modal.com/apps/kinematic-pretrain/main/
 is queued on CPU. It will preserve every recorded status, create the final
 CSV summaries and figures in the Volume's `gamma-20261113/analysis`
 directory, and download them to the local `completed` subdirectory.
-This inspected report describes the interim snapshot above; later numerical
-artifacts do not automatically rewrite its interpretation.
+This inspected report describes complete primary GD and the Adam evidence
+identified above; later numerical artifacts do not automatically rewrite
+its interpretation.
 
 From an environment containing the pinned dependencies, use:
 
