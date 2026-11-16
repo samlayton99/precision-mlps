@@ -1,0 +1,858 @@
+\providecommand{\qeqref}[1]{(\ref{#1})}
+
+\section{Slow feature acquisition}
+\label{app:feature-acquisition}
+Write $\|\cdot\|_Z:=\|\cdot\|_{2,Z}$ for the training-sample RMS norm
+on points in $[-1,1]$. Parameter norms are Euclidean.
+
+\subsection{Gradient decomposition and nonlinear sensitivity}
+Write $q_\theta(x)=b+\sum_{j=1}^W w_j\tanh(\gamma_jx+\beta_j)$,
+$e=q_\theta-f$, and $L=\|e\|_Z^2/2$. All parameters are trained jointly.
+Let $P_C$ be the orthogonal projector onto $\operatorname{span}\{1,x\}$
+in the training-sample inner product, let $P_H=I-P_C$,
+and write $q_H=P_Hq$, $e_C=P_Ce$, $e_H=P_He$, and $f_\perp=P_Hf$.
+Using an orthonormal affine basis, set $J_C=D(P_Cq)$, $J_H=Dq_H$, and
+$K_C=J_CJ_C^*$. When $K_C$ is invertible, define
+\begin{equation}
+ \Pi=I-J_C^*K_C^{-1}J_C,\qquad
+ F=\Pi J_H^*e_H,\qquad
+ R=J_C^*\bigl(e_C+K_C^{-1}J_CJ_H^*e_H\bigr).
+ \label{eq:acq-split}
+\end{equation}
+The operator $\Pi$ is the orthogonal projector onto $\ker J_C$
+\citep[Lecture~6]{trefethen2022nla}. Substitution gives
+$\nabla L=F+R$, $J_CF=0$, $F\perp R$, and
+$\|F\|\le\|J_H^*e_H\|$. We call $F$ the nonlinear-fitting component
+and $R$ the affine-tracking component. Thus $F$ preserves the affine
+output to first order.
+
+\paragraph{Parameter concentration and target projections.}
+Set $r_j=(\gamma_j^2+\beta_j^2+w_j^2)^{1/2}$ and define
+\begin{equation}
+ M_h=\sum_jr_j^2,\qquad S_k=\sum_jr_j^k,\qquad
+ \chi_k=\frac{W^{k/2-1}S_k}{M_h^{k/2}}\quad(M_h>0).
+ \label{eq:acq-moments}
+\end{equation}
+The normalized moments $\chi_k$ measure parameter concentration across neurons:
+equal energy on $m$ neurons gives $\sqrt{\chi_6}=W/m$, and common
+rescaling preserves $\chi_k$.
+For the refined estimates, assume a symmetric training measure on $[-1,1]$
+with $\|x\|_Z>0$. Define $s_i=\|P_Hx^i\|_Z^2$ for $i\in\{2,3\}$ and
+$\tau_k=\|P_{\mathcal P_k}f_\perp\|_Z$, where
+$\mathcal P_k=P_H\operatorname{span}\{1,x,\ldots,x^k\}$.
+
+For $p\in\{3,5,7\}$, let $\alpha_p$ be the magnitude of the coefficient
+of $u^p$ in the Taylor expansion of $\tanh u$ at zero.
+Define $A_p,B_3$ for the output bounds and $C_p,D_3$ for the Jacobian bounds:
+\begin{equation}
+\begin{gathered}
+ A_p=\alpha_p\frac{2^{p/2}p^{p/2}}{(p+1)^{(p+1)/2}},\qquad C_p=(p+1)A_p,\\
+ B_3^2=\frac{s_2}{64}+\frac{3s_3}{256},\qquad
+ D_3^2=\frac8{27}s_2+\frac3{16}s_3.
+\end{gathered}
+\label{eq:acq-constants}
+\end{equation}
+
+% Keep this lemma's printed number at appendix level without resetting counters.
+\begingroup
+\ifcsname c@lemma\endcsname
+  \renewcommand{\thelemma}{\thesection.\arabic{lemma}}
+\fi
+\begin{lemma}[Nonlinear sensitivity and target projections]
+\label{lem:acq-bounds}
+For exact tanh and $\|e_H\|_Z\le E_0$, define
+\[
+ Q=\min\{A_3S_4,\ B_3S_4+A_5S_6\}.
+\]
+Then $\|q_H\|_Z\le Q$, and $\|F\|$ is bounded by each of
+\begin{equation}
+\begin{aligned}
+ V^{\rm gen}&=C_3E_0\sqrt{S_6},\\
+ V^{\rm proj}&=E_0(D_3\sqrt{S_6}+C_5\sqrt{S_{10}}),\\
+ V^{\rm tar,3}&=D_3\sqrt{S_6}(\tau_3+Q)+C_5E_0\sqrt{S_{10}},\\
+ V^{\rm tar,5}&=D_3\sqrt{S_6}\tau_3+C_5\sqrt{S_{10}}\tau_5\\
+ &\quad +(D_3\sqrt{S_6}+C_5\sqrt{S_{10}})Q+C_7E_0\sqrt{S_{14}}.
+\end{aligned}
+\label{eq:acq-force-allowances}
+\end{equation}
+The generic bound $V^{\rm gen}$ and $\|q_H\|_Z\le A_3S_4$ hold for
+arbitrary training measures on $[-1,1]$.
+\end{lemma}
+\endgroup
+\begin{proof}
+We first establish global remainder estimates. For $u\ge0$, put
+$\delta=u-\tanh u$, $v=\tanh u-u+u^3/3$, and
+$\omega=u-u^3/3+2u^5/15-\tanh u$. Successive use of
+\[
+ 0\le\delta'=\tanh^2u\le u^2,\quad
+ 0\le v'=\delta(u+\tanh u)\le2u^4/3,\quad
+ 0\le\omega'=2uv+\delta^2\le17u^6/45
+\]
+gives $|h_p(u)|\le\alpha_p|u|^p$ and
+$|h_p'(u)|\le p\alpha_p|u|^{p-1}$ for
+$h_3=-\delta$, $h_5=v$, and $h_7=-\omega$; parity extends these bounds
+to all real $u$.
+At fixed $r^2=\gamma^2+\beta^2+w^2$,
+$|\gamma x+\beta|\le\sqrt2(\gamma^2+\beta^2)^{1/2}$.
+Maximizing the resulting products in
+$t=(\gamma^2+\beta^2)/r^2$ gives output bound $A_pr^{p+1}$ and squared
+Jacobian-column sum $C_p^2r^{2p}$. Both maxima occur at $t=p/(p+1)$.
+Summing output norms and squared column norms gives the generic
+bounds and the remainder estimates below.
+
+With $u_j=\gamma_jx+\beta_j$, let
+$q_3=-\frac13P_H\sum_jw_ju_j^3$, $q_5=\frac2{15}P_H\sum_jw_ju_j^5$,
+and $J_i=Dq_i$. Write $\mu_k=\langle x^k,1\rangle_Z$,
+$U_2=P_Hx^2=x^2-\mu_2$, and
+$U_3=P_Hx^3=x^3-(\mu_4/\mu_2)x$.
+Symmetry makes $U_2,U_3$ orthogonal, with
+\[
+ q_3=-\Bigl(\sum_jw_j\gamma_j^2\beta_j\Bigr)U_2
+      -\frac13\Bigl(\sum_jw_j\gamma_j^3\Bigr)U_3.
+\]
+Differentiation gives
+\[
+ \|J_3\|_{\rm HS}^2
+ =s_2\sum_j(4w_j^2\gamma_j^2\beta_j^2+w_j^2\gamma_j^4+\gamma_j^4\beta_j^2)
+  +s_3\sum_j(w_j^2\gamma_j^4+\gamma_j^6/9).
+\]
+At fixed $r_j$, the two brackets are at most $8r_j^6/27$ and $3r_j^6/16$;
+also $w_j^2\gamma_j^4\beta_j^2\le r_j^8/64$ and
+$w_j^2\gamma_j^6/9\le3r_j^8/256$. Thus
+$\|J_3\|\le D_3\sqrt{S_6}$ and $\|q_3\|_Z\le B_3S_4$.
+The preceding global estimates give
+\[
+ \|q_H-q_3\|_Z\le A_5S_6,\quad
+ \|J_H-J_3\|\le C_5\sqrt{S_{10}},\quad
+ \|J_5\|\le C_5\sqrt{S_{10}},\quad
+ \|J_H-J_3-J_5\|\le C_7\sqrt{S_{14}}.
+\]
+Finally, split the residual:
+\[
+ J_H^*e_H=J_3^*q_H-J_3^*f_\perp+(J_H-J_3)^*e_H.
+\]
+The columns of $J_3$ lie in $\mathcal P_3$, so the target term is bounded
+by $\|J_3\|\tau_3$. Applying $\Pi$ gives $V^{\rm tar,3}$.
+Retaining $J_3+J_5$ gives $V^{\rm tar,5}$ in the same way.
+The generic and projected bounds follow directly from the Jacobian bounds.
+\end{proof}
+In particular,
+$\|F\|\le C_3E_0\sqrt{\chi_6}M_h^{3/2}/W$.
+At fixed parameter energy and concentration, this bound decreases inversely
+with width. If $\tau_3=0$, the cubic target-refined bound is $O(W^{-2})$
+for bounded energy and normalized moments. Weak coupling to the leading
+polynomial subspace therefore further restricts nonlinear-fitting motion.
+
+\subsection{Bounds on GD slope growth and training error}
+Let $h>0$ denote the reference construction spacing used to normalize slopes.
+Fix a horizon $T$, moment bounds $\bar\chi_{k,n}\ge\chi_k(\theta_n)$
+for $k\in\{4,6,10,14\}$ and $0\le n\le T$, and affine-tracking bounds
+$\bar R_n\ge\|R_n\|$ for $n<T$. For $B\ge0$ define
+\begin{equation}
+ \mathcal S_{k,n}(B)=\frac{\bar\chi_{k,n}B^k}{W^{k/2-1}},\qquad
+ Q_n(B)=\min\{A_3\mathcal S_{4,n}(B),\ B_3\mathcal S_{4,n}(B)+A_5\mathcal S_{6,n}(B)\}.
+ \label{eq:acq-envelope}
+\end{equation}
+Let $V_n(B)$ be the minimum of the four expressions in
+\qeqref{eq:acq-force-allowances} after substituting $\mathcal S_{k,n}(B)$
+for $S_k$ and $Q_n(B)$ for $Q$. Both functions are nonnegative and nondecreasing.
+
+\begin{theorem}[GD slope and training-error bounds]
+\label{thm:acq-native-gd}
+Let $f\ne0$ in the training norm and use the symmetric measure above.
+Consider $\theta_{n+1}=\theta_n-\eta_n\nabla L(\theta_n)$ with $\eta_n\ge0$.
+Suppose $M_h(\theta_n)>0$, $K_C(\theta_n)$ is invertible, and
+$\|e_{H,n}\|_Z\le E_0$ for $0\le n\le T$.
+With the moment and affine-tracking bounds above, start at
+$B_0=\sqrt{M_h(\theta_0)}$ and define
+\begin{equation}
+ B_{n+1}=B_n+\eta_n\{V_n(B_n)+\bar R_n\}.
+ \label{eq:acq-radius-recurrence}
+\end{equation}
+Then, for $0\le n\le T$,
+\begin{equation}
+ \sqrt{M_{h,n}}\le B_n,\qquad
+ \lambda_{{\rm RMS},n}=\frac{h\|\gamma_n\|}{\sqrt W}\le\frac{hB_n}{\sqrt W},\qquad
+ \frac{\|f-q_n\|_Z}{\|f\|_Z}
+ \ge\frac{[\|f_\perp\|_Z-Q_n(B_n)]_+}{\|f\|_Z}.
+ \label{eq:acq-conclusion}
+\end{equation}
+\end{theorem}
+\begin{proof}
+For $b_n=\sqrt{M_{h,n}}$, the exact GD update and Lemma~\ref{lem:acq-bounds}
+give $b_{n+1}\le b_n+\eta_n(\|F_n\|+\|R_n\|)
+\le b_n+\eta_n\{V_n(b_n)+\bar R_n\}$.
+Monotonicity and induction yield $b_n\le B_n$, hence
+$\|\gamma_n\|\le B_n$ and $\|q_{H,n}\|_Z\le Q_n(B_n)$.
+Projection and the reverse triangle inequality give
+$\|f-q_n\|_Z\ge\|f_\perp-q_{H,n}\|_Z
+\ge[\|f_\perp\|_Z-Q_n(B_n)]_+$.
+\end{proof}
+The residual assumption holds with $E_0=\sqrt{2L(\theta_0)}$ whenever
+$L(\theta_n)\le L(\theta_0)$ throughout the interval.
+The recurrence can use any of the bounds in
+\qeqref{eq:acq-force-allowances}, together with the moment bounds it
+requires. Using $V^{\rm gen}$ and $Q_n(B)=A_3\mathcal S_{4,n}(B)$
+extends the result to arbitrary training measures on $[-1,1]$.
+
+
+\subsection{Evaluation of the GD bounds}
+\label{app:acq-validation}
+We evaluate \qeqref{eq:acq-radius-recurrence} at every update,
+linearly interpolating the recorded $\chi_k$ and $\|R_n\|$.
+At the restart $n_0$, we set
+$B_0=\sqrt{M_h(\theta_{n_0})}$ and
+$E_0=\|q_{\theta_{n_0}}-f\|_Z$.
+The generic, affine-projected, and target-refined comparisons use
+$V^{\rm gen}$, $\min\{V^{\rm gen},V^{\rm proj}\}$, and the minimum of all
+four bounds in \qeqref{eq:acq-force-allowances}, respectively, after the
+substitutions in \qeqref{eq:acq-envelope}. All use the same output bound $Q_n(B)$.
+Each duration counts updates after the restart and ends at the last checkpoint
+before the first failed criterion in Table~\ref{tab:acq-gd-evaluation},
+or at the evaluation horizon.
+Settings and targets appear in Tables~\ref{tab:acq-gd-protocol}
+and \ref{tab:acq-gd-targets}.
+
+Using linearly interpolated records of $\sqrt{\chi_6}$, the concentration
+diagnostic compares its time mean over each continuation prefix with its
+mean over the reference window in Table~\ref{tab:acq-gd-protocol}.
+
+Target refinement maintains both criteria over most of every primary
+continuation and the full interval in most runs; affine projection alone
+covers the full interval in every wider run
+(Table~\ref{tab:acq-gd-evaluation}).
+
+\begin{table}[!htbp]
+\centering
+\small
+\caption{Evaluation of the GD bounds. Durations cover the interval in which
+the normalized RMS-slope upper bound is below the reference construction
+value $1/4$ and the relative training-error lower bound is above $1\%$.
+The full evaluation interval contains $100$k updates.
+The target-refined duration is at least $79$k updates in every primary run.}
+\label{tab:acq-gd-evaluation}
+\begin{tabular}{llrr}
+\toprule
+Panel & Gradient bound & Median duration & \shortstack{Runs covering\\the full interval}\\
+\midrule
+Primary & Generic & $16.5$k & $0/46$\\
+Primary & Affine-projected & $87.75$k & $8/46$\\
+Primary & Target-refined & $100$k & $32/46$\\
+Wider & Affine-projected & $100$k & $6/6$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[!htbp]
+\centering
+\small
+\caption{GD setup and diagnostics. Widths include halo units.
+The confirmation and wider panels use the six reference targets in
+Appendix~\ref{app:note-spectrum}; confirmation uses an additional
+initialization. The concentration diagnostic pools all three panels.}
+\label{tab:acq-gd-protocol}
+% Primary seeds 30/31; confirmation seed 33; wider-panel seed 31.
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrcrr@{}}
+\toprule
+Panel & Targets & \shortstack{Initializations\\per target} & Width $W$ & Spacing $h$\\
+\midrule
+Primary & $23$ & $2$ & $705$ & $2/512$\\
+Confirmation & $6$ & $1$ & $705$ & $2/512$\\
+Wider & $6$ & $1$ & $1409$ & $2/1024$\\
+\bottomrule
+\end{tabular*}
+\par\smallskip
+\begin{tabular}{@{}p{0.31\linewidth}p{0.65\linewidth}@{}}
+Shared setting & Specification\\
+\midrule
+Arithmetic; learning rate & Float64; $\eta=0.002$\\
+Initialization & $\gamma_j,\beta_j,w_j$ independently uniform on
+$[-a_W,a_W]$,\newline
+$a_W=\sqrt{6/(W+1)}$; $b=0$; paired across targets\\
+Training grid & $2048$ midpoint samples\\
+Evaluation interval; restart & Updates $25$k--$125$k; restart at $25$k\\
+Concentration reference window & Updates $20$k--$25$k\\
+\midrule
+Diagnostic check & Result\\
+\midrule
+Concentration diagnostic & Ratio at most $2$ at every recorded prefix
+in all $58$ GD runs\\
+Diagnostic thinning & Halving the recording density on one primary run
+per reference target changes durations by at most $500$ updates\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[!htbp]
+\centering
+\small
+\caption{Additional targets in the primary GD panel. Together with the
+six targets in Appendix~\ref{app:note-spectrum}, these give the full panel.
+The orthonormal polynomials $q_j$ and compact bump $B$ are defined there;
+$g_{\rm mix}$ is its raw mixed-sine function. Sine and Runge retain their
+listed amplitudes. Polynomial mixtures have unit training RMS by
+construction; all other functions are divided by their training RMS.}
+\label{tab:acq-gd-targets}
+\begin{tabular}{@{}p{0.25\linewidth}p{0.71\linewidth}@{}}
+\toprule
+Target family & Raw function and parameters\\
+\midrule
+Sine & $\sin(2\pi x)$\\
+Runge & $(1+25x^2)^{-1}$\\
+Polynomial mixtures & $0.3q_0+0.4q_1+\sqrt{0.75}\,q_d$,
+$d\in\{3,4,9\}$\\
+Cubic--ninth mixtures &
+$0.3q_0+0.4q_1+\sqrt{0.75}\,(s q_3+\sqrt{1-s^2}\,q_9)$,\newline
+$s\in\{-0.1,0.01,0.1,0.3\}$\\
+Localized mixed sine & $e^{-(x/0.4)^2/2}g_{\rm mix}(x)$\\
+Chirp & $\sin(\pi(x+1)(2x+3))$\\
+Exponential & $e^{a x}$, $a\in\{-4,2\}$\\
+Gaussian & $e^{-((x-0.42)/0.09)^2}$\\
+Compact bump & $B((x+0.30)/0.40)$\\
+Smooth step & $\tanh(6(x+0.27))$\\
+Rectified kink & $\max\{x-0.37,0\}$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{A loss-budget bound for slope growth}
+\label{app:slope-loss-budget}
+
+We bound further RMS-slope growth by the remaining decrease in training
+error. Under sufficient loss decrease and a bound on outward gradient
+motion, the exact GD update yields a ceiling with no explicit dependence
+on the number of updates.
+
+\begin{theorem}[Slope-growth budget]
+\label{thm:slope-loss-budget}
+Consider joint gradient descent
+\[
+ \theta_{n+1}=\theta_n-\eta g_n,\qquad
+ g_n=\nabla L(\theta_n),\qquad
+ L(\theta)=\frac12\|q_\theta-f\|_Z^2,
+\]
+with constant $\eta>0$. Let $\gamma_n\in\mathbb{R}^W$ be the slope
+block and $g_{\gamma,n}$ its gradient. Write $L_n=L(\theta_n)$ and
+$E_n=\sqrt{2L_n}=\|q_{\theta_n}-f\|_Z$ for the loss and full
+training residual RMS. Index zero may denote any restart.
+
+Suppose that, for every $0\le n<T$,
+\begin{equation}
+ \begin{aligned}
+ L_{n+1}
+ &\le L_n-\frac{\eta}{2}\|g_n\|^2,\\
+ E_n[-\langle\gamma_n,g_{\gamma,n}\rangle]_+
+ &\le K\|g_n\|^2,
+ \end{aligned}
+ \label{eq:slope-budget-assumptions}
+\end{equation}
+where $K\ge0$ is fixed and $[z]_+=\max\{z,0\}$. Then, for every
+$0\le n\le T$,
+\begin{equation}
+ \|\gamma_n\|^2
+ \le \|\gamma_0\|^2
+      +4K(E_0-E_n)+2\eta(L_0-L_n).
+ \label{eq:slope-budget-refined}
+\end{equation}
+Consequently, the RMS slope
+$\gamma_{{\rm RMS},n}=\|\gamma_n\|/\sqrt W$ satisfies
+\begin{equation}
+ \gamma_{{\rm RMS},n}
+ \le
+ \sqrt{
+   \gamma_{{\rm RMS},0}^{\,2}
+   +\frac{4KE_0+\eta E_0^2}{W}
+ }.
+ \label{eq:slope-budget-ceiling}
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+Write $A_n=\|\gamma_n\|^2$ and $\Delta L_n=L_n-L_{n+1}$.
+For $E_n>0$, the exact slope update and
+\qeqref{eq:slope-budget-assumptions} give
+\[
+ \begin{aligned}
+ A_{n+1}-A_n
+ &=-2\eta\langle\gamma_n,g_{\gamma,n}\rangle
+   +\eta^2\|g_{\gamma,n}\|^2\\
+ &\le
+   \left(\frac{2\eta K}{E_n}+\eta^2\right)\|g_n\|^2\\
+ &\le
+   \left(\frac{4K}{E_n}+2\eta\right)\Delta L_n.
+ \end{aligned}
+\]
+Since $E_n^2=2L_n$ and $E_{n+1}\le E_n$,
+\[
+ \frac{\Delta L_n}{E_n}
+ =
+ \frac{E_n+E_{n+1}}{2E_n}(E_n-E_{n+1})
+ \le E_n-E_{n+1}.
+\]
+Hence
+\[
+ A_{n+1}-A_n
+ \le
+ 4K(E_n-E_{n+1})+2\eta(L_n-L_{n+1}).
+\]
+If $E_n=0$, sufficient decrease and nonnegativity of the loss force
+$g_n=0$, so the same inequality holds for the stationary update.
+Summing telescopes to
+\[
+ A_n-A_0
+ \le 4K(E_0-E_n)+2\eta(L_0-L_n),
+\]
+which proves \qeqref{eq:slope-budget-refined}.
+Using $E_n,L_n\ge0$ and $2L_0=E_0^2$, then dividing by $W$ and
+taking square roots, gives \qeqref{eq:slope-budget-ceiling}.
+\end{proof}
+
+\paragraph{Gradient diagnostics.}
+For $\|g_n\|>0$, define
+\begin{equation}
+ k_n=
+ \frac{E_n[-\langle\gamma_n,g_{\gamma,n}\rangle]_+}{\|g_n\|^2},
+ \qquad
+ c_n=
+ \frac{L_n-L_{n+1}}{\eta\|g_n\|^2}.
+ \label{eq:slope-budget-diagnostics}
+\end{equation}
+The theorem's conditions are $k_n\le K$ and $c_n\ge\tfrac12$.
+Zero-gradient updates satisfy
+\qeqref{eq:slope-budget-assumptions} directly; we set $k_n=0$
+at these updates. Taking the positive part after summing across
+neurons allows inward slope motion to offset outward motion.
+
+\paragraph{Empirical evaluation.}
+We evaluate full-batch float64 tanh GD on the $32$ targets in
+Table~\ref{tab:slope-budget-targets}, with width $196$ and learning rates
+$10^{-2}$, $10^{-3}$, and $10^{-4}$.
+Training uses the $1024$ uniform midpoints
+$z_i=-1+2(i-\tfrac12)/1024$, $i=1,\ldots,1024$, of $[-1,1]$;
+every raw target $g$ is normalized to unit training RMS as $f=g/\|g\|_Z$.
+Using one paired seed, we compare PyTorch default initialization
+with $2\times$ and $4\times$ rescalings of the same first-layer
+weights and biases, keeping the initial readout fixed, giving $288$ trajectories.
+The QUILL reference uses $\lambda=1/4$ and $h=2/147$, with $148$ core
+centers and $24$ halo centers per side, giving width $196$ and
+$\gamma_{\rm RMS}=\lambda/h=18.375$.
+
+\begin{table}[!htbp]
+\centering
+\small
+\caption{The $32$ raw targets for the loss-budget study.
+The orthonormal polynomials $q_j$ and compact bump $B$ are defined in
+Appendix~\ref{app:note-spectrum}; $g_{\rm mix}$ denotes its raw mixed-sine
+function, as in Table~\ref{tab:acq-gd-targets}.}
+\label{tab:slope-budget-targets}
+\begin{tabular}{@{}p{0.25\linewidth}p{0.71\linewidth}@{}}
+\toprule
+Target family & Raw function and parameters\\
+\midrule
+Sinusoids & $\sin(k\pi x)$, $k\in\{2,32,64\}$\\
+Runge & $(1+a x^2)^{-1}$, $a\in\{25,100,400\}$\\
+Polynomial mixtures & $0.3q_0+0.4q_1+\sqrt{0.75}\,q_d$,
+$d\in\{3,4,5,9\}$\\
+Cubic--ninth mixtures &
+$0.3q_0+0.4q_1+\sqrt{0.75}\,(s q_3+\sqrt{1-s^2}\,q_9)$,\newline
+$s\in\{-0.1,0.01,0.1,0.3\}$\\
+Mixed sine & $g_{\rm mix}(x)$\\
+Localized mixed sine & $e^{-(x/0.4)^2/2}g_{\rm mix}(x)$\\
+Chirp & $\sin(\pi(x+1)(2x+3))$\\
+Exponentials & $e^{a x}$, $a\in\{-4,2\}$\\
+Gaussians & $e^{-((x-c)/s)^2}$,\newline
+$(c,s)\in\{(-0.35,0.22),(0.42,0.09),(0.42,0.03)\}$\\
+Compact bumps & $B((x-c)/s)$,\newline
+$(c,s)\in\{(-0.30,0.40),(0.35,0.22)\}$\\
+Smooth steps & $\tanh(a(x-c))$,\newline
+$(a,c)\in\{(6,-0.27),(14,0.31),(40,0.31),(80,0.31)\}$\\
+Absolute-value kink & $|x+0.23|$\\
+Rectified kink & $\max\{x-0.37,0\}$\\
+Airy & $\operatorname{Ai}(8x)$\\
+Bessel & $J_0(30x)$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+We evaluate the diagnostics at every update from the common restart
+$n_0=30{,}000$ through $400$k updates. For trajectory $r$ and
+horizon $t>n_0$, define the observed allowance
+\begin{equation}
+ K_{{\rm obs},r}(t)
+ =
+ \max_{n_0\le n<t} k_{r,n}.
+ \label{eq:slope-budget-observed-k}
+\end{equation}
+At each horizon, we apply Theorem~\ref{thm:slope-loss-budget}
+over the interval from $n_0$ to $t$, using
+$K=K_{{\rm obs},r}(t)$ and that trajectory's slopes and residual
+at the restart.
+
+The sufficient-decrease condition holds with a wide margin at every
+update (Figure~\ref{fig:loss-decrease-condition}).
+Figure~\ref{fig:k-distributions} summarizes the observed allowances,
+measured RMS slopes, and per-trajectory ceilings across functions.
+For every learning rate and initialization scale, the maximum
+ceiling remains below the QUILL construction reference throughout
+the evaluation interval. The loss-budget bound therefore gives a
+quantitative restriction on RMS-slope acquisition in every tested
+trajectory.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/appendix/G4/slope_budget.png}
+\caption{
+\textbf{Loss-budget bounds on RMS-slope growth.}
+Columns correspond to initialization scales; colors indicate learning
+rates. Top: median observed allowance $K_{{\rm obs},r}(t)$.
+Bottom: median measured RMS slope (solid), median RMS ceiling
+(dashed), and maximum RMS ceiling (thin). Shading spans the median
+to the maximum ceiling. Each ceiling is computed using
+\qeqref{eq:slope-budget-ceiling} with the corresponding trajectory's
+state at the $30$k restart and its observed allowance.
+All summaries are across $32$ functions.
+Every maximum ceiling remains below the QUILL construction reference
+through $400$k updates.
+}
+\label{fig:k-distributions}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.8\linewidth]{figures/appendix/G4/loss_decrease.png}
+\caption{
+\textbf{Sufficient loss decrease throughout training.}
+Minimum $c_n$ over all $32$ functions and every update after the
+$30$k restart, grouped by learning rate and initialization scale.
+Hollow and filled markers show cumulative minima through $200$k
+and $400$k updates, respectively.
+The dashed line marks the required threshold $c_n=\tfrac12$.
+The condition holds with a wide margin throughout the evaluation
+interval.
+}
+\label{fig:loss-decrease-condition}
+\end{figure}
+% End of the unchanged G.4 source block.
+\subsection{Adam update decomposition}
+\label{app:adam-acquisition}
+Adam's measured $M_h$ and $\chi_k$ make the bounds in
+\qeqref{eq:acq-force-allowances} uninformative. We analyze how its shared
+second moment couples the nonlinear-fitting and affine-tracking components.
+
+\paragraph{Applied components.}
+For full-batch Adam without weight decay
+\citep[Algorithm~1]{KingmaBa2015Adam}, let $m^F$ and $m^R$ be the
+first-moment recurrences driven by $F$ and $R$. Their sum is the native
+first moment. With
+$D_k=\operatorname{diag}((\sqrt{\widehat v_{k+1}}+\epsilon)^{-1})$,
+\begin{equation}
+\begin{gathered}
+ u_k^F=-\eta D_k\widehat m^F_{k+1},\qquad
+ u_k^R=-\eta D_k\widehat m^R_{k+1},\qquad
+ \Delta\theta_k=u_k^F+u_k^R,\\
+ v_{k+1}=\beta_2v_k+(1-\beta_2)(F_k+R_k)^{\odot2}.
+\end{gathered}
+\label{eq:adam-components}
+\end{equation}
+Hats denote bias correction using the global update index.
+The denominator used for $u_k^F$ therefore contains contributions from
+$R_k^{\odot2}$ and $2F_k\odot R_k$, in addition to $F_k^{\odot2}$.
+
+\paragraph{Effect of oscillatory tracking.}
+For prescribed inputs $F=(\varphi,\varphi)$ and
+$R_k=(-1)^k(\rho,-\rho)$, the stationary second moment after processing
+$g_k$ is
+\begin{equation}
+ v_{k+1}^{\pm}=\varphi^2+\rho^2
+ \ \pm\ 2\varphi\rho\frac{1-\beta_2}{1+\beta_2}(-1)^k.
+ \label{eq:adam-alternating}
+\end{equation}
+For $\beta_2$ near one and negligible $\epsilon$, the nonlinear-fitting
+update per coordinate has magnitude approximately
+$\eta|\varphi|/\sqrt{\varphi^2+\rho^2}$.
+Thus zero-mean tracking suppresses nonlinear fitting through the shared
+denominator.
+
+\paragraph{Slope growth.}
+The squared slope norm evolves as
+\begin{equation}
+ \|\gamma_{k+1}\|^2-\|\gamma_k\|^2
+ =2\langle\gamma_k,u_{\gamma,k}^F\rangle
+  +2\langle\gamma_k,u_{\gamma,k}^R\rangle
+  +\|u_{\gamma,k}^F+u_{\gamma,k}^R\|^2.
+ \label{eq:adam-energy}
+\end{equation}
+
+\subsection{Denominator interventions}
+\label{app:adam-intervention}
+\label{app:adam-validation}
+We test whether reducing the contribution of $R$ to Adam's second moment
+increases nonlinear-fitting motion and acquired feature scales.
+Targets, sampling, and normalization follow
+Appendix~\ref{app:note-spectrum}; Table~\ref{tab:adam-intervention-setup}
+gives the shared experimental settings.
+
+\paragraph{Interventions.}
+Along the native trajectory, we initialize $v^{\rm sh}=v$ at the start of
+the warm-up window and update
+\begin{equation}
+ v^{\rm sh}_{k+1}=\beta_2v^{\rm sh}_k+
+ (1-\beta_2)(F_k+\alpha R_k)^{\odot2},
+ \qquad 0\le\alpha\le1.
+ \label{eq:adam-shadow}
+\end{equation}
+The shadow preconditioner $D_k^{\rm sh}$ uses the same bias correction
+and offset as $D_k$. At $t_{\rm start}$, matched continuations inherit
+the same parameters, moment histories, and global update index.
+We apply the intervention until $t_{\rm end}$
+and then resume native Adam without resetting its moments.
+
+\begin{table}[!htbp]
+\centering
+\small
+\caption{Shared settings for the Adam interventions and affine-tracking controls.}
+\label{tab:adam-intervention-setup}
+\begin{tabular}{@{}p{0.37\linewidth}p{0.57\linewidth}@{}}
+\toprule
+Setting & Value\\
+\midrule
+\multicolumn{2}{@{}l}{\textit{Experimental design}}\\
+Target functions & $6$\\
+Width and spacing $(W,h)$ & $(705,2/512)$; $(1409,2/1024)$\\
+Initializations per target and width & $2$\\
+Matched native states & $24$\\
+Initialization; arithmetic & As in Table~\ref{tab:acq-gd-protocol}; Float64\\
+\addlinespace
+\multicolumn{2}{@{}l}{\textit{Optimizer}}\\
+Learning rate $\eta$ & $0.002$\\
+Adam coefficients $(\beta_1,\beta_2)$ & $(0.9,0.999)$\\
+Denominator offset $\epsilon$ & $10^{-8}$\\
+Tracking weight $\alpha$; proposal cap $\kappa$ & $0.1$; $10$\\
+\addlinespace
+\multicolumn{2}{@{}l}{\textit{Update windows}}\\
+Shadow warm-up & $125$k--$130$k\\
+Intervention pulse $[t_{\rm start},t_{\rm end})$ & $130$k--$140$k\\
+Native-Adam release & $140$k--$150$k\\
+Late-pulse tracking window & $138$k--$140$k\\
+\addlinespace
+\multicolumn{2}{@{}l}{\textit{Numerical resolution}}\\
+Projection criterion & $\lambda_{\min}(G)>64\epsilon_{\rm mach}
+\max\{1,\lambda_{\max}(G)\}$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Let $P_{\rm hid}$ select all per-neuron parameters $(\gamma,\beta,w)$,
+excluding the output bias $b$. Define
+\[
+ v_N=P_{\rm hid}u_k^F,\qquad
+ v_S=-\eta P_{\rm hid}D_k^{\rm sh}\widehat m^F_{k+1},\qquad
+ \nu=\min\{\|v_S\|,\kappa\|v_N\|\}.
+\]
+For $\nu>0$, the scalar-amplification and shadow-denominator proposals are
+\[
+ v_{\rm gain}=\nu\frac{v_N}{\|v_N\|},\qquad
+ v_{\rm sh}=\nu\frac{v_S}{\|v_S\|}.
+\]
+Both proposals are zero when $\nu=0$.
+At a common parameter and optimizer state, they have equal amplitude;
+scalar amplification retains the native direction, while the shadow
+denominator changes its coordinate weighting.
+For either proposal $v_{\rm policy}$, the applied update is
+\[
+ \widetilde u_k^F=u_k^F+
+ P_{\rm hid}^*\bigl(v_{\rm policy}-P_{\rm hid}u_k^F\bigr),
+ \qquad
+ \Delta\theta_k=\widetilde u_k^F+u_k^R.
+\]
+The output-bias update retains its native formula.
+
+Throughout every continuation, $F_k$ and $R_k$ are recomputed at the
+current parameters, their first moments continue to evolve, and the
+native second moment follows the full gradient. Each shadow buffer continues
+\qeqref{eq:adam-shadow} using its continuation's current $F_k$ and $R_k$.
+The tracking update $u_k^R$ uses the current native preconditioner.
+The Gram matrix $G=J_CJ_C^*$ must satisfy the projection criterion in
+Table~\ref{tab:adam-intervention-setup}.
+A continuation stops if a required projection fails that criterion, a
+required positive amplitude cannot be matched, or proposed parameters or
+the current relative RMS error are nonfinite.
+
+\paragraph{Measurements.}
+Over the pulse $I=\{k:t_{\rm start}\le k<t_{\rm end}\}$, define the
+nonlinear-fitting slope path length and coherence by
+\[
+ P_F(I)=\sum_{k\in I}\|\widetilde u_{\gamma,k}^F\|,\qquad
+ \mathcal C_F(I)=
+ \frac{\|\sum_{k\in I}\widetilde u_{\gamma,k}^F\|}{P_F(I)}
+ \quad(P_F(I)>0).
+\]
+Smaller $\mathcal C_F$ means stronger cancellation between updates.
+For native Adam, $\widetilde u_k^F=u_k^F$.
+Figure~\ref{fig:note-spectrum}(c) plots $P_F$ relative to the matched
+native continuation against percentage change in pulse-end RMS slope.
+We also report the pulse-mean capped gain $\nu/\|v_N\|$ along native
+trajectories. Endpoint summaries include both interventions at pulse end
+and release end; errors are relative training RMS errors using each
+continuation's current readout.
+
+\paragraph{Results.}
+Attenuating $R$ in the second moment increases the mean nonlinear-fitting
+proposal magnitude along native trajectories, while its effect on
+acquired feature scales depends on the target.
+Scalar amplification increases pulse-end $\lambda_{\rm RMS}$ in
+every tested degree-five polynomial, mixed-sine, and absolute-value kink
+case (Figure~\ref{fig:note-spectrum}(c)).
+In the compact-bump example, both interventions increase $P_F$ and reduce
+$\mathcal C_F$: scalar amplification leaves endpoint $\lambda_{\rm RMS}$ nearly
+unchanged, while the shadow-denominator intervention ends below the
+matched native value (Table~\ref{tab:adam-bump}).
+
+All intervention endpoints remain well below the QUILL construction scale.
+The degree-five polynomial, mixed-sine, and compact-bump targets retain
+substantial endpoint training error (Table~\ref{tab:adam-summary}).
+
+\begin{table}[!htbp]
+\centering
+\small
+\caption{Adam intervention outcomes. In panel A, path ratios and pulse-end
+RMS-slope changes are relative to the matched native continuation.
+Endpoint summaries in panel B include pulse end and release end.}
+\label{tab:adam-bump}
+\label{tab:adam-summary}
+% Compact-bump example: seed 30, pulse end, width 705.
+% Shadow coherence from the archived denominator_contrasts.csv:
+% 0.05187166498664411.
+\begin{tabular}{@{}p{0.38\linewidth}rrr@{}}
+\toprule
+\multicolumn{4}{@{}l}{\textit{A. Compact-bump continuation ($W=705$)}}\\
+Policy & Path ratio & $\lambda_{\rm RMS}$ change (\%) & Coherence $\mathcal C_F$\\
+\midrule
+Native Adam & $1$ & $0$ & $0.529$\\
+Scalar amplification & $15.6$ & $+0.048$ & $0.081$\\
+Shadow denominator & $73.3$ & $-1.01$ & $0.052$\\
+\midrule
+\multicolumn{4}{@{}l}{\textit{B. Across the intervention panel}}\\
+\multicolumn{3}{@{}l}{Measurement and scope} & Result\\
+\midrule
+\multicolumn{3}{@{}p{0.73\linewidth}}{Pulse-mean capped proposal gain,
+native trajectories} & $5.30$--$9.95$\\
+\multicolumn{3}{@{}p{0.73\linewidth}}{Endpoint normalized RMS slope
+$\lambda_{\rm RMS}$ (construction reference $\lambda=0.25$)} & $<0.013$\\
+\multicolumn{3}{@{}p{0.73\linewidth}}{Endpoint relative training error:\newline
+degree-five polynomial, mixed sine, and compact bump} & $>1\%$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Affine-tracking diagnostics and controls}
+\label{app:adam-tracking}
+We test whether affine tracking persists under $u^R$ alone and whether
+enforcing $J_C\widetilde u^F=0$ changes slope acquisition.
+
+\paragraph{Tracking lag and curvature.}
+Write the affine-tracking component in \qeqref{eq:acq-split} as
+$R=J_C^*z$, with tracking lag
+\[
+ z=e_C+K_C^{-1}J_CJ_H^*e_H.
+\]
+For $H=\nabla_\theta^2L$ and $D\succ0$, let $(\Lambda_{\max},a)$ be the
+leading eigenpair of $D^{1/2}HD^{1/2}$, with $\|a\|=1$. For
+$\Lambda_{\max}>0$, define
+\begin{equation}
+ \rho_{\rm sharp}=
+ \frac{\eta(1-\beta_1)}{2(1+\beta_1)}\Lambda_{\max},
+ \qquad
+ s_C=\frac{\|J_CD^{1/2}a\|^2}{\Lambda_{\max}}.
+ \label{eq:adam-curvature-diagnostics}
+\end{equation}
+For fixed $D$, uncorrected EMA momentum is stable on the positive
+quadratic mode when $0<\rho_{\rm sharp}<1$
+\citep[Section~2 and Appendix~A]{Cohen2022AdaptiveEdge}.
+The ratio $s_C$ is the affine Gauss--Newton share of the mode's curvature
+under the full loss Hessian.
+We evaluate these diagnostics at $t_{\rm start}$ using the native
+preconditioner for the first pulse update.
+
+\paragraph{Controls.}
+Although $J_CF=0$, momentum and preconditioning can give the applied
+update $u^F$ an affine component. To remove it, define
+\begin{equation}
+ \mathcal B_D(u)=u-DJ_C^*(J_CD J_C^*)^{-1}J_Cu,\qquad
+ \mathcal N_D(u)=
+ \frac{\|P_{\rm hid}u\|}{\|P_{\rm hid}\mathcal B_D(u)\|}
+ \mathcal B_D(u).
+ \label{eq:adam-balancing}
+\end{equation}
+The affine-balancing control uses
+$\widetilde u_k^F=\mathcal N_{D_k}(u_k^F)$, enforcing
+$J_C\widetilde u_k^F=0$ while preserving the per-neuron update norm.
+Projection and rescaling act on the full parameter vector.
+Set $\mathcal N_D(u)=0$ when $\|P_{\rm hid}u\|=0$.
+The second control sets $\widetilde u_k^F=0$, so that
+$\Delta\theta_k=u_k^R$ during the pulse.
+Both controls use the common starting states, pulse and release schedule,
+and moment-history rules of Appendix~\ref{app:adam-intervention}.
+For balancing, $G=J_CD_kJ_C^*$ must also satisfy the projection criterion
+in Table~\ref{tab:adam-intervention-setup}.
+
+We compare pulse-end RMS slopes with the matched native continuation.
+For the $\widetilde u^F=0$ control, we measure
+$\sum_{k\in I_{\rm late}}\|z_k\|^2$ over the late-pulse window in
+Table~\ref{tab:adam-intervention-setup}, relative to native Adam.
+We also compare $\|z_{t_{\rm end}}\|$ using the same threshold for both
+continuations.
+
+\paragraph{Results.}
+At the intervention checkpoints, median preconditioned sharpness is
+close to the fixed-$D$ momentum stability threshold, and the affine
+Gauss--Newton term accounts for most of the leading curvature.
+Enforcing $J_C\widetilde u^F=0$ produces a negligible median change in
+pulse-end $\lambda_{\rm RMS}$ (Table~\ref{tab:adam-controls}).
+
+With $\widetilde u^F=0$, late-window tracking-lag energy remains a
+substantial fraction of native Adam in every degree-five polynomial,
+mixed-sine, and absolute-value kink case. At pulse end, most Gaussian,
+compact-bump, and smooth-step control endpoints satisfy the lag threshold.
+All matched native endpoints exceed that threshold
+(Table~\ref{tab:adam-controls}).
+
+\begin{table}[!htbp]
+\centering
+\small
+\caption{Curvature and affine-tracking controls.
+Panel A reports medians. The late-window ratio in panel B holds in every
+run of the listed targets. Panel C counts pulse-end states with
+$\|z\|<10^{-14}$; the Gaussian, compact-bump, and smooth-step controls
+together give $10/12$ such endpoints under $\widetilde u^F=0$.}
+\label{tab:adam-controls}
+\begin{tabular}{@{}p{0.50\linewidth}rr@{}}
+\toprule
+\multicolumn{3}{@{}l}{\textit{A. Curvature and slope acquisition}}\\
+\multicolumn{2}{@{}l}{Measurement} & Median\\
+\midrule
+\multicolumn{2}{@{}p{0.76\linewidth}}{Normalized preconditioned sharpness
+$\rho_{\rm sharp}$} & $0.9865$\\
+\multicolumn{2}{@{}p{0.76\linewidth}}{Affine Gauss--Newton share $s_C$}
+ & $0.9880$\\
+\multicolumn{2}{@{}p{0.76\linewidth}}{Affine balancing: pulse-end $\lambda_{\rm RMS}$
+change relative to native} & $+0.012\%$\\
+\midrule
+\multicolumn{3}{@{}l}{\textit{B. Late-window tracking under $\widetilde u^F=0$}}\\
+\multicolumn{2}{@{}l}{Targets} & Lag energy/native\\
+\midrule
+\multicolumn{2}{@{}p{0.76\linewidth}}{Degree-five polynomial, mixed sine,
+absolute-value kink} & $\ge55\%$\\
+\midrule
+\multicolumn{3}{@{}l}{\textit{C. Pulse-end states with $\|z\|<10^{-14}$}}\\
+Target & Native Adam & $\widetilde u^F=0$\\
+\midrule
+Degree-five polynomial & $0/4$ & $0/4$\\
+Mixed sine & $0/4$ & $0/4$\\
+Gaussian & $0/4$ & $3/4$\\
+Compact bump & $0/4$ & $3/4$\\
+Smooth step & $0/4$ & $4/4$\\
+Absolute-value kink & $0/4$ & $0/4$\\
+\bottomrule
+\end{tabular}
+\end{table}
