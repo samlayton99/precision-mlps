@@ -83,8 +83,10 @@ def check_leq(left, right):
     scaled = np.divide(error, tolerance, out=np.full_like(error, -np.inf), where=finite)
     worst = int(np.argmax(error))
     relative = np.divide(error, np.abs(left), out=np.zeros_like(error), where=finite & (left != 0))
+    failed = np.flatnonzero(error > tolerance)
     return dict(checked_states=int(left.size), finite_comparisons=int(np.sum(finite)),
                 raw_positive_count=int(np.sum(error > 0)), violations=int(np.sum(error > tolerance)),
+                first_violation_update=25000+int(failed[0]) if len(failed) else None,
                 largest_signed_excess=float(error[worst]), global_step=25000+worst,
                 left_at_worst=float(left[worst]), right_at_worst=float(right[worst]),
                 tolerance_at_worst=float(tolerance[worst]), max_scaled_excess=float(np.max(scaled)),
@@ -160,7 +162,12 @@ def analyze(root, replays):
         new_curve = compare(actual[:, :5], case)
         for k, field in enumerate(FIELDS):
             count = 100000 if field == 'tracking_norm' else 100001
+            saved_steps = checkpoints[checkpoints < count]
+            saved_actual, saved_interp = actual[saved_steps, k], interpolated[saved_steps, k]
+            saved_tol = ROUND*np.maximum(1., np.maximum(abs(saved_actual), abs(saved_interp)))
+            checkpoint_violations = int(np.sum(saved_actual-saved_interp > saved_tol))
             envelope_rows.append(dict(run_id=run_id, cohort=case['cohort'], field=field,
+                checkpoint_violations=checkpoint_violations,
                 **check_leq(actual[:count, k], interpolated[:count, k])))
         for field, position in (('total_residual_cap', 8), ('fine_residual_cap', 9)):
             cap_rows.append(dict(run_id=run_id, field=field,
@@ -207,10 +214,17 @@ def analyze(root, replays):
     write_csv(output/'residual_and_gram_checks.csv', cap_rows)
     write_csv(output/'replay_checks.csv', replay_rows)
     np.savez_compressed(output/'checkpoint_curves.npz', **curves)
+    paired = {(r['run_id'], r['model']): r for r in comparison_rows if r['source'] == 'interpolated'}
+    changes = [dict(run_id=r['run_id'], model=r['model'], old=paired[(r['run_id'], r['model'])]['duration'],
+                    verified=r['duration']) for r in comparison_rows if r['source'] == 'per_update'
+               and r['duration'] != paired[(r['run_id'], r['model'])]['duration']]
     summary = dict(completed_runs=len(replay_rows), evaluated_states=58*100001,
                    executed_updates=58*100000, tolerance=f'256 eps64 * max(1, abs(lhs), abs(rhs)); eps64={np.finfo(float).eps}',
                    tables=groups,
+                   duration_changes=changes,
                    diagnostic_envelope_violations={f: sum(r['violations'] for r in envelope_rows if r['field'] == f) for f in FIELDS},
+                   diagnostic_checkpoint_violations={f: sum(r['checkpoint_violations'] for r in envelope_rows if r['field'] == f) for f in FIELDS},
+                   runs_with_envelope_violations={f: sum(r['violations'] > 0 for r in envelope_rows if r['field'] == f) for f in FIELDS},
                    diagnostic_worst={f: max((r for r in envelope_rows if r['field'] == f), key=lambda r: r['largest_signed_excess']) for f in FIELDS},
                    comparison_violations={source: {k: sum(r['violations'] for r in checks if r['source'] == source and r['check'] == k)
                                           for k in ('radius', 'non_affine_output', 'slope', 'error_floor')}

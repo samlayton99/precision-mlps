@@ -36,8 +36,12 @@ def verify(source, output):
     for failed, expected in ((7, (5, 7)), (5, (0, 5)), (11, (10, None))):
         curve = dict(slope=np.zeros(11), floor=np.arange(11) < failed)
         assert analyze.duration(curve, checkpoints) == expected
+    audit = analyze.check_leq(np.array([1., 1.+np.finfo(float).eps, 1.1]), np.ones(3))
+    assert audit['raw_positive_count'] == 2 and audit['violations'] == 1
+    assert audit['first_violation_update'] == audit['global_step'] == 25002
     result = dict(instrumented_updates_match_original=True, independent_diagnostics=True,
                   three_scalar_recurrences_match_original_formulas=True, duration_indexing=True,
+                  raw_roundoff_and_substantive_violations_distinguished=True,
                   parameter_difference=float(np.max(abs(instrumented-unchanged))))
     output.write_text(json.dumps(result, indent=2)+'\n')
     print(json.dumps(result))
