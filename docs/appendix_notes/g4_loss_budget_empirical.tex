@@ -1,0 +1,62 @@
+% Replace the opening Empirical evaluation paragraph in Appendix G.4.
+% Keep the subsequent diagnostic definitions, results, and interpretation.
+% The table uses amsmath, booktabs, and tabularx.
+
+\paragraph{Empirical evaluation.}
+We evaluate full-batch float64 tanh GD on the $32$ targets in
+Table~\ref{tab:slope-budget-targets}, with width $196$ and learning rates
+$10^{-2}$, $10^{-3}$, and $10^{-4}$. Training uses the $M=1024$ uniform
+midpoints $z_i=-1+2(i-\tfrac12)/M$, $i=1,\ldots,M$, of $[-1,1]$,
+with each raw target $g$ normalized to unit training RMS as
+$f(x)=g(x)/(M^{-1}\sum_{i=1}^{M}g(z_i)^2)^{1/2}$.
+Using one paired seed, we compare PyTorch default initialization with
+$2\times$ and $4\times$ rescalings of the same first-layer weights and
+biases, keeping the initial readout fixed, giving $288$ trajectories.
+The QUILL reference uses $\lambda=1/4$, $h=2/147$, and centers
+$c_j=-1+jh$, $j=-24,\ldots,171$: $148$ core centers and $24$ halo
+centers per side give width $196$, with common slope and hence RMS slope
+$\gamma=\lambda/h=18.375$.
+
+\begin{table}[htbp]
+\centering\small
+\caption{The $32$ raw targets for the loss-budget study.
+The polynomials $q_0,\ldots,q_9$ have $\deg q_j=j$, positive leading
+coefficients, and are orthonormal under
+$\langle u,v\rangle=2048^{-1}\sum_{\ell=1}^{2048}u(\xi_\ell)v(\xi_\ell)$,
+where $\xi_\ell=-1+2(\ell-\tfrac12)/2048$.
+This basis is fixed before the $1024$-point target normalization.}
+\label{tab:slope-budget-targets}
+\setlength{\tabcolsep}{5pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\linewidth}{@{}p{.23\linewidth}X@{}}
+\toprule
+Target family & Raw function $g(x)$ and parameters\\
+\midrule
+Sinusoids & $\sin(k\pi x)$, $k\in\{2,32,64\}$\\
+Runge & $(1+a x^2)^{-1}$, $a\in\{25,100,400\}$\\
+Polynomials & $0.3q_0(x)+0.4q_1(x)+\sqrt{0.75}\,q_d(x)$,
+  $d\in\{3,4,5,9\}$\\
+Polynomial mixtures & $0.3q_0(x)+0.4q_1(x)+\sqrt{0.75}
+  \bigl(sq_3(x)+\sqrt{1-s^2}\,q_9(x)\bigr)$,
+  $s\in\{-0.1,0.01,0.1,0.3\}$\\
+Mixed sine & $\sin(2\pi x)+\tfrac12\sin(6\pi x)+\tfrac14\sin(14\pi x)$\\
+Localized mixed sine & $e^{-\frac12(x/0.4)^2}
+  \bigl[\sin(2\pi x)+\tfrac12\sin(6\pi x)+\tfrac14\sin(14\pi x)\bigr]$\\
+Chirp & $\sin\!\bigl(2\pi(u+4u^2)\bigr)$, $u=(x+1)/2$\\
+Exponentials & $e^{a x}$, $a\in\{2,-4\}$\\
+Gaussians & $e^{-((x-c)/s)^2}$,
+  $(c,s)\in\{(-0.35,0.22),(0.42,0.09),(0.42,0.03)\}$\\
+Compact bumps & $\begin{cases}
+  \exp\!\left(1-\dfrac{1}{1-u^2}\right), & |u|<1,\\[2pt]
+  0, & |u|\geq1,
+  \end{cases}\quad u=\dfrac{x-c}{s}$,\newline
+  $(c,s)\in\{(-0.30,0.40),(0.35,0.22)\}$\\
+Tanh steps & $\tanh\!\bigl(a(x-c)\bigr)$,
+  $(a,c)\in\{(6,-0.27),(14,0.31),(40,0.31),(80,0.31)\}$\\
+Absolute-value kink & $|x+0.23|$\\
+ReLU kink & $\max\{x-0.37,0\}$\\
+Airy & $\operatorname{Ai}(8x)$\\
+Bessel & $J_0(30x)$\\
+\bottomrule
+\end{tabularx}
+\end{table}
