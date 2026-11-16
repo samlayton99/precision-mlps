@@ -7,7 +7,7 @@ import zipfile
 
 import modal
 
-ROOT = Path(__file__).resolve().parents[3]
+ROOT = Path(__file__).resolve().parents[3] if modal.is_local() else Path('/work')
 CODE = ROOT/'experiments/expD34_readout_race/g3_audit'
 RESULTS = ROOT/'results/checkpoint_D_optimizers/expD34_readout_race/g3_every_update_audit'
 app = modal.App('g3-every-update-audit')
@@ -15,11 +15,12 @@ volume = modal.Volume.from_name('g3-every-update-audit', create_if_missing=True,
 image = (modal.Image.debian_slim(python_version='3.12')
          .pip_install('jax[cuda12]==0.11.1', 'numpy==2.5.1', 'scipy==1.18.0')
          .env({'JAX_ENABLE_X64': 'true', 'XLA_PYTHON_CLIENT_PREALLOCATE': 'false',
-               'OMP_NUM_THREADS': '1', 'OPENBLAS_NUM_THREADS': '1'})
-         .add_local_dir(CODE, '/audit', ignore=['__pycache__'])
-         .add_local_dir(RESULTS/'inputs', '/inputs/inputs')
-         .add_local_file(RESULTS/'manifest.json', '/inputs/manifest.json')
-         .add_local_file(RESULTS/'original_source.zip', '/inputs/original_source.zip'))
+               'OMP_NUM_THREADS': '1', 'OPENBLAS_NUM_THREADS': '1'}))
+if modal.is_local():
+    image = (image.add_local_dir(CODE, '/audit', ignore=['__pycache__'])
+             .add_local_dir(RESULTS/'inputs', '/inputs/inputs')
+             .add_local_file(RESULTS/'manifest.json', '/inputs/manifest.json')
+             .add_local_file(RESULTS/'original_source.zip', '/inputs/original_source.zip'))
 
 
 @app.function(image=image, gpu='H100', cpu=(4, 4), memory=(16384, 16384),
