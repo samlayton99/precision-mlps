@@ -441,56 +441,49 @@ The orthonormal polynomials $q_j$ and compact bump $B$ are defined in
 Appendix~\ref{app:note-spectrum}; $g_{\rm mix}$ denotes its raw mixed-sine
 function, as in Table~\ref{tab:acq-gd-targets}.}
 \label{tab:slope-budget-targets}
-\begin{tabular}{@{}p{0.22\linewidth}p{0.44\linewidth}p{0.28\linewidth}@{}}
+\setlength{\jot}{0pt}
+\renewcommand{\arraystretch}{1.08}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lll@{}}
 \toprule
 Target family & Raw function $g(x)$ & Parameter choices\\
 \midrule
-Sinusoids & $\sin(k\pi x)$ & $k:\;2,32,64$\\
-Runge & $(1+a x^2)^{-1}$ & $a:\;25,100,400$\\
+Sinusoids & $\sin(k\pi x)$ & $k\in\{2,32,64\}$\\
+Runge & $(1+a x^2)^{-1}$ & $a\in\{25,100,400\}$\\
 Polynomial mixtures & $0.3q_0+0.4q_1+\sqrt{0.75}\,q_d$
-& $d:\;3,4,5,9$\\
+& $d\in\{3,4,5,9\}$\\
 Cubic--ninth mixtures &
-$\begin{aligned}[t]
- &0.3q_0+0.4q_1\\
- &\quad+\sqrt{0.75}\,(s q_3+\sqrt{1-s^2}\,q_9)
-\end{aligned}$
-& $\begin{aligned}[t]
- s:\;&-0.1,0.01,\\
- &0.1,0.3
-\end{aligned}$\\
+$0.3q_0+0.4q_1+\sqrt{0.75}\,(s q_3+\sqrt{1-s^2}\,q_9)$
+& $s\in\{-0.1,0.01,0.1,0.3\}$\\
 \addlinespace
-Mixed sine & $g_{\rm mix}(x)$ & ---\\
-Localized mixed sine & $e^{-(x/0.4)^2/2}g_{\rm mix}(x)$ & ---\\
-Chirp & $\sin(\pi(x+1)(2x+3))$ & ---\\
-Exponentials & $e^{a x}$ & $a:\;-4,2$\\
+Mixed sine & $g_{\rm mix}(x)$ & \\
+Localized mixed sine & $e^{-(x/0.4)^2/2}g_{\rm mix}(x)$ & \\
+Chirp & $\sin(\pi(x+1)(2x+3))$ & \\
+Exponentials & $e^{a x}$ & $a\in\{-4,2\}$\\
 \addlinespace
 Gaussians & $e^{-((x-c)/s)^2}$
 & $\begin{aligned}[t]
- (c,s):\;&(-0.35,0.22),\\
- &(0.42,0.09),\\
- &(0.42,0.03)
+ c=-0.35,\quad&s=0.22\\
+ c=0.42,\quad&s\in\{0.09,0.03\}
 \end{aligned}$\\
 \addlinespace
 Compact bumps & $B((x-c)/s)$
 & $\begin{aligned}[t]
- (c,s):\;&(-0.30,0.40),\\
- &(0.35,0.22)
+ c=-0.30,\quad&s=0.40\\
+ c=0.35,\quad&s=0.22
 \end{aligned}$\\
 \addlinespace
 Smooth steps & $\tanh(a(x-c))$
 & $\begin{aligned}[t]
- (a,c):\;&(6,-0.27),\\
- &(14,0.31),\\
- &(40,0.31),\\
- &(80,0.31)
+ c=-0.27,\quad&a=6\\
+ c=0.31,\quad&a\in\{14,40,80\}
 \end{aligned}$\\
 \addlinespace
-Absolute-value kink & $|x+0.23|$ & ---\\
-Rectified kink & $\max\{x-0.37,0\}$ & ---\\
-Airy & $\operatorname{Ai}(8x)$ & ---\\
-Bessel & $J_0(30x)$ & ---\\
+Absolute-value kink & $|x+0.23|$ & \\
+Rectified kink & $\max\{x-0.37,0\}$ & \\
+Airy & $\operatorname{Ai}(8x)$ & \\
+Bessel & $J_0(30x)$ & \\
 \bottomrule
-\end{tabular}
+\end{tabular*}
 \end{table}
 
 We evaluate the diagnostics at every update from the common restart
