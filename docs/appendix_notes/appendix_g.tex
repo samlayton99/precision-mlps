@@ -424,52 +424,71 @@ at these updates. Taking the positive part after summing across
 neurons allows inward slope motion to offset outward motion.
 
 \paragraph{Empirical evaluation.}
-We evaluate full-batch float64 tanh GD on the $32$ targets in
-Table~\ref{tab:slope-budget-targets}, with width $196$ and learning rates
+We evaluate full-batch float64 tanh GD on the $32$ unit-RMS targets in
+Table~\ref{tab:slope-budget-targets}, with learning rates
 $10^{-2}$, $10^{-3}$, and $10^{-4}$.
-Training uses the $1024$ uniform midpoints
-$z_i=-1+2(i-\tfrac12)/1024$, $i=1,\ldots,1024$, of $[-1,1]$;
-every raw target $g$ is normalized to unit training RMS as $f=g/\|g\|_Z$.
 Using one paired seed, we compare PyTorch default initialization
 with $2\times$ and $4\times$ rescalings of the same first-layer
-weights and biases, keeping the initial readout fixed, giving $288$ trajectories.
-The QUILL reference uses $\lambda=1/4$ and $h=2/147$, with $148$ core
-centers and $24$ halo centers per side, giving width $196$ and
-$\gamma_{\rm RMS}=\lambda/h=18.375$.
+weights and biases, keeping the initial readout fixed.
 
 \begin{table}[!htbp]
 \centering
 \small
-\caption{The $32$ raw targets for the loss-budget study.
+\caption{The $32$ raw targets on $[-1,1]$.
+Training uses uniform midpoints $z_i=-1+2(i-\tfrac12)/1024$,
+$i=1,\ldots,1024$, with every target normalized as $f=g/\|g\|_Z$.
 The orthonormal polynomials $q_j$ and compact bump $B$ are defined in
 Appendix~\ref{app:note-spectrum}; $g_{\rm mix}$ denotes its raw mixed-sine
 function, as in Table~\ref{tab:acq-gd-targets}.}
 \label{tab:slope-budget-targets}
-\begin{tabular}{@{}p{0.25\linewidth}p{0.71\linewidth}@{}}
+\begin{tabular}{@{}p{0.22\linewidth}p{0.44\linewidth}p{0.28\linewidth}@{}}
 \toprule
-Target family & Raw function and parameters\\
+Target family & Raw function $g(x)$ & Parameter choices\\
 \midrule
-Sinusoids & $\sin(k\pi x)$, $k\in\{2,32,64\}$\\
-Runge & $(1+a x^2)^{-1}$, $a\in\{25,100,400\}$\\
-Polynomial mixtures & $0.3q_0+0.4q_1+\sqrt{0.75}\,q_d$,
-$d\in\{3,4,5,9\}$\\
+Sinusoids & $\sin(k\pi x)$ & $k:\;2,32,64$\\
+Runge & $(1+a x^2)^{-1}$ & $a:\;25,100,400$\\
+Polynomial mixtures & $0.3q_0+0.4q_1+\sqrt{0.75}\,q_d$
+& $d:\;3,4,5,9$\\
 Cubic--ninth mixtures &
-$0.3q_0+0.4q_1+\sqrt{0.75}\,(s q_3+\sqrt{1-s^2}\,q_9)$,\newline
-$s\in\{-0.1,0.01,0.1,0.3\}$\\
-Mixed sine & $g_{\rm mix}(x)$\\
-Localized mixed sine & $e^{-(x/0.4)^2/2}g_{\rm mix}(x)$\\
-Chirp & $\sin(\pi(x+1)(2x+3))$\\
-Exponentials & $e^{a x}$, $a\in\{-4,2\}$\\
-Gaussians & $e^{-((x-c)/s)^2}$,\newline
-$(c,s)\in\{(-0.35,0.22),(0.42,0.09),(0.42,0.03)\}$\\
-Compact bumps & $B((x-c)/s)$,\newline
-$(c,s)\in\{(-0.30,0.40),(0.35,0.22)\}$\\
-Smooth steps & $\tanh(a(x-c))$,\newline
-$(a,c)\in\{(6,-0.27),(14,0.31),(40,0.31),(80,0.31)\}$\\
-Absolute-value kink & $|x+0.23|$\\
-Rectified kink & $\max\{x-0.37,0\}$\\
-Airy & $\operatorname{Ai}(8x)$\\
-Bessel & $J_0(30x)$\\
+$\begin{aligned}[t]
+ &0.3q_0+0.4q_1\\
+ &\quad+\sqrt{0.75}\,(s q_3+\sqrt{1-s^2}\,q_9)
+\end{aligned}$
+& $\begin{aligned}[t]
+ s:\;&-0.1,0.01,\\
+ &0.1,0.3
+\end{aligned}$\\
+\addlinespace
+Mixed sine & $g_{\rm mix}(x)$ & ---\\
+Localized mixed sine & $e^{-(x/0.4)^2/2}g_{\rm mix}(x)$ & ---\\
+Chirp & $\sin(\pi(x+1)(2x+3))$ & ---\\
+Exponentials & $e^{a x}$ & $a:\;-4,2$\\
+\addlinespace
+Gaussians & $e^{-((x-c)/s)^2}$
+& $\begin{aligned}[t]
+ (c,s):\;&(-0.35,0.22),\\
+ &(0.42,0.09),\\
+ &(0.42,0.03)
+\end{aligned}$\\
+\addlinespace
+Compact bumps & $B((x-c)/s)$
+& $\begin{aligned}[t]
+ (c,s):\;&(-0.30,0.40),\\
+ &(0.35,0.22)
+\end{aligned}$\\
+\addlinespace
+Smooth steps & $\tanh(a(x-c))$
+& $\begin{aligned}[t]
+ (a,c):\;&(6,-0.27),\\
+ &(14,0.31),\\
+ &(40,0.31),\\
+ &(80,0.31)
+\end{aligned}$\\
+\addlinespace
+Absolute-value kink & $|x+0.23|$ & ---\\
+Rectified kink & $\max\{x-0.37,0\}$ & ---\\
+Airy & $\operatorname{Ai}(8x)$ & ---\\
+Bessel & $J_0(30x)$ & ---\\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -503,6 +522,7 @@ trajectory.
 \includegraphics[width=\linewidth]{figures/appendix/G4/slope_budget.png}
 \caption{
 \textbf{Loss-budget bounds on RMS-slope growth.}
+All $288$ trajectories use width $196$.
 Columns correspond to initialization scales; colors indicate learning
 rates. Top: median observed allowance $K_{{\rm obs},r}(t)$.
 Bottom: median measured RMS slope (solid), median RMS ceiling
@@ -511,6 +531,8 @@ to the maximum ceiling. Each ceiling is computed using
 \qeqref{eq:slope-budget-ceiling} with the corresponding trajectory's
 state at the $30$k restart and its observed allowance.
 All summaries are across $32$ functions.
+The QUILL reference is $\gamma_{\rm RMS}=\lambda/h=18.375$, with
+$\lambda=1/4$ and $h=2/147$ ($148$ core centers and $24$ halo centers per side).
 Every maximum ceiling remains below the QUILL construction reference
 through $400$k updates.
 }
