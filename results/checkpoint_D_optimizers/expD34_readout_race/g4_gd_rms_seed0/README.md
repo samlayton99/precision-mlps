@@ -4,6 +4,8 @@ All 288 intended runs completed 400,000 updates. Every run satisfies the suffici
 
 These are conditional bounds on the measured finite trajectories, using one paired initialization seed. Some slopes grow during training. The evidence establishes an informative RMS ceiling over these trajectories; it does not establish that slopes never grow, robustness over seeds, or behavior beyond the measured horizon.
 
+The [G.4 tutorial](tutorial.md) explains the diagnostics, telescoping proof, a worked numerical example, the scope of the completed evidence, and the remaining obstacle for Adam.
+
 **Glossary. Per-network quantities are evaluated before aggregation across functions.**
 
 | Quantity | Meaning |
