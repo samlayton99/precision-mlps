@@ -20,29 +20,48 @@ import numpy as np
 COLORS = {'gd': '#1676B5', 'adam': '#D88A08'}
 
 
+def predict(p, x):
+    gamma, bias, readout = p[:-1].reshape(3, -1)
+    return np.tanh(x[:, None]*gamma+bias) @ readout+p[-1]
+
+
 def main(root):
     manifests = {opt: json.loads((root/opt/'manifest.json').read_text())
                  for opt in COLORS}
     assert manifests['gd']['input_sha256'] == manifests['adam']['input_sha256']
     with np.load(root/'gd'/'inputs.npz', allow_pickle=False) as f:
-        initial = f['initial'][0, :196]
-    s_initial = float(np.linalg.norm(initial)/np.sqrt(196))
+        initial, x, yy = f['initial'][0], f['x'], f['y']
+    s_initial = float(np.linalg.norm(initial[:196])/np.sqrt(196))
+    target_rms = np.sqrt(np.mean(yy**2, axis=1))
+    np.testing.assert_allclose(target_rms, 1., rtol=3e-15, atol=0)
+    initial_loss = .5*np.mean((predict(initial, x)[None, :]-yy)**2, axis=1)
     traces = {}
-    rows, step_checks = [], []
+    rows, step_checks, loss_checks = [], [], []
     for opt, manifest in manifests.items():
-        cases, arrays = [], []
+        cases, arrays, losses = [], [], []
         for offset in (0, 16, 32, 48):
             file = root/opt/f'batch_{offset:04d}'/'step_0200000.npz'
+            batch_cases = manifest['cases'][offset:offset+16]
             with np.load(file, allow_pickle=False) as f:
                 np.testing.assert_array_equal(f['hist_step'], np.arange(1000, 200001, 1000))
                 np.testing.assert_array_equal(f['state_count'], np.full(16, 200000))
                 actual = np.linalg.norm(f['state_p'][:, :196], axis=1)/np.sqrt(196)
                 np.testing.assert_allclose(actual, f['hist_gamma'][-1], rtol=1e-14, atol=0)
                 arrays.append(f['hist_gamma'].copy())
+                losses.append(f['hist_loss'].copy())
                 step_checks.append(float(np.max(np.abs(actual-f['hist_gamma'][-1]))))
-            cases.extend(manifest['cases'][offset:offset+16])
+                actual_loss = np.array([.5*np.mean((predict(p, x)-yy[c['target_index']])**2)
+                                        for p, c in zip(f['state_p'], batch_cases)])
+                np.testing.assert_allclose(actual_loss, f['hist_loss'][-1], rtol=1e-9, atol=0)
+                np.testing.assert_array_equal(f['state_loss'], f['hist_loss'][-1])
+                loss_checks.append(float(np.max(np.abs(actual_loss/f['state_loss']-1))))
+            cases.extend(batch_cases)
         slopes = np.vstack([np.full(64, s_initial), np.concatenate(arrays, axis=1)])
-        assert np.all(np.isfinite(slopes))
+        loss = np.vstack([[initial_loss[c['target_index']] for c in cases],
+                          np.concatenate(losses, axis=1)])
+        l2re = np.sqrt(2*loss)/np.array([target_rms[c['target_index']] for c in cases])
+        assert np.all(np.isfinite(slopes)) and np.all(np.isfinite(loss))
+        assert np.all(loss > 0)
         steps = np.arange(0, 200001, 1000)
         assert {(c['width'], c['seed'], c['initialization']) for c in cases} == {(196, 0, 'default')}
         for eta in (1e-4, 1e-3):
@@ -53,8 +72,10 @@ def main(root):
             for j, name in enumerate(names):
                 rows.extend(dict(optimizer=opt, target=name, width=196, seed=0,
                                  initialization='default', learning_rate=eta,
-                                 step=int(t), rms_slope=float(s))
-                            for t, s in zip(steps, slopes[:, indices[j]]))
+                                 step=int(t), rms_slope=float(s), half_mse=float(l),
+                                 mse=float(2*l), training_l2re=float(e))
+                            for t, s, l, e in zip(steps, slopes[:, indices[j]],
+                                                 loss[:, indices[j]], l2re[:, indices[j]]))
     for eta in (1e-4, 1e-3):
         assert traces['gd', eta][0] == traces['adam', eta][0]
     with (root/'rms_histories.csv').open('w', newline='') as f:
@@ -81,6 +102,13 @@ def main(root):
     axes[0].set_ylabel('RMS slope across neurons')
     axes[0].legend(frameon=False)
     fig.savefig(root/'adam_vs_gd_rms_curves.png')
+    quill = {c['gamma_quill'] for c in manifests['adam']['cases'][:64]}
+    assert quill == {18.375}
+    for ax in axes:
+        ax.axhline(18.375, color='#777777', lw=1.4, ls='--', label='QUILL: 18.375')
+    axes[0].set_ylim(top=max(axes[0].get_ylim()[1], 18.375*1.05))
+    axes[0].legend(frameon=False)
+    fig.savefig(root/'adam_vs_gd_rms_curves_with_quill.png')
     plt.close(fig)
 
     for eta in (1e-4, 1e-3):
@@ -117,6 +145,9 @@ def main(root):
                    initialization='default', horizon=200000, saved_spacing=1000,
                    diagnostics_interval=[30000, 200000],
                    initial_rms=s_initial, max_endpoint_recompute_difference=max(step_checks),
+                   max_relative_endpoint_loss_recompute_difference=max(loss_checks),
+                   error_definition='Training L2RE = sqrt(2 * half-MSE) / training target RMS',
+                   quill_reference=18.375,
                    diagnostics=diagnostics,
                    caveat='Saved-state curves only; no claim about intervening-update smoothness.',
                    overview='Thin lines: each function. Thick lines: cross-function medians.',
