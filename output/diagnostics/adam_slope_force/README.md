@@ -128,8 +128,89 @@ much of the current incentive for aggregate scale motion, and fitting the
 readout removes most of that radial force in many states. There are substantial
 exceptions. This experiment does not show that Adam cannot acquire scale,
 that exact least squares universally removes feature-learning incentives, or
-that continued refitted training would plateau. It also does not compare
-held-out prediction errors.
+that continued refitted training would plateau. Dense-grid checks below cover
+four targets; there is no independent generalization study.
+
+## Endpoint accuracy and parameter inspection
+
+To separate improvement factors from absolute accuracy, the following
+comparison uses only the 200k endpoints: 32 targets per learning rate, with
+no repeated-time observations. The relative training $L^2$ error equals the
+residual RMS because the training targets have unit RMS. Only the readout
+is refitted, including the output bias; the learned hidden slopes and biases
+are held exactly fixed. These are learned 200k geometries, not the original
+random features.
+
+**Training errors at 200k, primary SVD cutoff $10^{-12}$. The last column is
+the median of paired per-network improvement factors, not the ratio of the
+two preceding medians.**
+
+| Learning rate | Median Adam error | Median refit error | Median paired improvement |
+|---|---:|---:|---:|
+| $10^{-4}$ | $1.04128\times10^{-2}$ | $7.18881\times10^{-7}$ | 4,548.54 |
+| $10^{-3}$ | $6.63020\times10^{-3}$ | $2.77563\times10^{-6}$ | 429.26 |
+
+The improvement exceeds 100 times in 23/32 and 21/32 networks, respectively.
+The difficult high-frequency examples remain poor: at $10^{-4}$, `sine32`
+improves from 0.992864 to 0.974885, and `sine64` from 0.998482 to 0.995904.
+Thus a large cohort median does not establish a successful fit for every
+target.
+
+The hidden parameters show partial, heterogeneous feature learning. For
+`gauss_narrow` at $10^{-3}$, the RMS slope is 7.4182, the median absolute
+neuron slope is 0.8628, and the largest absolute slope is 31.3804. The 20 units
+with absolute slope above 10 have median center $-b_j/\gamma_j=0.4164$, close
+to the target bump at 0.42. At $10^{-4}$, 85 units exceed that descriptive
+threshold, with median center 0.3992. This is not a uniform construction
+geometry, and the RMS alone hides its distribution. Slope signs and neuron
+ordering are not themselves defects because tanh has sign and permutation
+symmetries.
+
+The post-hoc readout coefficients have a different issue. Their median
+$\ell_1$ norm, including the bias, rises from 156.24 to 334,176 at $10^{-4}$,
+and from 72.66 to 1,234,507 at $10^{-3}$. For `gauss_narrow` at $10^{-4}$,
+training error falls from 0.106705 to $2.05319\times10^{-5}$ while the
+coefficient norm rises from 431.16 to $5.72187\times10^7$. These coefficients
+were obtained by a numerical solve; Adam did not learn them.
+
+The magnitude of cancellation is measured by
+
+$$
+\frac{\operatorname{RMS}_X\left(\sum_j |a_j\phi_j(X)|\right)}
+{\operatorname{RMS}_X\left(\sum_j a_j\phi_j(X)\right)},
+$$
+
+including the constant feature. In the local reconstruction, its median
+increases from 148.52 to 260,289 at $10^{-4}$, and from 62.12 to 941,986 at
+$10^{-3}$. This documents large opposing contributions, not a certified
+forward-error bound. An accurate refit therefore does not establish that the
+dictionary is well conditioned or that first-order training can readily find
+the necessary readout. It also does not show that acquiring scale earlier
+was unnecessary.
+
+<figure>
+  <img src="learned_and_refitted_parameters.png" alt="Sorted absolute hidden slopes and trained versus refitted readout weights for sine, Runge, narrow Gaussian, and sine32 at both learning rates" style="max-width:100%;">
+  <figcaption>Actual parameters at 200k. Top: sorted absolute individual-neuron slopes; these distributions complement the per-network RMS statistic. The dotted line is the common QUILL construction slope. Bottom: solid lines show Adam's readouts, dashed lines the locally reconstructed SVD readouts. Slopes are unchanged by the refit. Each curve is sorted separately, so rank does not identify a common neuron across curves. Output biases are included in tabulated norms but omitted from these neuron-wise plots. All four examples were selected for inspection after the main study.</figcaption>
+</figure>
+
+For `sine`, `runge`, `gauss_narrow`, and `sine32` at both learning rates, the
+exact archived target formulas and normalization were verified against the
+training arrays before evaluation on 32,768 midpoint points in $[-1,1]$.
+The refitted relative errors differ from their training-grid values by less
+than 0.31% in all eight cases. The successful examples therefore do not owe
+their reported accuracy solely to the sparse training grid; `sine32` remains
+inaccurate on both grids. These checks do not establish robustness to noise,
+parameter perturbations, or changes of domain.
+
+This inspection reconstructs the FP64 SVD readouts locally and saves their
+actual tensors. Its residual-RMS values agree with the earlier Modal values
+within 0.0067% over all 64 endpoints. The tables above retain the original
+Modal measurements. See [all endpoint comparisons](endpoint_readout_inspection.csv),
+[dense-grid checks](dense_grid_checks.csv),
+[inspection summary](readout_inspection_summary.json), and
+[trained/refitted parameter tensors](endpoint_parameter_inspection.npz).
+The tensor key `case_XXXX` uses the original manifest index; the flat order is
+196 slopes, 196 hidden biases, 196 readout weights, and one output bias.
 
 ## Verification and reproduction
 
@@ -156,6 +237,7 @@ is complete. No archived files were changed.
 - [All 768 force records](forces.csv), [grouped numerical summaries](summary.csv), and [summary JSON](summary.json).
 - [Source hashes and remote paths](provenance.json), [launch log](modal.log), and [PDF figure](slope_force_comparison.pdf).
 - Source: [probe](../../../experiments/expD34_readout_race/adam_slope_force_probe.py), [Modal launcher](../../../experiments/expD34_readout_race/adam_slope_force_modal.py), and [analysis/plotting](../../../experiments/expD34_readout_race/analyze_adam_slope_forces.py).
+- [Endpoint inspection source](../../../experiments/expD34_readout_race/inspect_adam_readouts.py) and [its execution log](readout_inspection.log).
 
 The input volume is `gamma-loss-budget`; the source directory is
 `gamma-20261113/adam/W196_s0`, with batches `0000`, `0016`, `0032`, and `0048`.
@@ -171,4 +253,5 @@ From the repository root:
 .venv/bin/python experiments/expD34_readout_race/adam_slope_force_probe.py --validate output/diagnostics/adam_rms_curves --output output/diagnostics/adam_slope_force/validation.json
 MODAL_PROFILE=kinematic-pretrain .venv/bin/python -m modal run experiments/expD34_readout_race/adam_slope_force_modal.py
 MPLCONFIGDIR=/private/tmp/quill-adam-mpl .venv/bin/python experiments/expD34_readout_race/analyze_adam_slope_forces.py output/diagnostics/adam_slope_force
+MPLCONFIGDIR=/private/tmp/quill-adam-mpl XDG_CACHE_HOME=/private/tmp/quill-fontcache .venv/bin/python experiments/expD34_readout_race/inspect_adam_readouts.py
 ```
