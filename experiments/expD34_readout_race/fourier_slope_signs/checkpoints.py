@@ -6,6 +6,7 @@ import numpy as np
 
 from experiments.expD06_fixed_center_scales.core import target as fixed_target
 from .probe import OUTPUT, probe, rms, sech2, write_rows
+from .sine_followup import sine_followup, transfer_to_other_targets
 
 
 RESULTS = Path("results/checkpoint_D_optimizers")
@@ -59,10 +60,14 @@ def fixed_centers():
 
 def joint_parameters():
     rows = []
+    sine_rows = []
+    transfer_rows = []
     with np.load(JOINT/"inputs.npz") as data:
         x, targets = data["x"], data["y"]
     dx = x[1]-x[0]
     np.testing.assert_allclose(x, -1+(np.arange(1024)+.5)*dx, atol=0, rtol=0)
+    modes = (2, 8, 32, 64)
+    probe_sines = np.sqrt(2)*np.sin(np.pi*np.outer(modes, x))
     assignment = json.loads((JOINT/"assignment.json").read_text())
     manifest = json.loads((JOINT/"manifest.json").read_text())["runs"]
     seen = set()
@@ -97,13 +102,27 @@ def joint_parameters():
                                                   ("center_fixed", z, raw_force - bias @ g_bias)):
                     row = inspect(z, stretch, np.r_[readout, p[-1]], y, residual, force,
                                   cosine=cosine, spectrum=(rms(gamma), dx))
-                    rows.append(dict(run_id=case["run_id"], target=case["target"], seed=case["seed"],
-                                     eta=case["eta"], init=case["initialization_scale"], step=step,
-                                     direction=direction, gamma_rms=rms(gamma), **row))
+                    meta = dict(run_id=case["run_id"], target=case["target"], seed=case["seed"],
+                                eta=case["eta"], init=case["initialization_scale"], step=step,
+                                direction=direction, gamma_rms=rms(gamma))
+                    rows.append(dict(**meta, **row))
+                    if k is not None:
+                        extra = sine_followup(x, y, k, gamma, bias, readout, p[-1], direction)
+                        np.testing.assert_allclose(extra["db"], row["amplitude_derivative"], atol=2e-13)
+                        sine_rows.append(dict(**meta, **extra))
+                    else:
+                        extras = transfer_to_other_targets(x, probe_sines, z, stretch, gamma, bias,
+                                                           readout, direction)
+                        transfer_rows.extend(dict(**meta, mode=m, **v)
+                                             for m, v in zip(modes, extras, strict=True))
         print(f"{task['task_id']} completed", flush=True)
     assert len(seen) == 864 and len(rows) == 1728
     assert {name for name, _ in seen} == {c["run_id"] for c in manifest}
     write_rows(OUTPUT/"joint_states.csv", rows)
+    assert len(sine_rows) == 162
+    write_rows(OUTPUT/"sine_endpoint_and_harmonic_checks.csv", sine_rows)
+    assert len(transfer_rows) == 783*2*len(modes)
+    write_rows(OUTPUT/"chord_transfer.csv", transfer_rows)
 
 
 if __name__ == "__main__":
