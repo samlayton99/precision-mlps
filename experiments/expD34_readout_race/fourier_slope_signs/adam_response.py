@@ -3,7 +3,7 @@ from pathlib import Path
 
 import numpy as np
 
-from .probe import PULSES, rms, sech2, sign_if_resolved
+from .probe import EPS, PULSES, rms, sech2, sign_if_resolved
 
 
 OUTPUT = Path("output/diagnostics/adam_fourier_slope_signs")
@@ -59,10 +59,22 @@ class Waveform:
             check_lines.append(self.chord @ difference[-2:])
 
         signs = sign_if_resolved(forces, *check_forces, force_scale)
+        initial_net_sign = int(signs[0])
+        refined = bool(np.any((signs == 0) & (forces != 0)) and speed)
+        if refined:
+            finer = []
+            for pulse in PULSES:
+                t = pulse/(4*speed)
+                plus, minus = predict(t), predict(-t)
+                finer.append(self.components((plus+minus)/2, (plus-minus)/(2*t)))
+            fine_signs = sign_if_resolved(forces, *finer, force_scale)
+            signs = np.where(signs == 0, fine_signs, signs)
+            check_forces = finer
         mode_sign = sign_if_resolved(observed, *check_modes, scale)
         line_sign = sign_if_resolved(line, *check_lines, max(abs(v[-2:])))
         np.testing.assert_allclose(forces[0], archived_descent, atol=4e-12, rtol=2e-9)
-        state = dict(net=forces[0], net_sign=int(signs[0]), archived_descent=archived_descent,
+        state = dict(net=forces[0], net_sign=int(signs[0]), initial_net_sign=initial_net_sign,
+                     refined_fd=refined, finest_net_fd=check_forces[-1][0], archived_descent=archived_descent,
                      force_check_error=abs(forces[0]-archived_descent), tangent_rms=scale)
         modes = [dict(mode=k, db=a, chord_db=b, interior_db=a-b,
                       db_sign=int(s), chord_sign=int(ls), fine_fd_db=fd)
@@ -74,13 +86,26 @@ class Waveform:
             state.update(amplitude=b, sine=forces[1], rest=forces[2],
                          sine_sign=int(signs[1]), rest_sign=int(signs[2]))
         if finite_step:
-            next_q = predict(1.)[:-2]
-            change = next_q-self.q[:-2]
-            state["finite_loss_decrease"] = np.mean(change*(self.y-(next_q+self.q[:-2])/2))
+            direct = predict(1.) - self.q
+            # Addition formula for tanh. This also resolves small changes in
+            # large predictions; direct subtraction provides an independent check.
+            shift = np.tanh(dz)
+            feature_change = self.derivative*shift/(1+self.phi*shift)
+            change = feature_change @ self.a + np.tanh(self.z+dz) @ da + dc
+            np.testing.assert_allclose(change, direct, rtol=3e-9,
+                                       atol=32*EPS*(1+np.sum(abs(self.a))+abs(self.intercept)))
+            def finite_sign(value, check, scale):
+                return np.where(abs(value)>4*abs(value-check)+128*EPS*scale, np.sign(value), 0)
+            coeff, ends = self.project @ change[:-2], self.chord @ change[-2:]
+            coeff_sign = finite_sign(coeff, self.project @ direct[:-2], rms(change[:-2]))
+            ends_sign = finite_sign(ends, self.chord @ direct[-2:], max(abs(change[-2:])))
+            for i, row in enumerate(modes):
+                row.update(finite_db=coeff[i], finite_chord_db=ends[i],
+                           finite_db_sign=int(coeff_sign[i]), finite_chord_sign=int(ends_sign[i]))
+            state["finite_loss_decrease"] = np.mean(change[:-2]*(self.y-self.q[:-2]-change[:-2]/2))
             if self.target_index is not None:
-                db = self.project[self.target_index] @ change
-                state.update(finite_db=db, finite_sine_decrease=(
-                    (1-b)-db/2)*db*np.mean(self.y**2))
+                db = coeff[self.target_index]
+                state["finite_sine_decrease"] = ((1-b)-db/2)*db*np.mean(self.y**2)
         return state, modes
 
 
