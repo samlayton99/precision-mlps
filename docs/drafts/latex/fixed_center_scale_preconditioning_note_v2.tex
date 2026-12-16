@@ -1,0 +1,369 @@
+
+\documentclass[9pt]{extarticle}
+
+\usepackage[margin=0.62in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{graphicx}
+\usepackage{parskip}
+\setlength{\parskip}{3pt}
+\usepackage{titlesec}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=black,
+  citecolor=black,
+  urlcolor=blue!55!black
+}
+
+\setlist[itemize]{leftmargin=1.25em,itemsep=1.5pt,topsep=3pt}
+\setlist[enumerate]{leftmargin=1.4em,itemsep=2pt,topsep=3pt}
+\titleformat{\section}{\large\bfseries}{\thesection}{0.55em}{}
+\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection}{0.5em}{}
+\titlespacing*{\section}{0pt}{6pt}{3pt}
+\titlespacing*{\subsection}{0pt}{4pt}{2pt}
+
+\newcommand{\lam}{\lambda}
+\newcommand{\gamm}{\gamma}
+\newcommand{\RMS}{\mathrm{RMS}}
+\newcommand{\E}{\mathbb{E}}
+\DeclareMathOperator{\sech}{sech}
+\newcommand{\ip}[2]{\left\langle #1,#2\right\rangle}
+
+\title{\vspace{-1.3em}\textbf{Fixed-Center Scale Acquisition, Readout Accessibility,\\and Readout-Aware Preconditioning}\\
+\large A technical status note}
+\author{Continuous MLPs project}
+\date{September 29, 2026}
+
+\begin{document}
+\maketitle
+\vspace{-1.4em}
+
+\paragraph{Status summary.}
+The fixed-center study suggests a sharper picture than ``training simply fails to learn large slopes.''  The useful localization variable is the dimensionless bandwidth $\lam=h\gamm$, so physical slopes must scale like $h^{-1}$ as resolution increases.  In the fixed-center model, all hidden geometry motion is slope motion, and its gradient is multiplicatively gated by the readout.  Small readouts can therefore suppress slope learning even when the target remains representable.  At the same time, the long scaled-GD trajectories become strongly readout-limited and sit near a genuine edge-of-stability (EOS) regime.  The note below summarizes the current mechanism we understand, the role of readout-aware preconditioning, and the main limitations that remain.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{fixed_center_note_assets/fixed_center_history.pdf}
+\caption{\textbf{Plain versus scaled GD and Adam on the unit-RMS sine target, $N=512$, seeds 0 and 1.}
+Plain training updates physical $c,\gamma$ directly; scaled training updates $a,\lambda$ with $c=Da$, $\gamma=\lambda/h$, fixed construction scales $D$, and center spacing $h$.
+All four methods start from identical physical networks within each seed, using reference-envelope readouts.
+The constant shared rate is matched within each optimizer: GD $0.01$, Adam $0.001$; these are not best-tuned optimizer rankings.
+\emph{A--B:} open markers and lines show saved 32,768-point midpoint-validation MSE; filled markers show mean training MSE over each preceding 20k-step window, placed at its end.
+Scaled training has smaller late-window errors, but Adam's checkpoint errors can substantially understate its window means.
+\emph{C--D:} median and 10--90\% core $|\lambda|$ across neurons, separately for each seed.
+\emph{E--F:} mean absolute physical readout, $\frac{1}{513}\sum_{j\in\mathrm{core}}|c_j|$, excluding the output bias and halo neurons.
+Validation, bandwidth, and readout use the same 22--26 saved iterations per run, spanning 0--320k; lines join observations without resolving between-sample motion.
+Dotted vertical guides mark 1k iterations for comparison, not a learning-rate change.
+Iteration axes are linear through 10, then logarithmic.
+Adam uses native-coordinate $\epsilon=10^{-8}$ in both maps, so physical thresholds differ.
+Raw per-update traces are unavailable; no training was rerun.
+}
+\label{fig:fixed_center_overview}
+\end{figure}
+
+\section{The reduced fixed-center problem}
+
+Consider
+\[
+q(x)=b+\sum_{j=1}^{W} c_j \tanh\!\bigl(\gamm_j(x-x_j)\bigr),
+\qquad
+L=\frac12\|q-y\|^2,
+\]
+with centers $x_j$ fixed.  Let $h$ be the core center spacing and define
+\[
+\lam_j=h\gamm_j.
+\]
+The quasi-interpolant construction motivates $\lam=O(1)$ as $h\to0$, hence $\gamm=O(h^{-1})$.  Training directly in the physical slope therefore has to discover a width-dependent scale.  Training in $\lam$ supplies a fixed construction-aware metric:
+\[
+\Delta \gamm_j=-\eta h^{-2}\,\partial_{\gamm_j}L.
+\]
+Changing coordinates from physical slopes to $\lam=h\gamm$ can materially improve acquisition from the \emph{same physical initialization}; the effect is therefore optimization rather than representational.
+
+The slope gradient also exposes a second scaling:
+\[
+\partial_{\gamm_j} L
+=
+c_j
+\ip{r}{(x-x_j)\sech^2(\gamm_j(x-x_j))},
+\]
+or, in the dimensionless coordinate,
+\[
+\partial_{\lam_j}L
+=
+\frac{c_j}{h}\,s_j,
+\qquad
+s_j:=
+\ip{r}{(x-x_j)\sech^2(\gamm_j(x-x_j))}.
+\]
+Thus $c_j$ is a literal gate on geometry learning.  If the final high-precision representation uses relatively small readouts and large slopes, ordinary first-order training must create a strongly imbalanced representation while the shrinking readout simultaneously weakens the slope signal.
+
+This does \emph{not} imply impossibility: an optimizer metric can compensate for the gate.  The question is what compensation remains useful once stability and the coupled readout dynamics are included.
+
+\section{Representation, accessibility, and disequilibrium}
+
+For fixed geometry, write the sampled network as
+\[
+q=A(\lam)c,
+\qquad
+c_*(\lam)=\arg\min_c \frac12\|A(\lam)c-y\|^2,
+\qquad
+L_*(\lam)=L(c_*(\lam),\lam).
+\]
+The quantity $L_*$ measures the best representation available in the current dictionary.  It does \emph{not} measure how rapidly a first-order optimizer can reach that fit.
+
+If
+\[
+A=U\Sigma V^\top,
+\]
+then fixed-dictionary GD evolves the residual coefficient $e_i=u_i^\top r$ as
+\[
+e_i^{n+1}=(1-\eta\sigma_i^2)e_i^n.
+\]
+A geometry can therefore have an essentially machine-precision detached fit while placing substantial target energy in singular directions that first-order readout optimization fits extremely slowly.
+
+This distinction is already large in the fixed-center data.  In the long $N=512$ scaled-GD runs, live MSE is still around $10^{-8}$ after millions of updates while detached fits on the same learned geometry are around $10^{-23}$.  At earlier checkpoints, the same qualitative gap is already present.  The remaining residual is heavily loaded on weak singular directions, whereas the readout updates are concentrated in the stronger directions.
+
+Geometry can still matter after representability becomes excellent because changing $\lam$ changes
+\[
+\{\sigma_i(\lam),\,u_i(\lam)^\top y\},
+\]
+and therefore the finite-time accessibility of the readout problem.  The useful decomposition is
+\[
+\boxed{\text{representation}}
+\quad+\quad
+\boxed{\text{finite-time readout accessibility}}
+\quad+\quad
+\boxed{\text{current disequilibrium}}.
+\]
+In the saved fixed-center states, almost all of the late slope gradient comes from residual already inside the retained readout span, so late geometry motion should be read primarily as reorganization of the readout problem rather than creation of a new span.
+
+\section{A readout-aware geometry metric}
+
+To avoid conflicting notation with the existing construction envelopes $\alpha_j$, let $p$ denote the new preconditioner exponent.  Let $c_j^{\mathrm{ref}}$ be the physical reference readout magnitude supplied by the construction envelope.  Consider
+\[
+\boxed{
+P_{\lam,j}^{(p)}
+=
+\left[
+\frac{c_j^{\mathrm{ref}}}
+{\sqrt{c_j^2+\tau^2(c_j^{\mathrm{ref}})^2}}
+\right]^p,
+\qquad 0\le p\le2.
+}
+\tag{1}
+\]
+Ignoring the floor $\tau$, the geometry velocity scales like
+\[
+-P_{\lam,j}^{(p)}\partial_{\lam_j}L
+\propto
+-\operatorname{sign}(c_j)\,|c_j|^{1-p}s_j.
+\]
+
+\begin{center}
+\small
+\begin{tabular}{@{}cll@{}}
+\toprule
+$p$ & Geometry velocity as $|c_j|\to0$ & Interpretation \\
+\midrule
+$0$ & $\propto |c_j|$ & current fixed scale-aware metric; no readout-gate cancellation \\
+$1$ & $O(1)$ & cancels readout-amplitude signal death in parameter velocity \\
+$2$ & $\propto |c_j|^{-1}$ & aggressive cancellation of the $c_j^2$ curvature scale \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The $p=1$ case is the direct version of the proposed ``feed the geometry the readout sign'' idea.  The floor $\tau$ is essential because readouts can cross zero.
+
+There is a useful connection to Gauss--Newton geometry.  The geometry Jacobian has the schematic form
+\[
+J_{\lam,j}\propto c_j,
+\]
+so the geometry Gauss--Newton block scales like $c_j^2$.  An inverse Gauss--Newton metric would therefore contain an inverse-$c_j^2$ factor.  The $p=1$ metric is a milder square-root correction: it removes the first-order parameter-velocity starvation without fully cancelling the function-space curvature.
+
+\section{What the retrospective diagnostics establish}
+
+\subsection{The existing scaled GD reaches a genuine EOS at $N=512$}
+
+For the long $N=512$ scaled-GD runs with shared rate $\eta=0.1$, the full Hessian of the half-MSE in the trained coordinates satisfies
+\[
+\eta\,\lambda_{\max}(H)\approx 2
+\]
+at 20k, 100k, and again near 13 million updates in both seeds.  The measured values lie approximately in the range $1.998$--$2.005$ at those checkpoints.
+
+This agrees with the independent late-motion audit: consecutive physical readout and slope updates are almost exactly anti-aligned, and only about $10^{-3}$ or less of a two-step geometry path survives as net movement.  The fixed-center scaled-GD system is therefore not merely ``oscillatory'' in a qualitative sense; it is operating at the classical GD EOS boundary of Cohen et al.\ (2021).
+
+The top mode is joint rather than purely geometric.  Under the current $p=0$ metric, only roughly $14$--$17\%$ of its energy is in the geometry block at the mature $N=512$ states.  Thus the correct statement is
+\[
+\boxed{\text{the joint readout--geometry system is at EOS,}}
+\]
+while the remaining output error is simultaneously concentrated in very weak readout directions.  This is a classical stiffness pattern: strong modes limit the stable step, weak target-loaded modes determine the convergence time.
+
+\subsection{Frozen $p$ sweeps reveal a mobility--stability tradeoff}
+
+At a saved physical state we can change $P_\lam^{(p)}$ counterfactually and inspect the instantaneous radial drift and the \emph{frozen} preconditioned Hessian.  Two representative seed-0 states are:
+
+\begin{center}
+\small
+\begin{tabular}{@{}llrrr@{}}
+\toprule
+state & diagnostic & $p=0$ & $p=1$ & $p=2$ \\
+\midrule
+$N=512$, 100k
+& $\eta\kappa_p$ & 2.00 & 2.26 & 2.56 \\
+& $d\lam_{\RMS}/d\eta$ & $-7.74{\times}10^{-8}$ & $-1.51{\times}10^{-7}$ & $-5.59{\times}10^{-7}$ \\
+\addlinespace
+$N=1024$, 100k
+& $\eta\kappa_p$ & 1.35 & 1.54 & 3.73 \\
+& $d\lam_{\RMS}/d\eta$ & $-2.02{\times}10^{-8}$ & $-2.01{\times}10^{-9}$ & $+9.94{\times}10^{-9}$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+These numbers are local diagnostics, not trained $p>0$ trajectories.  They nevertheless show two things.
+
+First, readout-gate normalization can materially change the radial slope signal.  At wider states with more stability headroom, moderate normalization can even flip the instantaneous scale drift outward.
+
+Second, stronger normalization also changes which directions are stiff.  At $N=512$, increasing $p$ moves more of the leading mode into the geometry block and pushes the frozen curvature further beyond the $2/\eta$ threshold.  Thus ``make geometry maximally sensitive'' is not a sufficient preconditioner design rule.
+
+\subsection{The directional self-stabilization correction points outward}
+
+At the measured $p=0$ EOS states we also evaluated
+\[
+D^3L[u,u]
+\approx
+\frac{\nabla L(\theta+\delta u)+\nabla L(\theta-\delta u)-2\nabla L(\theta)}
+{\delta^2},
+\]
+where $u$ is the leading Hessian mode.  The corresponding averaged correction
+\[
+-\frac12D^3L[u,u]
+\]
+has a robust \emph{outward} projection onto core $\lam_{\RMS}$ at 100k and 13m in both seeds, with the sign stable across several finite-difference scales.
+
+This is the opposite of the initial hypothesis that self-stabilization would restore the network toward smaller slopes.  It is qualitatively consistent with the self-stabilization picture of Damian, Nichani, and Lee (2022): EOS oscillation generates an average curvature-reducing drift.  In our states, part of that drift appears to increase localization.
+
+A plausible working interpretation is therefore
+\[
+\text{stiff readout--geometry mode}
+\;\longrightarrow\;
+\text{EOS oscillation}
+\;\longrightarrow\;
+\text{average geometry drift that helps reshape the stiff problem}.
+\]
+This also resembles the ``acceleration via regularization'' perspective of central-flow models (Cohen et al., 2024).
+
+The limitation is important: this calculation used one dominant mode.  The true averaged correction depends on the full oscillation covariance $\Sigma$, schematically
+\[
+\frac12D^3L:\Sigma.
+\]
+We have established a directional sign, not a quantitative explanation of the observed net scale drift.
+
+
+\section{Current experimental and theoretical limitations}
+
+Four qualifications matter most.
+
+\begin{itemize}
+\item \textbf{The strongest fixed-center evidence is narrow.}  The detailed long-run EOS diagnostics are primarily one smooth sine target, $N=512$ and $1024$, and two seeds.  They establish a mechanism candidate, not target-universal behavior.
+
+\item \textbf{$p>0$ has not actually been trained.}  The current $p$ sweep substitutes a different metric into states generated by the $p=0$ optimizer.  For the genuinely adaptive field
+\[
+F_p(\theta)=P_p(\theta)\nabla L(\theta),
+\]
+the local operator is
+\[
+\boxed{DF_p[v]=P_pHv+DP_p[v]\,\nabla L,}
+\tag{2}
+\]
+and the nonlinear correction also contains $DP$ and $D^2P$ terms.  Hence neither the frozen stability margin nor the outward $p=0$ self-stabilizing sign can simply be assigned to $p=1$.
+
+\item \textbf{Representation/accessibility diagnostics are finite-dimensional and cutoff-dependent.}  Detached fits and singular-mode decompositions describe the sampled interpolation problem at specified numerical cutoffs; they are not independent approximation-theory certificates.
+
+\item \textbf{No theorem yet links this EOS to the construction scale.}  The observations identify a coupled optimization regime, not permanent exclusion of larger $\lam$, and the construction's uniform $\lam=0.25$ is not assumed necessary for every target or tolerance.
+\end{itemize}
+
+The present working picture is
+\[
+\boxed{\text{readout-gated geometry signal}
++\text{stiff readout accessibility}
++\text{geometry-mediated EOS adaptation}.}
+\]
+
+
+\section{Upcoming work: what to do next}
+
+Most of the next step should remain retrospective.  New continuations are warranted only if the saved-state diagnostics identify a genuinely promising adaptive metric.
+
+\subsection*{1. Use the correct adaptive stability operator}
+At existing checkpoints, form
+\[
+F_p(\theta)=P_p(\theta)g(\theta),
+\qquad
+J_p=DF_p=P_pH+DP_p[\cdot]g,
+\]
+and inspect the spectral radius and modes of the discrete Jacobian $I-\eta J_p$ for
+\[
+p\in\{0,\tfrac12,1,\tfrac32,2\}.
+\]
+The outputs should be stability margin, readout/geometry block composition, and outward $\lam_{\RMS}$ mobility at the same physical state.
+
+\subsection*{2. Finite-difference the complete adaptive vector field}
+Evaluate
+\[
+\boxed{
+\frac{
+F_p(\theta+\delta u)+F_p(\theta-\delta u)-2F_p(\theta)}
+{\delta^2}
+}
+\tag{4}
+\]
+instead of separately estimating the $D^3L$, $DP$, and $D^2P$ terms.  Project this correction onto $\lam_{\RMS}$, readout disequilibrium, and a finite-horizon readout-accessibility objective.  The key question is whether the outward $p=0$ correction survives once $p=1$ is treated as a genuinely adaptive metric.
+
+\subsection*{3. Replace the single-mode probe by the actual oscillation covariance}
+If the consecutive dense arrays can be surfaced, estimate the oscillation covariance $\Sigma$ and compare
+\[
+\underbrace{-P_pg}_{\text{first-order drift}}
+\;+\;
+\underbrace{\frac12D^2F_p:\Sigma}_{\text{oscillation-induced drift}}
+\]
+with the observed slow net motion.  This directly tests whether mature scale is selected by a balance between weak/inward first-order radial force and outward EOS-induced drift.
+
+\subsection*{4. Quantify geometry by finite-time readout accessibility}
+For each saved geometry, compute a standardized frozen-readout horizon
+\[
+L_T^{\mathrm{readout}}(\lam)
+=
+L_*(\lam)
++
+\frac12\sum_i e_i^2(1-\eta\sigma_i^2)^{2T},
+\]
+and track separately whether geometry improves $L_*$, target-loaded singular values, or $L_T^{\mathrm{readout}}$.  This tells us whether late slope motion primarily expands representation, reorganizes accessibility, or both.
+
+\subsection*{5. Only then run short $p>0$ continuations, if needed}
+If $p\simeq1$ improves useful geometry/accessibility drift while retaining a controlled stability operator, run a short paired continuation from identical physical checkpoints, likely only $p\in\{0,\tfrac12,1\}$ and a few floors $\tau$.  Long sweeps are not justified yet.  A negative adaptive-field result is already informative.
+
+\paragraph{Target theoretical deliverable.}
+The eventual theorem should characterize the \emph{maximum useful scale/accessibility drift available under a stability constraint}, and show how a construction-aware metric changes that tradeoff.  The fixed-center problem is simple enough to pursue this before reintroducing trainable centers.
+
+\paragraph{Related literature.}
+\footnotesize
+Cohen et al., \emph{Gradient Descent on Neural Networks Typically Occurs at the Edge of Stability} (2021),
+\url{https://arxiv.org/abs/2103.00065};
+Damian, Nichani, and Lee, \emph{Self-Stabilization} (2022),
+\url{https://arxiv.org/abs/2209.15594};
+Cohen et al., \emph{Adaptive Gradient Methods at the Edge of Stability} (2022),
+\url{https://arxiv.org/abs/2207.14484};
+Cohen et al., \emph{Understanding Optimization in Deep Learning with Central Flows} (2024),
+\url{https://arxiv.org/abs/2410.24206}.
+\normalsize
+
+
+\end{document}
