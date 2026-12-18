@@ -1,0 +1,71 @@
+{
+  "torch": "2.14.1",
+  "threads": 1,
+  "seed": 20261218,
+  "layer_sha256": "f8bb19e7571bca90ce32bc253f3b0e9cf720086d325acfc64e14a42fa0a5bdaa",
+  "extra_tensor_count": 0,
+  "synthetic": {
+    "input_shapes": [
+      [
+        4,
+        64
+      ],
+      [
+        4,
+        6,
+        4
+      ],
+      [
+        4,
+        6,
+        2
+      ],
+      [
+        4,
+        3,
+        4
+      ]
+    ],
+    "gaussian_max_abs": 2.672306820272752e-13,
+    "cauchy_max_abs": 2.53408405370692e-13,
+    "cauchy_without_log_profile_max_abs": 0.09821780005940686,
+    "tangent_noise_radius_exact_recovery": 0.5999,
+    "median_ms": {
+      "layer": 2.025582827627659,
+      "dense_formulas": 0.024667009711265564
+    },
+    "reloaded_max_abs": 2.672306820272752e-13
+  },
+  "airfoil": {
+    "input_shapes": [
+      [
+        8,
+        64
+      ],
+      [
+        8,
+        16,
+        5
+      ],
+      [
+        8,
+        16,
+        1
+      ],
+      [
+        8,
+        8,
+        5
+      ]
+    ],
+    "gaussian_max_abs": 1.533384530461035e-12,
+    "cauchy_max_abs": 1.2521927938990984e-12,
+    "cauchy_without_log_profile_max_abs": 0.23823355583777103,
+    "tangent_noise_radius_exact_recovery": 0.5999,
+    "median_ms": {
+      "layer": 19.510791869834065,
+      "dense_formulas": 0.05349982529878616
+    },
+    "data_sha256": "74c75fd71783f1e6b71f8a622b993dc592897a97cd689c5090a07147a1b097b3"
+  }
+}
