@@ -1,4 +1,8 @@
-# QUILL CPU v1
+# Earlier QUILL CPU v1 experiments
+
+The current [QUILL CPU implementation](../quill_cpu/README.md) extends the frozen v0 catalog and compiles its graph and matrix programs. This directory keeps the earlier experiments for comparison.
+
+**Start with the [research direction and shared elimination probe](DIRECTION.md).** The experiments below describe a restricted optimization. The goal remains a capability-preserving programmable graph and matrix processor built from shared QUILL primitives. Uncertainty averaging is parked for later.
 
 This branch targets four things. Compile useful low-dimensional programs into weights, use a fixed gated MLP for inference, recover a discrete program under control noise, and reduce both storage and latency. The [results](../../results/quill_v1/status.md) distinguish the numerical tests from what remains open.
 
