@@ -1,0 +1,111 @@
+{
+  "sha256": "d82852523ee12eac732913bda239d875a1f497a01200b7179b94c4bdec880e0c",
+  "torch": "2.14.1",
+  "numpy": "2.5.3",
+  "seed": 20261217,
+  "peak_mib": 465.75,
+  "catalog": {
+    "bytes": 641317,
+    "sha256": "999dc229ddf74c5f33fcf884a1197099ec7ac90fe606a77f8d6c5087e7a59f58",
+    "labels": [
+      "plus_times",
+      "min_plus",
+      "boolean",
+      "distances",
+      "reachability",
+      "all_pairs",
+      "lu",
+      "masked_wave",
+      "survival",
+      "nonlinear_walk",
+      "gram_lu",
+      "pendulum",
+      "row_max",
+      "kernel_fold",
+      "intersection",
+      "strong components",
+      "component labels",
+      "triangle count",
+      "link prediction",
+      "shortest cycles",
+      "widest paths",
+      "DAG longest paths",
+      "reliable paths",
+      "personalized PageRank (6)",
+      "HMM forward",
+      "Viterbi scores",
+      "nonlinear network (8)",
+      "coupled pendulums (4)",
+      "two-sample kernel statistic",
+      "diffusing exposure risk (6)",
+      "discounted optimal values (5)",
+      "commutator",
+      "squared distances",
+      "centered scatter",
+      "derivative of matrix cube",
+      "Newton-Schulz inverse (3)",
+      "fixed-point solve (6)",
+      "pendulum (6)",
+      "switched pendulum",
+      "time reversal",
+      "Chebyshev T4"
+    ],
+    "synthetic_count": 2007,
+    "single_bit_correct": 32768,
+    "adjacent_two_bit_rejected": 32768,
+    "stress": {
+      "0.12": {
+        "samples": 512,
+        "correct": 512,
+        "silent": 0,
+        "wrong": 0
+      },
+      "0.25": {
+        "samples": 512,
+        "correct": 512,
+        "silent": 0,
+        "wrong": 0
+      },
+      "0.5": {
+        "samples": 512,
+        "correct": 474,
+        "silent": 38,
+        "wrong": 0
+      },
+      "0.75": {
+        "samples": 512,
+        "correct": 130,
+        "silent": 380,
+        "wrong": 2
+      },
+      "one_bit_flip": {
+        "samples": 512,
+        "correct": 512,
+        "silent": 0,
+        "wrong": 0
+      },
+      "unrelated_unit": {
+        "samples": 512,
+        "correct": 0,
+        "silent": 493,
+        "wrong": 19
+      }
+    },
+    "named_replay": 41,
+    "ms_recall": {
+      "median_ms": 0.03300001844763756,
+      "calls_ms": [
+        0.035207951441407204,
+        0.03329198807477951,
+        0.03374996595084667,
+        0.03283401019871235,
+        0.03291596658527851,
+        0.03300001844763756,
+        0.03220816142857075,
+        0.033207936212420464,
+        0.030583003535866737
+      ]
+    },
+    "numeric_error": 3.0808688933348094e-13
+  }
+}

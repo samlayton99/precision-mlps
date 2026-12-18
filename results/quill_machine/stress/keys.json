@@ -1,0 +1,112 @@
+{
+  "sha256": "d82852523ee12eac732913bda239d875a1f497a01200b7179b94c4bdec880e0c",
+  "torch": "2.14.1",
+  "numpy": "2.5.3",
+  "seed": 20261217,
+  "peak_mib": 1111.65625,
+  "catalog": {
+    "bytes": 641251,
+    "sha256": "b825e57fb1a4f3d5c1cefd66dbf9228975edddfa6398f6187eb6f7420d5819e4",
+    "paired": {
+      "0.12": {
+        "protected": {
+          "n": 4096,
+          "correct": 4096,
+          "wrong": 0,
+          "silent": 0
+        },
+        "guarded": {
+          "n": 4096,
+          "correct": 4096,
+          "wrong": 0,
+          "silent": 0
+        }
+      },
+      "0.25": {
+        "protected": {
+          "n": 4096,
+          "correct": 4096,
+          "wrong": 0,
+          "silent": 0
+        },
+        "guarded": {
+          "n": 4096,
+          "correct": 2857,
+          "wrong": 0,
+          "silent": 1239
+        }
+      },
+      "0.5": {
+        "protected": {
+          "n": 4096,
+          "correct": 3850,
+          "wrong": 0,
+          "silent": 246
+        },
+        "guarded": {
+          "n": 4096,
+          "correct": 133,
+          "wrong": 0,
+          "silent": 3963
+        }
+      },
+      "0.75": {
+        "protected": {
+          "n": 4096,
+          "correct": 1099,
+          "wrong": 10,
+          "silent": 2987
+        },
+        "guarded": {
+          "n": 4096,
+          "correct": 47,
+          "wrong": 1,
+          "silent": 4048
+        }
+      },
+      "flip": {
+        "protected": {
+          "n": 4096,
+          "correct": 4096,
+          "wrong": 0,
+          "silent": 0
+        },
+        "guarded": {
+          "n": 4096,
+          "correct": 4096,
+          "wrong": 0,
+          "silent": 0
+        }
+      },
+      "erasure": {
+        "protected": {
+          "n": 4096,
+          "correct": 4096,
+          "wrong": 0,
+          "silent": 0
+        },
+        "guarded": {
+          "n": 4096,
+          "correct": 0,
+          "wrong": 0,
+          "silent": 4096
+        }
+      },
+      "null": {
+        "protected": {
+          "n": 20000,
+          "correct": 0,
+          "wrong": 432,
+          "silent": 19568
+        },
+        "guarded": {
+          "n": 20000,
+          "correct": 0,
+          "wrong": 1,
+          "silent": 19999
+        }
+      }
+    },
+    "single_bit_correct": 32768
+  }
+}

@@ -1,0 +1,410 @@
+{
+  "sha256": "d82852523ee12eac732913bda239d875a1f497a01200b7179b94c4bdec880e0c",
+  "torch": "2.14.1",
+  "numpy": "2.5.3",
+  "seed": 20261217,
+  "peak_mib": 396.203125,
+  "n": 5,
+  "seeds": [
+    20264317,
+    20264318,
+    20264319,
+    20264320,
+    20264321,
+    20264322
+  ],
+  "rows": [
+    {
+      "label": "snapshot",
+      "units": 800,
+      "bytes": 164851,
+      "cases": 156,
+      "correct": 156,
+      "rejected": 0,
+      "worst_accepted": 3.785860513971784e-13,
+      "timing": {
+        "median_ms": 193.26708395965397,
+        "calls_ms": [
+          253.80645785480738,
+          193.26708395965397,
+          190.2012499049306
+        ]
+      },
+      "passing_programs": [
+        "strong components",
+        "component labels",
+        "triangle count",
+        "link prediction",
+        "shortest cycles",
+        "widest paths",
+        "DAG longest paths",
+        "reliable paths",
+        "personalized PageRank (6)",
+        "HMM forward",
+        "Viterbi scores",
+        "nonlinear network (8)",
+        "coupled pendulums (4)",
+        "two-sample kernel statistic",
+        "diffusing exposure risk (6)",
+        "discounted optimal values (5)",
+        "commutator",
+        "squared distances",
+        "centered scatter",
+        "derivative of matrix cube",
+        "Newton-Schulz inverse (3)",
+        "fixed-point solve (6)",
+        "pendulum (6)",
+        "switched pendulum",
+        "time reversal",
+        "Chebyshev T4"
+      ]
+    },
+    {
+      "label": "all QUILL outputs disabled",
+      "units": 800,
+      "bytes": 164851,
+      "cases": 156,
+      "correct": 42,
+      "rejected": 0,
+      "worst_accepted": 1.1053423533261264,
+      "timing": {
+        "median_ms": 195.8051670808345,
+        "calls_ms": [
+          240.77425012364984,
+          189.7965830285102,
+          195.8051670808345
+        ]
+      },
+      "passing_programs": [
+        "strong components",
+        "component labels",
+        "triangle count",
+        "link prediction",
+        "shortest cycles",
+        "widest paths",
+        "DAG longest paths"
+      ]
+    },
+    {
+      "label": "only product retained",
+      "units": 800,
+      "bytes": 164851,
+      "cases": 156,
+      "correct": 108,
+      "rejected": 0,
+      "worst_accepted": 1.1053423533261264,
+      "timing": {
+        "median_ms": 194.98599995858967,
+        "calls_ms": [
+          242.2227079514414,
+          194.98599995858967,
+          194.81145916506648
+        ]
+      },
+      "passing_programs": [
+        "strong components",
+        "component labels",
+        "triangle count",
+        "link prediction",
+        "shortest cycles",
+        "widest paths",
+        "DAG longest paths",
+        "reliable paths",
+        "personalized PageRank (6)",
+        "HMM forward",
+        "Viterbi scores",
+        "commutator",
+        "squared distances",
+        "centered scatter",
+        "derivative of matrix cube",
+        "Newton-Schulz inverse (3)",
+        "fixed-point solve (6)",
+        "Chebyshev T4"
+      ]
+    },
+    {
+      "label": "8 centers",
+      "units": 200,
+      "bytes": 88627,
+      "cases": 156,
+      "correct": 42,
+      "rejected": 0,
+      "worst_accepted": 0.028825980009706043,
+      "timing": {
+        "median_ms": 98.47862483002245,
+        "calls_ms": [
+          147.36154209822416,
+          98.47862483002245,
+          98.12266705557704
+        ]
+      },
+      "passing_programs": [
+        "strong components",
+        "component labels",
+        "triangle count",
+        "link prediction",
+        "shortest cycles",
+        "widest paths",
+        "DAG longest paths"
+      ]
+    },
+    {
+      "label": "12 centers",
+      "units": 300,
+      "bytes": 101491,
+      "cases": 156,
+      "correct": 42,
+      "rejected": 0,
+      "worst_accepted": 0.0006025139183418737,
+      "timing": {
+        "median_ms": 112.83574998378754,
+        "calls_ms": [
+          112.55924985744059,
+          113.94491721875966,
+          112.83574998378754
+        ]
+      },
+      "passing_programs": [
+        "strong components",
+        "component labels",
+        "triangle count",
+        "link prediction",
+        "shortest cycles",
+        "widest paths",
+        "DAG longest paths"
+      ]
+    },
+    {
+      "label": "16 centers",
+      "units": 400,
+      "bytes": 114291,
+      "cases": 156,
+      "correct": 42,
+      "rejected": 0,
+      "worst_accepted": 1.1673846246784692e-05,
+      "timing": {
+        "median_ms": 127.59775016456842,
+        "calls_ms": [
+          129.2749159038067,
+          126.43220787867904,
+          127.59775016456842
+        ]
+      },
+      "passing_programs": [
+        "strong components",
+        "component labels",
+        "triangle count",
+        "link prediction",
+        "shortest cycles",
+        "widest paths",
+        "DAG longest paths"
+      ]
+    },
+    {
+      "label": "20 centers",
+      "units": 500,
+      "bytes": 127155,
+      "cases": 156,
+      "correct": 47,
+      "rejected": 0,
+      "worst_accepted": 1.3211470495377853e-07,
+      "timing": {
+        "median_ms": 146.66237495839596,
+        "calls_ms": [
+          144.48704104870558,
+          149.86679097637534,
+          146.66237495839596
+        ]
+      },
+      "passing_programs": [
+        "strong components",
+        "component labels",
+        "triangle count",
+        "link prediction",
+        "shortest cycles",
+        "widest paths",
+        "DAG longest paths"
+      ]
+    },
+    {
+      "label": "24 centers",
+      "units": 600,
+      "bytes": 139955,
+      "cases": 156,
+      "correct": 156,
+      "rejected": 0,
+      "worst_accepted": 7.455838169079243e-10,
+      "timing": {
+        "median_ms": 161.5299170371145,
+        "calls_ms": [
+          160.56108311749995,
+          161.5299170371145,
+          165.39574996568263
+        ]
+      },
+      "passing_programs": [
+        "strong components",
+        "component labels",
+        "triangle count",
+        "link prediction",
+        "shortest cycles",
+        "widest paths",
+        "DAG longest paths",
+        "reliable paths",
+        "personalized PageRank (6)",
+        "HMM forward",
+        "Viterbi scores",
+        "nonlinear network (8)",
+        "coupled pendulums (4)",
+        "two-sample kernel statistic",
+        "diffusing exposure risk (6)",
+        "discounted optimal values (5)",
+        "commutator",
+        "squared distances",
+        "centered scatter",
+        "derivative of matrix cube",
+        "Newton-Schulz inverse (3)",
+        "fixed-point solve (6)",
+        "pendulum (6)",
+        "switched pendulum",
+        "time reversal",
+        "Chebyshev T4"
+      ]
+    },
+    {
+      "label": "28 centers",
+      "units": 700,
+      "bytes": 152819,
+      "cases": 156,
+      "correct": 156,
+      "rejected": 0,
+      "worst_accepted": 2.3858692799194614e-11,
+      "timing": {
+        "median_ms": 175.11241720058024,
+        "calls_ms": [
+          173.9800840150565,
+          175.11241720058024,
+          180.5997919291258
+        ]
+      },
+      "passing_programs": [
+        "strong components",
+        "component labels",
+        "triangle count",
+        "link prediction",
+        "shortest cycles",
+        "widest paths",
+        "DAG longest paths",
+        "reliable paths",
+        "personalized PageRank (6)",
+        "HMM forward",
+        "Viterbi scores",
+        "nonlinear network (8)",
+        "coupled pendulums (4)",
+        "two-sample kernel statistic",
+        "diffusing exposure risk (6)",
+        "discounted optimal values (5)",
+        "commutator",
+        "squared distances",
+        "centered scatter",
+        "derivative of matrix cube",
+        "Newton-Schulz inverse (3)",
+        "fixed-point solve (6)",
+        "pendulum (6)",
+        "switched pendulum",
+        "time reversal",
+        "Chebyshev T4"
+      ]
+    },
+    {
+      "label": "32 centers",
+      "units": 800,
+      "bytes": 165619,
+      "cases": 156,
+      "correct": 156,
+      "rejected": 0,
+      "worst_accepted": 3.785860513971784e-13,
+      "timing": {
+        "median_ms": 191.6260840371251,
+        "calls_ms": [
+          191.6260840371251,
+          190.49983308650553,
+          195.77162503264844
+        ]
+      },
+      "passing_programs": [
+        "strong components",
+        "component labels",
+        "triangle count",
+        "link prediction",
+        "shortest cycles",
+        "widest paths",
+        "DAG longest paths",
+        "reliable paths",
+        "personalized PageRank (6)",
+        "HMM forward",
+        "Viterbi scores",
+        "nonlinear network (8)",
+        "coupled pendulums (4)",
+        "two-sample kernel statistic",
+        "diffusing exposure risk (6)",
+        "discounted optimal values (5)",
+        "commutator",
+        "squared distances",
+        "centered scatter",
+        "derivative of matrix cube",
+        "Newton-Schulz inverse (3)",
+        "fixed-point solve (6)",
+        "pendulum (6)",
+        "switched pendulum",
+        "time reversal",
+        "Chebyshev T4"
+      ]
+    },
+    {
+      "label": "original 153 centers",
+      "units": 3825,
+      "bytes": 553843,
+      "cases": 156,
+      "correct": 156,
+      "rejected": 0,
+      "worst_accepted": 1.042499420123022e-13,
+      "timing": {
+        "median_ms": 681.0121671296656,
+        "calls_ms": [
+          689.9121250025928,
+          679.6398749575019,
+          681.0121671296656
+        ]
+      },
+      "passing_programs": [
+        "strong components",
+        "component labels",
+        "triangle count",
+        "link prediction",
+        "shortest cycles",
+        "widest paths",
+        "DAG longest paths",
+        "reliable paths",
+        "personalized PageRank (6)",
+        "HMM forward",
+        "Viterbi scores",
+        "nonlinear network (8)",
+        "coupled pendulums (4)",
+        "two-sample kernel statistic",
+        "diffusing exposure risk (6)",
+        "discounted optimal values (5)",
+        "commutator",
+        "squared distances",
+        "centered scatter",
+        "derivative of matrix cube",
+        "Newton-Schulz inverse (3)",
+        "fixed-point solve (6)",
+        "pendulum (6)",
+        "switched pendulum",
+        "time reversal",
+        "Chebyshev T4"
+      ]
+    }
+  ]
+}
